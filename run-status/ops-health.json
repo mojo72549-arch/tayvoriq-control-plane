@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-11-28T15:49:42.749663Z",
+  "generated_at": "2026-11-28T16:11:14.335610Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -33,8 +33,8 @@
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "telegram-3888-trend-2",
-    "golden_path_run_id": 46151125516,
-    "pointer_updated_at": "2026-11-28T13:45:05.485572+00:00",
+    "golden_path_run_id": 46162895881,
+    "pointer_updated_at": "2026-11-28T16:01:44.874795+00:00",
     "current_scope": "research"
   },
   "request": {
@@ -66,13 +66,13 @@
     "path": "requests/telegram-3888-trend-2.json"
   },
   "run": {
-    "id": 46151125516,
+    "id": 46162895881,
     "historical": true,
     "status": "completed",
     "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46151125516",
-    "created_at": "2026-11-28T13:44:40Z",
-    "updated_at": "2026-11-28T14:12:10Z",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46162895881",
+    "created_at": "2026-11-28T16:01:15Z",
+    "updated_at": "2026-11-28T16:10:43Z",
     "attempt": 1,
     "progress": 0,
     "current_step": null,
@@ -187,7 +187,7 @@
     "source_status": "EXHAUSTED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46151125516,
+    "replay_run_id": 46162895881,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -198,9 +198,14 @@
   },
   "events": [
     {
-      "at": "2026-11-28T14:12:10Z",
+      "at": "2026-11-28T16:10:43Z",
       "title": "Workflow-Fehler",
       "detail": "Monitor the private worker receipt"
+    },
+    {
+      "at": "2026-11-28T16:01:44.874769+00:00",
+      "title": "CHECKPOINT_PROVENANCE_RECORDED",
+      "detail": "contabo-controller"
     },
     {
       "at": "2026-11-28T13:45:05.485551+00:00",
@@ -225,11 +230,6 @@
     {
       "at": "2026-11-28T11:23:08.879692+00:00",
       "title": "DISPATCHED",
-      "detail": "request-dispatcher:46139599055"
-    },
-    {
-      "at": "2026-11-28T11:22:58.162424+00:00",
-      "title": "DISPATCHING",
       "detail": "request-dispatcher:46139599055"
     }
   ]
