@@ -1,22 +1,22 @@
 {
-  "action": "NONE",
-  "state": "REPAIR_REQUIRED",
-  "reason": "AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
+  "action": "CONTABO_QUALITY_RECOVERY",
+  "state": "RECOVERY_DISPATCHED",
+  "reason": "RETRY_ELIGIBLE",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46188944904",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "",
-  "dispatch_verified": false,
+  "decision_key": "372bec8fd124a4fed3012e695c6ca8b8f7f071d3108a8fd08c82572c21cbdec3",
+  "dispatch_verified": true,
   "contabo_repair": {
     "schema": "tayvoriq-contabo-quality-decision-v1",
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46188944904,
     "worker_run_id": 46188966653,
-    "state": "AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
-    "checked_at": "2026-11-28T22:17:44.461887+00:00",
+    "state": "RETRY_ELIGIBLE",
+    "checked_at": "2026-11-28T22:20:00.169329+00:00",
     "controller_ended_at": "2026-11-28T21:04:56Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -24,7 +24,7 @@
     "repair_kind": "NATIVE_SPEECH_COMPLETENESS_REPAIR",
     "attempt_used": false,
     "owner": "TAYVORIQ-Produktionstechnik",
-    "decision_required": "VERIFY_NATIVE_SPEECH_COMPLETENESS_RUNTIME_AND_CALLER",
+    "decision_required": "EXECUTE_BOUND_NATIVE_SPEECH_COMPLETENESS_REPAIR",
     "diagnostic_state": "VERIFIED",
     "next_check_at": null,
     "failure_reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
@@ -64,36 +64,2201 @@
     },
     "diagnostic_classification": "incomplete_delivery_indicated_by_offline_asr",
     "original_duration_passed": false,
-    "diagnostic_quality_approved": false
+    "diagnostic_quality_approved": false,
+    "native_completeness_plan": {
+      "schema": "tayvoriq-native-speech-completeness-repair-v1",
+      "repair_kind": "NATIVE_SPEECH_COMPLETENESS_REPAIR",
+      "request_id": "telegram-3888-trend-2",
+      "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+      "contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
+      "failed_controller_run_id": 46188944904,
+      "failed_worker_run_id": 46188966653,
+      "failed_worker_run_attempt": 1,
+      "failed_implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+      "failed_reusable_workflow_pin": "480d4dbd96153c44aea37e7053d06ee2791d02bf",
+      "failure_code": "NATIVE_SPEECH_COMPLETENESS_DIAGNOSTIC_VERIFIED",
+      "original_failure_reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
+      "original_duration_passed": false,
+      "diagnostic_quality_approved": false,
+      "diagnostic_classification": "incomplete_delivery_indicated_by_offline_asr",
+      "preserved_claims_content_sha256": {
+        "quality_recovery": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+        "editorial_recovery": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+        "editorial_cpu_recovery": "fbea8fbeb36e699d08916b3048facea1afedfcce633b6ab41f1c99974edba19c",
+        "calibrated_native_delivery": "f326469bfc20f6a4c14e2ff3cd4be525fd04b2661f984ca7c1e37c280a0cb623",
+        "calibrated_native_bootstrap_continuation": "a3bf9f42fabe095e0da8349896145f7606e7155763a0c21583b1ac1d7d80a812"
+      },
+      "failed_projected_delivery_content_sha256": "4b4ce7a666557b9c89806e128378c8b4b371eac5695ed8d024a1f32460124418",
+      "diagnostic_proof_path": "run-status/contabo/native-speech-completeness/46188944904.json",
+      "diagnostic_proof_content_sha256": "75c20bf2fccde64f779ba30dadf599e7c7a60a71bb0669bba565c27c4fa8cc54",
+      "spent_parent_generation": {
+        "controller_run_id": 46188944904,
+        "worker_run_id": 46188966653,
+        "worker_run_attempt": 1,
+        "native_take_generated_by_platform": {
+          "youtube_shorts": 1,
+          "tiktok": 0
+        },
+        "youtube_raw_voice_sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575",
+        "original_claim_remains_consumed": true,
+        "unused_setup_budget_claimed": false
+      },
+      "next_implementation_sha": "59cbb437c93cb64c1f8ab8144f717822b3f8abeb",
+      "planned_completeness_repairs": 1,
+      "worker_run_attempt": 1,
+      "additional_generation_authority": true,
+      "new_native_take_limit_by_platform": {
+        "youtube_shorts": 1,
+        "tiktok": 1
+      },
+      "maximum_generate_calls_per_native_take": 3,
+      "voice_profile": {
+        "profile_id": "chatterbox-v3-native-de-cfg030-three-sentence-blocks-v1",
+        "provider": "chatterbox",
+        "model_version": "v3",
+        "language_id": "de",
+        "cfg_weight": 0.3,
+        "exaggeration": 0.5,
+        "reference_commit": "08e2dada47d4e823ae139d1151a07fea1ff5d92c",
+        "reference_source_sha256": "8e808b1748d68c2fbf879382453fc43b1e7427b90856a31f3ca21b002567452e",
+        "reference_pcm_sha256": "462ced1fa61b8e157d85f47a77ef41e1e852e9b4fb64f012b76366f360d6b4aa",
+        "chunk_count": 3,
+        "speed_factor": 1.0,
+        "pitch_factor": 1.0,
+        "tail_padding_seconds": 0.0,
+        "worker_max_chars": 300,
+        "worker_max_chunks": 3,
+        "inter_chunk_pause_ms": 0,
+        "maximum_worker_invocations": 1,
+        "maximum_generate_calls": 3
+      },
+      "runtime_budget_contract": {
+        "worker_timeout_seconds": 480,
+        "maximum_takes": 1,
+        "voice_phase_budget_seconds": 720,
+        "combined_voice_budget_seconds": 1440,
+        "controller_budget_seconds": 2160,
+        "final_stage_reserve_seconds": 720
+      },
+      "compiled_plan_sha256": "9dd8682f20a812e65a37e2509f9353ba81213877a2bf5763ce17167301bcf712",
+      "original_plan_content_sha256": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+      "checkpoint_content_sha256": "962e856f82a3ee4ed742400c0adad0393e848b372e48431e40ac7a1233f09e16",
+      "before_script_sha256_by_platform": {
+        "tiktok": "e542ee395fe94c0ae4b7a5f30e97207857370eb7f0665800f4b6b37342d03f95",
+        "youtube_shorts": "129923bf5dcad8d044ae2abc06838679727655c230f68d8cac6e59860d6b5de9"
+      },
+      "after_script_sha256_by_platform": {
+        "tiktok": "9fb91f1b63ba5ec893a5c837bb3b12813e3b7b8cb38f362d9896e7dee629dc01",
+        "youtube_shorts": "4e6b9b644c69892fe3f90240c19fc58ccb69920cf09d660e03245037a0b1462f"
+      },
+      "block_plan_by_platform": {
+        "tiktok": {
+          "platform": "tiktok",
+          "package_content_sha256": "f1a20dfa6711f3988e1f4302ecdc59dc074b29d843d20aaf9b2e4eb2339136d9",
+          "script_sha256": "9fb91f1b63ba5ec893a5c837bb3b12813e3b7b8cb38f362d9896e7dee629dc01",
+          "spoken_text_sha256": "6c8d8bdca315fa80e082eb7793a8cd92d4f3cc722f5486c55681f8daf24c6341",
+          "routed_spoken_text_sha256": "026219c3a989886e05cb62f6f90c15dcd90d3bb3fc5aebb5f0e5c6e6b70b29a3",
+          "input_text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Folge dem Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.\n",
+          "input_file_sha256": "d9c2db7ebc618298840a29b6c179ceefb33f8fefe6f69c17ae199cdd8e603edf",
+          "rejoined_text_sha256": "bcaa69523381c309dd7e5f32da2b6f61c01121669f67fe2f447581c1ebdc2fb1",
+          "worker_max_chars": 300,
+          "worker_max_chunks": 3,
+          "inter_chunk_pause_ms": 0,
+          "chunks": [
+            {
+              "index": 1,
+              "text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter.",
+              "text_sha256": "8eed9b01dd7675b8055246175f6fcb539ffd74661a06b9d020f8790170a8ba3a",
+              "character_count": 250,
+              "word_count": 33
+            },
+            {
+              "index": 2,
+              "text": "Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent.",
+              "text_sha256": "dabcca9695a5cf81bd2cd06be2308df4899f2eed3197306596224beec05f30dc",
+              "character_count": 243,
+              "word_count": 28
+            },
+            {
+              "index": 3,
+              "text": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Folge dem Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+              "text_sha256": "7b3ab4724e3e9651754321f119f08d0a0e79695dd843964019237cd0e9e65e1e",
+              "character_count": 245,
+              "word_count": 34
+            }
+          ]
+        },
+        "youtube_shorts": {
+          "platform": "youtube_shorts",
+          "package_content_sha256": "a8e6a97f0eb8969cdd47e456c1af78956c77491fa0e51ad5285551e6fe381f75",
+          "script_sha256": "4e6b9b644c69892fe3f90240c19fc58ccb69920cf09d660e03245037a0b1462f",
+          "spoken_text_sha256": "cd3d8ee412316cc28ab17f9f439152a52deea3cdc209172d3ea58b7c21708dc7",
+          "routed_spoken_text_sha256": "cd3d8ee412316cc28ab17f9f439152a52deea3cdc209172d3ea58b7c21708dc7",
+          "input_text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.\n",
+          "input_file_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+          "rejoined_text_sha256": "0fb3ed8ea270ccac630bef7b2f1b0d5f2eee9423e623eaa2ae9bf965b08e82b0",
+          "worker_max_chars": 300,
+          "worker_max_chunks": 3,
+          "inter_chunk_pause_ms": 0,
+          "chunks": [
+            {
+              "index": 1,
+              "text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter.",
+              "text_sha256": "8eed9b01dd7675b8055246175f6fcb539ffd74661a06b9d020f8790170a8ba3a",
+              "character_count": 250,
+              "word_count": 33
+            },
+            {
+              "index": 2,
+              "text": "Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent.",
+              "text_sha256": "dabcca9695a5cf81bd2cd06be2308df4899f2eed3197306596224beec05f30dc",
+              "character_count": 243,
+              "word_count": 28
+            },
+            {
+              "index": 3,
+              "text": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+              "text_sha256": "9537bc588ae483fe6568d6b78881808ca4af9889be89f34b90448e37e5bbbfa1",
+              "character_count": 252,
+              "word_count": 34
+            }
+          ]
+        }
+      },
+      "diagnostic_proof": {
+        "archive": {
+          "artifact_id": 15280788964,
+          "digest": "sha256:f20b8dcaf59447f83f0c01c823fe9bd540167b262265bf0a1ec6b8b962757424",
+          "files": {
+            "control-plane/calibrated-native-bootstrap-continuation.json": {
+              "bytes": 8522,
+              "content_sha256": "a3bf9f42fabe095e0da8349896145f7606e7155763a0c21583b1ac1d7d80a812",
+              "file_sha256": "42cff55dc653542bf7adc3cd5c0deb2d7c08e76839038a15c13cf2ef98d4d03b"
+            },
+            "control-plane/calibrated-native-delivery.json": {
+              "bytes": 336541,
+              "content_sha256": "f326469bfc20f6a4c14e2ff3cd4be525fd04b2661f984ca7c1e37c280a0cb623",
+              "file_sha256": "a3b7d58c9e7343d43cf86b689dcb37d02e8aa18660571007e4b360ed77beb84d"
+            },
+            "control-plane/contabo-result.json": {
+              "bytes": 272,
+              "content_sha256": "f10d4b3ca26df4e89e45a3f586e95f5ab26abb4e53ae48780af04d8df2cfa220",
+              "file_sha256": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
+            },
+            "control-plane/editorial-repair-plan.json": {
+              "bytes": 8103,
+              "content_sha256": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+              "file_sha256": "1223038fae0e4511c00e7d7852dea7c62be5314fcc0fe880dc2296d03eaf182a"
+            },
+            "control-plane/global-duplicate-gate.json": {
+              "bytes": 1337,
+              "content_sha256": "eaf62f11dad6dccd496ee6b394f33af688ed7854a0f5452384d2b2230b4ba16c",
+              "file_sha256": "801285a6933f5c3d7219aa334e9cb510cbe7dda52ec33129934a988243034785"
+            },
+            "control-plane/preflight.json": {
+              "bytes": 9304,
+              "content_sha256": "19d535dd7b624e3e5a5a1c20fedb47e4816de4d49b4db54b0fcca81b67b56c11",
+              "file_sha256": "f68a46a4612ddde269a94b517ab406d9cb1aa8a6150fac6833b21b624b51b3a0"
+            },
+            "control-plane/production-manifest.json": {
+              "bytes": 1213,
+              "content_sha256": "72277d15636b9f2262888e38d59fa155f7dad5eba6bff118bb5189f749b4cf45",
+              "file_sha256": "6907ac220ab6956e9ce00f3efdd97adab496211a618996946fbd8be7b08e3dd2"
+            },
+            "control-plane/retention-contract.json": {
+              "bytes": 2044,
+              "content_sha256": "ce0686e0504a5d24aa71da9bc058d00ee90c000f0e03386701ca9363f9e46444",
+              "file_sha256": "6ca1792f535056f203ff82530114af59a622309fc44f079bf7022c940fd5962d"
+            },
+            "recovery-checkpoint-meta.json": {
+              "bytes": 3585,
+              "content_sha256": "962e856f82a3ee4ed742400c0adad0393e848b372e48431e40ac7a1233f09e16",
+              "file_sha256": "3bce271cbc6c04ed59711d78a0b898535e0b69234bd60b36b421d239a12e2b5b"
+            },
+            "self-heal/controller-console.log": {
+              "bytes": 7658,
+              "file_sha256": "c52364ef5248bf7301d3099e689bac21927bc938c029053ca912eefb557ecf82"
+            },
+            "self-heal/editorial-observer.log": {
+              "bytes": 0,
+              "file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "self-heal/native-voice-failure/youtube_shorts/native_voice_failure_receipt.json": {
+              "bytes": 6450,
+              "content_sha256": "4277362dc796b62a1e12ebf7bedb4a7d07479d05de13d27d0b9262f6ac023c4d",
+              "file_sha256": "173c85a2eb173711a8f09d7adbcee0f1a0ddcb84eaf5e75706b15094196fdb85"
+            },
+            "self-heal/native-voice-failure/youtube_shorts/text_package.json": {
+              "bytes": 22121,
+              "content_sha256": "a8e6a97f0eb8969cdd47e456c1af78956c77491fa0e51ad5285551e6fe381f75",
+              "file_sha256": "a1b3ef564db2fcb0864af0c51671af9a067604602d540bc37a1be0ee965256f8"
+            },
+            "self-heal/native-voice-failure/youtube_shorts/voice_chatterbox_input.txt": {
+              "bytes": 756,
+              "file_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182"
+            },
+            "self-heal/native-voice-failure/youtube_shorts/voice_chatterbox_raw.wav": {
+              "bytes": 1455404,
+              "file_sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575"
+            },
+            "self-heal/native-voice-failure/youtube_shorts/voice_chatterbox_report.json": {
+              "bytes": 1635,
+              "content_sha256": "df75b9b44256ba2e5ed29ead54ea863f2a6052780458b18a19a631b606a6a13a",
+              "file_sha256": "d5e9a95764f73906206fc2bacfd3481bb1da3c13c0d69791f877e12b6b2327f7"
+            },
+            "self-heal/report.json": {
+              "bytes": 8424,
+              "content_sha256": "b8baabdb9ddebec5d7fdc26973119893af16b7508c7ee3b093771b5f47783023",
+              "file_sha256": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7"
+            },
+            "tayvoriq-review-state.json": {
+              "bytes": 8424,
+              "content_sha256": "b8baabdb9ddebec5d7fdc26973119893af16b7508c7ee3b093771b5f47783023",
+              "file_sha256": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7"
+            }
+          },
+          "size_in_bytes": 1399849
+        },
+        "assessment": {
+          "classification": "incomplete_delivery_indicated_by_offline_asr",
+          "complete_input_submission_verified": true,
+          "complete_spoken_delivery_established": false,
+          "fixed_duration_cap_established": false,
+          "generator_internal_failure_mechanism_established": false,
+          "limitation": "Two unprompted windows share one offline ASR model; no human listening or canonical production ASR approval.",
+          "observed_terminal_text": "in Stuck",
+          "omitted_required_content": [
+            "baden_wurttemberg_4_6_percent_comparison",
+            "size_equipment_year_location_qualification",
+            "compare_your_cold_rent_action_prefix",
+            "complete_stuttgart_brauchst_cta_ending"
+          ],
+          "same_model_two_windows": true
+        },
+        "controller": {
+          "conclusion": "failure",
+          "event": "workflow_dispatch",
+          "head_branch": "main",
+          "head_sha": "a512ef07548a3b01bd7a3de04cd77cf4ed6ea4a5",
+          "id": 46188944904,
+          "path": ".github/workflows/tayvoriq-contabo-controller.yml",
+          "referenced_workflows": [],
+          "run_attempt": 1,
+          "status": "completed",
+          "updated_at": "2026-11-28T21:04:56Z"
+        },
+        "controller_run_id": 46188944904,
+        "diagnostic_only": true,
+        "existing_claims_mutated": false,
+        "generator_report": {
+          "content_sha256": "df75b9b44256ba2e5ed29ead54ea863f2a6052780458b18a19a631b606a6a13a",
+          "document": {
+            "audio_container": "wav-pcm16-standard-library",
+            "cfg_weight": 0.3,
+            "chunk_count": 1,
+            "chunks": [
+              "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst."
+            ],
+            "compatibility_mode": "native-version-selection",
+            "device": "cpu",
+            "duration_seconds": 30.32,
+            "exaggeration": 0.5,
+            "generation_seconds": [
+              310.156
+            ],
+            "hf_auth_mode": "anonymous-public-model",
+            "installed_package_version": "0.1.7",
+            "language_id": "de",
+            "model_load_seconds": 23.578,
+            "model_version": "v3",
+            "model_version_fallback": false,
+            "output": "/opt/tayvoriq-studio-runner/_work/shorts-agent-studio/shorts-agent-studio/implementation/out/.editorial-checkpoints/candidate-y451lntp/youtube_shorts/voice_chatterbox_raw.wav",
+            "output_bytes": 1455404,
+            "passed": true,
+            "provider": "chatterbox_multilingual",
+            "reference_audio_used": true,
+            "requested_model_version": "v3",
+            "sample_rate": 24000,
+            "total_seconds": 342.62
+          },
+          "file_sha256": "d5e9a95764f73906206fc2bacfd3481bb1da3c13c0d69791f877e12b6b2327f7"
+        },
+        "generator_source": {
+          "file_sha256": "b212064c1486c76b0d04cbdda6939b960a4698324ec4acb01753eb3d761f47c4",
+          "git_blob_sha": "3d86edc98afd7b92a6c5168db6e6ffb7a3aaa814",
+          "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+          "path": "tools/tayvoriq_chatterbox_worker.py"
+        },
+        "human_listening_performed": false,
+        "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+        "input": {
+          "bytes": 756,
+          "character_count": 747,
+          "file_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+          "spoken_text_sha256": "0fb3ed8ea270ccac630bef7b2f1b0d5f2eee9423e623eaa2ae9bf965b08e82b0",
+          "submitted_chunk_count": 1,
+          "text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.\n",
+          "word_count": 95
+        },
+        "lineage": {
+          "bootstrap_child_content_sha256": "a3bf9f42fabe095e0da8349896145f7606e7155763a0c21583b1ac1d7d80a812",
+          "parent_calibrated_delivery_content_sha256": "f326469bfc20f6a4c14e2ff3cd4be525fd04b2661f984ca7c1e37c280a0cb623",
+          "preserved_claims_content_sha256": {
+            "calibrated_native_bootstrap_continuation": "a3bf9f42fabe095e0da8349896145f7606e7155763a0c21583b1ac1d7d80a812",
+            "calibrated_native_delivery": "f326469bfc20f6a4c14e2ff3cd4be525fd04b2661f984ca7c1e37c280a0cb623",
+            "editorial_cpu_recovery": "fbea8fbeb36e699d08916b3048facea1afedfcce633b6ab41f1c99974edba19c",
+            "editorial_recovery": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+            "quality_recovery": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4"
+          },
+          "projected_delivery_content_sha256": "4b4ce7a666557b9c89806e128378c8b4b371eac5695ed8d024a1f32460124418"
+        },
+        "new_generation_authorized": false,
+        "offline_analysis": {
+          "canonical_production_asr": false,
+          "independent_asr_model_count": 1,
+          "model_cache_files_sha256": {
+            "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+            "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+            "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+            "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+          },
+          "origin": "reviewed-local-offline-analysis",
+          "reports": {
+            "full_file": {
+              "content_sha256": "2323c56603e1219eab34de0f81f7a3cd79b2dc156165cf3d3ba564a8a7b82720",
+              "document": {
+                "asr_model": "Systran/faster-whisper-small",
+                "audio_mutated": false,
+                "controller_run_id": 46188944904,
+                "ctranslate2_version": "4.9.1",
+                "decoder": {
+                  "beam_size": 5,
+                  "condition_on_previous_text": false,
+                  "initial_prompt": null,
+                  "language": "de",
+                  "task": "transcribe",
+                  "temperature": 0,
+                  "vad_filter": false,
+                  "word_timestamps": true
+                },
+                "diagnostic_only": true,
+                "elapsed_seconds": 10.412447851998877,
+                "evidence_files": {
+                  "text_package.json": {
+                    "bytes": 22121,
+                    "sha256": "a1b3ef564db2fcb0864af0c51671af9a067604602d540bc37a1be0ee965256f8"
+                  },
+                  "voice_chatterbox_input.txt": {
+                    "bytes": 756,
+                    "sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182"
+                  },
+                  "voice_chatterbox_raw.wav": {
+                    "bytes": 1455404,
+                    "sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575"
+                  },
+                  "voice_chatterbox_report.json": {
+                    "bytes": 1635,
+                    "sha256": "d5e9a95764f73906206fc2bacfd3481bb1da3c13c0d69791f877e12b6b2327f7"
+                  }
+                },
+                "expected_script_prompt_used": false,
+                "faster_whisper_version": "1.2.1",
+                "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+                "input_word_count": 95,
+                "model_hashes": {
+                  "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+                  "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+                  "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+                  "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+                },
+                "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+                "network_attempts": [],
+                "offline": true,
+                "original_duration_passed": false,
+                "platform": "youtube_shorts",
+                "production_state": "FAILED",
+                "provider_calls": 0,
+                "quality_approved": false,
+                "raw_audio_sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575",
+                "receipt_file_sha256": "173c85a2eb173711a8f09d7adbcee0f1a0ddcb84eaf5e75706b15094196fdb85",
+                "request_id": "telegram-3888-trend-2",
+                "runner_sha256": "3ca1a8a9c04fae2fdfcfdbf27bc201a69fd4b6ab718778979705c093da785ec2",
+                "runtime": {
+                  "compute_type": "int8",
+                  "cpu_threads": 4,
+                  "device": "cpu",
+                  "num_workers": 1
+                },
+                "schema": "tayvoriq-local-rejected-voice-completeness-diagnostic-v1",
+                "segments": [
+                  {
+                    "avg_logprob": -0.16838874491966432,
+                    "compression_ratio": 1.5066225165562914,
+                    "end": 3.74,
+                    "id": 1,
+                    "no_speech_prob": 0.05142105743288994,
+                    "seek": 0,
+                    "start": 0.0,
+                    "temperature": 0,
+                    "text": " Stuttgarz-Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+                    "tokens": [
+                      50364,
+                      745,
+                      13478,
+                      2976,
+                      89,
+                      12,
+                      53,
+                      17025,
+                      8445,
+                      10817,
+                      40462,
+                      342,
+                      20408,
+                      35958,
+                      12002,
+                      13080,
+                      1105,
+                      1386,
+                      11,
+                      16,
+                      29726,
+                      13,
+                      50572
+                    ],
+                    "words": [
+                      {
+                        "end": 0.56,
+                        "probability": 0.6751949563622475,
+                        "start": 0.0,
+                        "word": " Stuttgarz"
+                      },
+                      {
+                        "end": 1.2,
+                        "probability": 0.8800190190474192,
+                        "start": 0.56,
+                        "word": "-Vergleichsmiete"
+                      },
+                      {
+                        "end": 1.5,
+                        "probability": 0.8101395070552826,
+                        "start": 1.2,
+                        "word": " stieg"
+                      },
+                      {
+                        "end": 1.74,
+                        "probability": 0.9895617365837097,
+                        "start": 1.5,
+                        "word": " binnen"
+                      },
+                      {
+                        "end": 2.06,
+                        "probability": 0.5564285516738892,
+                        "start": 1.74,
+                        "word": " zwei"
+                      },
+                      {
+                        "end": 2.46,
+                        "probability": 0.9691200256347656,
+                        "start": 2.06,
+                        "word": " Jahren"
+                      },
+                      {
+                        "end": 2.62,
+                        "probability": 0.9967048764228821,
+                        "start": 2.46,
+                        "word": " um"
+                      },
+                      {
+                        "end": 2.86,
+                        "probability": 0.9865832924842834,
+                        "start": 2.62,
+                        "word": " 6"
+                      },
+                      {
+                        "end": 3.34,
+                        "probability": 0.9872284829616547,
+                        "start": 2.86,
+                        "word": ",1"
+                      },
+                      {
+                        "end": 3.74,
+                        "probability": 0.22781230509281158,
+                        "start": 3.34,
+                        "word": " Prozent."
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.16838874491966432,
+                    "compression_ratio": 1.5066225165562914,
+                    "end": 5.72,
+                    "id": 2,
+                    "no_speech_prob": 0.05142105743288994,
+                    "seek": 0,
+                    "start": 4.22,
+                    "temperature": 0,
+                    "text": " Was bedeutet das für deine Wohnung?",
+                    "tokens": [
+                      50572,
+                      3027,
+                      27018,
+                      1482,
+                      2959,
+                      28395,
+                      50087,
+                      30,
+                      50672
+                    ],
+                    "words": [
+                      {
+                        "end": 4.36,
+                        "probability": 0.5052962303161621,
+                        "start": 4.22,
+                        "word": " Was"
+                      },
+                      {
+                        "end": 4.78,
+                        "probability": 0.9975540041923523,
+                        "start": 4.36,
+                        "word": " bedeutet"
+                      },
+                      {
+                        "end": 5.04,
+                        "probability": 0.9960502982139587,
+                        "start": 4.78,
+                        "word": " das"
+                      },
+                      {
+                        "end": 5.2,
+                        "probability": 0.9945282340049744,
+                        "start": 5.04,
+                        "word": " für"
+                      },
+                      {
+                        "end": 5.4,
+                        "probability": 0.8512585163116455,
+                        "start": 5.2,
+                        "word": " deine"
+                      },
+                      {
+                        "end": 5.72,
+                        "probability": 0.9925238490104675,
+                        "start": 5.4,
+                        "word": " Wohnung?"
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.16838874491966432,
+                    "compression_ratio": 1.5066225165562914,
+                    "end": 13.1,
+                    "id": 3,
+                    "no_speech_prob": 0.05142105743288994,
+                    "seek": 0,
+                    "start": 6.26,
+                    "temperature": 0,
+                    "text": " Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter.",
+                    "tokens": [
+                      50672,
+                      2847,
+                      4956,
+                      20766,
+                      945,
+                      10076,
+                      22421,
+                      978,
+                      7131,
+                      82,
+                      32064,
+                      10185,
+                      47998,
+                      10817,
+                      40462,
+                      4643,
+                      2975,
+                      11,
+                      31849,
+                      3010,
+                      350,
+                      3198,
+                      447,
+                      29619,
+                      4481,
+                      33058,
+                      13,
+                      51040
+                    ],
+                    "words": [
+                      {
+                        "end": 6.4,
+                        "probability": 0.9474375247955322,
+                        "start": 6.26,
+                        "word": " Ab"
+                      },
+                      {
+                        "end": 6.8,
+                        "probability": 0.9858601689338684,
+                        "start": 6.4,
+                        "word": " Januar"
+                      },
+                      {
+                        "end": 8.2,
+                        "probability": 0.803043782711029,
+                        "start": 6.8,
+                        "word": " 2027"
+                      },
+                      {
+                        "end": 8.66,
+                        "probability": 0.9816778302192688,
+                        "start": 8.2,
+                        "word": " liegt"
+                      },
+                      {
+                        "end": 8.78,
+                        "probability": 0.9976621866226196,
+                        "start": 8.66,
+                        "word": " die"
+                      },
+                      {
+                        "end": 9.38,
+                        "probability": 0.9896774441003799,
+                        "start": 8.78,
+                        "word": " durchschnittliche"
+                      },
+                      {
+                        "end": 10.12,
+                        "probability": 0.9621495008468628,
+                        "start": 9.38,
+                        "word": " Vergleichsmiete"
+                      },
+                      {
+                        "end": 10.3,
+                        "probability": 0.9957014918327332,
+                        "start": 10.12,
+                        "word": " bei"
+                      },
+                      {
+                        "end": 10.62,
+                        "probability": 0.9863944053649902,
+                        "start": 10.3,
+                        "word": " 11"
+                      },
+                      {
+                        "end": 11.22,
+                        "probability": 0.984526127576828,
+                        "start": 10.62,
+                        "word": ",83"
+                      },
+                      {
+                        "end": 11.74,
+                        "probability": 0.9464964866638184,
+                        "start": 11.22,
+                        "word": " Euro"
+                      },
+                      {
+                        "end": 12.18,
+                        "probability": 0.8154450058937073,
+                        "start": 11.74,
+                        "word": " kalt"
+                      },
+                      {
+                        "end": 12.4,
+                        "probability": 0.9863654375076294,
+                        "start": 12.18,
+                        "word": " pro"
+                      },
+                      {
+                        "end": 13.1,
+                        "probability": 0.9855204621950785,
+                        "start": 12.4,
+                        "word": " Quadratmeter."
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.16838874491966432,
+                    "compression_ratio": 1.5066225165562914,
+                    "end": 17.22,
+                    "id": 4,
+                    "no_speech_prob": 0.05142105743288994,
+                    "seek": 0,
+                    "start": 13.6,
+                    "temperature": 0,
+                    "text": " Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen.",
+                    "tokens": [
+                      51040,
+                      6279,
+                      30594,
+                      3290,
+                      376,
+                      1684,
+                      260,
+                      674,
+                      20185,
+                      1684,
+                      260,
+                      32542,
+                      3682,
+                      89,
+                      811,
+                      391,
+                      745,
+                      13478,
+                      2976,
+                      391,
+                      22741,
+                      5084,
+                      13,
+                      51242
+                    ],
+                    "words": [
+                      {
+                        "end": 13.96,
+                        "probability": 0.9922545254230499,
+                        "start": 13.6,
+                        "word": " Betroffen"
+                      },
+                      {
+                        "end": 14.34,
+                        "probability": 0.941412627696991,
+                        "start": 13.96,
+                        "word": " sind"
+                      },
+                      {
+                        "end": 14.68,
+                        "probability": 0.9113999009132385,
+                        "start": 14.34,
+                        "word": " Mieter"
+                      },
+                      {
+                        "end": 14.76,
+                        "probability": 0.9925518035888672,
+                        "start": 14.68,
+                        "word": " und"
+                      },
+                      {
+                        "end": 15.26,
+                        "probability": 0.9970899820327759,
+                        "start": 14.76,
+                        "word": " Vermieter"
+                      },
+                      {
+                        "end": 15.52,
+                        "probability": 0.7377598285675049,
+                        "start": 15.26,
+                        "word": " frei"
+                      },
+                      {
+                        "end": 16.2,
+                        "probability": 0.8177278637886047,
+                        "start": 15.52,
+                        "word": " finanzierter"
+                      },
+                      {
+                        "end": 16.78,
+                        "probability": 0.9801838397979736,
+                        "start": 16.2,
+                        "word": " Stuttgarter"
+                      },
+                      {
+                        "end": 17.22,
+                        "probability": 0.9353154003620148,
+                        "start": 16.78,
+                        "word": " Wohnungen."
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.16838874491966432,
+                    "compression_ratio": 1.5066225165562914,
+                    "end": 21.1,
+                    "id": 5,
+                    "no_speech_prob": 0.05142105743288994,
+                    "seek": 0,
+                    "start": 17.64,
+                    "temperature": 0,
+                    "text": " Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben.",
+                    "tokens": [
+                      51242,
+                      3229,
+                      20550,
+                      2385,
+                      376,
+                      1684,
+                      331,
+                      28068,
+                      31481,
+                      3437,
+                      21306,
+                      911,
+                      302,
+                      674,
+                      1441,
+                      376,
+                      1684,
+                      4952,
+                      414,
+                      10345,
+                      5009,
+                      23378,
+                      24027,
+                      13,
+                      51440
+                    ],
+                    "words": [
+                      {
+                        "end": 17.74,
+                        "probability": 0.9973189234733582,
+                        "start": 17.64,
+                        "word": " Die"
+                      },
+                      {
+                        "end": 17.96,
+                        "probability": 0.9974986910820007,
+                        "start": 17.74,
+                        "word": " Stadt"
+                      },
+                      {
+                        "end": 18.2,
+                        "probability": 0.9989215135574341,
+                        "start": 17.96,
+                        "word": " hat"
+                      },
+                      {
+                        "end": 18.9,
+                        "probability": 0.9912941932678223,
+                        "start": 18.2,
+                        "word": " Mietverhältnisse"
+                      },
+                      {
+                        "end": 19.66,
+                        "probability": 0.9796230047941208,
+                        "start": 18.9,
+                        "word": " ausgewertet"
+                      },
+                      {
+                        "end": 19.78,
+                        "probability": 0.9940527081489563,
+                        "start": 19.66,
+                        "word": " und"
+                      },
+                      {
+                        "end": 19.94,
+                        "probability": 0.9957730174064636,
+                        "start": 19.78,
+                        "word": " den"
+                      },
+                      {
+                        "end": 20.4,
+                        "probability": 0.9206837773323059,
+                        "start": 19.94,
+                        "word": " Mietspiegel"
+                      },
+                      {
+                        "end": 21.1,
+                        "probability": 0.9936106006304423,
+                        "start": 20.4,
+                        "word": " fortgeschrieben."
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.16838874491966432,
+                    "compression_ratio": 1.5066225165562914,
+                    "end": 26.52,
+                    "id": 6,
+                    "no_speech_prob": 0.05142105743288994,
+                    "seek": 0,
+                    "start": 21.6,
+                    "temperature": 0,
+                    "text": " Zum Vergleich Baden-Württembergs Netto-Kaltmiete mit der passenden Wohnungskategorie Abonniere.",
+                    "tokens": [
+                      51440,
+                      23906,
+                      47998,
+                      11523,
+                      268,
+                      12,
+                      54,
+                      1655,
+                      6319,
+                      1304,
+                      21559,
+                      6188,
+                      1353,
+                      12,
+                      42,
+                      3198,
+                      76,
+                      40462,
+                      2194,
+                      1163,
+                      1320,
+                      8896,
+                      22741,
+                      1063,
+                      5161,
+                      2968,
+                      17473,
+                      2847,
+                      266,
+                      3722,
+                      323,
+                      13,
+                      51706
+                    ],
+                    "words": [
+                      {
+                        "end": 21.74,
+                        "probability": 0.989482045173645,
+                        "start": 21.6,
+                        "word": " Zum"
+                      },
+                      {
+                        "end": 22.12,
+                        "probability": 0.9875839352607727,
+                        "start": 21.74,
+                        "word": " Vergleich"
+                      },
+                      {
+                        "end": 22.7,
+                        "probability": 0.7814918160438538,
+                        "start": 22.12,
+                        "word": " Baden"
+                      },
+                      {
+                        "end": 23.28,
+                        "probability": 0.9399109681447347,
+                        "start": 22.7,
+                        "word": "-Württembergs"
+                      },
+                      {
+                        "end": 23.66,
+                        "probability": 0.8206745088100433,
+                        "start": 23.28,
+                        "word": " Netto"
+                      },
+                      {
+                        "end": 24.14,
+                        "probability": 0.8924120545387269,
+                        "start": 23.66,
+                        "word": "-Kaltmiete"
+                      },
+                      {
+                        "end": 24.32,
+                        "probability": 0.9878439903259277,
+                        "start": 24.14,
+                        "word": " mit"
+                      },
+                      {
+                        "end": 24.44,
+                        "probability": 0.9941110014915466,
+                        "start": 24.32,
+                        "word": " der"
+                      },
+                      {
+                        "end": 24.84,
+                        "probability": 0.9973751306533813,
+                        "start": 24.44,
+                        "word": " passenden"
+                      },
+                      {
+                        "end": 25.88,
+                        "probability": 0.8001811146736145,
+                        "start": 24.84,
+                        "word": " Wohnungskategorie"
+                      },
+                      {
+                        "end": 26.52,
+                        "probability": 0.7181001529097557,
+                        "start": 25.88,
+                        "word": " Abonniere."
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.2844206303358078,
+                    "compression_ratio": 0.9315068493150684,
+                    "end": 30.04,
+                    "id": 7,
+                    "no_speech_prob": 0.24072794616222382,
+                    "seek": 2652,
+                    "start": 26.52,
+                    "temperature": 0,
+                    "text": " diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuck",
+                    "tokens": [
+                      50364,
+                      12862,
+                      38643,
+                      2959,
+                      978,
+                      44096,
+                      11,
+                      978,
+                      1581,
+                      13922,
+                      22741,
+                      5846,
+                      331,
+                      70,
+                      8445,
+                      294,
+                      745,
+                      1134,
+                      50540
+                    ],
+                    "words": [
+                      {
+                        "end": 27.1,
+                        "probability": 0.4014264643192291,
+                        "start": 26.52,
+                        "word": " diesen"
+                      },
+                      {
+                        "end": 27.6,
+                        "probability": 0.996841549873352,
+                        "start": 27.1,
+                        "word": " Kanal"
+                      },
+                      {
+                        "end": 27.86,
+                        "probability": 0.9526865482330322,
+                        "start": 27.6,
+                        "word": " für"
+                      },
+                      {
+                        "end": 27.98,
+                        "probability": 0.9792473912239075,
+                        "start": 27.86,
+                        "word": " die"
+                      },
+                      {
+                        "end": 28.32,
+                        "probability": 0.9789252281188965,
+                        "start": 27.98,
+                        "word": " Zahlen,"
+                      },
+                      {
+                        "end": 28.6,
+                        "probability": 0.997099757194519,
+                        "start": 28.48,
+                        "word": " die"
+                      },
+                      {
+                        "end": 28.68,
+                        "probability": 0.9480926394462585,
+                        "start": 28.6,
+                        "word": " du"
+                      },
+                      {
+                        "end": 28.84,
+                        "probability": 0.9864523410797119,
+                        "start": 28.68,
+                        "word": " beim"
+                      },
+                      {
+                        "end": 29.7,
+                        "probability": 0.9772070527076722,
+                        "start": 28.84,
+                        "word": " Wohnungsvergleich"
+                      },
+                      {
+                        "end": 29.82,
+                        "probability": 0.777529776096344,
+                        "start": 29.7,
+                        "word": " in"
+                      },
+                      {
+                        "end": 30.04,
+                        "probability": 0.6411708891391754,
+                        "start": 29.82,
+                        "word": " Stuck"
+                      }
+                    ]
+                  }
+                ],
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                "transcript": "Stuttgarz-Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung? Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich Baden-Württembergs Netto-Kaltmiete mit der passenden Wohnungskategorie Abonniere. diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuck",
+                "voice_generation_calls": 0,
+                "waveform": {
+                  "channels": 1,
+                  "duration_seconds": 30.32,
+                  "frames": 727680,
+                  "full_scale_sample_count": 0,
+                  "last_100ms_rms_dbfs": -240.0,
+                  "last_sample": 0,
+                  "leading_below_threshold_seconds": 0.09875,
+                  "pcm_sha256": "c9043ea06f9c37f6eae9c5007837030b72fa27533b1965a3c5337e548cb514f5",
+                  "peak_dbfs": -0.17565159632615202,
+                  "rms_dbfs": -15.216129860583207,
+                  "sample_rate": 24000,
+                  "sample_width_bytes": 2,
+                  "silence_measurement_threshold_dbfs": -45,
+                  "trailing_below_threshold_seconds": 0.333375
+                },
+                "worker_run_attempt": 1,
+                "worker_run_id": 46188966653
+              },
+              "file_sha256": "7419bfc2ba66040b2b806fd91152c97c8066d7ddcd74e743c91862d5eb0c14ac"
+            },
+            "tail_window": {
+              "content_sha256": "c9f69aebe3ce0441931eb947cbc3ff4b6b8b095691ea72da2fed2a3739c8c0fd",
+              "document": {
+                "asr_model": "Systran/faster-whisper-small",
+                "audio_mutated": false,
+                "controller_run_id": 46188944904,
+                "decoder": {
+                  "beam_size": 5,
+                  "condition_on_previous_text": false,
+                  "initial_prompt": null,
+                  "language": "de",
+                  "task": "transcribe",
+                  "temperature": 0,
+                  "vad_filter": false,
+                  "word_timestamps": true
+                },
+                "diagnostic_only": true,
+                "elapsed_seconds": 2.9937023489983403,
+                "expected_script_prompt_used": false,
+                "faster_whisper_version": "1.2.1",
+                "model_hashes": {
+                  "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+                  "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+                  "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+                  "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+                },
+                "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+                "network_attempts": [],
+                "offline": true,
+                "production_state": "FAILED",
+                "provider_calls": 0,
+                "quality_approved": false,
+                "raw_audio_sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575",
+                "request_id": "telegram-3888-trend-2",
+                "runner_sha256": "82113d4bd3bcb66ad2e4abb20d3f6f572f8da5a97faa9e713355d6eade7ef1b1",
+                "schema": "tayvoriq-local-rejected-voice-window-diagnostic-v1",
+                "segments": [
+                  {
+                    "avg_logprob": -0.23994466265042622,
+                    "compression_ratio": 1.2953020134228188,
+                    "end": 4.84,
+                    "id": 1,
+                    "no_speech_prob": 0.4012119770050049,
+                    "seek": 0,
+                    "start": 0.0,
+                    "temperature": 0,
+                    "text": " Mietspiegel fortgeschrieben. Zum Vergleich Baden-Württembergs Netto-Kaltmiete mit der passenden",
+                    "tokens": [
+                      50364,
+                      376,
+                      1684,
+                      4952,
+                      414,
+                      10345,
+                      5009,
+                      23378,
+                      24027,
+                      13,
+                      23906,
+                      47998,
+                      11523,
+                      268,
+                      12,
+                      54,
+                      1655,
+                      6319,
+                      1304,
+                      21559,
+                      6188,
+                      1353,
+                      12,
+                      42,
+                      3198,
+                      76,
+                      40462,
+                      2194,
+                      1163,
+                      1320,
+                      8896,
+                      50611
+                    ],
+                    "words": [
+                      {
+                        "end": 0.42,
+                        "probability": 0.734498605132103,
+                        "start": 0.0,
+                        "word": " Mietspiegel"
+                      },
+                      {
+                        "end": 1.14,
+                        "probability": 0.9896135926246643,
+                        "start": 0.42,
+                        "word": " fortgeschrieben."
+                      },
+                      {
+                        "end": 1.74,
+                        "probability": 0.9808323383331299,
+                        "start": 1.58,
+                        "word": " Zum"
+                      },
+                      {
+                        "end": 2.1,
+                        "probability": 0.9875633716583252,
+                        "start": 1.74,
+                        "word": " Vergleich"
+                      },
+                      {
+                        "end": 2.72,
+                        "probability": 0.7464727014303207,
+                        "start": 2.1,
+                        "word": " Baden"
+                      },
+                      {
+                        "end": 3.3,
+                        "probability": 0.9647035896778107,
+                        "start": 2.72,
+                        "word": "-Württembergs"
+                      },
+                      {
+                        "end": 3.66,
+                        "probability": 0.812429666519165,
+                        "start": 3.3,
+                        "word": " Netto"
+                      },
+                      {
+                        "end": 4.16,
+                        "probability": 0.8861968636512756,
+                        "start": 3.66,
+                        "word": "-Kaltmiete"
+                      },
+                      {
+                        "end": 4.3,
+                        "probability": 0.9708217978477478,
+                        "start": 4.16,
+                        "word": " mit"
+                      },
+                      {
+                        "end": 4.42,
+                        "probability": 0.9934262037277222,
+                        "start": 4.3,
+                        "word": " der"
+                      },
+                      {
+                        "end": 4.84,
+                        "probability": 0.9973158240318298,
+                        "start": 4.42,
+                        "word": " passenden"
+                      }
+                    ]
+                  },
+                  {
+                    "avg_logprob": -0.23994466265042622,
+                    "compression_ratio": 1.2953020134228188,
+                    "end": 10.04,
+                    "id": 2,
+                    "no_speech_prob": 0.4012119770050049,
+                    "seek": 0,
+                    "start": 4.84,
+                    "temperature": 0,
+                    "text": " Wohnungskategorie Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuck",
+                    "tokens": [
+                      50611,
+                      50087,
+                      5161,
+                      2968,
+                      17473,
+                      2847,
+                      266,
+                      3722,
+                      323,
+                      12862,
+                      38643,
+                      2959,
+                      978,
+                      44096,
+                      11,
+                      978,
+                      1581,
+                      13922,
+                      22741,
+                      5846,
+                      331,
+                      70,
+                      8445,
+                      294,
+                      745,
+                      1134,
+                      50865
+                    ],
+                    "words": [
+                      {
+                        "end": 5.9,
+                        "probability": 0.8820068091154099,
+                        "start": 4.84,
+                        "word": " Wohnungskategorie"
+                      },
+                      {
+                        "end": 6.52,
+                        "probability": 0.7733739465475082,
+                        "start": 5.9,
+                        "word": " Abonniere"
+                      },
+                      {
+                        "end": 7.1,
+                        "probability": 0.5460993647575378,
+                        "start": 6.52,
+                        "word": " diesen"
+                      },
+                      {
+                        "end": 7.6,
+                        "probability": 0.9977046847343445,
+                        "start": 7.1,
+                        "word": " Kanal"
+                      },
+                      {
+                        "end": 7.86,
+                        "probability": 0.9666801691055298,
+                        "start": 7.6,
+                        "word": " für"
+                      },
+                      {
+                        "end": 7.98,
+                        "probability": 0.992194414138794,
+                        "start": 7.86,
+                        "word": " die"
+                      },
+                      {
+                        "end": 8.3,
+                        "probability": 0.9956130981445312,
+                        "start": 7.98,
+                        "word": " Zahlen,"
+                      },
+                      {
+                        "end": 8.6,
+                        "probability": 0.9976060390472412,
+                        "start": 8.5,
+                        "word": " die"
+                      },
+                      {
+                        "end": 8.68,
+                        "probability": 0.92828768491745,
+                        "start": 8.6,
+                        "word": " du"
+                      },
+                      {
+                        "end": 8.84,
+                        "probability": 0.9903938174247742,
+                        "start": 8.68,
+                        "word": " beim"
+                      },
+                      {
+                        "end": 9.7,
+                        "probability": 0.9675520777702331,
+                        "start": 8.84,
+                        "word": " Wohnungsvergleich"
+                      },
+                      {
+                        "end": 9.82,
+                        "probability": 0.8888199329376221,
+                        "start": 9.7,
+                        "word": " in"
+                      },
+                      {
+                        "end": 10.04,
+                        "probability": 0.5725533664226532,
+                        "start": 9.82,
+                        "word": " Stuck"
+                      }
+                    ]
+                  }
+                ],
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                "source_window_seconds": [
+                  20.0,
+                  30.32
+                ],
+                "timestamps_relative_to_window": true,
+                "transcript": "Mietspiegel fortgeschrieben. Zum Vergleich Baden-Württembergs Netto-Kaltmiete mit der passenden Wohnungskategorie Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuck",
+                "voice_generation_calls": 0,
+                "window_pcm_f32le_sha256": "6d5a6489c7dde57fcf537acad05d2971a7677124d35b7118f0e6df30884fd8b1",
+                "worker_run_attempt": 1,
+                "worker_run_id": 46188966653
+              },
+              "file_sha256": "582b9d11788d296f731751c29d3d5ad9f9586c9737de33059454f5bf4f24c53c"
+            }
+          },
+          "runner_files": {
+            "transcribe_rejected_voice.py": {
+              "bytes": 6781,
+              "file_sha256": "3ca1a8a9c04fae2fdfcfdbf27bc201a69fd4b6ab718778979705c093da785ec2"
+            },
+            "transcribe_tail_window.py": {
+              "bytes": 2958,
+              "file_sha256": "82113d4bd3bcb66ad2e4abb20d3f6f572f8da5a97faa9e713355d6eade7ef1b1"
+            }
+          },
+          "tts_weight_file_hashes_observed": false
+        },
+        "original_duration_passed": false,
+        "package": {
+          "content_sha256": "a8e6a97f0eb8969cdd47e456c1af78956c77491fa0e51ad5285551e6fe381f75",
+          "document": {
+            "calibrated_rate_measurement": {
+              "calibration_run_id": 46177369454,
+              "duration_seconds": 30.32,
+              "measurement_proof_sha256": "20cdbecc1aa4fdfb9652ee14e13c066631976988a67d91f2ba21386e82a5722a",
+              "original_duration_passed": false,
+              "planning_only": true,
+              "quality_approved": false,
+              "raw_audio_sha256": "dd823eb8d31c437b2c9f6c10ccc873c52fd3548ba9bb72bdfb72c112b508785d",
+              "schema": "tayvoriq-verified-native-rate-v1",
+              "spoken_text_sha256": "454110b77df00d6fb313bf6b833cc21bf6a3a354667d62ba9b7e07d34005e018",
+              "spoken_word_count": 80,
+              "voice_profile_id": "chatterbox-v3-native-de-cfg030-v1",
+              "words_per_minute": 158.31134564643799
+            },
+            "caption_source_text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung? Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+            "category": "world_society",
+            "cta": "Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+            "editorial_checkpoint_contract": {
+              "before_script_sha256": "129923bf5dcad8d044ae2abc06838679727655c230f68d8cac6e59860d6b5de9",
+              "before_spoken_text_sha256": "454110b77df00d6fb313bf6b833cc21bf6a3a354667d62ba9b7e07d34005e018",
+              "caption_source_text_sha256": "4e6b9b644c69892fe3f90240c19fc58ccb69920cf09d660e03245037a0b1462f",
+              "claims_sha256": "bf47f20b1b191d0edca8e78ee1aca7e4480cc023850dde4af12c05881e142f71",
+              "compiler_version": "stuttgart-mietspiegel-calibrated-compiler-v1",
+              "duration_contract_sha256": "9872ff02e48e8f7ca65dec4f2d4c2d7faabc884ab75e5c80475e79744c26b150",
+              "measurement_proof_sha256": "20cdbecc1aa4fdfb9652ee14e13c066631976988a67d91f2ba21386e82a5722a",
+              "media_policy_inputs_sha256": "daccd35191a8e8d5e26b035cfe965f4ed562b0e4a6591376db428d238e5d3034",
+              "platform": "youtube_shorts",
+              "script_sha256": "4e6b9b644c69892fe3f90240c19fc58ccb69920cf09d660e03245037a0b1462f",
+              "semantic_blocks_sha256": "edfe0c314606f3ce7605b617de99816cb2a53c49bb2f35be98036c950aa91cac",
+              "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+              "spoken_text_sha256": "0fb3ed8ea270ccac630bef7b2f1b0d5f2eee9423e623eaa2ae9bf965b08e82b0",
+              "storyboard_sha256": "d1b0c829d92a2afcf1d64b848490624bdcb8621d6374cb095709582fd570a8dc",
+              "target_duration_seconds": 35,
+              "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+              "verified_rate_sha256": "bc12fa94c3db9f67cf1537835c3195bab9f628b1bb76fd45aef7b788936383bb",
+              "version": "calibrated-source-bound-editorial-checkpoint-v1"
+            },
+            "editorial_duration_contract": {
+              "estimated_wpm": 158.31134564643799,
+              "maximum_duration_seconds": 39.2,
+              "maximum_words": 102,
+              "minimum_duration_seconds": 30.8,
+              "minimum_words": 83,
+              "pitch_factor": 1.0,
+              "quality_gates_weakened": false,
+              "schema": "tayvoriq-native-editorial-duration-v1",
+              "speed_factor": 1.0,
+              "spoken_text_sha256": "0fb3ed8ea270ccac630bef7b2f1b0d5f2eee9423e623eaa2ae9bf965b08e82b0",
+              "tail_padding_seconds": 0.0,
+              "target_duration_seconds": 35.0,
+              "target_words": 92,
+              "tolerance_seconds": 4.2,
+              "word_budget_passed": true,
+              "word_count": 95
+            },
+            "editorial_spoken_text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+            "editorial_visual_standard": {
+              "domain": "society",
+              "explanatory_graphics_enabled": true,
+              "filler_scenes_forbidden": true,
+              "full_voiceover_as_overlay_forbidden": true,
+              "music_arc": "restrained opening -> explanatory space -> measured tension -> resolve",
+              "music_policy": "No generic continuous loop. Use silence plus sparse accents unless a topic-appropriate licensed bed is explicitly configured.",
+              "platform": "youtube_shorts",
+              "platform_specific_master_required": true,
+              "quality_gates_weakened": false,
+              "random_decorative_visuals_forbidden": true,
+              "same_master_reuse_forbidden": true,
+              "supporting_callouts_only": true,
+              "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+              "treatment_id": "DAILY_LIFE",
+              "version": "tayvoriq-editorial-visual-standard-v1",
+              "visual_signature": "2308e09540dae1e9",
+              "voice_priority": true
+            },
+            "follow_conversion_gate": {
+              "issues": [],
+              "repair": null,
+              "result": "PASS"
+            },
+            "hook": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+            "language": "Deutsch",
+            "platform": "youtube_shorts",
+            "pronunciation_map": {},
+            "retention_contract_locked": true,
+            "retention_contract_v5": {
+              "approved_story_body": null,
+              "content_angle": "Was 11,83 Euro pro Quadratmeter für den Vergleich mit der eigenen Wohnung bedeuten.",
+              "continuity_hook": null,
+              "contract_mode": "native_v5",
+              "contract_sha256": "6aaa777ee618b71a80c32e01314a4703e4af434810a050e6fbfc65cb6add1e66",
+              "cta_text": "Folge TAYVORIQ für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+              "cta_type": "EXPERTISE",
+              "editorial_story_contract_version": 0,
+              "episode_id": null,
+              "episode_number": null,
+              "explanation_core": "Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Ab Januar liegt die durchschnittliche ortsübliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter.",
+              "follow_conversion_gate": {
+                "issues": [],
+                "repair": null,
+                "result": "PASS"
+              },
+              "follow_reason": "TAYVORIQ erklärt dir, wie du neue Mietzahlen auf deine Wohnung beziehst.",
+              "lifecycle_state": "RETENTION_CONTRACT_LOCKED",
+              "next_episode_candidate": null,
+              "next_episode_queue_status": null,
+              "open_loop": "",
+              "open_loop_status": "NONE",
+              "practical_relevance": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage.",
+              "primary_hook": "Stuttgart meldet 11,83 Euro Kaltmiete je Quadratmeter. Wo liegt deine Wohnung?",
+              "quality_gates_weakened": false,
+              "request_id": "telegram-3888-trend-2",
+              "schema_version": "tayvoriq-retention-v5",
+              "sensitive_story": false,
+              "series_id": null,
+              "series_name": null,
+              "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+              "story_depth_gate": {
+                "issues": [],
+                "repair": null,
+                "result": "PASS"
+              },
+              "surprise_or_reframe": "In zwei Jahren stieg das Stuttgarter Mietniveau um 6,1 Prozent. Landesweit erhöhten sich die Nettokaltmieten um 4,6 Prozent.",
+              "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+              "trend_scope": "business_economy",
+              "viewer_question": "Welche Wohnungen stecken hinter dem neuen Stuttgarter Durchschnittswert?"
+            },
+            "return_viewer_gate": {
+              "issues": [],
+              "result": "PASS"
+            },
+            "scenes": [
+              {
+                "editorial_role": "main_claim",
+                "overlay_text": "",
+                "spoken_chunk": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung?",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent news documentary vertical video place people or public setting establishing footage vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "editorial_role": "value_and_effective_date",
+                "overlay_text": "",
+                "spoken_chunk": "Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent real location vertical video location map document or everyday context vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "editorial_role": "source_methodology",
+                "overlay_text": "",
+                "spoken_chunk": "Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent investigation documentary vertical video real process institution or community mechanism vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "editorial_role": "state_comparison",
+                "overlay_text": "",
+                "spoken_chunk": "Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent relevant people workplace vertical video evidence detail showing what changed vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "editorial_role": "viewer_comparison",
+                "overlay_text": "",
+                "spoken_chunk": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent German news context vertical video daily-life human impact footage vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "editorial_role": "platform_cta",
+                "overlay_text": "",
+                "spoken_chunk": "Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent close up evidence context vertical video key number place or object detail vertical 9:16 premium documentary footage natural composition"
+              }
+            ],
+            "script": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung? Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+            "script_body": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung? Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie.",
+            "semantic_blocks": [
+              {
+                "role": "main_claim",
+                "scene": 1,
+                "spoken_text": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung?"
+              },
+              {
+                "role": "value_and_effective_date",
+                "scene": 2,
+                "spoken_text": "Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen."
+              },
+              {
+                "role": "source_methodology",
+                "scene": 3,
+                "spoken_text": "Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben."
+              },
+              {
+                "role": "state_comparison",
+                "scene": 4,
+                "spoken_text": "Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent."
+              },
+              {
+                "role": "viewer_comparison",
+                "scene": 5,
+                "spoken_text": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie."
+              },
+              {
+                "role": "platform_cta",
+                "scene": 6,
+                "spoken_text": "Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst."
+              }
+            ],
+            "source_context": {
+              "audience_growth_v3": {
+                "continuation_score": 62,
+                "hook_strength_score": 55,
+                "optimization_goal": "turn qualified viewers into returning viewers and followers without weakening quality gates",
+                "paid_boost_auto_enabled": false,
+                "promotion_requires_observed_performance": true,
+                "promotion_test_candidate": true,
+                "returning_viewer_score": 85,
+                "selection_priority_score": 86,
+                "standalone_payoff_score": 94,
+                "subscriber_conversion_score": 81
+              },
+              "claim_coherence": {
+                "passed": true,
+                "reasons": []
+              },
+              "duplicate_check": {
+                "content_fingerprint_sha256": "6cdf929050512b32e6cec5e4dfdc0d7cd3386d0c429fd50b7c8315fe56e334ec",
+                "history_candidates_checked": 73,
+                "state": "PASSED"
+              },
+              "fallback_editorial_answers": {
+                "action_now": "Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie.",
+                "personal_impact": "Für dich zählen Wohnfläche und Ausstattung beim Vergleich.",
+                "what_happened": "Stuttgarts neuer Mietspiegel zeigt höhere Vergleichsmieten als vor zwei Jahren.",
+                "who_is_affected": "Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen.",
+                "why_happening": "Grundlage sind ausgewertete Mietverhältnisse in der Landeshauptstadt."
+              },
+              "growth_v2": {
+                "binding_score": 95,
+                "growth_score": 86,
+                "priority_score": 88,
+                "series_candidate": false,
+                "targets": "10k/20k/50k/100k are optimization targets, never guarantees",
+                "tier": "primary"
+              },
+              "independent_news_count": 2,
+              "reach_gate": {
+                "local_only_rejected": false,
+                "policy": "REGIONAL_GERMANY_CHANNEL_EVIDENCE_V2",
+                "reach_score": 115,
+                "scope": "local"
+              },
+              "retention_v5": {
+                "cta_text": "Folge TAYVORIQ für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+                "cta_type": "EXPERTISE",
+                "explanation_core": "Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Ab Januar liegt die durchschnittliche ortsübliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter.",
+                "follow_conversion_potential": 83,
+                "follow_reason": "TAYVORIQ erklärt dir, wie du neue Mietzahlen auf deine Wohnung beziehst.",
+                "next_episode_candidate": "",
+                "novelty_score": 87,
+                "open_loop": "",
+                "open_loop_potential": 52,
+                "open_loop_status": "NONE",
+                "practical_relevance": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage.",
+                "primary_hook": "Stuttgart meldet 11,83 Euro Kaltmiete je Quadratmeter. Wo liegt deine Wohnung?",
+                "proposed_series_id": "",
+                "proposed_series_name": "",
+                "recommended_cta_type": "EXPERTISE",
+                "return_viewer_score": 85,
+                "series_fit_score": 84,
+                "surprise_or_reframe": "In zwei Jahren stieg das Stuttgarter Mietniveau um 6,1 Prozent. Landesweit erhöhten sich die Nettokaltmieten um 4,6 Prozent.",
+                "tayvoriq_fit": 96,
+                "trend_selection_score": 86,
+                "viewer_question": "Welche Wohnungen stecken hinter dem neuen Stuttgarter Durchschnittswert?",
+                "viral_potential": 80
+              },
+              "sources": [
+                {
+                  "published_at": "2026-11-27T00:00:00+01:00",
+                  "publisher": "Stadt Stuttgart",
+                  "reporting_origin": "Statistisches Amt Stuttgart, eigene Erhebung",
+                  "supports": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus. Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+                  "url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871"
+                },
+                {
+                  "published_at": "2026-11-27T15:28:00+01:00",
+                  "publisher": "Stuttgarter Zeitung",
+                  "reporting_origin": "Jörg Nauke, kommunalpolitische Berichterstattung",
+                  "supports": "Jörg Nauke berichtet über den Anstieg der Stuttgarter Vergleichsmiete um 6,1 Prozent in zwei Jahren und die Kritik von Haus & Grund und Gemeinderäten daran, wie der Mietspiegel den Wohnwert erfasst.",
+                  "url": "https://www.stuttgarter-zeitung.de/lokales/stuttgart/streit-um-stuttgarts-mietspiegel-wenn-die-statistik-nicht-zum-wohngefuehl-passt-79791285.html"
+                }
+              ],
+              "verified_at": "2026-11-28T11:14:50.176596Z"
+            },
+            "story_depth_gate": {
+              "issues": [],
+              "repair": null,
+              "result": "PASS"
+            },
+            "storyboard": [
+              {
+                "scene": 1,
+                "spoken_chunk": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung?",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent news documentary vertical video place people or public setting establishing footage vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "scene": 2,
+                "spoken_chunk": "Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent real location vertical video location map document or everyday context vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "scene": 3,
+                "spoken_chunk": "Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent investigation documentary vertical video real process institution or community mechanism vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "scene": 4,
+                "spoken_chunk": "Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent relevant people workplace vertical video evidence detail showing what changed vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "scene": 5,
+                "spoken_chunk": "Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent German news context vertical video daily-life human impact footage vertical 9:16 premium documentary footage natural composition"
+              },
+              {
+                "scene": 6,
+                "spoken_chunk": "Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.",
+                "visual_query": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent close up evidence context vertical video key number place or object detail vertical 9:16 premium documentary footage natural composition"
+              }
+            ],
+            "target_duration": 35,
+            "tiktok_metadata": {
+              "caption": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst. #Stuttgart #Mietspiegel #Wohnen",
+              "hashtags": [
+                "#Stuttgart",
+                "#Mietspiegel",
+                "#Wohnen"
+              ]
+            },
+            "title": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+            "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+            "visual_topic_guard": "strict-topic-bound-v23",
+            "youtube_metadata": {
+              "description": "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Was bedeutet das für deine Wohnung? Ab Januar 2027 liegt die durchschnittliche Vergleichsmiete bei 11,83 Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um 4,6 Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst.\n\nQuellen:\nhttps://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871\nhttps://www.stuttgarter-zeitung.de/lokales/stuttgart/streit-um-stuttgarts-mietspiegel-wenn-die-statistik-nicht-zum-wohngefuehl-passt-79791285.html\n\n#Stuttgart #Mietspiegel #Wohnen #Shorts",
+              "hashtags": [
+                "#Stuttgart",
+                "#Mietspiegel",
+                "#Wohnen",
+                "#Shorts"
+              ],
+              "title": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent"
+            }
+          },
+          "file_sha256": "a1b3ef564db2fcb0864af0c51671af9a067604602d540bc37a1be0ee965256f8"
+        },
+        "production_state": "FAILED",
+        "proof_source": "verified-private-diagnostic-artifact-with-reviewed-local-offline-analysis",
+        "provider_calls": 0,
+        "quality_approved": false,
+        "quality_gates_weakened": false,
+        "raw_audio": {
+          "bytes": 1455404,
+          "channels": 1,
+          "duration_seconds": 30.32,
+          "file_sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575",
+          "frames": 727680,
+          "full_scale_sample_count": 0,
+          "last_100ms_rms_dbfs": -240.0,
+          "last_sample": 0,
+          "leading_below_threshold_seconds": 0.09875,
+          "pcm_sha256": "c9043ea06f9c37f6eae9c5007837030b72fa27533b1965a3c5337e548cb514f5",
+          "peak_dbfs": -0.17565159632615202,
+          "rms_dbfs": -15.216129860583207,
+          "sample_rate": 24000,
+          "sample_width_bytes": 2,
+          "silence_measurement_threshold_dbfs": -45,
+          "trailing_below_threshold_seconds": 0.333375
+        },
+        "request_id": "telegram-3888-trend-2",
+        "schema": "tayvoriq-native-speech-completeness-diagnostic-proof-v1",
+        "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+        "terminal_proof": {
+          "artifact_digest": "sha256:f20b8dcaf59447f83f0c01c823fe9bd540167b262265bf0a1ec6b8b962757424",
+          "artifact_id": 15280788964,
+          "controller_run_id": 46188944904,
+          "files": {
+            "control-plane/contabo-result.json": {
+              "content_sha256": "f10d4b3ca26df4e89e45a3f586e95f5ab26abb4e53ae48780af04d8df2cfa220",
+              "document": {
+                "quality_gates_weakened": false,
+                "quality_passed": false,
+                "request_id": "telegram-3888-trend-2",
+                "run_attempt": 1,
+                "run_id": 46188944904,
+                "schema": "tayvoriq-contabo-result-v1",
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4"
+              },
+              "file_sha256": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
+            },
+            "control-plane/production-manifest.json": {
+              "content_sha256": "72277d15636b9f2262888e38d59fa155f7dad5eba6bff118bb5189f749b4cf45",
+              "document": {
+                "approved_trend_pinned": true,
+                "autocodefix_overlay_applied": false,
+                "autocodefix_patch_sha256": null,
+                "control_plane_schema": "x-v3",
+                "control_plane_sha": "d22a8b1321f943c5780e865c11e889498004bf57",
+                "execution_backend": "contabo_private_runner",
+                "execution_run_id": "46188966653",
+                "global_duplicate_gate_passed": true,
+                "global_duplicate_gate_report_sha256": "801285a6933f5c3d7219aa334e9cb510cbe7dda52ec33129934a988243034785",
+                "implementation_binding": "production-green-immutable-sha",
+                "implementation_ref": "94b24b4d894236d1abece8c58213fca1d3c16109",
+                "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+                "lightweight_preflight_passed": true,
+                "quality_gates_weakened": false,
+                "request_nonce": "cariad-local-replay-r4",
+                "restored_recovery_checkpoint": false,
+                "review_pages_sha": "",
+                "run_attempt": "1",
+                "run_id": "46188944904",
+                "single_x_owner": true,
+                "source_context_bound": true,
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                "source_request_id": "telegram-3888-trend-2",
+                "source_request_pinned": true,
+                "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+                "trend_id": "2"
+              },
+              "file_sha256": "6907ac220ab6956e9ce00f3efdd97adab496211a618996946fbd8be7b08e3dd2"
+            },
+            "self-heal/report.json": {
+              "content_sha256": "b8baabdb9ddebec5d7fdc26973119893af16b7508c7ee3b093771b5f47783023",
+              "document": {
+                "attempt_count": 1,
+                "bootstrap_continuation_content_sha256": "a3bf9f42fabe095e0da8349896145f7606e7155763a0c21583b1ac1d7d80a812",
+                "bootstrap_continuation_kind": "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
+                "bootstrap_decision_key": "ed03215bc9d225848e18672668fd09f67dd9f3b2fad2edf93be6ea5208e8c59f",
+                "calibrated_delivery_content_sha256": "4b4ce7a666557b9c89806e128378c8b4b371eac5695ed8d024a1f32460124418",
+                "calibrated_delivery_decision_key": "a96dd0f52389e53d740df9a4a367b1a54b5bba6596dbbb8b05662f4f9eae5bef",
+                "calibrated_delivery_kind": "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
+                "execution_controller_run_id": 46188944904,
+                "execution_worker_run_attempt": 1,
+                "execution_worker_run_id": 46188966653,
+                "full_pipeline_restarted": false,
+                "native_voice_failure": {
+                  "artifact_relative_path": "self-heal/native-voice-failure/youtube_shorts",
+                  "bootstrap_continuation_content_sha256": "a3bf9f42fabe095e0da8349896145f7606e7155763a0c21583b1ac1d7d80a812",
+                  "bootstrap_continuation_kind": "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
+                  "bootstrap_decision_key": "ed03215bc9d225848e18672668fd09f67dd9f3b2fad2edf93be6ea5208e8c59f",
+                  "calibrated_delivery_content_sha256": "4b4ce7a666557b9c89806e128378c8b4b371eac5695ed8d024a1f32460124418",
+                  "calibrated_delivery_decision_key": "a96dd0f52389e53d740df9a4a367b1a54b5bba6596dbbb8b05662f4f9eae5bef",
+                  "calibrated_delivery_kind": "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
+                  "controller_run_id": "46188944904",
+                  "duration_contract": {
+                    "estimated_wpm": 158.31134564643799,
+                    "maximum_duration_seconds": 39.2,
+                    "maximum_words": 102,
+                    "minimum_duration_seconds": 30.8,
+                    "minimum_words": 83,
+                    "pitch_factor": 1.0,
+                    "quality_gates_weakened": false,
+                    "schema": "tayvoriq-native-editorial-duration-v1",
+                    "speed_factor": 1.0,
+                    "spoken_text_sha256": "0fb3ed8ea270ccac630bef7b2f1b0d5f2eee9423e623eaa2ae9bf965b08e82b0",
+                    "tail_padding_seconds": 0.0,
+                    "target_duration_seconds": 35.0,
+                    "target_words": 92,
+                    "tolerance_seconds": 4.2,
+                    "word_budget_passed": true,
+                    "word_count": 95
+                  },
+                  "editorial_checkpoint_contract": {
+                    "before_script_sha256": "129923bf5dcad8d044ae2abc06838679727655c230f68d8cac6e59860d6b5de9",
+                    "before_spoken_text_sha256": "454110b77df00d6fb313bf6b833cc21bf6a3a354667d62ba9b7e07d34005e018",
+                    "caption_source_text_sha256": "4e6b9b644c69892fe3f90240c19fc58ccb69920cf09d660e03245037a0b1462f",
+                    "claims_sha256": "bf47f20b1b191d0edca8e78ee1aca7e4480cc023850dde4af12c05881e142f71",
+                    "compiler_version": "stuttgart-mietspiegel-calibrated-compiler-v1",
+                    "duration_contract_sha256": "9872ff02e48e8f7ca65dec4f2d4c2d7faabc884ab75e5c80475e79744c26b150",
+                    "measurement_proof_sha256": "20cdbecc1aa4fdfb9652ee14e13c066631976988a67d91f2ba21386e82a5722a",
+                    "media_policy_inputs_sha256": "daccd35191a8e8d5e26b035cfe965f4ed562b0e4a6591376db428d238e5d3034",
+                    "platform": "youtube_shorts",
+                    "script_sha256": "4e6b9b644c69892fe3f90240c19fc58ccb69920cf09d660e03245037a0b1462f",
+                    "semantic_blocks_sha256": "edfe0c314606f3ce7605b617de99816cb2a53c49bb2f35be98036c950aa91cac",
+                    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                    "spoken_text_sha256": "0fb3ed8ea270ccac630bef7b2f1b0d5f2eee9423e623eaa2ae9bf965b08e82b0",
+                    "storyboard_sha256": "d1b0c829d92a2afcf1d64b848490624bdcb8621d6374cb095709582fd570a8dc",
+                    "target_duration_seconds": 35,
+                    "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+                    "verified_rate_sha256": "bc12fa94c3db9f67cf1537835c3195bab9f628b1bb76fd45aef7b788936383bb",
+                    "version": "calibrated-source-bound-editorial-checkpoint-v1"
+                  },
+                  "error": {
+                    "code": "NATIVE_DURATION_OUTSIDE_TARGET",
+                    "message": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
+                    "type": "NativeDurationError"
+                  },
+                  "execution_controller_run_id": 46188944904,
+                  "execution_worker_run_attempt": 1,
+                  "execution_worker_run_id": 46188966653,
+                  "files": {
+                    "text_package.json": {
+                      "bytes": 22121,
+                      "sha256": "a1b3ef564db2fcb0864af0c51671af9a067604602d540bc37a1be0ee965256f8"
+                    },
+                    "voice_chatterbox_input.txt": {
+                      "bytes": 756,
+                      "sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182"
+                    },
+                    "voice_chatterbox_raw.wav": {
+                      "bytes": 1455404,
+                      "sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575"
+                    },
+                    "voice_chatterbox_report.json": {
+                      "bytes": 1635,
+                      "sha256": "d5e9a95764f73906206fc2bacfd3481bb1da3c13c0d69791f877e12b6b2327f7"
+                    }
+                  },
+                  "generator_report": {
+                    "audio_container": "wav-pcm16-standard-library",
+                    "cfg_weight": 0.3,
+                    "chunk_count": 1,
+                    "chunks": [
+                      "Stuttgarts Vergleichsmiete stieg binnen zwei Jahren um sechs Komma eins Prozent. Was bedeutet das für deine Wohnung? Ab Januar zweitausendsiebenundzwanzig liegt die durchschnittliche Vergleichsmiete bei elf Komma acht drei Euro kalt pro Quadratmeter. Betroffen sind Mieter und Vermieter frei finanzierter Stuttgarter Wohnungen. Die Stadt hat Mietverhältnisse ausgewertet und den Mietspiegel fortgeschrieben. Zum Vergleich: Baden-Württembergs Nettokaltmieten stiegen um vier Komma sechs Prozent. Für den Vergleich deiner Wohnung zählen neben der Größe auch Ausstattung, Baujahr und Lage. Vergleiche deine Nettokaltmiete mit der passenden Wohnungskategorie. Abonniere diesen Kanal für die Zahlen, die du beim Wohnungsvergleich in Stuttgart brauchst."
+                    ],
+                    "compatibility_mode": "native-version-selection",
+                    "device": "cpu",
+                    "duration_seconds": 30.32,
+                    "exaggeration": 0.5,
+                    "generation_seconds": [
+                      310.156
+                    ],
+                    "hf_auth_mode": "anonymous-public-model",
+                    "installed_package_version": "0.1.7",
+                    "language_id": "de",
+                    "model_load_seconds": 23.578,
+                    "model_version": "v3",
+                    "model_version_fallback": false,
+                    "output": "/opt/tayvoriq-studio-runner/_work/shorts-agent-studio/shorts-agent-studio/implementation/out/.editorial-checkpoints/candidate-y451lntp/youtube_shorts/voice_chatterbox_raw.wav",
+                    "output_bytes": 1455404,
+                    "passed": true,
+                    "provider": "chatterbox_multilingual",
+                    "reference_audio_used": true,
+                    "requested_model_version": "v3",
+                    "sample_rate": 24000,
+                    "total_seconds": 342.62
+                  },
+                  "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+                  "original_decision_key": "b9673facef15b2dcd61fe90017f844635967ac3d2c70773d07dc4b1636eff5a8",
+                  "original_plan_content_sha256": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+                  "parent_calibrated_delivery_content_sha256": "f326469bfc20f6a4c14e2ff3cd4be525fd04b2661f984ca7c1e37c280a0cb623",
+                  "platform": "youtube_shorts",
+                  "production_state": "FAILED",
+                  "quality_approved": false,
+                  "quality_gates_weakened": false,
+                  "raw_audio": {
+                    "channels": 1,
+                    "frames": 727680,
+                    "measured_seconds": 30.32,
+                    "sample_rate": 24000,
+                    "sample_width_bytes": 2
+                  },
+                  "recorded_at": "2026-11-28T21:03:59.409595+00:00",
+                  "request_id": "telegram-3888-trend-2",
+                  "schema": "tayvoriq-rejected-native-voice-diagnostic-v1",
+                  "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                  "synthesis_is_quality_approval": false,
+                  "worker_run_attempt": "1",
+                  "worker_run_id": "46188966653"
+                },
+                "original_checkpoint_preserved": true,
+                "original_decision_key": "b9673facef15b2dcd61fe90017f844635967ac3d2c70773d07dc4b1636eff5a8",
+                "original_plan_content_sha256": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+                "owner": "TAYVORIQ-Produktionstechnik",
+                "parent_calibrated_delivery_content_sha256": "f326469bfc20f6a4c14e2ff3cd4be525fd04b2661f984ca7c1e37c280a0cb623",
+                "quality_gates_weakened": false,
+                "reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
+                "render_reused": false,
+                "repair_kind": "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
+                "request_id": "telegram-3888-trend-2",
+                "run_id": "46188944904",
+                "schema_version": 2,
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                "state": "PUBLISHABLE_OUTPUT_RETRY_REQUIRED",
+                "voice_reused": false
+              },
+              "file_sha256": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7"
+            }
+          },
+          "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+          "proof_source": "verified-diagnostic-artifact",
+          "quality_gates_weakened": false,
+          "request_id": "telegram-3888-trend-2",
+          "run_attempt": 1,
+          "schema": "tayvoriq-contabo-terminal-failure-proof-v1",
+          "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+          "worker": {
+            "conclusion": "failure",
+            "head_branch": "main",
+            "id": 46188966653,
+            "path": ".github/workflows/tayvoriq-contabo-produce.yml",
+            "run_attempt": 1,
+            "status": "completed",
+            "updated_at": "2026-11-28T21:04:44Z"
+          },
+          "worker_run_id": 46188966653
+        },
+        "terminal_proof_provenance": {
+          "content_sha256": "d1ad0a33402bf53afccf60e3a43ae484b9f5dceaab7b43f42abdc978c0608395",
+          "local_observation_file_sha256": "7df38feccefc98f90b74fb78bd3ca6e65dbff0ea122ae4cf648e59f4aa5520e3",
+          "observed_git_blob_sha": "112d04333457a3073b46e8db8f2e31e889cc1b76",
+          "path": "run-status/contabo/terminal-failure/46188944904.json"
+        },
+        "voice_generation_calls": 0,
+        "worker": {
+          "conclusion": "failure",
+          "event": "push",
+          "head_branch": "main",
+          "head_sha": "78d58bba58375e778061d4e1c076cfb9a4cfbf73",
+          "id": 46188966653,
+          "path": ".github/workflows/tayvoriq-contabo-produce.yml",
+          "referenced_workflows": [
+            {
+              "path": "mojo72549-arch/tayvoriq-control-plane/.github/workflows/tayvoriq-deliver-video-now.yml@480d4dbd96153c44aea37e7053d06ee2791d02bf",
+              "sha": "480d4dbd96153c44aea37e7053d06ee2791d02bf"
+            },
+            {
+              "path": "mojo72549-arch/tayvoriq-control-plane/.github/workflows/tayvoriq-contabo-controller.yml@480d4dbd96153c44aea37e7053d06ee2791d02bf",
+              "sha": "480d4dbd96153c44aea37e7053d06ee2791d02bf"
+            }
+          ],
+          "run_attempt": 1,
+          "status": "completed",
+          "updated_at": "2026-11-28T21:04:44Z"
+        },
+        "worker_run_attempt": 1,
+        "worker_run_id": 46188966653
+      },
+      "worker_contract": {
+        "schema": "tayvoriq-native-speech-completeness-worker-contract-v1",
+        "reusable_workflow_pin": "247c55b0f965cbb981a67b5927690f6f64d53438",
+        "workflow_file_sha256": "686edcb1c02d43b28adbdffb14b5d130f901ec8608116f4812423139eaf53509",
+        "implementation_export_verified": true,
+        "completeness_cli_verified": true
+      },
+      "reusable_workflow_pin": "247c55b0f965cbb981a67b5927690f6f64d53438",
+      "verified_green": {
+        "schema": "tayvoriq-production-green-v1",
+        "implementation_repository": "mojo72549-arch/shorts-agent-studio",
+        "implementation_sha": "59cbb437c93cb64c1f8ab8144f717822b3f8abeb",
+        "full_preflight_passed": true,
+        "calibrated_native_delivery_verified": true,
+        "calibrated_native_voice_profile": {
+          "profile_id": "chatterbox-v3-native-de-cfg030-v1",
+          "provider": "chatterbox",
+          "model_version": "v3",
+          "language_id": "de",
+          "cfg_weight": 0.3,
+          "exaggeration": 0.5,
+          "reference_commit": "08e2dada47d4e823ae139d1151a07fea1ff5d92c",
+          "reference_source_sha256": "8e808b1748d68c2fbf879382453fc43b1e7427b90856a31f3ca21b002567452e",
+          "reference_pcm_sha256": "462ced1fa61b8e157d85f47a77ef41e1e852e9b4fb64f012b76366f360d6b4aa",
+          "chunk_count": 1,
+          "speed_factor": 1.0,
+          "pitch_factor": 1.0,
+          "tail_padding_seconds": 0.0
+        },
+        "calibrated_native_delivery_budget": {
+          "worker_timeout_seconds": 480,
+          "maximum_takes": 1,
+          "voice_phase_budget_seconds": 720,
+          "combined_voice_budget_seconds": 1440,
+          "controller_budget_seconds": 2160,
+          "final_stage_reserve_seconds": 720
+        },
+        "calibrated_native_delivery_contract_hashes": {
+          "tayvoriq_spoken_claim_contract_v1.py": "2f7252869a5f475235f12f74a9eecda66ec5dd6e9aa028f48c85bda9c8dad913",
+          "tayvoriq_editorial_duration_v1.py": "5131c6994257464c66a808c4399eb925eff8b38ed7aee70e1d722dcc4c4a6b83",
+          "tayvoriq_editorial_retention_v1.py": "373f76ecf1ccdebf3b02d12c5d1d3b74fc9bc5d0f778efde0aa330d5c87988c0",
+          "tayvoriq_editorial_cpu_continuation.py": "d9aa6e5414d0dff53eba7296e96345e2e2cf7e4da31c326964daf83aecb8b4c8",
+          "tayvoriq_calibrated_editorial_compiler_v1.py": "90927884f0ae22ecb83a51cdb806521961a62a86c55208f7076d8db337d8fb5e",
+          "tayvoriq_calibrated_native_delivery_v1.py": "7350dae9e4be55d8a8dcf35034dd5e9cb3be3f5b2071b83ab88df3a8e2522317"
+        },
+        "quality_gates_weakened": false,
+        "verification_run_id": "46195444484",
+        "verification_policy_version": "recovery-contract-v15",
+        "native_speech_completeness_repair_verified": true,
+        "native_speech_completeness_contract_hashes": {
+          "tayvoriq_native_completeness_repair_v1.py": "46e882a106d19ce4e716b3e597d7cdc2b20c0932b3cebc941212ec5a7c80ac1c"
+        },
+        "native_speech_completeness_voice_profile": {
+          "profile_id": "chatterbox-v3-native-de-cfg030-three-sentence-blocks-v1",
+          "provider": "chatterbox",
+          "model_version": "v3",
+          "language_id": "de",
+          "cfg_weight": 0.3,
+          "exaggeration": 0.5,
+          "reference_commit": "08e2dada47d4e823ae139d1151a07fea1ff5d92c",
+          "reference_source_sha256": "8e808b1748d68c2fbf879382453fc43b1e7427b90856a31f3ca21b002567452e",
+          "reference_pcm_sha256": "462ced1fa61b8e157d85f47a77ef41e1e852e9b4fb64f012b76366f360d6b4aa",
+          "chunk_count": 3,
+          "speed_factor": 1.0,
+          "pitch_factor": 1.0,
+          "tail_padding_seconds": 0.0,
+          "worker_max_chars": 300,
+          "worker_max_chunks": 3,
+          "inter_chunk_pause_ms": 0,
+          "maximum_worker_invocations": 1,
+          "maximum_generate_calls": 3
+        },
+        "native_speech_completeness_budget": {
+          "worker_timeout_seconds": 480,
+          "maximum_takes": 1,
+          "voice_phase_budget_seconds": 720,
+          "combined_voice_budget_seconds": 1440,
+          "controller_budget_seconds": 2160,
+          "final_stage_reserve_seconds": 720
+        },
+        "native_speech_completeness_caller_guard_verified": true,
+        "native_speech_completeness_caller_file_sha256": "686edcb1c02d43b28adbdffb14b5d130f901ec8608116f4812423139eaf53509"
+      },
+      "voice_reuse_allowed": false,
+      "quality_gates_weakened": false,
+      "decision_key": "372bec8fd124a4fed3012e695c6ca8b8f7f071d3108a8fd08c82572c21cbdec3",
+      "state": "RETRY_ELIGIBLE"
+    },
+    "decision_key": "372bec8fd124a4fed3012e695c6ca8b8f7f071d3108a8fd08c82572c21cbdec3",
+    "next_implementation_sha": "59cbb437c93cb64c1f8ab8144f717822b3f8abeb"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
-    "decision_key": "ed03215bc9d225848e18672668fd09f67dd9f3b2fad2edf93be6ea5208e8c59f",
+    "decision_key": "372bec8fd124a4fed3012e695c6ca8b8f7f071d3108a8fd08c82572c21cbdec3",
     "request_id": "telegram-3888-trend-2",
-    "run_id": "46184954716",
+    "run_id": "46188944904",
     "dispatch_verified": true,
-    "checked_at": "2026-11-28T20:56:05.988251+00:00",
-    "orchestrator_run_id": 46188879885,
-    "executor_run_id": 46188944904,
+    "checked_at": "2026-11-28T22:20:16.290071+00:00",
+    "orchestrator_run_id": 46196081031,
+    "executor_run_id": 46196121446,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T22:17:46.906192+00:00",
-  "orchestrator_run_id": 46195860019,
+  "checked_at": "2026-11-28T22:20:16.290071+00:00",
+  "orchestrator_run_id": 46196081031,
+  "executor_run_id": 46196121446,
+  "executor_workflow": "tayvoriq-contabo-controller.yml",
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46188944904,
     "worker_run_id": 46188966653,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
+    "state": "RECOVERY_DISPATCHED",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-11-28T21:04:44Z",
     "cause": "Die gesicherte Sprecheraufnahme ist zu kurz; eine lokale Sprachanalyse weist auf ausgelassene Textteile hin.",
     "done": "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.",
-    "decision_required": "Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren.",
-    "id": "023fd1298244204726e3e7f5544639da768a9b8d08f795b68c461b05da8e99db",
-    "text": "Die gesicherte Sprecheraufnahme ist zu kurz; eine lokale Sprachanalyse weist auf ausgelassene Textteile hin.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren.\nFür dich ist keine Aktion nötig."
+    "executor_run_id": 46196121446,
+    "next": "Ein gezielter Reparaturlauf ist eingeplant (Run 46196121446).",
+    "id": "4a505cdabbe5d3330b5643e4f7a0e2e2203f8d1eb1cbecf785f81dfe2fe11bce",
+    "text": "Die gesicherte Sprecheraufnahme ist zu kurz; eine lokale Sprachanalyse weist auf ausgelassene Textteile hin.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nEin gezielter Reparaturlauf ist eingeplant (Run 46196121446).\nFür dich ist keine Aktion nötig."
   }
 }
