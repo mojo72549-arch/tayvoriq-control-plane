@@ -1,5 +1,5 @@
 name: TAYVORIQ Contabo Controller
-run-name: ${{ inputs.orchestrator_decision_key && format('TAYVORIQ lifecycle {0}', inputs.orchestrator_decision_key) || format('TAYVORIQ Contabo {0}', inputs.source_request_id || 'telegram-3751-trend-1') }}
+run-name: ${{ inputs.orchestrator_decision_key && format('TAYVORIQ lifecycle {0}', inputs.orchestrator_decision_key) || format('TAYVORIQ Contabo {0}', inputs.source_request_id || 'verifizierter Auftrag') }}
 on:
   workflow_call:
     inputs:

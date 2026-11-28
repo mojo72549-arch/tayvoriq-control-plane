@@ -10,6 +10,7 @@ WORKFLOWS = {
     'TAYVORIQ-X Golden Path', 'TAYVORIQ Production Green Promoter',
     'TAYVORIQ Deterministic Codefix Continuity', 'TAYVORIQ Delivery Watch',
     'TAYVORIQ Autonomous Codefix Builder',
+    'TAYVORIQ Contabo Controller',
 }
 WORKFLOW_PATHS = {
     '.github/workflows/tayvoriq-deliver-video-now.yml',
@@ -17,6 +18,8 @@ WORKFLOW_PATHS = {
     '.github/workflows/tayvoriq-deterministic-codefix-continuity.yml',
     '.github/workflows/tayvoriq-delivery-watch.yml',
     '.github/workflows/tayvoriq-autonomous-codefix-builder.yml',
+    '.github/workflows/tayvoriq-contabo-controller.yml',
+    '.github/workflows/tayvoriq-golden-path.yml',
 }
 
 

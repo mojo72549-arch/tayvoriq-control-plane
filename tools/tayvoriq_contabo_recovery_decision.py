@@ -5,6 +5,7 @@ import base64
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -17,6 +18,8 @@ from tayvoriq_contabo_handoff import STUDIO, identity, verify
 ARTIFACT_LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "recovery-checkpoint-meta.json",
          "self-heal/report.json", "job/preapproval_ai_audit.json")
+REPORTLESS_SCHEMA = "tayvoriq-checkpoint-audit-evidence-v1"
+PLATFORMS = ("tiktok", "youtube_shorts")
 STUDIO_WORKFLOW = ".github/workflows/tayvoriq-contabo-produce.yml"
 VOICE_RECOVERY = "VOICE_CHECKPOINT_ISOLATION"
 SCENE_RECOVERY = "SINGLE_SCENE_CHECKPOINT_REPAIR"
@@ -26,12 +29,33 @@ CONTROLLER_WORKFLOWS = {".github/workflows/tayvoriq-contabo-controller.yml",
                         ".github/workflows/tayvoriq-golden-path.yml"}
 
 
+class DiagnosticEvidenceError(ValueError):
+    """A safe, durable reason why diagnostic evidence cannot authorize work."""
+
+    def __init__(self, code, *, files=()):
+        super().__init__(code)
+        self.code = code
+        self.files = list(files)
+
+
+def content_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=False).encode()).hexdigest()
+
+
+def diagnostic_failure(decision, code, *, files=()):
+    decision.update(diagnostic_error_code=code, diagnostic_error_files=list(files),
+                    owner="TAYVORIQ-Produktionstechnik",
+                    decision_required="RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE")
+    return decision
+
+
 def private_diagnostics(worker, token, *, controller=None, include_mix=False):
     def api(path, limit=ARTIFACT_LIMIT):
         content = subprocess.check_output(["gh", "api", "repos/" + STUDIO + path],
                                           env={**os.environ, "GH_TOKEN": token}, timeout=20, stderr=subprocess.DEVNULL)
         if len(content) > limit:
-            raise ValueError("Contabo diagnostic response exceeds its limit")
+            raise DiagnosticEvidenceError("DIAGNOSTIC_RESPONSE_TOO_LARGE")
         return content
 
     evidence_count = 5 if include_mix else 4
@@ -43,20 +67,43 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
                     and proof.get("worker_run_id") == worker and type(proof.get("artifact_id")) is int
                     and re.fullmatch(r"sha256:[a-f0-9]{64}", proof.get("artifact_digest", ""))
                     and isinstance(proof.get("evidence"), list) and evidence_count <= len(proof["evidence"]) <= 5):
-                return proof["artifact_id"], proof.get("stopped_at"), proof["evidence"][:evidence_count]
+                evidence = proof["evidence"][:evidence_count]
+                checkpoint, report = evidence[1:3]
+                hashes = checkpoint.get("files_sha256") or {}
+                supplemental = ("preapproval_ai_audit.json", *(f"{p}/audio_report.json" for p in PLATFORMS))
+                if (all(hashes.get(path) for path in supplemental)
+                        and report.get("schema") != REPORTLESS_SCHEMA and not report.get("checkpoint_audit_evidence")):
+                    # Compact stop proofs can predate the scoped evidence
+                    # contract. Their normalized timeout is useful, but cannot
+                    # stand in for the original checkpoint-bound voice reports.
+                    names = (*FILES, "job/publication_quality_gate.json") if include_mix else FILES
+                    original = unpack(api(f"/actions/artifacts/{proof['artifact_id']}/zip"),
+                                      proof["artifact_digest"], files=names)
+                    if any(content_digest(evidence[i]) != content_digest(original[i]) for i in (0, 1, 3)):
+                        raise DiagnosticEvidenceError("DIAGNOSTIC_STOP_PROOF_CONTENT_MISMATCH")
+                    certificate = (original[2] if original[2].get("schema") == REPORTLESS_SCHEMA
+                                   else original[2].get("checkpoint_audit_evidence"))
+                    if not certificate:
+                        raise DiagnosticEvidenceError("DIAGNOSTIC_VOICE_PROOF_INCOMPLETE")
+                    evidence[2] = {**report, "checkpoint_audit_evidence": certificate}
+                    if include_mix:
+                        evidence[4] = original[4]
+                return proof["artifact_id"], proof.get("stopped_at"), evidence
+        except DiagnosticEvidenceError:
+            raise
         except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
             pass
 
     run = json.loads(api(f"/actions/runs/{worker}"))
     if (run.get("id") != worker or run.get("head_branch") != "main" or run.get("status") != "completed"
             or run.get("conclusion") != "failure" or str(run.get("path", "")).split("@")[0] != STUDIO_WORKFLOW):
-        raise ValueError("Contabo worker identity is unverified")
+        raise DiagnosticEvidenceError("DIAGNOSTIC_WORKER_IDENTITY_UNVERIFIED")
     expected = f"tayvoriq-x-diagnostics-{worker}-attempt-{int(run['run_attempt'])}"
     artifacts = json.loads(api(f"/actions/runs/{worker}/artifacts?name={expected}"))["artifacts"]
     matches = [a for a in artifacts if a.get("name") == expected and a.get("expired") is False
                and (a.get("workflow_run") or {}).get("id") == worker and 0 < a.get("size_in_bytes", 0) <= ARTIFACT_LIMIT]
     if len(matches) != 1:
-        raise ValueError("Contabo diagnostic artifact is missing or ambiguous")
+        raise DiagnosticEvidenceError("DIAGNOSTIC_ARTIFACT_UNAVAILABLE_OR_AMBIGUOUS")
     artifact = matches[0]
     payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip")
     names = (*FILES, "job/publication_quality_gate.json") if include_mix else FILES
@@ -65,11 +112,212 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
 
 def unpack(payload, digest, *, files=FILES):
     if digest != "sha256:" + hashlib.sha256(payload).hexdigest():
-        raise ValueError("Contabo diagnostic digest mismatch")
+        raise DiagnosticEvidenceError("DIAGNOSTIC_ARTIFACT_DIGEST_MISMATCH")
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-        if any(archive.getinfo(name).file_size > ARTIFACT_LIMIT for name in files):
-            raise ValueError("Contabo diagnostic file exceeds its limit")
-        return [json.loads(archive.read(name)) for name in files]
+        def read(name):
+            matches = [entry for entry in archive.infolist() if entry.filename == name]
+            if not matches:
+                raise DiagnosticEvidenceError("DIAGNOSTIC_REQUIRED_FILE_MISSING", files=[name])
+            if len(matches) != 1:
+                raise DiagnosticEvidenceError("DIAGNOSTIC_DUPLICATE_FILE", files=[name])
+            if matches[0].file_size > ARTIFACT_LIMIT:
+                raise DiagnosticEvidenceError("DIAGNOSTIC_FILE_TOO_LARGE", files=[name])
+            raw = archive.read(matches[0])
+            try:
+                value = json.loads(raw)
+            except (ValueError, UnicodeDecodeError) as error:
+                raise DiagnosticEvidenceError("DIAGNOSTIC_FILE_INVALID_JSON", files=[name]) from error
+            if not isinstance(value, dict):
+                raise DiagnosticEvidenceError("DIAGNOSTIC_FILE_INVALID_OBJECT", files=[name])
+            return value, hashlib.sha256(raw).hexdigest()
+
+        # A process killed after checkpoint hydration may never have written a
+        # completion report. Its absence is not permission to invent timeout
+        # metadata, nor does it invalidate independently hashed audit evidence.
+        # A corrupt report, in contrast, must fail closed rather than take this
+        # alternative path.
+        missing_report = "self-heal/report.json" not in archive.namelist()
+        values = {}
+        hashes = {}
+        for name in files:
+            if name == "self-heal/report.json" and missing_report:
+                continue
+            if name == "job/publication_quality_gate.json" and name not in archive.namelist():
+                audit_path = "job/preapproval_ai_audit.json"
+                expected_audit = (values["recovery-checkpoint-meta.json"].get("files_sha256") or {}).get("preapproval_ai_audit.json")
+                if values[audit_path].get("passed") is False and hashes[audit_path] == expected_audit:
+                    # The publication step legitimately did not execute after a
+                    # failed final audit. An empty result cannot authorize the
+                    # later padding repair, and the bounded attempt can close.
+                    values[name] = {}
+                    continue
+            values[name], hashes[name] = read(name)
+        checkpoint = values["recovery-checkpoint-meta.json"]
+        expected = checkpoint.get("files_sha256") or {}
+        supplemental_paths = ("preapproval_ai_audit.json", *(f"{p}/audio_report.json" for p in PLATFORMS))
+        supplemental_available = all(expected.get(path) and "job/" + path in archive.namelist()
+                                     for path in supplemental_paths)
+        if missing_report or supplemental_available:
+            checkpoint = values["recovery-checkpoint-meta.json"]
+            audit_path = "job/preapproval_ai_audit.json"
+            if expected.get("preapproval_ai_audit.json") != hashes[audit_path]:
+                raise DiagnosticEvidenceError("DIAGNOSTIC_CHECKPOINT_HASH_MISMATCH", files=[audit_path])
+            voices = {}
+            for platform in PLATFORMS:
+                relative = f"{platform}/audio_report.json"
+                value, raw_hash = read("job/" + relative)
+                if expected.get(relative) != raw_hash:
+                    raise DiagnosticEvidenceError("DIAGNOSTIC_CHECKPOINT_HASH_MISMATCH", files=["job/" + relative])
+                voices[platform] = {"report": value, "file_sha256": raw_hash,
+                                    "content_sha256": content_digest(value)}
+            certificate = {
+                "schema": REPORTLESS_SCHEMA, "completion_report_missing": True,
+                "proof_source": "verified-diagnostic-artifact", "quality_gates_weakened": False,
+                "audit_file_sha256": hashes[audit_path],
+                "audit_content_sha256": content_digest(values[audit_path]), "voice_evidence": voices,
+            }
+            certificate["completion_report_missing"] = missing_report
+            if missing_report:
+                values["self-heal/report.json"] = certificate
+            else:
+                values["self-heal/report.json"]["checkpoint_audit_evidence"] = certificate
+        return [values[name] for name in files]
+
+
+def authenticated_voice_evidence(checkpoint, audit, certificate):
+    """Verify the archived audit/voice documents against the saved checkpoint."""
+    expected = checkpoint.get("files_sha256") or {}
+    if (certificate.get("schema") != REPORTLESS_SCHEMA
+            or certificate.get("proof_source") != "verified-diagnostic-artifact"
+            or certificate.get("quality_gates_weakened") is not False
+            or certificate.get("audit_file_sha256") != expected.get("preapproval_ai_audit.json")
+            or not re.fullmatch(r"[a-f0-9]{64}", str(certificate.get("audit_file_sha256") or ""))
+            or certificate.get("audit_content_sha256") != content_digest(audit)):
+        raise DiagnosticEvidenceError("DIAGNOSTIC_AUDIT_PROOF_INVALID", files=["job/preapproval_ai_audit.json"])
+    voices = certificate.get("voice_evidence") or {}
+    if set(voices) != set(PLATFORMS):
+        raise DiagnosticEvidenceError("DIAGNOSTIC_VOICE_PROOF_INCOMPLETE")
+    passed = True
+    for platform in PLATFORMS:
+        evidence = voices[platform]
+        relative = f"{platform}/audio_report.json"
+        voice = evidence.get("report") or {}
+        if (evidence.get("file_sha256") != expected.get(relative)
+                or not re.fullmatch(r"[a-f0-9]{64}", str(evidence.get("file_sha256") or ""))
+                or evidence.get("content_sha256") != content_digest(voice)):
+            raise DiagnosticEvidenceError("DIAGNOSTIC_VOICE_PROOF_INVALID", files=["job/" + relative])
+        transcript = (audit.get("audio_reports") or {}).get(platform) or {}
+        passed = passed and (
+            voice.get("quality_gates_weakened") is False
+            and voice.get("premium_voice_contract_passed") is True
+            and voice.get("natural_pacing_contract_passed") is True
+            and all((voice.get(gate) or {}).get("passed") is True for gate in
+                    ("deep_voice_gate", "golden_voice_floor", "pre_render_transcript_validation", "post_audio_quality_gate"))
+            and transcript.get("passed") is True and transcript.get("platform") == platform
+            and transcript.get("blockers") == []
+            and human_voice_reusable(voice, transcript)
+        )
+        export_name = "short_tiktok.mp4" if platform == "tiktok" else "short_youtube.mp4"
+        export_hash = expected.get(export_name)
+        if (not re.fullmatch(r"[a-f0-9]{64}", str(export_hash or ""))
+                or (audit.get("visual_review") or {}).get("scene_export_sha256", {}).get(platform) != export_hash):
+            raise DiagnosticEvidenceError("DIAGNOSTIC_AUDIT_EXPORT_MISMATCH", files=[export_name])
+    return passed
+
+
+def human_voice_reusable(voice, transcript):
+    """Preserve the pinned native V3 voice contract when reusing a checkpoint.
+
+    The ordinary audit's pass flag has a lower transcript floor than the human
+    voice contract. A final-MP4 audit may substitute for absent post-mux evidence
+    only at the same 0.95 floor, never over an explicit failed/required proof.
+    """
+    def finite(value):
+        if isinstance(value, bool):
+            return None
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return None
+        return number if math.isfinite(number) else None
+
+    def close(value, target):
+        number = finite(value)
+        return number is not None and abs(number - target) <= 0.001
+
+    worker = voice.get("worker_report") or {}
+    floor = voice.get("golden_voice_floor") or {}
+    settings = voice.get("voice_settings") or {}
+    provider = str(voice.get("voice_provider_used") or voice.get("provider") or "").strip().casefold()
+    pitch = voice.get("narrator_pitch_factor")
+    if pitch is None:
+        pitch = floor.get("narrator_pitch_factor")
+    articulation = (voice.get("narrator_articulation_preserved") is True
+                    or settings.get("narrator_articulation_preserved") is True
+                    or voice.get("native_german_compounds_preserved") is True)
+    if not (
+        provider == "chatterbox_multilingual_v3"
+        and str(worker.get("provider") or "").strip().casefold() in {"chatterbox_multilingual", provider}
+        and str(worker.get("model_version") or worker.get("requested_model_version") or "").strip().casefold() == "v3"
+        and worker.get("passed") is True
+        and str(worker.get("language_id") or "").strip().casefold() == "de"
+        and worker.get("reference_audio_used") is True and worker.get("chunk_count") == 1
+        and voice.get("human_narrator_quality_profile") is True
+        and voice.get("continuous_narrator_take") is True
+        and voice.get("artificial_compound_splitting") is False
+        and voice.get("narrator_pitch_shift_applied") is False
+        and voice.get("internal_hyphen_preserved") is True and articulation
+        and floor.get("quality_gates_weakened") is False
+        and close(pitch, 1.0) and close(worker.get("exaggeration"), 0.50) and close(worker.get("cfg_weight"), 0.47)
+    ):
+        return False
+    final_similarity = finite(transcript.get("similarity"))
+    if final_similarity is None or not 0.95 <= final_similarity <= 1.0:
+        return False
+    postmux = voice.get("postmux_transcript_validation")
+    if not isinstance(postmux, dict):
+        return postmux is None and voice.get("postmux_validation_required") is not True
+    configured = voice.get("postmux_min_similarity")
+    if configured is None and voice.get("postmux_validation_required") is not True:
+        configured = 0.95
+    minimum, observed = finite(configured), finite(postmux.get("similarity"))
+    return (postmux.get("postmux_checked") is True and postmux.get("passed") is True
+            and not postmux.get("blockers") and minimum is not None and 0.95 <= minimum <= 1.0
+            and observed is not None and minimum <= observed <= 1.0)
+
+
+def one_story_scene(scenes, audit):
+    """One actual story scene may be rendered into both platform variants."""
+    if not 1 <= len(scenes) <= 2 or len({n for _, n in scenes}) != 1 or len({p for p, _ in scenes}) != len(scenes):
+        return False
+    visual = audit.get("visual_review") or {}
+    failed_checks = {(row.get("platform"), str(row.get("scene"))) for row in visual.get("scene_checks") or []
+                     if isinstance(row, dict) and row.get("relevant") is False}
+    blockers = audit.get("blockers") or []
+    return (audit.get("passed") is False and visual.get("passed") is False and failed_checks == set(scenes)
+            and bool(blockers) and all(isinstance(value, str) and value.startswith(
+                ("visual_agent:", "score_below_threshold:visual:", "visual_agent_recommendation_block")) for value in blockers))
+
+
+def verified_timeout(report, worker, budget):
+    """Keep an observed wall-time stop, never infer one from a missing report."""
+    timeout = report.get("timeout")
+    if not isinstance(timeout, dict):
+        return None
+    worker_bound = (type(timeout.get("execution_run_id")) is int and timeout["execution_run_id"] == worker
+                    and timeout.get("process_exit") in {124, 137})
+    legacy_job_bound = ("execution_run_id" not in timeout and type(timeout.get("job_id")) is int
+                        and timeout["job_id"] > 0)
+    if (timeout.get("kind") == "LOCAL_REPAIR_WALL" and type(budget) is int
+            and timeout.get("seconds") == budget and report.get("deadline_exceeded") is True
+            and (worker_bound or legacy_job_bound) and isinstance(timeout.get("at"), str)):
+        try:
+            occurred = datetime.fromisoformat(timeout["at"].replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        if occurred.tzinfo is not None:
+            return timeout
+    return None
 
 
 def private_technical_case(controller, token):
@@ -102,6 +350,10 @@ def private_scene_worker_ready(token, control_repo, *, padding=False):
         markers = ("SINGLE_SCENE_CHECKPOINT_REQUIRED", "--single-scene-parent-run", "--single-scene")
         if padding:
             markers += ("--terminal-padding", "--keep-passing-audit")
+        else:
+            # This pin proves the executable workflow can transport the entire
+            # authorized platform/scene list without dropping the second scope.
+            markers += ("SCOPED_SCENE_CHECKPOINT_PLAN_V1",)
         return all(marker in called for marker in markers)
     except (KeyError, OSError, ValueError, subprocess.SubprocessError):
         return False
@@ -144,6 +396,8 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         return decision
     try:
         artifact, worker_ended_at, (manifest, checkpoint, report, audit, *publication) = diagnostics(worker)
+        if not all(isinstance(value, dict) for value in (manifest, checkpoint, report, audit)):
+            raise DiagnosticEvidenceError("DIAGNOSTIC_FILE_INVALID_OBJECT")
         implementation = manifest["implementation_sha"]
         if (not re.fullmatch(r"[a-f0-9]{40}", implementation)
                 or str(manifest.get("run_id")) != str(controller)
@@ -154,9 +408,20 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                        or x.get("source_context_sha256") != request["source_context_sha256"]
                        for x in (manifest, checkpoint))
                 or any(x.get("quality_gates_weakened") is not False for x in (manifest, checkpoint, report, audit))):
-            return decision
+            return diagnostic_failure(decision, "DIAGNOSTIC_BINDING_MISMATCH")
+    except DiagnosticEvidenceError as error:
+        return diagnostic_failure(decision, error.code, files=error.files)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile):
-        return decision
+        return diagnostic_failure(decision, "DIAGNOSTIC_FETCH_OR_FORMAT_FAILED")
+    certificate = report if report.get("schema") == REPORTLESS_SCHEMA else report.get("checkpoint_audit_evidence")
+    authenticated_voices_passed = None
+    if certificate:
+        try:
+            authenticated_voices_passed = authenticated_voice_evidence(checkpoint, audit, certificate)
+        except DiagnosticEvidenceError as error:
+            return diagnostic_failure(decision, error.code, files=error.files)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return diagnostic_failure(decision, "DIAGNOSTIC_CHECKPOINT_PROOF_INVALID")
     if attempt_used and previous.get("repair_kind") == SCENE_RECOVERY:
         decision.update(state="RECOVERY_EXHAUSTED", artifact_id=artifact, implementation_sha=implementation)
         gate = publication[0] if publication else {}
@@ -193,11 +458,39 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                     budget_seconds=budget if type(budget) is int and 60 <= budget <= 3600 else None,
                     deadline_exceeded=report.get("deadline_exceeded") is True,
                     voice_blocked=voice, scenes=[{"platform": p, "scene": int(n)} for p, n in scenes])
-    timeout = report.get("timeout")
-    if (isinstance(timeout, dict) and timeout.get("kind") == "LOCAL_REPAIR_WALL"
-            and timeout.get("seconds") == decision["budget_seconds"] and decision["deadline_exceeded"]
-            and type(timeout.get("job_id")) is int and timeout["job_id"] > 0
-            and isinstance(timeout.get("at"), str)):
+    timeout = verified_timeout(report, worker, decision["budget_seconds"])
+    if timeout:
+        decision["timeout"] = timeout
+    if certificate:
+        missing_report = certificate.get("completion_report_missing") is True
+        decision.update(completion_report_missing=missing_report,
+                        diagnostic_evidence="HASH_BOUND_CHECKPOINT_AUDIT_AND_VOICE",
+                        voice_platforms_passed=authenticated_voices_passed is True,
+                        voice_blocked=voice or authenticated_voices_passed is not True)
+        if missing_report and not timeout:
+            decision["deadline_exceeded"] = None
+        if authenticated_voices_passed is not True:
+            # A legacy report's broad voice-pass flag must not override richer
+            # checkpoint-bound evidence that fails the human-voice contract.
+            decision["state"] = "QUALITY_REPAIR_REQUIRED"
+            return decision
+        if (not voice and authenticated_voices_passed is True and one_story_scene(scenes, audit)
+                and checkpoint.get("controller_state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"):
+            decision["state"] = "AWAITING_VERIFIED_SCENE_FIX"
+            candidate = green.get("implementation_sha") or ""
+            if (green.get("schema") == "tayvoriq-production-green-v1"
+                    and green.get("implementation_repository") == STUDIO
+                    and green.get("full_preflight_passed") is True and green.get("quality_gates_weakened") is False
+                    and green.get("single_scene_checkpoint_repair_verified") is True
+                    and green.get("scoped_scene_plan_verified") is True
+                    and isinstance(candidate, str) and re.fullmatch(r"[a-f0-9]{40}", candidate)
+                    and candidate != implementation and scoped_worker_ready and scoped_worker_ready()):
+                key = [request["request_id"], controller, worker, artifact, SCENE_RECOVERY, scenes]
+                decision.update(state="RETRY_ELIGIBLE", next_implementation_sha=candidate, planned_attempts=1,
+                                repair_kind=SCENE_RECOVERY, scoped_scene_plan_verified=True,
+                                decision_key=hashlib.sha256(json.dumps(key).encode()).hexdigest())
+            return decision
+    if timeout:
         voice_passed = report.get("voice_platforms_passed") == ["tiktok", "youtube_shorts"] and not voice
         decision.update(timeout=timeout, voice_platforms_passed=voice_passed,
                         state="AWAITING_VERIFIED_SCENE_FIX" if scenes and voice_passed
