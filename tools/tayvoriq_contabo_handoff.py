@@ -58,6 +58,19 @@ def bind(request, pointer, controller, worker, release):
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=read('.github/state/tayvoriq-production-green.json')
+    bootstrap = request.get('calibrated_native_bootstrap_continuation') or {}
+    if bootstrap.get('controller_run_id') == controller:
+        from tayvoriq_calibrated_bootstrap_continuation_v1 import PRESERVED_FIELDS, project_bootstrap_delivery, digest
+        assert bootstrap['state'] == 'DISPATCHED'
+        assert bootstrap['next_implementation_sha'] == green['implementation_sha']
+        assert bootstrap.get('worker_run_id') in {0, worker}, 'BOOTSTRAP_WORKER_ALREADY_BOUND'
+        assert all(digest(request[name]) == bootstrap['preserved_claims_content_sha256'][name]
+                   for name in PRESERVED_FIELDS), 'BOOTSTRAP_PARENT_CLAIMS_CHANGED'
+        bound = {**bootstrap, 'worker_run_id': worker}
+        project_bootstrap_delivery(request['editorial_recovery'], request['calibrated_native_delivery'], bound,
+            controller=controller, worker=worker, worker_attempt=1,
+            implementation=green['implementation_sha'], reusable_workflow_pin=bootstrap['reusable_workflow_pin'])
+        bootstrap['worker_run_id'] = worker
     calibrated = request.get('calibrated_native_delivery') or {}
     if calibrated.get('controller_run_id') == controller:
         assert calibrated['state'] == 'DISPATCHED'

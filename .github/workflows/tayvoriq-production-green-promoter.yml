@@ -129,7 +129,7 @@ jobs:
     env:
       TAYVORIQ_CHATTERBOX_REQUIRED: "true"
       TAYVORIQ_TTS_PROVIDER: "chatterbox"
-      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v13"
+      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v14"
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
@@ -594,6 +594,23 @@ jobs:
           PY
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
+      - name: Verify append-only continuation after authenticated bootstrap failure
+        if: steps.refs.outputs.changed == 'true'
+        id: calibrated_bootstrap
+        working-directory: implementation
+        run: |
+          set -euo pipefail
+          cmp tools/tayvoriq_calibrated_bootstrap_continuation_v1.py ../tools/tayvoriq_calibrated_bootstrap_continuation_v1.py
+          python -m pytest -q tests/test_tayvoriq_calibrated_bootstrap_continuation_v1.py \
+            tests/test_tayvoriq_calibrated_bootstrap_runtime_v1.py
+          PYTHONPATH=tools python -S - <<'PY'
+          from tayvoriq_calibrated_bootstrap_continuation_v1 import bootstrap_contract_hashes
+          actual = bootstrap_contract_hashes()
+          assert set(actual) == {'tayvoriq_calibrated_bootstrap_continuation_v1.py'}
+          assert all(len(value) == 64 for value in actual.values())
+          PY
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
+
       - name: Promote exact fully verified SHA in control plane
         if: github.event_name != 'pull_request' && steps.refs.outputs.changed == 'true'
         shell: bash
@@ -612,6 +629,7 @@ jobs:
           EDITORIAL_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           EDITORIAL_CPU_BUDGET_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           CALIBRATED_NATIVE_DELIVERY_VERIFIED: ${{ steps.calibrated_native.outputs.verified }}
+          CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION_VERIFIED: ${{ steps.calibrated_bootstrap.outputs.verified }}
         run: |
           set -euo pipefail
           git pull --rebase origin main
@@ -622,6 +640,7 @@ jobs:
           cmp implementation/tools/tayvoriq_editorial_cpu_continuation.py tools/tayvoriq_editorial_cpu_continuation.py
           cmp implementation/tools/tayvoriq_calibrated_editorial_compiler_v1.py tools/tayvoriq_calibrated_editorial_compiler_v1.py
           cmp implementation/tools/tayvoriq_calibrated_native_delivery_v1.py tools/tayvoriq_calibrated_native_delivery_v1.py
+          cmp implementation/tools/tayvoriq_calibrated_bootstrap_continuation_v1.py tools/tayvoriq_calibrated_bootstrap_continuation_v1.py
           python - <<'PY'
           import hashlib, json, os
           from datetime import datetime, timezone
@@ -631,6 +650,7 @@ jobs:
           from tayvoriq_editorial_cpu_continuation import RUNTIME_BUDGET_CONTRACT
           from tayvoriq_calibrated_native_delivery_v1 import (
               RUNTIME_BUDGET_CONTRACT as CALIBRATED_BUDGET, VOICE_PROFILE, shared_contract_hashes)
+          from tayvoriq_calibrated_bootstrap_continuation_v1 import bootstrap_contract_hashes
           sha=str(os.environ['CANDIDATE_SHA']).strip().lower()
           if len(sha) != 40 or any(c not in '0123456789abcdef' for c in sha):
               raise SystemExit('CANDIDATE_SHA_INVALID_BEFORE_PROMOTION')
@@ -662,6 +682,8 @@ jobs:
               'calibrated_native_voice_profile':VOICE_PROFILE,
               'calibrated_native_delivery_budget':CALIBRATED_BUDGET,
               'calibrated_native_delivery_contract_hashes':shared_contract_hashes(),
+              'calibrated_native_bootstrap_continuation_verified':os.environ.get('CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION_VERIFIED')=='true',
+              'calibrated_native_bootstrap_contract_hashes':bootstrap_contract_hashes(),
               'quality_gates_weakened':False,
           }
           path=Path('.github/state/tayvoriq-production-green.json')

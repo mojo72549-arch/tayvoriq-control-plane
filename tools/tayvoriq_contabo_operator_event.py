@@ -73,8 +73,20 @@ def build_event(result, dispatch_outcome=None):
         if state == "RECOVERY_EXHAUSTED":
             event["cause"] = "Die Produktion mit dem neu berechneten Sprechertext ist fehlgeschlagen; der genaue Fehler ist noch nicht verifiziert."
             event["decision_required"] = "Dieser einmalige Lieferlauf ist beendet. Die Produktionstechnik muss seinen Fehlernachweis prüfen."
+    if repair.get("repair_kind") == "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION":
+        event["done"] = "Die Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert."
+        event["decision_required"] = "Die Produktionstechnik muss die korrigierte Ausführungsbindung und eine separat gebundene technische Fortsetzung verifizieren."
+        if repair.get("zero_generation_verified") is True:
+            event["cause"] = "Der Lieferlauf wurde vor der ersten Sprecheraufnahme durch eine fehlende technische Ausführungsbindung gestoppt."
+            event["done"] += " In diesem gestoppten Lauf wurde keine neue Sprecheraufnahme erzeugt."
+        if state == "RETRY_ELIGIBLE":
+            event["decision_required"] = "Die verifizierte einmalige technische Fortsetzung muss über den bestehenden Controller eingeplant werden."
+        if state == "RECOVERY_EXHAUSTED":
+            event["cause"] = "Die einmalige technische Fortsetzung des Lieferlaufs ist fehlgeschlagen; ihr genauer Fehler ist noch nicht verifiziert."
+            event["decision_required"] = "Diese technische Fortsetzung ist beendet. Die Produktionstechnik muss ihren Fehlernachweis prüfen."
     if (state == "RECOVERY_EXHAUSTED" and repair.get("repair_kind") in {
-            "EDITORIAL_CPU_TECHNICAL_CONTINUATION", "CALIBRATED_NATIVE_EDITORIAL_DELIVERY"}):
+            "EDITORIAL_CPU_TECHNICAL_CONTINUATION", "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
+            "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION"}):
         if repair.get("diagnostic_state") == "VERIFIED":
             event["cause"] = "Die Produktion ist fehlgeschlagen. Der Fehlernachweis des neuen Versuchs ist gespeichert."
             event["decision_required"] = "Die Produktionstechnik muss anhand des gespeicherten Fehlernachweises eine gezielte Korrektur verifizieren."

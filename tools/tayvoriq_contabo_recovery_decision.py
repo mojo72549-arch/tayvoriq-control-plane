@@ -421,11 +421,71 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
         return False
 
 
+def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main"):
+    """Read the real private worker pin and prove its immutable bootstrap transport."""
+    if not token or (worker_ref != "main" and not re.fullmatch(r"[a-f0-9]{40}", str(worker_ref))):
+        return {}
+
+    def content(repo, path, ref):
+        payload = subprocess.check_output(
+            ["gh", "api", f"repos/{repo}/contents/{path}?ref={ref}"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=15, stderr=subprocess.PIPE)
+        if len(payload) > ARTIFACT_LIMIT:
+            raise ValueError("BOOTSTRAP_WORKFLOW_RESPONSE_TOO_LARGE")
+        record = json.loads(payload)
+        raw = base64.b64decode("".join(record["content"].split()), validate=True)
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if record.get("sha") != blob:
+            raise ValueError("BOOTSTRAP_WORKFLOW_CONTENTS_HASH_MISMATCH")
+        return raw
+
+    reusable = ".github/workflows/tayvoriq-deliver-video-now.yml"
+    try:
+        private = content(STUDIO, STUDIO_WORKFLOW, worker_ref).decode()
+        production = re.search(r"(?ms)^  produce:\s*\n(.*?)(?=^  [A-Za-z_][\w-]*:|\Z)", private)
+        if not production:
+            return {}
+        job = production[1]
+        pins = re.findall(r"^    uses:\s*" + re.escape(f"{public_repo}/{reusable}")
+                          + r"@([a-f0-9]{40})\s*$", job, re.MULTILINE)
+        if len(pins) != 1 or not re.search(r"^      compute_only:\s*true\s*$", job, re.MULTILINE):
+            return {}
+        called_raw = content(public_repo, reusable, pins[0])
+        called = called_raw.decode()
+        verify = called.split("      - name: Verify immutable implementation checkout\n", 1)[1]
+        verify = verify.split("\n      - name:", 1)[0]
+        commands = [line.strip() for line in verify.split("        run: |\n", 1)[1].splitlines()
+                    if line.strip() and not line.lstrip().startswith("#")]
+        actual = 'actual=$(git -C implementation rev-parse HEAD)'
+        expected = 'expected="${{ steps.production_green.outputs.implementation_sha }}"'
+        export = 'echo "TAYVORIQ_IMPLEMENTATION_SHA=$actual" >> "$GITHUB_ENV"'
+        comparison = [i for i, line in enumerate(commands)
+                      if line.startswith('test "$actual" = "$expected" || {')
+                      and 'IMMUTABLE_IMPLEMENTATION_CHECKOUT_FAILED:' in line and 'exit 1;' in line]
+        implementation_verified = (commands[0] == "set -euo pipefail" and len(comparison) == 1
+            and commands.count(actual) == commands.count(expected) == commands.count(export) == 1
+            and commands.index(actual) < commands.index(expected) < comparison[0] < commands.index(export)
+            and not any(re.match(r"(?:if|for|while|case|function)\b", line) for line in commands))
+        executable = "\n".join(line for line in called.splitlines() if not line.lstrip().startswith("#"))
+        cli_verified = (all(marker in executable for marker in
+            ("CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION", "calibrated_native_bootstrap_continuation",
+             "tayvoriq_editorial_checkpoint_repair_v1.py", '"${editorial_args[@]}"'))
+            and bool(re.search(r"(?m)^\s*editorial_args\+=\(--calibrated-native-bootstrap-continuation\s+[^\n]+\)\s*$", executable)))
+        if not implementation_verified or not cli_verified:
+            return {}
+        return {"schema": "tayvoriq-calibrated-bootstrap-worker-contract-v1",
+                "reusable_workflow_pin": pins[0],
+                "workflow_file_sha256": hashlib.sha256(called_raw).hexdigest(),
+                "implementation_export_verified": True, "bootstrap_cli_verified": True}
+    except (IndexError, KeyError, OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
+        return {}
+
+
 def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, technical_lookup=None,
                      scoped_worker_ready=None, editorial_worker_ready=None,
                      editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
                      native_rate_lookup=None, calibrated_native_worker_ready=None,
-                     terminal_failure_lookup=None, now=None):
+                     terminal_failure_lookup=None, bootstrap_worker_contract=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -456,12 +516,50 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     previous = request.get("quality_recovery") or {}
     cpu_claim = request.get("editorial_cpu_recovery") or {}
     calibrated_claim = request.get("calibrated_native_delivery") or {}
+    bootstrap_claim = request.get("calibrated_native_bootstrap_continuation") or {}
+    if bootstrap_claim.get("controller_run_id") == controller:
+        decision.update(state="RECOVERY_EXHAUSTED", repair_kind="CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
+                        attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
+                        decision_required="REVIEW_FAILED_CALIBRATED_BOOTSTRAP_CONTINUATION")
+        return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
+                                     claim_field="calibrated_native_bootstrap_continuation")
     if calibrated_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind=CALIBRATED_NATIVE_DELIVERY,
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
                         decision_required="REVIEW_FAILED_CALIBRATED_NATIVE_DELIVERY")
-        return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
-                                     claim_field="calibrated_native_delivery")
+        observed = []
+        def current_failure(bound_worker):
+            evidence = terminal_failure_lookup(bound_worker)
+            observed.append(evidence)
+            return evidence
+        exhausted_diagnostics(decision, request, receipt,
+            current_failure if terminal_failure_lookup else None, claim_field="calibrated_native_delivery")
+        # The historical delivery never reopens. Only the exact authenticated
+        # pre-synthesis bootstrap incident can authorize a separate child.
+        if bootstrap_claim or decision.get("diagnostic_state") != "VERIFIED" or not bootstrap_worker_contract:
+            return decision
+        from tayvoriq_calibrated_bootstrap_continuation_v1 import (
+            BootstrapContinuationError, validate_bootstrap_failure, build_bootstrap_continuation,
+        )
+        try:
+            facts = validate_bootstrap_failure(request, observed[0], controller=controller, worker=worker,
+                                              worker_attempt=receipt.get("worker_run_attempt", 1))
+            decision.update(state="AWAITING_VERIFIED_CALIBRATED_BOOTSTRAP_FIX",
+                repair_kind="CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION", attempt_used=False,
+                failure_code=facts["failure_code"], zero_generation_verified=True,
+                parent_local_claim_consumed=True,
+                decision_required="VERIFY_CALIBRATED_BOOTSTRAP_RUNTIME_AND_TRANSPORT")
+            contract = bootstrap_worker_contract()
+            plan = build_bootstrap_continuation(request, observed[0], green,
+                controller=controller, worker=worker, worker_attempt=receipt.get("worker_run_attempt", 1),
+                worker_contract=contract)
+            if plan:
+                decision.update(state="RETRY_ELIGIBLE", bootstrap_native_plan=plan,
+                    decision_key=plan["decision_key"], next_implementation_sha=plan["next_implementation_sha"],
+                    decision_required="EXECUTE_BOUND_CALIBRATED_BOOTSTRAP_CONTINUATION")
+        except BootstrapContinuationError as error:
+            diagnostic_failure(decision, str(error))
+        return decision
     if cpu_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind=EDITORIAL_CPU_RECOVERY,
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
