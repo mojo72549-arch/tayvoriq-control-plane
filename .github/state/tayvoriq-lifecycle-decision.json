@@ -16,7 +16,7 @@
     "controller_run_id": 46151125516,
     "worker_run_id": 46151147285,
     "state": "DIAGNOSTICS_REQUIRED",
-    "checked_at": "2026-11-28T15:47:20.960606+00:00",
+    "checked_at": "2026-11-28T15:49:36.390132+00:00",
     "controller_ended_at": "2026-11-28T14:12:10Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -28,6 +28,9 @@
     "decision_required": "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 46161675737,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "78437e49f0eb93b153309d18aadb34dace39223280dbaec4299b476c3d84f92e",
     "request_id": "telegram-3821-trend-1-content-repair-v1",
@@ -38,8 +41,8 @@
     "executor_run_id": 46015106689,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T15:47:21.470942+00:00",
-  "orchestrator_run_id": 46161675735,
+  "checked_at": "2026-11-28T15:49:36.977487+00:00",
+  "orchestrator_run_id": 46161874818,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
