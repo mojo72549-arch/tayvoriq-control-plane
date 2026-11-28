@@ -1,8 +1,10 @@
-trigger=reconcile-utterance-diagnostics-2026-11-28T21:27Z
+trigger=reconcile-verified-native-speech-completeness-2026-11-28T22:19Z
 request_id=telegram-3888-trend-2
 failed_controller_run_id=46188944904
 failed_worker_run_id=46188966653
-control_diagnostic_commit=cddf073c64473263e86d91812b6234f13ab00b99
-verified_implementation_candidate=f38c1332168251187169a7b2f139ed864303a942
-quality_verification_run_id=46191262734
-reason=Refresh the exact failed request through the existing central lifecycle policy, preserving every consumed continuation and the original duration failure. Verify the merged diagnostic-only implementation through the regular production-green promoter. This wake grants no new production attempt, rate recalibration, text change or quality approval.
+verified_implementation=59cbb437c93cb64c1f8ab8144f717822b3f8abeb
+verified_public_caller=247c55b0f965cbb981a67b5927690f6f64d53438
+production_green_run_id=46195444484
+production_green_policy=recovery-contract-v15
+private_wrapper_merge=f78ff0e304bbce172c2eef5cb0521ad6e4933576
+reason=Reconcile the existing approved request once through the central lifecycle after the verified speech-completeness implementation, actual v15 main promotion and immutable private caller became available. Let the existing central policy verify and exclusively claim its bounded new operation. Preserve all five consumed historical claims, approved sources and text, unchanged quality gates and publication approval. This wake itself grants no quality approval or retry reset.
