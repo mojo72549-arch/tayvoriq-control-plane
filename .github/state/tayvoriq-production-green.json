@@ -1,10 +1,10 @@
 {
   "schema": "tayvoriq-production-green-v1",
   "implementation_repository": "mojo72549-arch/shorts-agent-studio",
-  "implementation_sha": "4eb101a0c6268a841efee10867b633a0626d2cf0",
-  "verified_at": "2026-11-28T20:08:35.757449Z",
-  "verification_run_id": "46184574717",
-  "verification_policy_version": "recovery-contract-v13",
+  "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+  "verified_at": "2026-11-28T20:55:02.812619Z",
+  "verification_run_id": "46188643544",
+  "verification_policy_version": "recovery-contract-v14",
   "full_preflight_passed": true,
   "scoped_platform_retry_verified": true,
   "cpu_platform_recovery_verified": true,
@@ -63,6 +63,10 @@
     "tayvoriq_editorial_cpu_continuation.py": "d9aa6e5414d0dff53eba7296e96345e2e2cf7e4da31c326964daf83aecb8b4c8",
     "tayvoriq_calibrated_editorial_compiler_v1.py": "90927884f0ae22ecb83a51cdb806521961a62a86c55208f7076d8db337d8fb5e",
     "tayvoriq_calibrated_native_delivery_v1.py": "7350dae9e4be55d8a8dcf35034dd5e9cb3be3f5b2071b83ab88df3a8e2522317"
+  },
+  "calibrated_native_bootstrap_continuation_verified": true,
+  "calibrated_native_bootstrap_contract_hashes": {
+    "tayvoriq_calibrated_bootstrap_continuation_v1.py": "34ffd6916f7b0d3aba5ea90d508e6ba8246bd5757db73fba6ee64de7b6d027d9"
   },
   "quality_gates_weakened": false
 }
