@@ -923,6 +923,31 @@ jobs:
           request = json.loads(subprocess.check_output(
               ['git', '-C', '..', 'show', f'origin/main:requests/{request_id}.json'], text=True))
           repair = request.get('quality_recovery') or {}
+          technical_path = Path('out/control-plane/editorial-cpu-continuation.json')
+          technical_path.unlink(missing_ok=True)
+          technical = request.get('editorial_cpu_recovery') or {}
+          if str(technical.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
+              import sys
+              sys.path.insert(0, 'tools')
+              from tayvoriq_editorial_cpu_continuation import verify_runtime_continuation
+              actual_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+              assert technical['repair_kind'] == 'EDITORIAL_CPU_TECHNICAL_CONTINUATION'
+              assert request['editorial_recovery'] == repair
+              assert request['request_id'] == technical['request_id'] == request_id
+              assert str(request['golden_path_run_id']) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']
+              assert request['source_context_sha256'] == technical['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
+              assert request['contract_sha256'] == technical['contract_sha256']
+              assert str(technical['worker_run_id']) == os.environ['GITHUB_RUN_ID']
+              assert os.environ['GITHUB_RUN_ATTEMPT'] == '1', 'EDITORIAL_CPU_FRESH_WORKER_REQUIRED'
+              effective = verify_runtime_continuation(repair, technical,
+                  controller=int(os.environ['TAYVORIQ_PRODUCTION_RUN_ID']), implementation=actual_sha)
+              assert effective['next_implementation_sha'] == actual_sha
+              path = Path('out/control-plane/editorial-repair-plan.json')
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(json.dumps(repair, ensure_ascii=False, sort_keys=True) + '\n')
+              technical_path.write_text(json.dumps(technical, ensure_ascii=False, sort_keys=True) + '\n')
+              print(f"editorial {repair['parent_run_id']}")
+              raise SystemExit(0)
           mode = repair.get('repair_kind')
           if mode not in {'SINGLE_SCENE_CHECKPOINT_REPAIR', 'TERMINAL_PADDING_CHECKPOINT_REPAIR', 'EDITORIAL_CHECKPOINT_REPAIR'}:
               raise SystemExit(0)
@@ -979,6 +1004,9 @@ jobs:
           assert meta['implementation_sha'] == plan['implementation_sha'] and meta['quality_gates_weakened'] is False
           EDITORIAL
                 echo 'TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN=out/control-plane/editorial-repair-plan.json' >> "$GITHUB_ENV"
+                if [ -f out/control-plane/editorial-cpu-continuation.json ]; then
+                  echo 'TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION=out/control-plane/editorial-cpu-continuation.json' >> "$GITHUB_ENV"
+                fi
                 echo 'restored=false' >> "$GITHUB_OUTPUT"
                 echo 'Editorial parent retained unchanged; dependent media will be rebuilt after preflight.'
                 exit 0
@@ -1562,6 +1590,10 @@ jobs:
           mkdir -p out/tayvoriq-self-heal
 
           if [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN:-}" ]; then
+            editorial_args=()
+            if [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION:-}" ]; then
+              editorial_args+=(--technical-continuation "$TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION")
+            fi
             editorial_stop="${RUNNER_TEMP}/tayvoriq-editorial-observer-${TAYVORIQ_PRODUCTION_RUN_ID}-${GITHUB_RUN_ATTEMPT}.stop"
             rm -f "$editorial_stop"
             python -S ../tools/tayvoriq_live_progress_collector.py --stop-file "$editorial_stop" > out/tayvoriq-self-heal/editorial-observer.log 2>&1 &
@@ -1578,6 +1610,7 @@ jobs:
                 --job-dir out/recovery-checkpoint/job \
                 --checkpoint-meta out/recovery-checkpoint/meta.json \
                 --plan "$TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN" \
+                "${editorial_args[@]}" \
                 --output-root out/tayvoriq-youtube-tiktok \
                 --site-root site/tayvoriq \
                 --run-id "$TAYVORIQ_PRODUCTION_RUN_ID" \

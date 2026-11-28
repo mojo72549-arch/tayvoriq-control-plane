@@ -15,7 +15,7 @@ from tayvoriq_stale_news_reconcile_v1 import verified_quarantine
 from tayvoriq_scheduled_render import scheduled_authority
 
 from tayvoriq_chat_direct_approval_v1 import authorized_for_review
-from tayvoriq_contabo_recovery_decision import SCENE_RECOVERY, contabo_decision, private_diagnostics, private_scene_worker_ready, private_technical_case
+from tayvoriq_contabo_recovery_decision import SCENE_RECOVERY, contabo_decision, private_diagnostics, private_editorial_cpu_stop, private_scene_worker_ready, private_technical_case
 from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
 
 ACTIVE = {'queued', 'in_progress', 'waiting', 'requested', 'pending'}
@@ -258,7 +258,9 @@ def main():
                 diagnostics=lambda worker: private_diagnostics(worker, os.environ.get('STUDIO_READ_TOKEN', ''), controller=run_id, include_mix=include_mix),
                 technical_lookup=lambda controller: private_technical_case(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
                 scoped_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], padding=include_mix),
-                editorial_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial=True))
+                editorial_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial=True),
+                editorial_cpu_lookup=lambda controller: private_editorial_cpu_stop(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
+                editorial_cpu_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial_cpu=True))
         except (AssertionError, KeyError, ValueError, TypeError):
             pass
     result = decide(pointer, request, run, event_name=os.environ.get('EVENT_WORKFLOW', ''),

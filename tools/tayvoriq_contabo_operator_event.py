@@ -52,6 +52,14 @@ def build_event(result, dispatch_outcome=None):
         event["cause"] = "Im gesprochenen Text fehlen belegte Kernaussagen des freigegebenen Themas."
         event["done"] = "Der gespeicherte Text und die Quellen sind geprüft. Die bisherige Stimme kann für den korrigierten Text nicht wiederverwendet werden."
         event["decision_required"] = "Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung."
+    if repair.get("repair_kind") == "EDITORIAL_CPU_TECHNICAL_CONTINUATION":
+        event["cause"] = "Die neue Sprecheraufnahme wurde durch ihr Rechenzeitlimit gestoppt."
+        event["done"] = "Der Inhaltsplan und der ursprüngliche Zwischenstand bleiben unverändert gesichert. Es liegt noch kein neuer fertiger Film vor."
+        event["decision_required"] = "Die Produktionstechnik prüft eine einmalige technische Fortsetzung mit passender Rechenzeit und unveränderten Qualitätsprüfungen."
+        if state == "EDITORIAL_CPU_DIAGNOSTICS_REQUIRED":
+            event["cause"] = "Der neue Sprachversuch ist gestoppt; sein genauer technischer Fehlernachweis wird geprüft."
+        if state == "RECOVERY_EXHAUSTED":
+            event["decision_required"] = "Die einmalige technische Fortsetzung ist beendet. Die Produktionstechnik muss den neuen Fehler prüfen."
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:
