@@ -205,7 +205,7 @@
   "contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
   "dispatch_claim_run_id": 46139599055,
   "dispatch_contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
-  "golden_path_run_id": 46151125516,
+  "golden_path_run_id": 46162895881,
   "execution_backend": "contabo_private_runner",
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
@@ -233,6 +233,46 @@
     46139626379,
     46142041785,
     46145542247,
-    46146063049
-  ]
+    46146063049,
+    46151125516
+  ],
+  "quality_recovery": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "controller_run_id": 46162895881,
+    "worker_run_id": 46151147285,
+    "state": "RETRY_ELIGIBLE",
+    "checked_at": "2026-11-28T16:01:26.179023+00:00",
+    "controller_ended_at": "2026-11-28T14:12:10Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "attempt_used": false,
+    "artifact_id": 15267075228,
+    "implementation_sha": "6c6261bf452a383454687c345b2d9e7331b14625",
+    "stopped_at": "2026-11-28T14:11:50Z",
+    "budget_seconds": null,
+    "deadline_exceeded": null,
+    "voice_blocked": false,
+    "scenes": [
+      {
+        "platform": "tiktok",
+        "scene": 3
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 3
+      }
+    ],
+    "completion_report_missing": true,
+    "diagnostic_evidence": "HASH_BOUND_CHECKPOINT_AUDIT_AND_VOICE",
+    "voice_platforms_passed": true,
+    "next_implementation_sha": "158bc953d31ef15db5b7b77e2eb9731282430070",
+    "planned_attempts": 1,
+    "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
+    "scoped_scene_plan_verified": true,
+    "decision_key": "430ddbe4db45579b05eefec8811d8f2c4ff0b111cbdf8c32bb5ccef8e2e027c0",
+    "parent_run_id": 46151125516
+  }
 }
