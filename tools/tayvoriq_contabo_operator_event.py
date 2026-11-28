@@ -59,6 +59,8 @@ def build_event(result, dispatch_outcome=None):
         if state == "EDITORIAL_CPU_DIAGNOSTICS_REQUIRED":
             event["cause"] = "Der neue Sprachversuch ist gestoppt; sein genauer technischer Fehlernachweis wird geprüft."
         if state == "RECOVERY_EXHAUSTED":
+            # The consumed continuation can fail for a different reason than its parent.
+            event["cause"] = "Die technische Fortsetzung ist fehlgeschlagen; der Fehler dieses neuen Versuchs wird geprüft."
             event["decision_required"] = "Die einmalige technische Fortsetzung ist beendet. Die Produktionstechnik muss den neuen Fehler prüfen."
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
