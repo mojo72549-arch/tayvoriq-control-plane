@@ -12,6 +12,7 @@ import subprocess
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from tayvoriq_contabo_handoff import STUDIO, identity, verify
 from tayvoriq_editorial_recovery_plan import EDITORIAL_RECOVERY
@@ -421,15 +422,25 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
         return False
 
 
+class _BootstrapContentsNoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main"):
     """Read the real private worker pin and prove its immutable bootstrap transport."""
-    if not token or (worker_ref != "main" and not re.fullmatch(r"[a-f0-9]{40}", str(worker_ref))):
+    if (not token or public_repo != "mojo72549-arch/tayvoriq-control-plane"
+            or (worker_ref != "main" and not re.fullmatch(r"[a-f0-9]{40}", str(worker_ref)))):
         return {}
 
     def content(repo, path, ref):
-        payload = subprocess.check_output(
-            ["gh", "api", f"repos/{repo}/contents/{path}?ref={ref}"],
-            env={**os.environ, "GH_TOKEN": token}, timeout=15, stderr=subprocess.PIPE)
+        headers = {"Accept": "application/vnd.github+json", "User-Agent": "tayvoriq-bootstrap-contract"}
+        if repo == STUDIO:
+            headers["Authorization"] = "Bearer " + token
+        request = Request(f"https://api.github.com/repos/{repo}/contents/{path}?ref={ref}", headers=headers)
+        # Contents has no required redirect. Never forward the private token.
+        with build_opener(_BootstrapContentsNoRedirect()).open(request, timeout=15) as response:
+            payload = response.read(ARTIFACT_LIMIT + 1)
         if len(payload) > ARTIFACT_LIMIT:
             raise ValueError("BOOTSTRAP_WORKFLOW_RESPONSE_TOO_LARGE")
         record = json.loads(payload)
@@ -510,12 +521,6 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         "controller_ended_at": run.get("updated_at"), "failed_step": receipt.get("failed_step"),
         "user_action_required": False, "quality_gates_weakened": False,
     }
-    if receipt.get("failed_step") != "Assert publishable production output":
-        decision["state"] = "TECHNICAL_REPAIR_REQUIRED"
-        return decision
-    previous = request.get("quality_recovery") or {}
-    cpu_claim = request.get("editorial_cpu_recovery") or {}
-    calibrated_claim = request.get("calibrated_native_delivery") or {}
     bootstrap_claim = request.get("calibrated_native_bootstrap_continuation") or {}
     if bootstrap_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind="CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
@@ -523,6 +528,12 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                         decision_required="REVIEW_FAILED_CALIBRATED_BOOTSTRAP_CONTINUATION")
         return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
                                      claim_field="calibrated_native_bootstrap_continuation")
+    if receipt.get("failed_step") != "Assert publishable production output":
+        decision["state"] = "TECHNICAL_REPAIR_REQUIRED"
+        return decision
+    previous = request.get("quality_recovery") or {}
+    cpu_claim = request.get("editorial_cpu_recovery") or {}
+    calibrated_claim = request.get("calibrated_native_delivery") or {}
     if calibrated_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind=CALIBRATED_NATIVE_DELIVERY,
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",

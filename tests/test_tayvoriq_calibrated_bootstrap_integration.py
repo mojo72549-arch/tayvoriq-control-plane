@@ -2,12 +2,14 @@
 import base64
 import copy
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 from unittest.mock import Mock
+from urllib.error import HTTPError
 
 import pytest
 
@@ -180,6 +182,25 @@ def test_child_failure_is_diagnosed_and_can_never_open_another_retry():
     assert args == before
 
 
+@pytest.mark.parametrize("failed_step", ["Hydrate previous verified checkpoint",
+    "Verify immutable implementation checkout", "Reuse persistent Contabo environment"])
+def test_consumed_child_is_terminal_even_when_setup_stops_before_media(failed_step):
+    args, _ = child_failure()
+    args[4]["failed_step"] = failed_step
+    before = copy.deepcopy(args)
+    forbidden = Mock(side_effect=AssertionError("The consumed child cannot reopen recovery"))
+    decision = routing.contabo_decision(*args, diagnostics=forbidden, editorial_cpu_lookup=forbidden,
+        native_rate_lookup=forbidden, bootstrap_worker_contract=forbidden)
+    forbidden.assert_not_called()
+    assert decision["state"] == "RECOVERY_EXHAUSTED" and decision["attempt_used"] is True
+    assert decision["repair_kind"] == bootstrap.KIND and decision["diagnostic_state"] == "UNAVAILABLE"
+    assert "decision_key" not in decision and "bootstrap_native_plan" not in decision
+    lifecycle = decide(args[0], args[1], args[2], contabo=decision)
+    assert lifecycle["action"] == "NONE" and lifecycle["state"] == "REPAIR_REQUIRED"
+    assert "vor der ersten Sprecheraufnahme" not in build_event(lifecycle)["text"]
+    assert args == before
+
+
 @pytest.mark.parametrize("field", [*bootstrap.REPORT_BINDING_FIELDS,
     "calibrated_delivery_content_sha256", "calibrated_delivery_decision_key"])
 def test_child_report_requires_parent_child_and_projected_delivery_bindings(field):
@@ -216,15 +237,52 @@ def test_readiness_proves_actual_private_pin_and_scoped_export_from_root_workflo
     responses = [contents_response(private), contents_response(called)]
     if mode == "bad-blob":
         bad = json.loads(responses[1]); bad["sha"] = "0" * 40; responses[1] = json.dumps(bad).encode()
-    api = Mock(side_effect=responses)
-    monkeypatch.setattr(subprocess, "check_output", api)
+    api = Mock(side_effect=lambda request, timeout: io.BytesIO(responses.pop(0)))
+    opener = Mock(open=api)
+    monkeypatch.setattr(routing, "build_opener", Mock(return_value=opener))
+    cli = Mock(side_effect=AssertionError("Contents transport must not require gh on Contabo"))
+    monkeypatch.setattr(subprocess, "check_output", cli)
     worker_ref = "c" * 40
     contract = routing.private_bootstrap_worker_contract("test-token", "mojo72549-arch/tayvoriq-control-plane", worker_ref=worker_ref)
-    assert api.call_args_list[0].args[0][2].endswith("?ref=" + worker_ref)
+    cli.assert_not_called()
+    private_request = api.call_args_list[0].args[0]
+    assert private_request.full_url == ("https://api.github.com/repos/" + routing.STUDIO
+        + "/contents/" + routing.STUDIO_WORKFLOW + "?ref=" + worker_ref)
+    assert private_request.get_method() == "GET" and private_request.get_header("Authorization") == "Bearer test-token"
+    assert all(call.kwargs["timeout"] == 15 for call in api.call_args_list)
+    if api.call_count == 2:
+        public_request = api.call_args_list[1].args[0]
+        assert public_request.full_url.endswith("?ref=" + NEXT_PIN)
+        assert public_request.get_method() == "GET" and not public_request.has_header("Authorization")
     if mode == "valid":
         assert contract["reusable_workflow_pin"] == NEXT_PIN
         assert contract["workflow_file_sha256"] == hashlib.sha256(called.encode()).hexdigest()
         assert contract["implementation_export_verified"] is contract["bootstrap_cli_verified"] is True
-        assert api.call_count == 2 and api.call_args_list[1].args[0][2].endswith("?ref=" + NEXT_PIN)
+        assert api.call_count == 2
     else:
         assert contract == {}
+
+
+@pytest.mark.parametrize("failure", ["oversize", "http-error", "timeout"])
+def test_bootstrap_contents_transport_fails_closed_without_cli(monkeypatch, failure):
+    if failure == "oversize":
+        response = io.BytesIO(b"x" * (routing.ARTIFACT_LIMIT + 1))
+        api = Mock(return_value=response)
+    else:
+        error = (HTTPError("https://api.github.com", 403, "Forbidden", {}, None)
+                 if failure == "http-error" else TimeoutError("request timed out"))
+        api = Mock(side_effect=error)
+    monkeypatch.setattr(routing, "build_opener", Mock(return_value=Mock(open=api)))
+    cli = Mock(side_effect=AssertionError("No CLI fallback"))
+    monkeypatch.setattr(subprocess, "check_output", cli)
+    assert routing.private_bootstrap_worker_contract("private-token",
+        "mojo72549-arch/tayvoriq-control-plane", worker_ref="c" * 40) == {}
+    cli.assert_not_called()
+    api.assert_called_once()
+
+
+def test_bootstrap_contents_never_follows_a_redirect_with_the_private_token():
+    request = routing.Request("https://api.github.com/repos/" + routing.STUDIO,
+                              headers={"Authorization": "Bearer private-token"})
+    assert routing._BootstrapContentsNoRedirect().redirect_request(
+        request, None, 302, "Found", {}, "https://example.invalid/") is None

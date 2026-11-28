@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 
 import pytest
 import yaml
@@ -98,13 +99,33 @@ def hydration_case(tmp_path, tamper=None):
         "if sys.argv[1:] == ['rev-parse','HEAD']: print(os.environ['FIXTURE_IMPLEMENTATION'])\n"
         "elif sys.argv[1:4] == ['-C','..','show']: print(Path(os.environ['FIXTURE_REQUEST']).read_text())\n"
         "else: raise SystemExit('UNEXPECTED_GIT_CALL')\n")
-    (binary_dir / 'gh').write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\n"
-        "assert sys.argv[1]=='api' and len(sys.argv)==3\n"
-        "with open(os.environ['FIXTURE_API_LOG'],'a') as log: log.write(sys.argv[2]+'\\n')\n"
-        "print(json.dumps(json.loads(Path(os.environ['FIXTURE_API']).read_text())[sys.argv[2]]))\n")
+    (binary_dir / 'gh').write_text("#!/usr/bin/env python3\nraise SystemExit('GH_MUST_NOT_BE_REQUIRED')\n")
+    # Explicit test-only HTTP seam. The real hydration shell and stdlib
+    # transport run unchanged, with every unexpected request rejected.
+    (tmp_path / 'sitecustomize.py').write_text(textwrap.dedent('''\
+        import io, json, os
+        from pathlib import Path
+        from types import SimpleNamespace
+        import urllib.request
+        def fake_open(request, timeout):
+            assert timeout == 15 and request.get_method() == 'GET'
+            assert request.full_url.startswith('https://api.github.com/repos/')
+            path = request.full_url.removeprefix('https://api.github.com/')
+            if path.startswith('repos/mojo72549-arch/shorts-agent-studio/'):
+                assert request.get_header('Authorization') == 'Bearer test-private-token'
+            else:
+                assert path.startswith('repos/mojo72549-arch/tayvoriq-control-plane/')
+                assert not request.has_header('Authorization')
+            with open(os.environ['FIXTURE_API_LOG'], 'a') as log:
+                log.write(path + '\\n')
+            responses = json.loads(Path(os.environ['FIXTURE_API']).read_text())
+            return io.BytesIO(json.dumps(responses[path]).encode())
+        urllib.request.build_opener = lambda *handlers: SimpleNamespace(open=fake_open)
+        '''))
     for path in binary_dir.iterdir():
         path.chmod(0o755)
     env = {**os.environ, 'PATH': str(binary_dir) + os.pathsep + os.environ['PATH'],
+        'PYTHONPATH': str(tmp_path),
         'FIXTURE_REQUEST': str(request_path), 'FIXTURE_IMPLEMENTATION': IMPLEMENTATION,
         'FIXTURE_API': str(response_path), 'FIXTURE_API_LOG': str(tmp_path / 'api.log'),
         'TAYVORIQ_EXECUTION_BACKEND': 'contabo_private_runner', 'SOURCE_REQUEST_ID_PIN': request['request_id'],
