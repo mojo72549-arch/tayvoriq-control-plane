@@ -579,6 +579,7 @@ jobs:
           actual=$(git -C implementation rev-parse HEAD)
           expected="${{ steps.production_green.outputs.implementation_sha }}"
           test "$actual" = "$expected" || { echo "IMMUTABLE_IMPLEMENTATION_CHECKOUT_FAILED: expected=$expected actual=$actual"; exit 1; }
+          echo "TAYVORIQ_IMPLEMENTATION_SHA=$actual" >> "$GITHUB_ENV"
           echo "Immutable implementation verified: $actual"
 
       - name: Apply exact verified autonomous codefix overlay
