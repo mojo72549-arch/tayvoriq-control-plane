@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from tayvoriq_contabo_handoff import STUDIO, identity, verify
+from tayvoriq_editorial_recovery_plan import EDITORIAL_RECOVERY
 
 ARTIFACT_LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "recovery-checkpoint-meta.json",
@@ -25,6 +26,8 @@ VOICE_RECOVERY = "VOICE_CHECKPOINT_ISOLATION"
 SCENE_RECOVERY = "SINGLE_SCENE_CHECKPOINT_REPAIR"
 PADDING_RECOVERY = "TERMINAL_PADDING_CHECKPOINT_REPAIR"
 VOICE_PLAN = "ISOLATE_PLATFORM_VOICE_CHECKPOINTS"
+EDITORIAL_CONTRACT_FILES = ("tayvoriq_spoken_claim_contract_v1.py", "tayvoriq_editorial_duration_v1.py",
+                            "tayvoriq_editorial_retention_v1.py")
 CONTROLLER_WORKFLOWS = {".github/workflows/tayvoriq-contabo-controller.yml",
                         ".github/workflows/tayvoriq-golden-path.yml"}
 
@@ -41,6 +44,11 @@ class DiagnosticEvidenceError(ValueError):
 def content_digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
                                      ensure_ascii=False).encode()).hexdigest()
+
+
+def editorial_contract_hashes():
+    return {name: hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
+            for name in EDITORIAL_CONTRACT_FILES}
 
 
 def diagnostic_failure(decision, code, *, files=()):
@@ -330,7 +338,7 @@ def private_technical_case(controller, token):
         return {}
 
 
-def private_scene_worker_ready(token, control_repo, *, padding=False):
+def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=False):
     """Check the executable private workflow's immutable reusable-workflow pin."""
     def content(repo, path, ref):
         payload = subprocess.check_output(
@@ -348,7 +356,9 @@ def private_scene_worker_ready(token, control_repo, *, padding=False):
             return False
         called = content(control_repo, reusable, pins[0])
         markers = ("SINGLE_SCENE_CHECKPOINT_REQUIRED", "--single-scene-parent-run", "--single-scene")
-        if padding:
+        if editorial:
+            markers += ("EDITORIAL_CHECKPOINT_REQUIRED", "tayvoriq_editorial_checkpoint_repair_v1.py", "--plan")
+        elif padding:
             markers += ("--terminal-padding", "--keep-passing-audit")
         else:
             # This pin proves the executable workflow can transport the entire
@@ -360,7 +370,7 @@ def private_scene_worker_ready(token, control_repo, *, padding=False):
 
 
 def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, technical_lookup=None,
-                     scoped_worker_ready=None, now=None):
+                     scoped_worker_ready=None, editorial_worker_ready=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -391,8 +401,11 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     previous = request.get("quality_recovery") or {}
     attempt_used = previous.get("controller_run_id") == controller
     decision["attempt_used"] = attempt_used
-    if attempt_used and previous.get("repair_kind") == PADDING_RECOVERY:
+    if attempt_used and previous.get("repair_kind") in {PADDING_RECOVERY, EDITORIAL_RECOVERY}:
         decision["state"] = "RECOVERY_EXHAUSTED"
+        if previous.get("repair_kind") == EDITORIAL_RECOVERY:
+            decision.update(repair_kind=EDITORIAL_RECOVERY, owner="TAYVORIQ-Produktionstechnik",
+                            decision_required="REVIEW_FAILED_EDITORIAL_ATTEMPT")
         return decision
     try:
         artifact, worker_ended_at, (manifest, checkpoint, report, audit, *publication) = diagnostics(worker)
@@ -422,6 +435,46 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
             return diagnostic_failure(decision, error.code, files=error.files)
         except (AttributeError, KeyError, TypeError, ValueError):
             return diagnostic_failure(decision, "DIAGNOSTIC_CHECKPOINT_PROOF_INVALID")
+    if report.get("editorial_checkpoint_evidence") is not None:
+        from tayvoriq_editorial_recovery_plan import (
+            EditorialEvidenceError, editorial_defects, editorial_repair_plan,
+        )
+        try:
+            editorial = editorial_defects(request, manifest, checkpoint, report,
+                                         controller=controller, worker=worker)
+            if editorial:
+                decision.update(state="AWAITING_VERIFIED_EDITORIAL_FIX", artifact_id=artifact,
+                                implementation_sha=implementation, stopped_at=worker_ended_at,
+                                repair_kind=EDITORIAL_RECOVERY, source_defects=editorial["defects"],
+                                voice_reuse_allowed=False, owner="TAYVORIQ-Produktionstechnik",
+                                decision_required="VERIFY_SOURCE_BOUND_EDITORIAL_EXECUTOR")
+                history = [previous, request.get("editorial_recovery") or {},
+                           *(request.get("quality_recovery_history") or [])]
+                if any(isinstance(item, dict) and item.get("repair_kind") == EDITORIAL_RECOVERY
+                       for item in history):
+                    decision.update(state="RECOVERY_EXHAUSTED", attempt_used=True,
+                                    decision_required="REVIEW_FAILED_EDITORIAL_ATTEMPT")
+                    return decision
+                candidate = green.get("implementation_sha")
+                if (green.get("schema") == "tayvoriq-production-green-v1"
+                        and green.get("implementation_repository") == STUDIO
+                        and green.get("full_preflight_passed") is True
+                        and green.get("quality_gates_weakened") is False
+                        and green.get("editorial_checkpoint_repair_verified") is True
+                        and green.get("editorial_contract_hashes") == editorial_contract_hashes()
+                        and isinstance(candidate, str) and re.fullmatch(r"[a-f0-9]{40}", candidate)
+                        and editorial_worker_ready and editorial_worker_ready()):
+                    plan = editorial_repair_plan(request, manifest, checkpoint, report,
+                        controller=controller, worker=worker, artifact_id=artifact,
+                        next_implementation_sha=candidate)
+                    if plan:
+                        decision.update(plan, state="RETRY_ELIGIBLE", editorial_checkpoint_repair_verified=True,
+                                        decision_required="EXECUTE_BOUND_EDITORIAL_REPAIR")
+                return decision
+        except EditorialEvidenceError as error:
+            return diagnostic_failure(decision, str(error))
+        except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
+            return diagnostic_failure(decision, "EDITORIAL_CHECKPOINT_PROOF_INVALID")
     if attempt_used and previous.get("repair_kind") == SCENE_RECOVERY:
         decision.update(state="RECOVERY_EXHAUSTED", artifact_id=artifact, implementation_sha=implementation)
         gate = publication[0] if publication else {}

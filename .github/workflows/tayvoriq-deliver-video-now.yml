@@ -917,26 +917,36 @@ jobs:
           if [ "$TAYVORIQ_EXECUTION_BACKEND" = "contabo_private_runner" ]; then
             scope=$(python - <<'SCENE'
           import json, os, subprocess
+          from pathlib import Path
 
           request_id = os.environ['SOURCE_REQUEST_ID_PIN']
           request = json.loads(subprocess.check_output(
               ['git', '-C', '..', 'show', f'origin/main:requests/{request_id}.json'], text=True))
           repair = request.get('quality_recovery') or {}
           mode = repair.get('repair_kind')
-          if mode not in {'SINGLE_SCENE_CHECKPOINT_REPAIR', 'TERMINAL_PADDING_CHECKPOINT_REPAIR'}:
+          if mode not in {'SINGLE_SCENE_CHECKPOINT_REPAIR', 'TERMINAL_PADDING_CHECKPOINT_REPAIR', 'EDITORIAL_CHECKPOINT_REPAIR'}:
               raise SystemExit(0)
           actual_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           assert request['request_id'] == repair['request_id'] == request_id
           assert str(request['golden_path_run_id']) == str(repair['controller_run_id']) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']
           assert request['source_context_sha256'] == repair['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
           assert repair['next_implementation_sha'] == actual_sha and repair['planned_attempts'] == 1
-          assert repair['voice_platforms_passed'] is True and repair['quality_gates_weakened'] is False
+          assert repair['quality_gates_weakened'] is False
           assert type(repair['parent_run_id']) is int and repair['parent_run_id'] > 0
-          if mode == 'TERMINAL_PADDING_CHECKPOINT_REPAIR':
+          if mode == 'EDITORIAL_CHECKPOINT_REPAIR':
+              assert repair['editorial_checkpoint_repair_verified'] is True
+              assert repair['voice_reuse_allowed'] is False and request['editorial_recovery'] == repair
+              path = Path('out/control-plane/editorial-repair-plan.json')
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(json.dumps(repair, ensure_ascii=False, sort_keys=True) + '\n')
+              print(f"editorial {repair['parent_run_id']}")
+          elif mode == 'TERMINAL_PADDING_CHECKPOINT_REPAIR':
+              assert repair['voice_platforms_passed'] is True
               platform = repair['platform']
               assert platform in {'tiktok', 'youtube_shorts'}
               print(f"padding:{platform} {repair['parent_run_id']}")
           else:
+              assert repair['voice_platforms_passed'] is True
               # SCOPED_SCENE_CHECKPOINT_PLAN_V1: one story scene may occur in both variants.
               scenes = repair['scenes']
               assert 1 <= len(scenes) <= 2
@@ -952,6 +962,27 @@ jobs:
             )
             if [ -n "$scope" ]; then
               read -r single_scene parent_run <<< "$scope"
+              if [ "$single_scene" = editorial ]; then
+                python -S - <<'EDITORIAL'
+          import hashlib, json, os
+          from pathlib import Path
+          plan = json.loads(Path('out/control-plane/editorial-repair-plan.json').read_text())
+          path = Path('out/recovery-checkpoint/meta.json')
+          if not path.is_file() or not Path('out/recovery-checkpoint/job').is_dir():
+              raise SystemExit('EDITORIAL_CHECKPOINT_REQUIRED')
+          meta = json.loads(path.read_text())
+          digest = hashlib.sha256(json.dumps(meta, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+          assert digest == plan['checkpoint_content_sha256'], 'EDITORIAL_CHECKPOINT_METADATA_CHANGED'
+          assert str(meta['run_id']) == str(plan['parent_run_id'])
+          assert meta['source_request_id'] == plan['request_id'] == os.environ['SOURCE_REQUEST_ID_PIN']
+          assert meta['source_context_sha256'] == plan['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
+          assert meta['implementation_sha'] == plan['implementation_sha'] and meta['quality_gates_weakened'] is False
+          EDITORIAL
+                echo 'TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN=out/control-plane/editorial-repair-plan.json' >> "$GITHUB_ENV"
+                echo 'restored=false' >> "$GITHUB_OUTPUT"
+                echo 'Editorial parent retained unchanged; dependent media will be rebuilt after preflight.'
+                exit 0
+              fi
               single_scene_args=(--single-scene-parent-run "$parent_run")
               if [[ "$single_scene" == padding:* ]]; then
                 single_scene_args+=(--keep-passing-audit)
@@ -1530,6 +1561,37 @@ jobs:
           set -uo pipefail
           mkdir -p out/tayvoriq-self-heal
 
+          if [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN:-}" ]; then
+            set +e
+            timeout --signal=TERM --kill-after=30s "${TAYVORIQ_CONTABO_CONTROLLER_TIMEOUT_SECONDS}s" \
+              python tools/tayvoriq_editorial_checkpoint_repair_v1.py \
+                --job-dir out/recovery-checkpoint/job \
+                --checkpoint-meta out/recovery-checkpoint/meta.json \
+                --plan "$TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN" \
+                --output-root out/tayvoriq-youtube-tiktok \
+                --site-root site/tayvoriq \
+                --run-id "$TAYVORIQ_PRODUCTION_RUN_ID" \
+                --state-out out/tayvoriq-review-state.json \
+                --report-out out/tayvoriq-self-heal/report.json \
+                2>&1 | tee out/tayvoriq-self-heal/controller-console.log
+            process_exit=${PIPESTATUS[0]}
+            set -e
+            if [ "$process_exit" = 124 ] || [ "$process_exit" = 137 ]; then
+              python -S ../tools/tayvoriq_checkpoint_stop_report.py \
+                --report out/tayvoriq-self-heal/report.json \
+                --manifest out/control-plane/production-manifest.json \
+                --process-exit "$process_exit" \
+                --seconds "$TAYVORIQ_CONTABO_CONTROLLER_TIMEOUT_SECONDS"
+            fi
+            state=$(python -S -c 'import json,pathlib; p=pathlib.Path("out/tayvoriq-self-heal/report.json"); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("state") or "EDITORIAL_REPAIR_FAILED")')
+            reusable=false
+            if [ "$process_exit" = 0 ] && [ "$state" = SUCCESS ]; then reusable=true; fi
+            echo "state=$state" >> "$GITHUB_OUTPUT"
+            echo "process_exit=$process_exit" >> "$GITHUB_OUTPUT"
+            echo "reusable_master=$reusable" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           if [ "$RESTORED_CHECKPOINT" = "true" ]; then
             echo "Controller bypassed: verified lean checkpoint is already hydrated."
             echo "state=PUBLISHABLE_OUTPUT_RETRY_REQUIRED" >> "$GITHUB_OUTPUT"
@@ -1667,6 +1729,7 @@ jobs:
           steps.controller.outputs.state != 'SUCCESS' &&
           steps.controller.outputs.reusable_master == 'true' &&
           env.TAYVORIQ_AUTHORIZED_SINGLE_SCENE == '' &&
+          env.TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN == '' &&
           hashFiles('implementation/tools/tayvoriq_scene_revision_v1.py') != '' &&
           vars.TAYVORIQ_SCENE_REVISION_ENABLED != 'false' &&
           (steps.visual_checkpoint.outputs.needed == 'true' || vars.TAYVORIQ_SCENE_REVISION_ENABLED == 'true' ||
@@ -1682,7 +1745,7 @@ jobs:
 
       - name: Repair only failed local checkpoints
         id: checkpoint_recovery
-        if: steps.controller.outputs.state != 'SUCCESS' && steps.controller.outputs.reusable_master == 'true'
+        if: steps.controller.outputs.state != 'SUCCESS' && steps.controller.outputs.reusable_master == 'true' && env.TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN == ''
         working-directory: implementation
         shell: bash
         env:
@@ -1933,7 +1996,7 @@ jobs:
 
       - name: Repair final publication voice proof only
         id: final_publication_voice_recovery
-        if: steps.production.outcome == 'success' && steps.publication_gate_initial.outcome == 'failure' && env.TAYVORIQ_AUTHORIZED_SINGLE_SCENE == ''
+        if: steps.production.outcome == 'success' && steps.publication_gate_initial.outcome == 'failure' && env.TAYVORIQ_AUTHORIZED_SINGLE_SCENE == '' && env.TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN == ''
         working-directory: implementation
         shell: bash
         run: |
