@@ -129,12 +129,12 @@ jobs:
     env:
       TAYVORIQ_CHATTERBOX_REQUIRED: "true"
       TAYVORIQ_TTS_PROVIDER: "chatterbox"
-      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v10"
+      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v11"
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.sha || 'main' }}
           token: ${{ github.token }}
           fetch-depth: 0
 
@@ -537,6 +537,23 @@ jobs:
           python -m pytest -q tests/test_tayvoriq_scoped_scene_plan.py
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
+      - name: Verify source-bound editorial recovery with fresh native media
+        if: steps.refs.outputs.changed == 'true'
+        id: editorial_checkpoint
+        working-directory: implementation
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          test -f tools/tayvoriq_editorial_checkpoint_repair_v1.py
+          cmp tools/tayvoriq_spoken_claim_contract_v1.py ../tools/tayvoriq_spoken_claim_contract_v1.py
+          cmp tools/tayvoriq_editorial_duration_v1.py ../tools/tayvoriq_editorial_duration_v1.py
+          cmp tools/tayvoriq_editorial_retention_v1.py ../tools/tayvoriq_editorial_retention_v1.py
+          python -m pytest -q tests/test_tayvoriq_spoken_claim_contract.py \
+            tests/test_tayvoriq_editorial_duration_v1.py \
+            tests/test_tayvoriq_editorial_checkpoint_repair_v1.py
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
+
       - name: Promote exact fully verified SHA in control plane
         if: github.event_name != 'pull_request' && steps.refs.outputs.changed == 'true'
         shell: bash
@@ -552,11 +569,16 @@ jobs:
           SINGLE_SCENE_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.single_scene.outputs.verified }}
           TERMINAL_PADDING_CHECKPOINT_VERIFIED: ${{ steps.terminal_padding.outputs.verified }}
           SCOPED_SCENE_PLAN_VERIFIED: ${{ steps.scoped_scene_plan.outputs.verified }}
+          EDITORIAL_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
         run: |
           set -euo pipefail
           git pull --rebase origin main
+          # Recheck after pulling: tested editorial contracts cannot change before promotion.
+          cmp implementation/tools/tayvoriq_spoken_claim_contract_v1.py tools/tayvoriq_spoken_claim_contract_v1.py
+          cmp implementation/tools/tayvoriq_editorial_duration_v1.py tools/tayvoriq_editorial_duration_v1.py
+          cmp implementation/tools/tayvoriq_editorial_retention_v1.py tools/tayvoriq_editorial_retention_v1.py
           python - <<'PY'
-          import json, os
+          import hashlib, json, os
           from datetime import datetime, timezone
           from pathlib import Path
           sha=str(os.environ['CANDIDATE_SHA']).strip().lower()
@@ -580,6 +602,10 @@ jobs:
               'single_scene_checkpoint_repair_verified':os.environ.get('SINGLE_SCENE_CHECKPOINT_REPAIR_VERIFIED')=='true',
               'terminal_padding_checkpoint_verified':os.environ.get('TERMINAL_PADDING_CHECKPOINT_VERIFIED')=='true',
               'scoped_scene_plan_verified':os.environ.get('SCOPED_SCENE_PLAN_VERIFIED')=='true',
+              'editorial_checkpoint_repair_verified':os.environ.get('EDITORIAL_CHECKPOINT_REPAIR_VERIFIED')=='true',
+              'editorial_contract_hashes':{name:hashlib.sha256((Path('tools')/name).read_bytes()).hexdigest()
+                  for name in ('tayvoriq_spoken_claim_contract_v1.py','tayvoriq_editorial_duration_v1.py',
+                               'tayvoriq_editorial_retention_v1.py')},
               'quality_gates_weakened':False,
           }
           path=Path('.github/state/tayvoriq-production-green.json')

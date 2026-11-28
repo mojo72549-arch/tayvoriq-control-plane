@@ -48,6 +48,10 @@ def build_event(result, dispatch_outcome=None):
         platform = "YouTube" if repair["platform"] == "youtube_shorts" else "TikTok"
         event["cause"] = f"Das Bildaudit ist bestanden. Die finale Mixprüfung beanstandet einen stummen Abschnitt bei {platform}."
         event["decision_required"] = f"Die Produktionstechnik prüft einen begrenzten Schnitt am stummen Ende von {platform}."
+    if repair.get("repair_kind") == "EDITORIAL_CHECKPOINT_REPAIR":
+        event["cause"] = "Im gesprochenen Text fehlen belegte Kernaussagen des freigegebenen Themas."
+        event["done"] = "Der gespeicherte Text und die Quellen sind geprüft. Die bisherige Stimme kann für den korrigierten Text nicht wiederverwendet werden."
+        event["decision_required"] = "Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung."
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:

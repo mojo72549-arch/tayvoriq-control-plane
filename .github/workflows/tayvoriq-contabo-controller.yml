@@ -126,7 +126,7 @@ jobs:
           import json, os, subprocess
           from pathlib import Path
           from tayvoriq_contabo_handoff import POINTER, identity, prepare, read, write
-          from tayvoriq_contabo_recovery_decision import PADDING_RECOVERY, SCENE_RECOVERY, VOICE_RECOVERY, contabo_decision, private_diagnostics, private_scene_worker_ready, private_technical_case
+          from tayvoriq_contabo_recovery_decision import EDITORIAL_RECOVERY, PADDING_RECOVERY, SCENE_RECOVERY, VOICE_RECOVERY, contabo_decision, private_diagnostics, private_scene_worker_ready, private_technical_case
 
           parent = int(os.environ['QUALITY_PARENT_RUN_ID'])
           controller = int(os.environ['GITHUB_RUN_ID'])
@@ -148,15 +148,19 @@ jobs:
               read(Path('run-status/contabo') / f'{parent}.json'),
               diagnostics=lambda worker: private_diagnostics(worker, os.environ['GH_TOKEN'], controller=parent, include_mix=include_mix),
               technical_lookup=lambda controller: private_technical_case(controller, os.environ['GH_TOKEN']),
-              scoped_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], padding=include_mix))
+              scoped_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], padding=include_mix),
+              editorial_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial=True))
           assert plan and plan['state'] == 'RETRY_ELIGIBLE' and plan['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY'], 'QUALITY_REPAIR_PROOF_UNVERIFIED'
           new_kind, previous_kind = plan.get('repair_kind'), previous.get('repair_kind')
-          allowed_next = ((new_kind == VOICE_RECOVERY and previous_kind not in {VOICE_RECOVERY, SCENE_RECOVERY})
+          allowed_next = ((new_kind == EDITORIAL_RECOVERY and previous_kind != EDITORIAL_RECOVERY and not request.get('editorial_recovery'))
+                          or (new_kind == VOICE_RECOVERY and previous_kind not in {VOICE_RECOVERY, SCENE_RECOVERY})
                           or (new_kind == SCENE_RECOVERY and previous_kind not in {SCENE_RECOVERY, PADDING_RECOVERY})
                           or (new_kind == PADDING_RECOVERY and previous_kind == SCENE_RECOVERY))
           assert not previous or (previous.get('controller_run_id') == parent and allowed_next), 'QUALITY_REPAIR_ALREADY_USED'
           prepare(request, pointer, controller)
           request['quality_recovery'] = {**plan, 'parent_run_id': parent, 'controller_run_id': controller}
+          if new_kind == EDITORIAL_RECOVERY:
+              request['editorial_recovery'] = dict(request['quality_recovery'])
           write(path, request)
           write(POINTER, pointer)
           PY
