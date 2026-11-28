@@ -1,7 +1,7 @@
 {
   "action": "NONE",
   "state": "REPAIR_REQUIRED",
-  "reason": "RECOVERY_EXHAUSTED",
+  "reason": "AWAITING_VERIFIED_EDITORIAL_CPU_FIX",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46167029464",
   "generation": "0",
@@ -15,16 +15,16 @@
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46167029464,
     "worker_run_id": 46167059868,
-    "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-28T17:28:07.495623+00:00",
+    "state": "AWAITING_VERIFIED_EDITORIAL_CPU_FIX",
+    "checked_at": "2026-11-28T17:28:58.622087+00:00",
     "controller_ended_at": "2026-11-28T17:02:22Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
     "attempt_used": true,
-    "repair_kind": "EDITORIAL_CHECKPOINT_REPAIR",
+    "repair_kind": "EDITORIAL_CPU_TECHNICAL_CONTINUATION",
     "owner": "TAYVORIQ-Produktionstechnik",
-    "decision_required": "REVIEW_FAILED_EDITORIAL_ATTEMPT"
+    "decision_required": "VERIFY_NATIVE_CPU_BUDGET_IMPLEMENTATION"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -37,23 +37,23 @@
     "executor_run_id": 46167029464,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T17:28:07.581879+00:00",
-  "orchestrator_run_id": 46170599428,
+  "checked_at": "2026-11-28T17:28:58.934806+00:00",
+  "orchestrator_run_id": 46170673976,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46167029464,
     "worker_run_id": 46167059868,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_EXHAUSTED",
+    "state": "AWAITING_VERIFIED_EDITORIAL_CPU_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-11-28T17:02:22Z",
-    "cause": "Im gesprochenen Text fehlen belegte Kernaussagen des freigegebenen Themas.",
-    "done": "Der gespeicherte Text und die Quellen sind geprüft. Die bisherige Stimme kann für den korrigierten Text nicht wiederverwendet werden.",
-    "decision_required": "Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung.",
-    "id": "20c6cace6be74bc11972f1989ba9395e7936befe0fa3129ead27f81a72418b57",
-    "text": "Im gesprochenen Text fehlen belegte Kernaussagen des freigegebenen Themas.\nDer gespeicherte Text und die Quellen sind geprüft. Die bisherige Stimme kann für den korrigierten Text nicht wiederverwendet werden.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung.\nFür dich ist keine Aktion nötig."
+    "cause": "Die neue Sprecheraufnahme wurde durch ihr Rechenzeitlimit gestoppt.",
+    "done": "Der Inhaltsplan und der ursprüngliche Zwischenstand bleiben unverändert gesichert. Es liegt noch kein neuer fertiger Film vor.",
+    "decision_required": "Die Produktionstechnik prüft eine einmalige technische Fortsetzung mit passender Rechenzeit und unveränderten Qualitätsprüfungen.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft eine einmalige technische Fortsetzung mit passender Rechenzeit und unveränderten Qualitätsprüfungen.",
+    "id": "72cfac1e477052c5f39bd65ccac9c4199d87cc50b668aa9efe966a2adf6302fe",
+    "text": "Die neue Sprecheraufnahme wurde durch ihr Rechenzeitlimit gestoppt.\nDer Inhaltsplan und der ursprüngliche Zwischenstand bleiben unverändert gesichert. Es liegt noch kein neuer fertiger Film vor.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft eine einmalige technische Fortsetzung mit passender Rechenzeit und unveränderten Qualitätsprüfungen.\nFür dich ist keine Aktion nötig."
   }
 }
