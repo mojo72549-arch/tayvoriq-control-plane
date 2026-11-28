@@ -1,10 +1,10 @@
 {
   "schema": "tayvoriq-production-green-v1",
   "implementation_repository": "mojo72549-arch/shorts-agent-studio",
-  "implementation_sha": "158bc953d31ef15db5b7b77e2eb9731282430070",
-  "verified_at": "2026-11-28T15:49:17.205241Z",
-  "verification_run_id": "46161675737",
-  "verification_policy_version": "recovery-contract-v10",
+  "implementation_sha": "79c32d94ace0be2a74d9d696f77365f46ed35878",
+  "verified_at": "2026-11-28T16:47:01.666265Z",
+  "verification_run_id": "46166795785",
+  "verification_policy_version": "recovery-contract-v11",
   "full_preflight_passed": true,
   "scoped_platform_retry_verified": true,
   "cpu_platform_recovery_verified": true,
@@ -16,5 +16,11 @@
   "single_scene_checkpoint_repair_verified": true,
   "terminal_padding_checkpoint_verified": true,
   "scoped_scene_plan_verified": true,
+  "editorial_checkpoint_repair_verified": true,
+  "editorial_contract_hashes": {
+    "tayvoriq_spoken_claim_contract_v1.py": "2f7252869a5f475235f12f74a9eecda66ec5dd6e9aa028f48c85bda9c8dad913",
+    "tayvoriq_editorial_duration_v1.py": "650cb53808a0c8f58e5af0fb322afec4b418ba0b28e7889ca3fb8bf22e3f2db3",
+    "tayvoriq_editorial_retention_v1.py": "373f76ecf1ccdebf3b02d12c5d1d3b74fc9bc5d0f778efde0aa330d5c87988c0"
+  },
   "quality_gates_weakened": false
 }
