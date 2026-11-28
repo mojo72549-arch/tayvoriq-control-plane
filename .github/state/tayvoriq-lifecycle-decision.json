@@ -1,7 +1,7 @@
 {
   "action": "NONE",
   "state": "REPAIR_REQUIRED",
-  "reason": "RECOVERY_EXHAUSTED",
+  "reason": "AWAITING_VERIFIED_EDITORIAL_FIX",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46162895881",
   "generation": "0",
@@ -15,15 +15,162 @@
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46162895881,
     "worker_run_id": 46162928345,
-    "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-28T16:40:14.107380+00:00",
+    "state": "AWAITING_VERIFIED_EDITORIAL_FIX",
+    "checked_at": "2026-11-28T16:45:11.150368+00:00",
     "controller_ended_at": "2026-11-28T16:10:43Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
     "attempt_used": true,
     "artifact_id": 15269594479,
-    "implementation_sha": "158bc953d31ef15db5b7b77e2eb9731282430070"
+    "implementation_sha": "158bc953d31ef15db5b7b77e2eb9731282430070",
+    "stopped_at": "2026-11-28T16:10:32Z",
+    "repair_kind": "EDITORIAL_CHECKPOINT_REPAIR",
+    "source_defects": {
+      "youtube_shorts": {
+        "version": "source-bound-spoken-claims-v1",
+        "applicable": true,
+        "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+        "claims": [
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_change",
+            "quantity": "6.1",
+            "unit": "percent",
+            "period_years": 2,
+            "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent."
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_level",
+            "quantity": "11.83",
+            "unit": "eur_per_sqm_cold",
+            "effective_month": "januar",
+            "effective_year": "2027",
+            "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus."
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "baden_wurttemberg_rent_comparison",
+            "quantity": "4.6",
+            "unit": "percent",
+            "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten."
+          }
+        ],
+        "issues": [
+          "source_main_claim_missing:stuttgart_comparative_rent_change",
+          "source_main_claim_missing:stuttgart_comparative_rent_level",
+          "source_main_claim_missing:baden_wurttemberg_rent_comparison"
+        ],
+        "passed": false,
+        "evidence_kind": "final_script",
+        "text_sha256": "b7e383a4d7d8287995984e58971f7de8b304106174c68ae9784725d6cd33a26f",
+        "evidence": [
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_change",
+            "quantity": "6.1",
+            "unit": "percent",
+            "period_years": 2,
+            "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+            "spoken_span": ""
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_level",
+            "quantity": "11.83",
+            "unit": "eur_per_sqm_cold",
+            "effective_month": "januar",
+            "effective_year": "2027",
+            "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus.",
+            "spoken_span": ""
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "baden_wurttemberg_rent_comparison",
+            "quantity": "4.6",
+            "unit": "percent",
+            "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+            "spoken_span": ""
+          }
+        ],
+        "coverage_score": 0,
+        "metadata_does_not_count_as_speech": true
+      },
+      "tiktok": {
+        "version": "source-bound-spoken-claims-v1",
+        "applicable": true,
+        "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+        "claims": [
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_change",
+            "quantity": "6.1",
+            "unit": "percent",
+            "period_years": 2,
+            "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent."
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_level",
+            "quantity": "11.83",
+            "unit": "eur_per_sqm_cold",
+            "effective_month": "januar",
+            "effective_year": "2027",
+            "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus."
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "baden_wurttemberg_rent_comparison",
+            "quantity": "4.6",
+            "unit": "percent",
+            "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten."
+          }
+        ],
+        "issues": [
+          "source_main_claim_missing:stuttgart_comparative_rent_change",
+          "source_main_claim_missing:stuttgart_comparative_rent_level",
+          "source_main_claim_missing:baden_wurttemberg_rent_comparison"
+        ],
+        "passed": false,
+        "evidence_kind": "final_script",
+        "text_sha256": "259ce75b95daa5246eadfad8df5ccb2613305d5c4f5c3505e2a3585772651336",
+        "evidence": [
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_change",
+            "quantity": "6.1",
+            "unit": "percent",
+            "period_years": 2,
+            "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+            "spoken_span": ""
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "stuttgart_comparative_rent_level",
+            "quantity": "11.83",
+            "unit": "eur_per_sqm_cold",
+            "effective_month": "januar",
+            "effective_year": "2027",
+            "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus.",
+            "spoken_span": ""
+          },
+          {
+            "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+            "id": "baden_wurttemberg_rent_comparison",
+            "quantity": "4.6",
+            "unit": "percent",
+            "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+            "spoken_span": ""
+          }
+        ],
+        "coverage_score": 0,
+        "metadata_does_not_count_as_speech": true
+      }
+    },
+    "voice_reuse_allowed": false,
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "decision_required": "VERIFY_SOURCE_BOUND_EDITORIAL_EXECUTOR"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -36,23 +183,23 @@
     "executor_run_id": 46162895881,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T16:40:14.525760+00:00",
-  "orchestrator_run_id": 46166358067,
+  "checked_at": "2026-11-28T16:45:11.813030+00:00",
+  "orchestrator_run_id": 46166795789,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46162895881,
     "worker_run_id": 46162928345,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_EXHAUSTED",
+    "state": "AWAITING_VERIFIED_EDITORIAL_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
-    "happened_at": "2026-11-28T16:10:43Z",
-    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
-    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "id": "840a51acfe426b40454ec32b0b2bb854230e458f5886541acbd8879422afed50",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.\nFür dich ist keine Aktion nötig."
+    "happened_at": "2026-11-28T16:10:32Z",
+    "cause": "Im gesprochenen Text fehlen belegte Kernaussagen des freigegebenen Themas.",
+    "done": "Der gespeicherte Text und die Quellen sind geprüft. Die bisherige Stimme kann für den korrigierten Text nicht wiederverwendet werden.",
+    "decision_required": "Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung.",
+    "id": "6a3417b67781fb9ad988e27d08c05fa2c8c1b32260b37a666ff61c0f82f092e5",
+    "text": "Im gesprochenen Text fehlen belegte Kernaussagen des freigegebenen Themas.\nDer gespeicherte Text und die Quellen sind geprüft. Die bisherige Stimme kann für den korrigierten Text nicht wiederverwendet werden.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft die Inhaltskorrektur mit neuer Stimme, Untertiteln und abschließender Qualitätsprüfung.\nFür dich ist keine Aktion nötig."
   }
 }
