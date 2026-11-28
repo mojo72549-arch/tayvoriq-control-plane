@@ -386,7 +386,8 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
 
 def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, technical_lookup=None,
                      scoped_worker_ready=None, editorial_worker_ready=None,
-                     editorial_cpu_lookup=None, editorial_cpu_worker_ready=None, now=None):
+                     editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
+                     terminal_failure_lookup=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -419,7 +420,21 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     if cpu_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind=EDITORIAL_CPU_RECOVERY,
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
-                        decision_required="REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION")
+                        decision_required="REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION",
+                        diagnostic_state="UNAVAILABLE", next_check_at=None)
+        # Production is bounded, but reading the failed attempt is still allowed.
+        # Its old preserved checkpoint cannot authenticate this new failure.
+        from tayvoriq_contabo_terminal_failure import TerminalFailureError, verify_terminal_failure
+        try:
+            if not terminal_failure_lookup:
+                raise TerminalFailureError("TERMINAL_DIAGNOSTIC_LOOKUP_UNAVAILABLE")
+            evidence = terminal_failure_lookup(worker)
+            decision.update(verify_terminal_failure(request, evidence, controller=controller,
+                worker=worker, attempt=receipt.get("worker_run_attempt", 1)))
+        except TerminalFailureError as error:
+            diagnostic_failure(decision, str(error))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError, zipfile.BadZipFile):
+            diagnostic_failure(decision, "TERMINAL_DIAGNOSTIC_FETCH_OR_FORMAT_FAILED")
         return decision
     attempt_used = previous.get("controller_run_id") == controller
     decision["attempt_used"] = attempt_used

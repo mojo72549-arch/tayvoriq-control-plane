@@ -200,11 +200,15 @@ def test_real_controller_preparation_claims_once_and_preserves_original_editoria
 
     current_run = {**args[2], "id": NEXT_CONTROLLER}
     current_receipt = {**args[4], "controller_run_id": NEXT_CONTROLLER, "worker_run_id": NEXT_WORKER}
-    unused = Mock(side_effect=AssertionError("Consumed technical attempt must close without another proof fetch"))
+    unused = Mock(side_effect=AssertionError("Old checkpoint evidence cannot describe the new failure"))
+    terminal_lookup = Mock(return_value=None)
     result = routing.contabo_decision(pointer, request, current_run, args[3], current_receipt,
-                                     diagnostics=unused, editorial_cpu_lookup=unused)
+                                     diagnostics=unused, editorial_cpu_lookup=unused,
+                                     terminal_failure_lookup=terminal_lookup)
     assert result["state"] == "RECOVERY_EXHAUSTED"
-    assert result["decision_required"] == "REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION"
+    assert result["decision_required"] == "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
+    assert result["diagnostic_state"] == "UNAVAILABLE"
+    terminal_lookup.assert_called_once_with(NEXT_WORKER)
     unused.assert_not_called()
 
 
