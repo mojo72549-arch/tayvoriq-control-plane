@@ -17,6 +17,7 @@ from tayvoriq_scheduled_render import scheduled_authority
 from tayvoriq_chat_direct_approval_v1 import authorized_for_review
 from tayvoriq_contabo_recovery_decision import SCENE_RECOVERY, contabo_decision, private_diagnostics, private_editorial_cpu_stop, private_native_rate_measurement, private_scene_worker_ready, private_technical_case, private_bootstrap_worker_contract
 from tayvoriq_contabo_terminal_failure import read_terminal_failure
+from tayvoriq_contabo_recovery_decision import private_native_completeness_failure, private_native_completeness_worker_contract
 from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
 
 ACTIVE = {'queued', 'in_progress', 'waiting', 'requested', 'pending'}
@@ -265,6 +266,8 @@ def main():
                 editorial_cpu_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial_cpu=True),
                 native_rate_lookup=lambda controller: private_native_rate_measurement(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
                 bootstrap_worker_contract=lambda: private_bootstrap_worker_contract(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY']),
+                completeness_lookup=lambda controller: private_native_completeness_failure(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
+                completeness_worker_contract=lambda: private_native_completeness_worker_contract(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY']),
                 calibrated_native_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], calibrated_native=True))
         except (AssertionError, KeyError, ValueError, TypeError):
             pass

@@ -922,8 +922,10 @@ jobs:
           from pathlib import Path
 
           request_id = os.environ['SOURCE_REQUEST_ID_PIN']
-          request = json.loads(subprocess.check_output(
-              ['git', '-C', '..', 'show', f'origin/main:requests/{request_id}.json'], text=True))
+          request_raw = subprocess.check_output(
+              ['git', '-C', '..', 'show', f'origin/main:requests/{request_id}.json'])
+          assert len(request_raw) < 1024 * 1024, 'REQUEST_CONTENTS_TRANSPORT_TOO_LARGE'
+          request = json.loads(request_raw)
           repair = request.get('quality_recovery') or {}
           technical_path = Path('out/control-plane/editorial-cpu-continuation.json')
           technical_path.unlink(missing_ok=True)
@@ -931,8 +933,50 @@ jobs:
           calibrated_path.unlink(missing_ok=True)
           bootstrap_path = Path('out/control-plane/calibrated-native-bootstrap-continuation.json')
           bootstrap_path.unlink(missing_ok=True)
+          completeness_path = Path('out/control-plane/native-speech-completeness-repair.json')
+          completeness_path.unlink(missing_ok=True)
           calibrated = request.get('calibrated_native_delivery') or {}
           bootstrap = request.get('calibrated_native_bootstrap_continuation') or {}
+          completeness = request.get('native_speech_completeness_repair') or {}
+          if str(completeness.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
+              import sys
+              sys.path.insert(0, str(Path('..', 'tools').resolve()))
+              from tayvoriq_contabo_recovery_decision import private_native_completeness_worker_contract
+              from tayvoriq_native_completeness_repair_v1 import (
+                  KIND, NAMESPACE, PRESERVED_FIELDS, verify_runtime_completeness, digest)
+              actual_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+              assert completeness['repair_kind'] == KIND == 'NATIVE_SPEECH_COMPLETENESS_REPAIR'
+              assert request['editorial_recovery'] == repair
+              assert all(digest(request[name]) == completeness['preserved_claims_content_sha256'][name] for name in PRESERVED_FIELDS)
+              assert request['request_id'] == completeness['request_id'] == request_id
+              assert str(request['golden_path_run_id']) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']
+              assert request['source_context_sha256'] == completeness['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
+              assert request['contract_sha256'] == completeness['contract_sha256']
+              assert str(completeness['worker_run_id']) == os.environ['GITHUB_RUN_ID']
+              assert os.environ['GITHUB_RUN_ATTEMPT'] == '1', 'NATIVE_COMPLETENESS_FRESH_WORKER_REQUIRED'
+              assert os.environ['TAYVORIQ_IMPLEMENTATION_SHA'] == actual_sha, 'NATIVE_COMPLETENESS_IMMUTABLE_EXPORT_CHANGED'
+              worker_contract = private_native_completeness_worker_contract(os.environ['GH_TOKEN'],
+                  'mojo72549-arch/tayvoriq-control-plane', worker_ref=os.environ['GITHUB_SHA'],
+                  worker_id=int(os.environ['GITHUB_RUN_ID']), worker_attempt=int(os.environ['GITHUB_RUN_ATTEMPT']))
+              assert worker_contract and worker_contract == completeness['worker_contract'], 'NATIVE_COMPLETENESS_ACTUAL_WORKFLOW_CHANGED'
+              verified = verify_runtime_completeness(repair, calibrated, completeness,
+                  controller=int(os.environ['TAYVORIQ_PRODUCTION_RUN_ID']), worker=int(os.environ['GITHUB_RUN_ID']),
+                  implementation=actual_sha, reusable_workflow_pin=worker_contract['reusable_workflow_pin'],
+                  bootstrap_continuation=bootstrap)
+              assert len(json.dumps(verified, ensure_ascii=False).encode()) < 1024 * 1024, 'NATIVE_COMPLETENESS_EXECUTION_TRANSPORT_TOO_LARGE'
+              local_claim = Path('out/.editorial-checkpoints') / (NAMESPACE + '-' + completeness['decision_key'] + '.json')
+              assert not local_claim.exists(), 'NATIVE_COMPLETENESS_LOCAL_ATTEMPT_ALREADY_CLAIMED'
+              path = Path('out/control-plane/editorial-repair-plan.json')
+              path.parent.mkdir(parents=True, exist_ok=True)
+              for target, value in ((path, repair), (calibrated_path, calibrated),
+                                    (bootstrap_path, bootstrap), (completeness_path, completeness)):
+                  payload = json.dumps(value, ensure_ascii=False, sort_keys=True) + '\n'
+                  assert len(payload.encode()) < 1024 * 1024, 'NATIVE_COMPLETENESS_FILE_TRANSPORT_TOO_LARGE'
+                  target.write_text(payload)
+              with open(os.environ['GITHUB_ENV'], 'a') as env:
+                  env.write('TAYVORIQ_REUSABLE_WORKFLOW_PIN=' + worker_contract['reusable_workflow_pin'] + '\n')
+              print(f"editorial {repair['parent_run_id']}")
+              raise SystemExit(0)
           if str(bootstrap.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
               import sys
               sys.path.insert(0, str(Path('..', 'tools').resolve()))
@@ -1081,6 +1125,9 @@ jobs:
                 fi
                 if [ -f out/control-plane/calibrated-native-bootstrap-continuation.json ]; then
                   echo 'TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION=out/control-plane/calibrated-native-bootstrap-continuation.json' >> "$GITHUB_ENV"
+                fi
+                if [ -f out/control-plane/native-speech-completeness-repair.json ]; then
+                  echo 'TAYVORIQ_AUTHORIZED_NATIVE_SPEECH_COMPLETENESS_REPAIR=out/control-plane/native-speech-completeness-repair.json' >> "$GITHUB_ENV"
                 fi
                 echo 'restored=false' >> "$GITHUB_OUTPUT"
                 echo 'Editorial parent retained unchanged; dependent media will be rebuilt after preflight.'
@@ -1673,6 +1720,9 @@ jobs:
             fi
             if [ -n "${TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION:-}" ]; then
               editorial_args+=(--calibrated-native-bootstrap-continuation "$TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION")
+            fi
+            if [ -n "${TAYVORIQ_AUTHORIZED_NATIVE_SPEECH_COMPLETENESS_REPAIR:-}" ]; then
+              editorial_args+=(--native-speech-completeness-repair "$TAYVORIQ_AUTHORIZED_NATIVE_SPEECH_COMPLETENESS_REPAIR")
             fi
             editorial_stop="${RUNNER_TEMP}/tayvoriq-editorial-observer-${TAYVORIQ_PRODUCTION_RUN_ID}-${GITHUB_RUN_ATTEMPT}.stop"
             rm -f "$editorial_stop"

@@ -84,9 +84,18 @@ def build_event(result, dispatch_outcome=None):
         if state == "RECOVERY_EXHAUSTED":
             event["cause"] = "Die einmalige technische Fortsetzung des Lieferlaufs ist fehlgeschlagen; ihr genauer Fehler ist noch nicht verifiziert."
             event["decision_required"] = "Diese technische Fortsetzung ist beendet. Die Produktionstechnik muss ihren Fehlernachweis prüfen."
+    if repair.get("repair_kind") == "NATIVE_SPEECH_COMPLETENESS_REPAIR":
+        event["cause"] = "Die gesicherte Sprecheraufnahme ist zu kurz; eine lokale Sprachanalyse weist auf ausgelassene Textteile hin."
+        event["done"] = "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert."
+        event["decision_required"] = "Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren."
+        if state == "RETRY_ELIGIBLE":
+            event["decision_required"] = "Die verifizierte einmalige Sprachkorrektur muss über den bestehenden Controller eingeplant werden."
+        if state == "RECOVERY_EXHAUSTED":
+            event["cause"] = "Die einmalige Korrektur der nativen Sprachausgabe ist fehlgeschlagen; ihr genauer Fehler ist noch nicht verifiziert."
+            event["decision_required"] = "Dieser zusätzliche Sprachversuch ist beendet. Die Produktionstechnik muss seinen Fehlernachweis prüfen."
     if (state == "RECOVERY_EXHAUSTED" and repair.get("repair_kind") in {
             "EDITORIAL_CPU_TECHNICAL_CONTINUATION", "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
-            "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION"}):
+            "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION", "NATIVE_SPEECH_COMPLETENESS_REPAIR"}):
         if repair.get("diagnostic_state") == "VERIFIED":
             event["cause"] = "Die Produktion ist fehlgeschlagen. Der Fehlernachweis des neuen Versuchs ist gespeichert."
             event["decision_required"] = "Die Produktionstechnik muss anhand des gespeicherten Fehlernachweises eine gezielte Korrektur verifizieren."

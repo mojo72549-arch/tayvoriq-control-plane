@@ -14,6 +14,9 @@ from tayvoriq_contabo_handoff import STUDIO
 LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "self-heal/report.json",
          "control-plane/contabo-result.json")
+COMPLETENESS_FILES = ("control-plane/editorial-repair-plan.json", "control-plane/calibrated-native-delivery.json",
+                      "control-plane/calibrated-native-bootstrap-continuation.json",
+                      "control-plane/native-speech-completeness-repair.json")
 WORKFLOW = ".github/workflows/tayvoriq-contabo-produce.yml"
 CONTENTS_SCHEMA = "tayvoriq-contabo-terminal-failure-proof-v1"
 NATIVE_UTTERANCE_RUNNER_SHA256 = "684229550f1db95ad33f6ed2fa868361d7b3b81f0d527b02b6d9acd565dc84b5"
@@ -155,7 +158,8 @@ def read_terminal_failure(worker, token, *, controller=None):
             "TERMINAL_DIAGNOSTIC_ARTIFACT_DIGEST_MISMATCH")
     records = {}
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-        for name in FILES:
+        names = list(FILES)
+        for name in names:
             entries = [entry for entry in archive.infolist() if entry.filename == name]
             require(len(entries) == 1 and entries[0].file_size <= LIMIT,
                     "TERMINAL_DIAGNOSTIC_FILE_MISSING_OR_INVALID")
@@ -164,6 +168,9 @@ def read_terminal_failure(worker, token, *, controller=None):
             require(isinstance(value, dict), "TERMINAL_DIAGNOSTIC_FILE_NOT_OBJECT")
             records[name] = {"document": value, "file_sha256": hashlib.sha256(raw).hexdigest(),
                              "content_sha256": digest(value)}
+            if (name == "self-heal/report.json"
+                    and value.get("native_completeness_repair_kind") == "NATIVE_SPEECH_COMPLETENESS_REPAIR"):
+                names.extend(COMPLETENESS_FILES)
     return {"worker": {key: run[key] for key in
             ("id", "status", "conclusion", "head_branch", "path", "run_attempt", "updated_at")},
             "artifact_id": artifact["id"], "artifact_digest": artifact["digest"], "files": records}
@@ -193,7 +200,8 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
             and re.fullmatch(r"sha256:[a-f0-9]{64}", str(evidence.get("artifact_digest") or "")),
             "TERMINAL_DIAGNOSTIC_ARTIFACT_UNBOUND")
     records = evidence.get("files") or {}
-    require(set(records) == set(FILES), "TERMINAL_DIAGNOSTIC_DOCUMENTS_MISSING")
+    expected_files = FILES + COMPLETENESS_FILES if claim_field == "native_speech_completeness_repair" else FILES
+    require(set(records) == set(expected_files), "TERMINAL_DIAGNOSTIC_DOCUMENTS_MISSING")
     for row in records.values():
         require(isinstance(row.get("document"), dict)
                 and row.get("content_sha256") == digest(row["document"])
@@ -211,12 +219,40 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
                 and evidence.get("implementation_sha") == manifest.get("implementation_sha"),
                 "TERMINAL_DIAGNOSTIC_CONTENTS_BINDING_MISMATCH")
     require(claim_field in {"editorial_cpu_recovery", "calibrated_native_delivery",
-                            "calibrated_native_bootstrap_continuation"},
+                            "calibrated_native_bootstrap_continuation", "native_speech_completeness_repair"},
             "TERMINAL_DIAGNOSTIC_CLAIM_KIND_INVALID")
     bootstrap = claim_field == "calibrated_native_bootstrap_continuation"
+    completeness = claim_field == "native_speech_completeness_repair"
     bootstrap_fields = ("bootstrap_continuation_kind", "bootstrap_decision_key",
                         "bootstrap_continuation_content_sha256", "parent_calibrated_delivery_content_sha256")
-    if bootstrap:
+    if completeness:
+        from tayvoriq_native_completeness_repair_v1 import (
+            KIND as COMPLETENESS_KIND, PRESERVED_FIELDS, NativeCompletenessError, verify_runtime_completeness)
+        repair = request[claim_field]
+        expected_documents = (request["editorial_recovery"], request["calibrated_native_delivery"],
+                              request["calibrated_native_bootstrap_continuation"], repair)
+        require(all(records[name]["document"] == value for name, value in zip(COMPLETENESS_FILES, expected_documents)),
+                "TERMINAL_DIAGNOSTIC_COMPLETENESS_ARCHIVED_CLAIMS_CHANGED")
+        require(attempt == 1 and all(digest(request[name]) == repair.get("preserved_claims_content_sha256", {}).get(name)
+                    for name in PRESERVED_FIELDS), "TERMINAL_DIAGNOSTIC_COMPLETENESS_PARENTS_CHANGED")
+        try:
+            verified = verify_runtime_completeness(request["editorial_recovery"], request["calibrated_native_delivery"], repair,
+                controller=controller, worker=worker, implementation=manifest.get("implementation_sha"),
+                reusable_workflow_pin=repair.get("reusable_workflow_pin"),
+                bootstrap_continuation=request["calibrated_native_bootstrap_continuation"])
+        except NativeCompletenessError:
+            raise TerminalFailureError("TERMINAL_DIAGNOSTIC_COMPLETENESS_EXECUTION_MISMATCH") from None
+        claim = verified["projected_delivery"]
+        require(all(report.get(key) == value for key, value in verified["repair_binding"].items()),
+                "TERMINAL_DIAGNOSTIC_COMPLETENESS_REPORT_BINDING_MISMATCH")
+        # Historical fields may be retained as provenance, never rebound to the
+        # new execution or used to imply an older generation slot reopened.
+        historical = request["calibrated_native_delivery"]
+        for key, value in {"calibrated_delivery_kind": historical["repair_kind"],
+                           "calibrated_delivery_decision_key": historical["decision_key"],
+                           "calibrated_delivery_content_sha256": digest(historical)}.items():
+            require(key not in report or report[key] == value, "TERMINAL_DIAGNOSTIC_COMPLETENESS_HISTORY_REBOUND")
+    elif bootstrap:
         from tayvoriq_calibrated_bootstrap_continuation_v1 import (
             KIND as BOOTSTRAP_KIND, PRESERVED_FIELDS, BootstrapContinuationError, project_bootstrap_delivery,
         )
@@ -253,17 +289,17 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
             and manifest.get("autocodefix_overlay_applied") is False,
             "TERMINAL_DIAGNOSTIC_MANIFEST_BINDING_MISMATCH")
     calibrated = claim_field in {"calibrated_native_delivery", "calibrated_native_bootstrap_continuation"}
-    kind_field = "calibrated_delivery_kind" if calibrated else "technical_repair_kind"
-    decision_field = "calibrated_delivery_decision_key" if calibrated else "technical_decision_key"
-    content_field = "calibrated_delivery_content_sha256" if calibrated else "technical_continuation_content_sha256"
-    expected_kind = "CALIBRATED_NATIVE_EDITORIAL_DELIVERY" if calibrated else "EDITORIAL_CPU_TECHNICAL_CONTINUATION"
+    kind_field = "native_completeness_repair_kind" if completeness else "calibrated_delivery_kind" if calibrated else "technical_repair_kind"
+    decision_field = "native_completeness_decision_key" if completeness else "calibrated_delivery_decision_key" if calibrated else "technical_decision_key"
+    content_field = "native_completeness_execution_content_sha256" if completeness else "calibrated_delivery_content_sha256" if calibrated else "technical_continuation_content_sha256"
+    expected_kind = COMPLETENESS_KIND if completeness else "CALIBRATED_NATIVE_EDITORIAL_DELIVERY" if calibrated else "EDITORIAL_CPU_TECHNICAL_CONTINUATION"
     opposite_fields = (("technical_repair_kind", "technical_decision_key", "technical_continuation_content_sha256")
-                       if calibrated else ("calibrated_delivery_kind", "calibrated_delivery_decision_key",
-                                           "calibrated_delivery_content_sha256"))
+                       if calibrated or completeness else ("calibrated_delivery_kind", "calibrated_delivery_decision_key",
+                                                          "calibrated_delivery_content_sha256"))
     require(claim.get("repair_kind") == expected_kind
             and report.get("schema_version") == 2 and report.get("state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
             and not any(field in report for field in opposite_fields)
-            and report.get("repair_kind") == (expected_kind if calibrated else "EDITORIAL_CHECKPOINT_REPAIR")
+            and report.get("repair_kind") == (expected_kind if calibrated or completeness else "EDITORIAL_CHECKPOINT_REPAIR")
             and report.get("request_id") == request["request_id"]
             and str(report.get("run_id")) == str(controller)
             and report.get("execution_controller_run_id") == controller
@@ -275,7 +311,7 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
             and report.get("original_plan_content_sha256") == claim.get("original_plan_content_sha256")
             and report.get("original_checkpoint_preserved") is True,
             "TERMINAL_DIAGNOSTIC_REPORT_BINDING_MISMATCH")
-    if calibrated:
+    if calibrated or completeness:
         original = request.get("editorial_recovery") or {}
         require(report.get("repair_kind") == expected_kind
                 and report.get("original_plan_content_sha256") == digest(original)
