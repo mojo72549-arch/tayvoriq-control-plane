@@ -129,7 +129,7 @@ jobs:
     env:
       TAYVORIQ_CHATTERBOX_REQUIRED: "true"
       TAYVORIQ_TTS_PROVIDER: "chatterbox"
-      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v11"
+      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v12"
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
@@ -549,9 +549,22 @@ jobs:
           cmp tools/tayvoriq_spoken_claim_contract_v1.py ../tools/tayvoriq_spoken_claim_contract_v1.py
           cmp tools/tayvoriq_editorial_duration_v1.py ../tools/tayvoriq_editorial_duration_v1.py
           cmp tools/tayvoriq_editorial_retention_v1.py ../tools/tayvoriq_editorial_retention_v1.py
+          cmp tools/tayvoriq_editorial_cpu_continuation.py ../tools/tayvoriq_editorial_cpu_continuation.py
           python -m pytest -q tests/test_tayvoriq_spoken_claim_contract.py \
             tests/test_tayvoriq_editorial_duration_v1.py \
-            tests/test_tayvoriq_editorial_checkpoint_repair_v1.py
+            tests/test_tayvoriq_editorial_checkpoint_repair_v1.py \
+            tests/test_tayvoriq_editorial_cpu_continuation.py
+          PYTHONPATH=tools python -S - <<'PY'
+          import tayvoriq_editorial_duration_v1 as native
+          from tayvoriq_editorial_cpu_continuation import RUNTIME_BUDGET_CONTRACT
+          actual = dict(worker_timeout_seconds=native.NATIVE_WORKER_SECONDS,
+              maximum_takes=native.NATIVE_MAXIMUM_TAKES,
+              voice_phase_budget_seconds=native.NATIVE_VOICE_PHASE_SECONDS,
+              combined_voice_budget_seconds=native.NATIVE_COMBINED_VOICE_SECONDS,
+              controller_budget_seconds=native.NATIVE_CONTROLLER_SECONDS,
+              final_stage_reserve_seconds=native.NATIVE_FINAL_STAGE_RESERVE_SECONDS)
+          assert actual == RUNTIME_BUDGET_CONTRACT
+          PY
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
       - name: Promote exact fully verified SHA in control plane
@@ -570,6 +583,7 @@ jobs:
           TERMINAL_PADDING_CHECKPOINT_VERIFIED: ${{ steps.terminal_padding.outputs.verified }}
           SCOPED_SCENE_PLAN_VERIFIED: ${{ steps.scoped_scene_plan.outputs.verified }}
           EDITORIAL_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
+          EDITORIAL_CPU_BUDGET_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
         run: |
           set -euo pipefail
           git pull --rebase origin main
@@ -577,10 +591,14 @@ jobs:
           cmp implementation/tools/tayvoriq_spoken_claim_contract_v1.py tools/tayvoriq_spoken_claim_contract_v1.py
           cmp implementation/tools/tayvoriq_editorial_duration_v1.py tools/tayvoriq_editorial_duration_v1.py
           cmp implementation/tools/tayvoriq_editorial_retention_v1.py tools/tayvoriq_editorial_retention_v1.py
+          cmp implementation/tools/tayvoriq_editorial_cpu_continuation.py tools/tayvoriq_editorial_cpu_continuation.py
           python - <<'PY'
           import hashlib, json, os
           from datetime import datetime, timezone
           from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          from tayvoriq_editorial_cpu_continuation import RUNTIME_BUDGET_CONTRACT
           sha=str(os.environ['CANDIDATE_SHA']).strip().lower()
           if len(sha) != 40 or any(c not in '0123456789abcdef' for c in sha):
               raise SystemExit('CANDIDATE_SHA_INVALID_BEFORE_PROMOTION')
@@ -603,9 +621,11 @@ jobs:
               'terminal_padding_checkpoint_verified':os.environ.get('TERMINAL_PADDING_CHECKPOINT_VERIFIED')=='true',
               'scoped_scene_plan_verified':os.environ.get('SCOPED_SCENE_PLAN_VERIFIED')=='true',
               'editorial_checkpoint_repair_verified':os.environ.get('EDITORIAL_CHECKPOINT_REPAIR_VERIFIED')=='true',
+              'editorial_cpu_budget_verified':os.environ.get('EDITORIAL_CPU_BUDGET_VERIFIED')=='true',
+              'editorial_cpu_budget_contract':RUNTIME_BUDGET_CONTRACT,
               'editorial_contract_hashes':{name:hashlib.sha256((Path('tools')/name).read_bytes()).hexdigest()
                   for name in ('tayvoriq_spoken_claim_contract_v1.py','tayvoriq_editorial_duration_v1.py',
-                               'tayvoriq_editorial_retention_v1.py')},
+                               'tayvoriq_editorial_retention_v1.py','tayvoriq_editorial_cpu_continuation.py')},
               'quality_gates_weakened':False,
           }
           path=Path('.github/state/tayvoriq-production-green.json')

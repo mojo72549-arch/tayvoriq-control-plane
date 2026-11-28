@@ -11,7 +11,10 @@ import json
 import math
 import os
 import re
+import signal
 import subprocess
+import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -21,6 +24,13 @@ PACKAGE_VERSION = "native-source-bound-editorial-checkpoint-v1"
 COMPILER_VERSION = "stuttgart-mietspiegel-source-compiler-v1"
 PLATFORMS = {"youtube_shorts", "tiktok"}
 MAX_MASTERING_DRIFT_SECONDS = 0.35
+NATIVE_WORKER_SECONDS = 360
+NATIVE_MAXIMUM_TAKES = 2
+NATIVE_VOICE_PHASE_SECONDS = 720
+NATIVE_COMBINED_VOICE_SECONDS = 1440
+NATIVE_CONTROLLER_SECONDS = 2160
+NATIVE_FINAL_STAGE_RESERVE_SECONDS = 720
+NATIVE_CLEANUP_SECONDS = 15
 _NATIVE_FILTERS = (
     "highpass=f=70,lowpass=f=15000,"
     "acompressor=threshold=-18dB:ratio=2.2:attack=15:release=180,"
@@ -30,6 +40,82 @@ _NATIVE_FILTERS = (
 
 class NativeDurationError(ValueError):
     """The source-bound take needs a content correction, never time fitting."""
+
+
+class _NativeVoiceDeadline(BaseException):
+    """Unwind provider/retry catches before converting to an ordinary stop."""
+
+
+@contextmanager
+def _native_voice_deadline(seconds: float):
+    if (not hasattr(signal, "setitimer")
+            or threading.current_thread() is not threading.main_thread()):
+        raise NativeDurationError("NATIVE_CPU_DEADLINE_UNAVAILABLE")
+    previous_timer = signal.getitimer(signal.ITIMER_REAL)
+    if previous_timer[0] > 0:
+        raise NativeDurationError("NATIVE_CPU_DEADLINE_ALREADY_ACTIVE")
+    previous_handler = signal.getsignal(signal.SIGALRM)
+
+    def expired(_signum, _frame):
+        raise _NativeVoiceDeadline("NATIVE_CPU_VOICE_PHASE_BUDGET_EXCEEDED")
+
+    signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous_handler)
+        signal.setitimer(signal.ITIMER_REAL, *previous_timer)
+
+
+class NativeCpuBudget:
+    """One run's measured voice allowance, including setup, mastering and ASR."""
+
+    def __init__(self, *, started_at=None, clock=time.monotonic):
+        self.clock = clock
+        self.started_at = clock() if started_at is None else started_at
+        self.voice_seconds = 0.0
+        self.platforms = set()
+
+    @contextmanager
+    def voice_phase(self, platform):
+        if platform not in PLATFORMS or platform in self.platforms:
+            raise NativeDurationError("NATIVE_CPU_PLATFORM_ALREADY_USED_OR_INVALID")
+        started = self.clock()
+        elapsed = _finite(started - self.started_at, "controller_elapsed")
+        if elapsed < 0:
+            raise NativeDurationError("NATIVE_CPU_CLOCK_INVALID")
+        allowance = min(NATIVE_VOICE_PHASE_SECONDS,
+                        NATIVE_COMBINED_VOICE_SECONDS - self.voice_seconds,
+                        NATIVE_CONTROLLER_SECONDS - elapsed - NATIVE_FINAL_STAGE_RESERVE_SECONDS)
+        if allowance <= NATIVE_CLEANUP_SECONDS:
+            raise NativeDurationError("NATIVE_CPU_FINAL_STAGE_RESERVE_REQUIRED")
+        self.platforms.add(platform)
+        evidence = {"schema": "tayvoriq-native-editorial-cpu-budget-v1", "platform": platform,
+                    "worker_timeout_seconds": NATIVE_WORKER_SECONDS, "maximum_takes": NATIVE_MAXIMUM_TAKES,
+                    "voice_phase_budget_seconds": allowance,
+                    "combined_voice_budget_seconds": NATIVE_COMBINED_VOICE_SECONDS,
+                    "controller_budget_seconds": NATIVE_CONTROLLER_SECONDS,
+                    "final_stage_reserve_seconds": NATIVE_FINAL_STAGE_RESERVE_SECONDS,
+                    "cleanup_reserve_seconds": NATIVE_CLEANUP_SECONDS,
+                    "passed": False, "quality_gates_weakened": False}
+        try:
+            # V26 has up to 13 seconds of process-group cleanup after cancellation.
+            with _native_voice_deadline(allowance - NATIVE_CLEANUP_SECONDS):
+                yield evidence
+            if self.clock() - started > allowance:
+                raise NativeDurationError("NATIVE_CPU_VOICE_PHASE_BUDGET_EXCEEDED")
+            evidence["passed"] = True
+        except _NativeVoiceDeadline as error:
+            raise NativeDurationError(str(error)) from error
+        finally:
+            used = max(0.0, self.clock() - started)
+            self.voice_seconds += used
+            evidence.update(voice_phase_seconds=round(used, 6),
+                            combined_voice_seconds=round(self.voice_seconds, 6),
+                            remaining_controller_seconds=round(
+                                NATIVE_CONTROLLER_SECONDS - (self.clock() - self.started_at), 6))
 
 
 def _clean(value: Any) -> str:
@@ -204,6 +290,7 @@ def _native_router_scope(router: Any, plan: dict[str, Any], job_dir: Path):
     env = {"TAYVORIQ_AUDIO_END_PADDING_SECONDS": "0", "TAYVORIQ_TTS_PROVIDER": "chatterbox",
            "TAYVORIQ_CHATTERBOX_REQUIRED": "true", "TAYVORIQ_CHATTERBOX_ENABLED": "true",
            "TAYVORIQ_FORCE_VOICE_REGENERATION": "true", "TAYVORIQ_EMERGENCY_EDGE_REVIEW": "false",
+           "TAYVORIQ_CHATTERBOX_TIMEOUT_SECONDS": str(NATIVE_WORKER_SECONDS),
            "TAYVORIQ_NARRATOR_PITCH_FACTOR": "1.0", "TAYVORIQ_CHATTERBOX_MIN_ATEMPO": "1.0",
            "TAYVORIQ_CHATTERBOX_MAX_ATEMPO": "1.0", "TAYVORIQ_NATURAL_VOICE_WPM": "132"}
     previous = {key: os.environ.get(key) for key in env}
@@ -249,7 +336,7 @@ def _native_router_scope(router: Any, plan: dict[str, Any], job_dir: Path):
 
 def _validated_synthesizer(router: Any):
     import tayvoriq_dual_platform_render_v7 as entry
-    return entry._validated_voice_wrapper(router.synthesize_voice)
+    return entry._validated_voice_wrapper(router.synthesize_voice, maximum_takes=NATIVE_MAXIMUM_TAKES)
 
 
 def _assert_native_voice_contract(audio: dict[str, Any]) -> None:
@@ -263,8 +350,16 @@ def _assert_native_voice_contract(audio: dict[str, Any]) -> None:
 
 
 def synthesize_native_editorial_voice(package: dict[str, Any], job_dir: Path,
-                                      router: Any = None) -> dict[str, Any]:
+                                      router: Any = None, *, cpu_budget: NativeCpuBudget | None = None) -> dict[str, Any]:
     plan, spoken = _verified_package(package)
+    budget = cpu_budget or NativeCpuBudget()
+    with budget.voice_phase(package["platform"]) as evidence:
+        audio = _synthesize_verified_native_voice(package, job_dir, plan, spoken, router)
+    audio["native_editorial_cpu_budget"] = evidence
+    return audio
+
+
+def _synthesize_verified_native_voice(package, job_dir, plan, spoken, router):
     if router is None:
         import tayvoriq_tts_router_v28 as router
     job_dir = Path(job_dir).resolve()

@@ -58,6 +58,12 @@ def bind(request, pointer, controller, worker, release):
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=read('.github/state/tayvoriq-production-green.json')
+    technical = request.get('editorial_cpu_recovery') or {}
+    if technical.get('controller_run_id') == controller:
+        assert technical['state'] == 'DISPATCHED'
+        assert technical['next_implementation_sha'] == green['implementation_sha']
+        assert technical.get('worker_run_id') in {0, worker}, 'TECHNICAL_WORKER_ALREADY_BOUND'
+        technical['worker_run_id'] = worker
     recovery=request.get('codefix_recovery',{})
     previous_implementation=recovery.get('replay_implementation_sha')
     if previous_implementation and previous_implementation!=green['implementation_sha']:

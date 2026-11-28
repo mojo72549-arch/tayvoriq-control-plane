@@ -126,7 +126,7 @@ jobs:
           import json, os, subprocess
           from pathlib import Path
           from tayvoriq_contabo_handoff import POINTER, identity, prepare, read, write
-          from tayvoriq_contabo_recovery_decision import EDITORIAL_RECOVERY, PADDING_RECOVERY, SCENE_RECOVERY, VOICE_RECOVERY, contabo_decision, private_diagnostics, private_scene_worker_ready, private_technical_case
+          from tayvoriq_contabo_recovery_decision import EDITORIAL_CPU_RECOVERY, EDITORIAL_RECOVERY, PADDING_RECOVERY, SCENE_RECOVERY, VOICE_RECOVERY, contabo_decision, private_diagnostics, private_editorial_cpu_stop, private_scene_worker_ready, private_technical_case
 
           parent = int(os.environ['QUALITY_PARENT_RUN_ID'])
           controller = int(os.environ['GITHUB_RUN_ID'])
@@ -136,6 +136,12 @@ jobs:
           if pointer['golden_path_run_id'] == controller:
               identity(request, pointer)
               assert pointer['state'] == 'ACTIVE'
+              technical = request.get('editorial_cpu_recovery') or {}
+              if technical.get('controller_run_id') == controller:
+                  assert technical['failed_controller_run_id'] == parent
+                  assert technical['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY']
+                  assert technical['state'] == 'DISPATCHED'
+                  raise SystemExit(0)
               assert previous.get('controller_run_id') == controller and previous.get('parent_run_id') == parent
               assert previous.get('decision_key') == os.environ['ORCHESTRATOR_DECISION_KEY']
               raise SystemExit(0)
@@ -149,9 +155,25 @@ jobs:
               diagnostics=lambda worker: private_diagnostics(worker, os.environ['GH_TOKEN'], controller=parent, include_mix=include_mix),
               technical_lookup=lambda controller: private_technical_case(controller, os.environ['GH_TOKEN']),
               scoped_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], padding=include_mix),
-              editorial_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial=True))
+              editorial_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial=True),
+              editorial_cpu_lookup=lambda controller: private_editorial_cpu_stop(controller, os.environ['GH_TOKEN']),
+              editorial_cpu_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial_cpu=True))
           assert plan and plan['state'] == 'RETRY_ELIGIBLE' and plan['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY'], 'QUALITY_REPAIR_PROOF_UNVERIFIED'
           new_kind, previous_kind = plan.get('repair_kind'), previous.get('repair_kind')
+          if new_kind == EDITORIAL_CPU_RECOVERY:
+              assert not request.get('editorial_cpu_recovery'), 'EDITORIAL_CPU_CONTINUATION_ALREADY_USED'
+              original = request['editorial_recovery']
+              assert original == previous and previous['controller_run_id'] == parent
+              technical = plan['editorial_cpu_plan']
+              assert technical['failed_controller_run_id'] == parent
+              assert technical['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY']
+              prepare(request, pointer, controller)
+              request['editorial_cpu_recovery'] = {**technical, 'controller_run_id': controller,
+                                                  'worker_run_id': 0, 'state': 'DISPATCHED'}
+              assert request['quality_recovery'] == request['editorial_recovery'] == original
+              write(path, request)
+              write(POINTER, pointer)
+              raise SystemExit(0)
           allowed_next = ((new_kind == EDITORIAL_RECOVERY and previous_kind != EDITORIAL_RECOVERY and not request.get('editorial_recovery'))
                           or (new_kind == VOICE_RECOVERY and previous_kind not in {VOICE_RECOVERY, SCENE_RECOVERY})
                           or (new_kind == SCENE_RECOVERY and previous_kind not in {SCENE_RECOVERY, PADDING_RECOVERY})

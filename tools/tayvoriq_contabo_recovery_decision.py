@@ -15,6 +15,7 @@ from pathlib import Path
 
 from tayvoriq_contabo_handoff import STUDIO, identity, verify
 from tayvoriq_editorial_recovery_plan import EDITORIAL_RECOVERY
+from tayvoriq_editorial_cpu_continuation import KIND as EDITORIAL_CPU_RECOVERY
 
 ARTIFACT_LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "recovery-checkpoint-meta.json",
@@ -27,7 +28,7 @@ SCENE_RECOVERY = "SINGLE_SCENE_CHECKPOINT_REPAIR"
 PADDING_RECOVERY = "TERMINAL_PADDING_CHECKPOINT_REPAIR"
 VOICE_PLAN = "ISOLATE_PLATFORM_VOICE_CHECKPOINTS"
 EDITORIAL_CONTRACT_FILES = ("tayvoriq_spoken_claim_contract_v1.py", "tayvoriq_editorial_duration_v1.py",
-                            "tayvoriq_editorial_retention_v1.py")
+                            "tayvoriq_editorial_retention_v1.py", "tayvoriq_editorial_cpu_continuation.py")
 CONTROLLER_WORKFLOWS = {".github/workflows/tayvoriq-contabo-controller.yml",
                         ".github/workflows/tayvoriq-golden-path.yml"}
 
@@ -338,7 +339,18 @@ def private_technical_case(controller, token):
         return {}
 
 
-def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=False):
+def private_editorial_cpu_stop(controller, token):
+    """Read separately authenticated native failure and preserved-parent lineage."""
+    try:
+        response = subprocess.check_output(
+            ["gh", "api", f"repos/{STUDIO}/contents/run-status/contabo/editorial-cpu-proof/{controller}.json?ref=main"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=12, stderr=subprocess.DEVNULL)
+        return json.loads(base64.b64decode(json.loads(response)["content"]))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return {}
+
+
+def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=False, editorial_cpu=False):
     """Check the executable private workflow's immutable reusable-workflow pin."""
     def content(repo, path, ref):
         payload = subprocess.check_output(
@@ -356,8 +368,11 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
             return False
         called = content(control_repo, reusable, pins[0])
         markers = ("SINGLE_SCENE_CHECKPOINT_REQUIRED", "--single-scene-parent-run", "--single-scene")
-        if editorial:
+        if editorial or editorial_cpu:
             markers += ("EDITORIAL_CHECKPOINT_REQUIRED", "tayvoriq_editorial_checkpoint_repair_v1.py", "--plan")
+            if editorial_cpu:
+                markers += ("EDITORIAL_CPU_TECHNICAL_CONTINUATION", "--technical-continuation",
+                            "editorial_cpu_recovery")
         elif padding:
             markers += ("--terminal-padding", "--keep-passing-audit")
         else:
@@ -370,7 +385,8 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
 
 
 def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, technical_lookup=None,
-                     scoped_worker_ready=None, editorial_worker_ready=None, now=None):
+                     scoped_worker_ready=None, editorial_worker_ready=None,
+                     editorial_cpu_lookup=None, editorial_cpu_worker_ready=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -399,8 +415,43 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         decision["state"] = "TECHNICAL_REPAIR_REQUIRED"
         return decision
     previous = request.get("quality_recovery") or {}
+    cpu_claim = request.get("editorial_cpu_recovery") or {}
+    if cpu_claim.get("controller_run_id") == controller:
+        decision.update(state="RECOVERY_EXHAUSTED", repair_kind=EDITORIAL_CPU_RECOVERY,
+                        attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
+                        decision_required="REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION")
+        return decision
     attempt_used = previous.get("controller_run_id") == controller
     decision["attempt_used"] = attempt_used
+    if attempt_used and previous.get("repair_kind") == EDITORIAL_RECOVERY and editorial_cpu_lookup:
+        from tayvoriq_editorial_cpu_continuation import (
+            CpuContinuationError, build_cpu_continuation, validate_cpu_stop_proof,
+        )
+        decision.update(state="EDITORIAL_CPU_DIAGNOSTICS_REQUIRED", repair_kind=EDITORIAL_CPU_RECOVERY,
+                        owner="TAYVORIQ-Produktionstechnik", decision_required="VERIFY_NATIVE_VOICE_CPU_STOP")
+        if cpu_claim:
+            decision.update(state="RECOVERY_EXHAUSTED", decision_required="REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION")
+            return decision
+        proof = editorial_cpu_lookup(controller)
+        if not proof:
+            return decision
+        try:
+            # Canonical queue executions are fresh attempt-one workers. A raw
+            # GitHub rerun is not an authorization for this continuation.
+            worker_attempt = receipt.get("worker_run_attempt", 1)
+            validate_cpu_stop_proof(request, proof, controller=controller,
+                                    worker=worker, worker_attempt=worker_attempt)
+            decision.update(state="AWAITING_VERIFIED_EDITORIAL_CPU_FIX",
+                            decision_required="VERIFY_NATIVE_CPU_BUDGET_IMPLEMENTATION")
+            plan = build_cpu_continuation(request, proof, green, controller=controller,
+                                          worker=worker, worker_attempt=worker_attempt)
+            if plan and editorial_cpu_worker_ready and editorial_cpu_worker_ready():
+                decision.update(state="RETRY_ELIGIBLE", editorial_cpu_plan=plan,
+                                decision_key=plan["decision_key"], next_implementation_sha=plan["next_implementation_sha"],
+                                decision_required="EXECUTE_BOUND_EDITORIAL_CPU_CONTINUATION")
+            return decision
+        except CpuContinuationError as error:
+            return diagnostic_failure(decision, str(error))
     if attempt_used and previous.get("repair_kind") in {PADDING_RECOVERY, EDITORIAL_RECOVERY}:
         decision["state"] = "RECOVERY_EXHAUSTED"
         if previous.get("repair_kind") == EDITORIAL_RECOVERY:
