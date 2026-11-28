@@ -1,7 +1,7 @@
 {
   "action": "NONE",
   "state": "REPAIR_REQUIRED",
-  "reason": "RECOVERY_EXHAUSTED",
+  "reason": "AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46188944904",
   "generation": "0",
@@ -15,20 +15,20 @@
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46188944904,
     "worker_run_id": 46188966653,
-    "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-28T22:11:11.079576+00:00",
+    "state": "AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
+    "checked_at": "2026-11-28T22:12:23.554203+00:00",
     "controller_ended_at": "2026-11-28T21:04:56Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
-    "repair_kind": "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
-    "attempt_used": true,
+    "repair_kind": "NATIVE_SPEECH_COMPLETENESS_REPAIR",
+    "attempt_used": false,
     "owner": "TAYVORIQ-Produktionstechnik",
-    "decision_required": "VERIFY_SOURCE_BOUND_UTTERANCE_BEFORE_DURATION_FIX",
+    "decision_required": "VERIFY_NATIVE_SPEECH_COMPLETENESS_RUNTIME_AND_CALLER",
     "diagnostic_state": "VERIFIED",
     "next_check_at": null,
     "failure_reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
-    "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
+    "failure_code": "NATIVE_SPEECH_COMPLETENESS_DIAGNOSTIC_VERIFIED",
     "failure_reason_sha256": "8b0068096500928621ac07773180a226cf3cacbc0fbfcea0d40cccee2f683863",
     "stopped_at": "2026-11-28T21:04:44Z",
     "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
@@ -39,9 +39,9 @@
       "worker_run_id": 46188966653,
       "worker_run_attempt": 1,
       "file_sha256": {
+        "control-plane/contabo-result.json": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477",
         "control-plane/production-manifest.json": "6907ac220ab6956e9ce00f3efdd97adab496211a618996946fbd8be7b08e3dd2",
-        "self-heal/report.json": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7",
-        "control-plane/contabo-result.json": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
+        "self-heal/report.json": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7"
       }
     },
     "voice_duration_seconds": 30.32,
@@ -49,7 +49,22 @@
     "maximum_voice_duration_seconds": 39.2,
     "rate_recalibration_allowed": false,
     "voice_completeness_state": "UNVERIFIED",
-    "failure_signature": "ba4462b900041593ab3bc89bb211d0caaf8123c603dc7e952d36bf2ec67b2fad"
+    "failure_signature": "ba4462b900041593ab3bc89bb211d0caaf8123c603dc7e952d36bf2ec67b2fad",
+    "spent_parent_generation": {
+      "controller_run_id": 46188944904,
+      "worker_run_id": 46188966653,
+      "worker_run_attempt": 1,
+      "native_take_generated_by_platform": {
+        "youtube_shorts": 1,
+        "tiktok": 0
+      },
+      "youtube_raw_voice_sha256": "5c4dc2db387d9836947319aa68677d9ea6b07257b0c0abf81cbc6cc7b2305575",
+      "original_claim_remains_consumed": true,
+      "unused_setup_budget_claimed": false
+    },
+    "diagnostic_classification": "incomplete_delivery_indicated_by_offline_asr",
+    "original_duration_passed": false,
+    "diagnostic_quality_approved": false
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -62,35 +77,23 @@
     "executor_run_id": 46188944904,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T22:11:11.635195+00:00",
-  "orchestrator_run_id": 46195344623,
+  "checked_at": "2026-11-28T22:12:25.808156+00:00",
+  "orchestrator_run_id": 46195444522,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46188944904,
     "worker_run_id": 46188966653,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_EXHAUSTED",
+    "state": "AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-11-28T21:04:44Z",
-    "cause": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.",
-    "done": "Die Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.",
-    "decision_required": "Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.",
-    "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
-    "failure_evidence": {
-      "artifact_id": 15280788964,
-      "artifact_digest": "sha256:f20b8dcaf59447f83f0c01c823fe9bd540167b262265bf0a1ec6b8b962757424",
-      "worker_run_id": 46188966653,
-      "worker_run_attempt": 1,
-      "file_sha256": {
-        "control-plane/production-manifest.json": "6907ac220ab6956e9ce00f3efdd97adab496211a618996946fbd8be7b08e3dd2",
-        "self-heal/report.json": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7",
-        "control-plane/contabo-result.json": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
-      }
-    },
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.",
-    "id": "5f6b3f066a596eb2c508689c133163587052a5d4cdec8cdb4d2c60833a5f39bc",
-    "text": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.\nDie Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.\nFür dich ist keine Aktion nötig."
+    "cause": "Die gesicherte Sprecheraufnahme ist zu kurz; eine lokale Sprachanalyse weist auf ausgelassene Textteile hin.",
+    "done": "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.",
+    "decision_required": "Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren.",
+    "id": "023fd1298244204726e3e7f5544639da768a9b8d08f795b68c461b05da8e99db",
+    "text": "Die gesicherte Sprecheraufnahme ist zu kurz; eine lokale Sprachanalyse weist auf ausgelassene Textteile hin.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss eine gezielte Korrektur der nativen Sprachausgabe mit vollständiger Text- und Qualitätsprüfung verifizieren.\nFür dich ist keine Aktion nötig."
   }
 }
