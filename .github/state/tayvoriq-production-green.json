@@ -1,10 +1,10 @@
 {
   "schema": "tayvoriq-production-green-v1",
   "implementation_repository": "mojo72549-arch/shorts-agent-studio",
-  "implementation_sha": "f38c1332168251187169a7b2f139ed864303a942",
-  "verified_at": "2026-11-28T21:29:42.698140Z",
-  "verification_run_id": "46191611493",
-  "verification_policy_version": "recovery-contract-v14",
+  "implementation_sha": "59cbb437c93cb64c1f8ab8144f717822b3f8abeb",
+  "verified_at": "2026-11-28T22:16:51.746804Z",
+  "verification_run_id": "46195444484",
+  "verification_policy_version": "recovery-contract-v15",
   "full_preflight_passed": true,
   "scoped_platform_retry_verified": true,
   "cpu_platform_recovery_verified": true,
@@ -68,5 +68,39 @@
   "calibrated_native_bootstrap_contract_hashes": {
     "tayvoriq_calibrated_bootstrap_continuation_v1.py": "34ffd6916f7b0d3aba5ea90d508e6ba8246bd5757db73fba6ee64de7b6d027d9"
   },
+  "native_speech_completeness_repair_verified": true,
+  "native_speech_completeness_contract_hashes": {
+    "tayvoriq_native_completeness_repair_v1.py": "46e882a106d19ce4e716b3e597d7cdc2b20c0932b3cebc941212ec5a7c80ac1c"
+  },
+  "native_speech_completeness_voice_profile": {
+    "profile_id": "chatterbox-v3-native-de-cfg030-three-sentence-blocks-v1",
+    "provider": "chatterbox",
+    "model_version": "v3",
+    "language_id": "de",
+    "cfg_weight": 0.3,
+    "exaggeration": 0.5,
+    "reference_commit": "08e2dada47d4e823ae139d1151a07fea1ff5d92c",
+    "reference_source_sha256": "8e808b1748d68c2fbf879382453fc43b1e7427b90856a31f3ca21b002567452e",
+    "reference_pcm_sha256": "462ced1fa61b8e157d85f47a77ef41e1e852e9b4fb64f012b76366f360d6b4aa",
+    "chunk_count": 3,
+    "speed_factor": 1.0,
+    "pitch_factor": 1.0,
+    "tail_padding_seconds": 0.0,
+    "worker_max_chars": 300,
+    "worker_max_chunks": 3,
+    "inter_chunk_pause_ms": 0,
+    "maximum_worker_invocations": 1,
+    "maximum_generate_calls": 3
+  },
+  "native_speech_completeness_budget": {
+    "worker_timeout_seconds": 480,
+    "maximum_takes": 1,
+    "voice_phase_budget_seconds": 720,
+    "combined_voice_budget_seconds": 1440,
+    "controller_budget_seconds": 2160,
+    "final_stage_reserve_seconds": 720
+  },
+  "native_speech_completeness_caller_guard_verified": true,
+  "native_speech_completeness_caller_file_sha256": "686edcb1c02d43b28adbdffb14b5d130f901ec8608116f4812423139eaf53509",
   "quality_gates_weakened": false
 }
