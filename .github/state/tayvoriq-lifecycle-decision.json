@@ -16,7 +16,7 @@
     "controller_run_id": 46184954716,
     "worker_run_id": 46184987193,
     "state": "AWAITING_VERIFIED_CALIBRATED_BOOTSTRAP_FIX",
-    "checked_at": "2026-11-28T20:52:39.484619+00:00",
+    "checked_at": "2026-11-28T20:55:24.624340+00:00",
     "controller_ended_at": "2026-11-28T20:12:29Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -49,6 +49,9 @@
     "parent_local_claim_consumed": true
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 46188643544,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "321a1f25fcb5183ef708b48c6b1cbc5cbccd856c7271c96b7ec44e6254564ae8",
     "request_id": "telegram-3888-trend-2",
@@ -59,8 +62,8 @@
     "executor_run_id": 46184954716,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T20:52:40.398825+00:00",
-  "orchestrator_run_id": 46188643617,
+  "checked_at": "2026-11-28T20:55:25.950102+00:00",
+  "orchestrator_run_id": 46188870263,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
