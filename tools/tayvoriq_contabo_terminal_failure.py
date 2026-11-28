@@ -16,6 +16,7 @@ FILES = ("control-plane/production-manifest.json", "self-heal/report.json",
          "control-plane/contabo-result.json")
 WORKFLOW = ".github/workflows/tayvoriq-contabo-produce.yml"
 CONTENTS_SCHEMA = "tayvoriq-contabo-terminal-failure-proof-v1"
+NATIVE_UTTERANCE_RUNNER_SHA256 = "684229550f1db95ad33f6ed2fa868361d7b3b81f0d527b02b6d9acd565dc84b5"
 
 
 class TerminalFailureError(ValueError):
@@ -30,6 +31,59 @@ def require(condition, code):
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
                                      ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
+
+def native_utterance_status(report, request, *, controller, worker, attempt, implementation):
+    """Optional ASR evidence never grants quality approval or rate recalibration."""
+    from tayvoriq_calibrated_native_delivery_v1 import (
+        LOCAL_CTA_MODEL, LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES,
+        LOCAL_CTA_ASR_VERSION, LOCAL_CTA_DECODER,
+    )
+    try:
+        native = report["native_voice_failure"]
+        proof = native["utterance_completeness"]
+        evidence = proof["evidence"]
+        transcript = evidence["transcript"]
+        bindings = {"request_id": request["request_id"], "controller_run_id": controller,
+                    "worker_run_id": worker, "worker_run_attempt": attempt}
+        hashes = {"raw_audio_sha256": native["files"]["voice_chatterbox_raw.wav"]["sha256"],
+                  "input_sha256": native["files"]["voice_chatterbox_input.txt"]["sha256"],
+                  **{key: native["editorial_checkpoint_contract"][key]
+                     for key in ("script_sha256", "spoken_text_sha256", "source_context_sha256")}}
+        verified = (proof.get("schema") == "tayvoriq-native-utterance-completeness-v1"
+            and proof.get("diagnostic_only") is True and proof.get("quality_approved") is False
+            and proof.get("quality_gates_weakened") is False and proof.get("rate_recalibration_allowed") is False
+            and native.get("implementation_sha") == implementation
+            and native.get("source_context_sha256") == request["source_context_sha256"]
+            and proof.get("source_context_sha256") == request["source_context_sha256"]
+            and all(str(row.get(key)) == str(value) for row in (native, proof) for key, value in bindings.items())
+            and all(re.fullmatch(r"[a-f0-9]{64}", str(value)) and proof.get(key) == value
+                    for key, value in hashes.items())
+            and all(evidence.get(key) == hashes[key] for key in ("raw_audio_sha256", "input_sha256"))
+            and evidence.get("schema") == "tayvoriq-native-raw-asr-v1"
+            and isinstance(transcript, str) and bool(transcript.strip())
+            and evidence.get("transcript_sha256") == hashlib.sha256(transcript.encode()).hexdigest()
+            and evidence.get("offline") is True and evidence.get("audio_mutated") is False
+            and evidence.get("expected_script_prompt_used") is False and evidence.get("provider_calls") == 0
+            and evidence.get("asr_model") == LOCAL_CTA_MODEL
+            and evidence.get("model_revision") == LOCAL_CTA_MODEL_REVISION
+            and evidence.get("model_hashes") == LOCAL_CTA_MODEL_HASHES
+            and evidence.get("faster_whisper_version") == LOCAL_CTA_ASR_VERSION
+            and evidence.get("decoder") == LOCAL_CTA_DECODER
+            and evidence.get("runner_sha256") == NATIVE_UTTERANCE_RUNNER_SHA256)
+        coverage, missing = proof.get("word_coverage"), proof.get("missing_spans")
+        if not (verified and type(coverage) in (int, float) and 0 <= coverage <= 1
+                and isinstance(missing, list) and all(isinstance(span, str) for span in missing)):
+            return "UNVERIFIED"
+        if proof.get("status") == "INCOMPLETE" and coverage < 0.90 and any(
+                len(re.findall(r"\w+", span)) >= 4 for span in missing):
+            return "INCOMPLETE"
+        if (proof.get("status") == "COMPLETE" and coverage >= 0.95 and not missing
+                and proof.get("tail_present") is True and proof.get("source_claims", {}).get("passed") is True):
+            return "COMPLETE"
+    except (KeyError, TypeError, AttributeError, ValueError):
+        pass
+    return "UNVERIFIED"
 
 
 def read_terminal_failure(worker, token, *, controller=None):
@@ -259,6 +313,13 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
         failure.update(failure_reason=reason, failure_code="NATIVE_DURATION_OUTSIDE_TARGET",
                        voice_duration_seconds=measured, minimum_voice_duration_seconds=minimum,
                        maximum_voice_duration_seconds=maximum,
-                       decision_required="VERIFY_SOURCE_BOUND_VOICE_DURATION_FIX")
+                       decision_required="VERIFY_SOURCE_BOUND_UTTERANCE_BEFORE_DURATION_FIX",
+                       rate_recalibration_allowed=False,
+                       voice_completeness_state=native_utterance_status(report, request,
+                           controller=controller, worker=worker, attempt=attempt,
+                           implementation=manifest["implementation_sha"]))
+        if failure["voice_completeness_state"] == "INCOMPLETE":
+            failure.update(voice_failure_classification="NATIVE_UTTERANCE_INCOMPLETE",
+                           decision_required="VERIFY_SOURCE_BOUND_UTTERANCE_REPAIR")
     failure["failure_signature"] = digest([controller, worker, attempt, evidence["artifact_digest"], reason])
     return failure
