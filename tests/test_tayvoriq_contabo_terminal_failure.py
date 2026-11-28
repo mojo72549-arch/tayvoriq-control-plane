@@ -212,6 +212,54 @@ def test_consumed_calibrated_delivery_requires_its_own_exact_report_binding(fiel
     assert repair["decision_required"] == "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
 
 
+@pytest.mark.parametrize("calibrated", [False, True])
+@pytest.mark.parametrize("opposite_field_index", [0, 1, 2])
+@pytest.mark.parametrize("present_binding", [True, False])
+def test_terminal_report_rejects_opposite_continuation_provenance_even_when_rehashed(
+        calibrated, opposite_field_index, present_binding):
+    args, evidence = calibrated_terminal_case() if calibrated else fixture()
+    opposite_fields = (("technical_repair_kind", "technical_decision_key", "technical_continuation_content_sha256")
+                       if calibrated else ("calibrated_delivery_kind", "calibrated_delivery_decision_key",
+                                           "calibrated_delivery_content_sha256"))
+    opposite_kind = "EDITORIAL_CPU_TECHNICAL_CONTINUATION" if calibrated else "CALIBRATED_NATIVE_EDITORIAL_DELIVERY"
+    value = (opposite_kind if opposite_field_index == 0 else "a" * 64) if present_binding else None
+    record = evidence["files"][failure.FILES[1]]
+    record["document"][opposite_fields[opposite_field_index]] = value
+    record["content_sha256"] = failure.digest(record["document"])
+    with pytest.raises(failure.TerminalFailureError, match="TERMINAL_DIAGNOSTIC_REPORT_BINDING_MISMATCH"):
+        failure.verify_terminal_failure(args[1], evidence, controller=args[2]["id"],
+            worker=args[0]["execution_run_id"], attempt=1,
+            claim_field="calibrated_native_delivery" if calibrated else "editorial_cpu_recovery")
+
+
+@pytest.mark.parametrize("calibrated", [False, True])
+@pytest.mark.parametrize("reason", [
+    "PROVIDER_HTTP_ERROR:Authorization=Bearer_REVIEW_PLACEHOLDER signed_url=https://example.invalid/?signature=REVIEW_PLACEHOLDER",
+    "REVIEW_PLACEHOLDER_SECRET_PREFIX:provider stdout contains REVIEW_PLACEHOLDER",
+    "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:26.400000:expected=30.800000..39.200000:REVIEW_PLACEHOLDER",
+])
+def test_unrecognized_runtime_reason_stays_private_in_the_public_lifecycle_and_operator_event(calibrated, reason):
+    args, evidence = calibrated_terminal_case() if calibrated else fixture()
+    record = evidence["files"][failure.FILES[1]]
+    record["document"]["reason"] = reason
+    record["content_sha256"] = failure.digest(record["document"])
+    before = copy.deepcopy(evidence)
+    forbidden = Mock(side_effect=AssertionError("The spent attempt cannot reopen"))
+    repair = contabo_decision(*args, diagnostics=forbidden, editorial_cpu_lookup=forbidden,
+        native_rate_lookup=forbidden if calibrated else None, terminal_failure_lookup=lambda _: evidence)
+    assert repair["state"] == "RECOVERY_EXHAUSTED" and repair["diagnostic_state"] == "VERIFIED"
+    assert repair["failure_code"] == "TERMINAL_CONTINUATION_FAILED"
+    assert repair["failure_reason"] == "TERMINAL_CONTINUATION_FAILED:details_retained_in_private_evidence"
+    assert repair["failure_reason_sha256"] == hashlib.sha256(reason.encode()).hexdigest()
+    assert "voice_duration_seconds" not in repair
+    decision = decide(args[0], args[1], args[2], contabo=repair)
+    assert decision["action"] == "NONE" and decision["state"] == "REPAIR_REQUIRED"
+    public = json.dumps({"repair": repair, "decision": decision, "event": build_event(decision)})
+    assert all(secret not in public for secret in ("REVIEW_PLACEHOLDER", "Authorization", "signed_url", "example.invalid"))
+    assert evidence == before
+    forbidden.assert_not_called()
+
+
 def contents_proof(args, evidence):
     manifest = evidence["files"][failure.FILES[0]]["document"]
     return {**evidence, "schema": failure.CONTENTS_SCHEMA, "proof_source": "verified-diagnostic-artifact",

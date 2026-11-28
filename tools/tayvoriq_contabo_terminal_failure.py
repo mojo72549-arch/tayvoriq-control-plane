@@ -176,8 +176,13 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
     decision_field = "calibrated_delivery_decision_key" if calibrated else "technical_decision_key"
     content_field = "calibrated_delivery_content_sha256" if calibrated else "technical_continuation_content_sha256"
     expected_kind = "CALIBRATED_NATIVE_EDITORIAL_DELIVERY" if calibrated else "EDITORIAL_CPU_TECHNICAL_CONTINUATION"
+    opposite_fields = (("technical_repair_kind", "technical_decision_key", "technical_continuation_content_sha256")
+                       if calibrated else ("calibrated_delivery_kind", "calibrated_delivery_decision_key",
+                                           "calibrated_delivery_content_sha256"))
     require(claim.get("repair_kind") == expected_kind
             and report.get("schema_version") == 2 and report.get("state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+            and not any(field in report for field in opposite_fields)
+            and report.get("repair_kind") == (expected_kind if calibrated else "EDITORIAL_CHECKPOINT_REPAIR")
             and report.get("request_id") == request["request_id"]
             and str(report.get("run_id")) == str(controller)
             and report.get("execution_controller_run_id") == controller
@@ -202,9 +207,14 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
                     and row.get("quality_gates_weakened") is False for row in (manifest, report, result)),
             "TERMINAL_DIAGNOSTIC_RESULT_BINDING_MISMATCH")
     reason = report.get("reason")
-    require(isinstance(reason, str) and 0 < len(reason) <= 1000 and "\n" not in reason,
+    require(isinstance(reason, str) and 0 < len(reason) <= 1000 and "\n" not in reason and "\r" not in reason,
             "TERMINAL_DIAGNOSTIC_REASON_INVALID")
-    failure = {"failure_reason": reason, "failure_code": reason.split(":", 1)[0],
+    # Runtime exception text can contain credentials, signed URLs or provider
+    # output. Keep it in the authenticated private proof; public state gets a
+    # fixed code and a correlation hash unless the full known grammar is safe.
+    failure = {"failure_reason": "TERMINAL_CONTINUATION_FAILED:details_retained_in_private_evidence",
+               "failure_code": "TERMINAL_CONTINUATION_FAILED",
+               "failure_reason_sha256": hashlib.sha256(reason.encode()).hexdigest(),
                "diagnostic_state": "VERIFIED", "stopped_at": run.get("updated_at"),
                "implementation_sha": manifest["implementation_sha"], "artifact_id": evidence["artifact_id"],
                "failure_evidence": {"artifact_id": evidence["artifact_id"],
@@ -212,12 +222,15 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
                    "worker_run_attempt": attempt, "file_sha256": {
                        name: row["file_sha256"] for name, row in records.items()}},
                "decision_required": "VERIFY_TARGETED_FIX_FOR_NEW_CONTINUATION_FAILURE"}
-    duration = re.fullmatch(r"NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:([0-9.]+):expected=([0-9.]+)\.\.([0-9.]+)", reason)
+    number = r"([0-9]+(?:\.[0-9]+)?)"
+    duration = re.fullmatch(r"NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:" + number
+                            + r":expected=" + number + r"\.\." + number, reason)
     if duration:
         measured, minimum, maximum = map(float, duration.groups())
         require(0 < minimum < maximum < 3600 and 0 < measured < 3600
                 and not minimum <= measured <= maximum, "TERMINAL_DIAGNOSTIC_DURATION_INVALID")
-        failure.update(voice_duration_seconds=measured, minimum_voice_duration_seconds=minimum,
+        failure.update(failure_reason=reason, failure_code="NATIVE_DURATION_OUTSIDE_TARGET",
+                       voice_duration_seconds=measured, minimum_voice_duration_seconds=minimum,
                        maximum_voice_duration_seconds=maximum,
                        decision_required="VERIFY_SOURCE_BOUND_VOICE_DURATION_FIX")
     failure["failure_signature"] = digest([controller, worker, attempt, evidence["artifact_digest"], reason])
