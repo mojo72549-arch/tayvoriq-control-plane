@@ -225,7 +225,7 @@
   "contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
   "dispatch_claim_run_id": 46139599055,
   "dispatch_contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
-  "golden_path_run_id": 46167029464,
+  "golden_path_run_id": 46170925621,
   "execution_backend": "contabo_private_runner",
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
@@ -255,7 +255,8 @@
     46145542247,
     46146063049,
     46151125516,
-    46162895881
+    46162895881,
+    46167029464
   ],
   "quality_recovery": {
     "schema": "tayvoriq-contabo-quality-decision-v1",
@@ -638,5 +639,426 @@
     "reuse_policy": "source_and_compatible_assets_only",
     "decision_key": "b9673facef15b2dcd61fe90017f844635967ac3d2c70773d07dc4b1636eff5a8",
     "editorial_checkpoint_repair_verified": true
+  },
+  "editorial_cpu_recovery": {
+    "schema": "tayvoriq-editorial-cpu-continuation-v1",
+    "repair_kind": "EDITORIAL_CPU_TECHNICAL_CONTINUATION",
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "failure_code": "NATIVE_VOICE_CPU_BUDGET_EXHAUSTED",
+    "failed_controller_run_id": 46167029464,
+    "failed_worker_run_id": 46167059868,
+    "failed_worker_run_attempt": 1,
+    "failed_implementation_sha": "79c32d94ace0be2a74d9d696f77365f46ed35878",
+    "original_decision_key": "b9673facef15b2dcd61fe90017f844635967ac3d2c70773d07dc4b1636eff5a8",
+    "original_plan_content_sha256": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+    "checkpoint_content_sha256": "962e856f82a3ee4ed742400c0adad0393e848b372e48431e40ac7a1233f09e16",
+    "compiled_plan_sha256": "ecd0cecc3fa34b2a4659cdf6a82daf8bed9b53a94117040ad717804c68bbeb8f",
+    "before_script_sha256_by_platform": {
+      "tiktok": "259ce75b95daa5246eadfad8df5ccb2613305d5c4f5c3505e2a3585772651336",
+      "youtube_shorts": "b7e383a4d7d8287995984e58971f7de8b304106174c68ae9784725d6cd33a26f"
+    },
+    "after_script_sha256_by_platform": {
+      "tiktok": "e542ee395fe94c0ae4b7a5f30e97207857370eb7f0665800f4b6b37342d03f95",
+      "youtube_shorts": "129923bf5dcad8d044ae2abc06838679727655c230f68d8cac6e59860d6b5de9"
+    },
+    "stop_proof_content_sha256": "91520f4357943674095c81be46bc3080242ebc7a6e2b0e06375feb0f9362ae57",
+    "file_content_sha256": {
+      "control-plane/production-manifest.json": "bbe8bbb3326d8638814c1b36725d25245239bd848cbd72a5d61339873e622c58",
+      "recovery-checkpoint-meta.json": "962e856f82a3ee4ed742400c0adad0393e848b372e48431e40ac7a1233f09e16",
+      "control-plane/editorial-repair-plan.json": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4",
+      "self-heal/report.json": "ef7b0a25f305ba719a69a3800888b040474d16ce5580b8b7f0367aeaad43edac",
+      "control-plane/contabo-result.json": "6628dd322f0c9a1d50086442d0de89d471ea11fca2f35e31b7eff82b3210d85f"
+    },
+    "contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
+    "next_implementation_sha": "c075357b18247ca43dd8fa17d9e6c7eb4d3deb4b",
+    "planned_technical_continuations": 1,
+    "voice_reuse_allowed": false,
+    "quality_gates_weakened": false,
+    "editorial_cpu_budget_verified": true,
+    "runtime_budget_contract": {
+      "worker_timeout_seconds": 360,
+      "maximum_takes": 2,
+      "voice_phase_budget_seconds": 720,
+      "combined_voice_budget_seconds": 1440,
+      "controller_budget_seconds": 2160,
+      "final_stage_reserve_seconds": 720
+    },
+    "verified_green": {
+      "schema": "tayvoriq-production-green-v1",
+      "implementation_repository": "mojo72549-arch/shorts-agent-studio",
+      "implementation_sha": "c075357b18247ca43dd8fa17d9e6c7eb4d3deb4b",
+      "full_preflight_passed": true,
+      "editorial_checkpoint_repair_verified": true,
+      "editorial_cpu_budget_verified": true,
+      "quality_gates_weakened": false,
+      "editorial_contract_hashes": {
+        "tayvoriq_spoken_claim_contract_v1.py": "2f7252869a5f475235f12f74a9eecda66ec5dd6e9aa028f48c85bda9c8dad913",
+        "tayvoriq_editorial_duration_v1.py": "a06687cc703987dba5d29a6b2b25f9c4650895682bdc6af75216ff2556c5cc4a",
+        "tayvoriq_editorial_retention_v1.py": "373f76ecf1ccdebf3b02d12c5d1d3b74fc9bc5d0f778efde0aa330d5c87988c0",
+        "tayvoriq_editorial_cpu_continuation.py": "d9aa6e5414d0dff53eba7296e96345e2e2cf7e4da31c326964daf83aecb8b4c8"
+      },
+      "editorial_cpu_budget_contract": {
+        "worker_timeout_seconds": 360,
+        "maximum_takes": 2,
+        "voice_phase_budget_seconds": 720,
+        "combined_voice_budget_seconds": 1440,
+        "controller_budget_seconds": 2160,
+        "final_stage_reserve_seconds": 720
+      },
+      "verification_run_id": "46170673956"
+    },
+    "stop_proof": {
+      "schema": "tayvoriq-editorial-cpu-stop-proof-v1",
+      "controller_run_id": 46167029464,
+      "worker_run_id": 46167059868,
+      "run_attempt": 1,
+      "request_id": "telegram-3888-trend-2",
+      "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+      "implementation_sha": "79c32d94ace0be2a74d9d696f77365f46ed35878",
+      "artifact_digest": "sha256:6005f59ad7d75265cb0c44466ff73081cc05b139191f4b080791e67b8438f314",
+      "proof_source": "verified-diagnostic-artifact",
+      "quality_gates_weakened": false,
+      "files": {
+        "control-plane/production-manifest.json": {
+          "document": {
+            "run_id": "46167029464",
+            "execution_run_id": "46167059868",
+            "run_attempt": "1",
+            "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+            "trend_id": "2",
+            "control_plane_schema": "x-v3",
+            "control_plane_sha": "479da7ca5734b13e840dde172459539f1946d333",
+            "implementation_sha": "79c32d94ace0be2a74d9d696f77365f46ed35878",
+            "review_pages_sha": "",
+            "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+            "request_nonce": "cariad-local-replay-r4",
+            "source_request_id": "telegram-3888-trend-2",
+            "global_duplicate_gate_report_sha256": "801285a6933f5c3d7219aa334e9cb510cbe7dda52ec33129934a988243034785",
+            "implementation_ref": "79c32d94ace0be2a74d9d696f77365f46ed35878",
+            "implementation_binding": "production-green-immutable-sha",
+            "autocodefix_overlay_applied": false,
+            "autocodefix_patch_sha256": null,
+            "execution_backend": "contabo_private_runner",
+            "approved_trend_pinned": true,
+            "source_context_bound": true,
+            "source_request_pinned": true,
+            "global_duplicate_gate_passed": true,
+            "single_x_owner": true,
+            "restored_recovery_checkpoint": false,
+            "lightweight_preflight_passed": true,
+            "quality_gates_weakened": false
+          },
+          "file_sha256": "24ca68e6b4d42f1a42a9a16c94ee7af2c625060fded138cff668dac4ad7f2ae0",
+          "content_sha256": "bbe8bbb3326d8638814c1b36725d25245239bd848cbd72a5d61339873e622c58"
+        },
+        "control-plane/editorial-repair-plan.json": {
+          "document": {
+            "after_script_sha256_by_platform": {
+              "tiktok": "e542ee395fe94c0ae4b7a5f30e97207857370eb7f0665800f4b6b37342d03f95",
+              "youtube_shorts": "129923bf5dcad8d044ae2abc06838679727655c230f68d8cac6e59860d6b5de9"
+            },
+            "artifact_id": 15269594479,
+            "attempt_used": true,
+            "before_script_sha256_by_platform": {
+              "tiktok": "259ce75b95daa5246eadfad8df5ccb2613305d5c4f5c3505e2a3585772651336",
+              "youtube_shorts": "b7e383a4d7d8287995984e58971f7de8b304106174c68ae9784725d6cd33a26f"
+            },
+            "checked_at": "2026-11-28T16:47:42.040391+00:00",
+            "checkpoint_content_sha256": "962e856f82a3ee4ed742400c0adad0393e848b372e48431e40ac7a1233f09e16",
+            "compiled_plan_sha256": "ecd0cecc3fa34b2a4659cdf6a82daf8bed9b53a94117040ad717804c68bbeb8f",
+            "controller_ended_at": "2026-11-28T16:10:43Z",
+            "controller_run_id": 46167029464,
+            "decision_key": "b9673facef15b2dcd61fe90017f844635967ac3d2c70773d07dc4b1636eff5a8",
+            "decision_required": "EXECUTE_BOUND_EDITORIAL_REPAIR",
+            "editorial_checkpoint_repair_verified": true,
+            "failed_step": "Assert publishable production output",
+            "implementation_sha": "158bc953d31ef15db5b7b77e2eb9731282430070",
+            "metadata_defects": {},
+            "next_implementation_sha": "79c32d94ace0be2a74d9d696f77365f46ed35878",
+            "owner": "TAYVORIQ-Produktionstechnik",
+            "parent_run_id": 46162895881,
+            "planned_attempts": 1,
+            "quality_gates_weakened": false,
+            "repair_kind": "EDITORIAL_CHECKPOINT_REPAIR",
+            "request_id": "telegram-3888-trend-2",
+            "required_invalidations": [
+              "voice",
+              "captions",
+              "timing",
+              "render",
+              "preapproval_audit",
+              "publication_audit",
+              "platform_metadata"
+            ],
+            "reuse_policy": "source_and_compatible_assets_only",
+            "schema": "tayvoriq-contabo-quality-decision-v1",
+            "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+            "source_defects": {
+              "tiktok": {
+                "applicable": true,
+                "claims": [
+                  {
+                    "id": "stuttgart_comparative_rent_change",
+                    "period_years": 2,
+                    "quantity": "6.1",
+                    "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "unit": "percent"
+                  },
+                  {
+                    "effective_month": "januar",
+                    "effective_year": "2027",
+                    "id": "stuttgart_comparative_rent_level",
+                    "quantity": "11.83",
+                    "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "unit": "eur_per_sqm_cold"
+                  },
+                  {
+                    "id": "baden_wurttemberg_rent_comparison",
+                    "quantity": "4.6",
+                    "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "unit": "percent"
+                  }
+                ],
+                "coverage_score": 0,
+                "evidence": [
+                  {
+                    "id": "stuttgart_comparative_rent_change",
+                    "period_years": 2,
+                    "quantity": "6.1",
+                    "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "spoken_span": "",
+                    "unit": "percent"
+                  },
+                  {
+                    "effective_month": "januar",
+                    "effective_year": "2027",
+                    "id": "stuttgart_comparative_rent_level",
+                    "quantity": "11.83",
+                    "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "spoken_span": "",
+                    "unit": "eur_per_sqm_cold"
+                  },
+                  {
+                    "id": "baden_wurttemberg_rent_comparison",
+                    "quantity": "4.6",
+                    "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "spoken_span": "",
+                    "unit": "percent"
+                  }
+                ],
+                "evidence_kind": "final_script",
+                "issues": [
+                  "source_main_claim_missing:stuttgart_comparative_rent_change",
+                  "source_main_claim_missing:stuttgart_comparative_rent_level",
+                  "source_main_claim_missing:baden_wurttemberg_rent_comparison"
+                ],
+                "metadata_does_not_count_as_speech": true,
+                "passed": false,
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                "text_sha256": "259ce75b95daa5246eadfad8df5ccb2613305d5c4f5c3505e2a3585772651336",
+                "version": "source-bound-spoken-claims-v1"
+              },
+              "youtube_shorts": {
+                "applicable": true,
+                "claims": [
+                  {
+                    "id": "stuttgart_comparative_rent_change",
+                    "period_years": 2,
+                    "quantity": "6.1",
+                    "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "unit": "percent"
+                  },
+                  {
+                    "effective_month": "januar",
+                    "effective_year": "2027",
+                    "id": "stuttgart_comparative_rent_level",
+                    "quantity": "11.83",
+                    "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "unit": "eur_per_sqm_cold"
+                  },
+                  {
+                    "id": "baden_wurttemberg_rent_comparison",
+                    "quantity": "4.6",
+                    "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "unit": "percent"
+                  }
+                ],
+                "coverage_score": 0,
+                "evidence": [
+                  {
+                    "id": "stuttgart_comparative_rent_change",
+                    "period_years": 2,
+                    "quantity": "6.1",
+                    "source_excerpt": "Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "spoken_span": "",
+                    "unit": "percent"
+                  },
+                  {
+                    "effective_month": "januar",
+                    "effective_year": "2027",
+                    "id": "stuttgart_comparative_rent_level",
+                    "quantity": "11.83",
+                    "source_excerpt": "Der Mietspiegel ab Januar 2027 weist im Mittel 11,83 Euro pro Quadratmeter aus.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "spoken_span": "",
+                    "unit": "eur_per_sqm_cold"
+                  },
+                  {
+                    "id": "baden_wurttemberg_rent_comparison",
+                    "quantity": "4.6",
+                    "source_excerpt": "Für Baden-Württemberg nennt die Stadt 4,6 Prozent bei den Nettokaltmieten.",
+                    "source_url": "https://www.stuttgart.de/pressemitteilungen/2026/november/neuer-stuttgarter-mietspiegel-2027-2028-liegt-vor-mieten-in-den-vergangenen-zwei-jahren-um-6-1-prozent-gestiegen-7253871",
+                    "spoken_span": "",
+                    "unit": "percent"
+                  }
+                ],
+                "evidence_kind": "final_script",
+                "issues": [
+                  "source_main_claim_missing:stuttgart_comparative_rent_change",
+                  "source_main_claim_missing:stuttgart_comparative_rent_level",
+                  "source_main_claim_missing:baden_wurttemberg_rent_comparison"
+                ],
+                "metadata_does_not_count_as_speech": true,
+                "passed": false,
+                "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+                "text_sha256": "b7e383a4d7d8287995984e58971f7de8b304106174c68ae9784725d6cd33a26f",
+                "version": "source-bound-spoken-claims-v1"
+              }
+            },
+            "state": "RETRY_ELIGIBLE",
+            "stopped_at": "2026-11-28T16:10:32Z",
+            "target_duration": 35,
+            "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
+            "user_action_required": false,
+            "voice_reuse_allowed": false,
+            "worker_run_id": 46162928345
+          },
+          "file_sha256": "1223038fae0e4511c00e7d7852dea7c62be5314fcc0fe880dc2296d03eaf182a",
+          "content_sha256": "dfbf43e6d23861d4e2c164245a736465b13334cbb4a6d8b7bbe4dc040df942b4"
+        },
+        "recovery-checkpoint-meta.json": {
+          "document": {
+            "schema_version": 4,
+            "source_request_id": "telegram-3888-trend-2",
+            "checkpoint": "tayvoriq-lean-recovery",
+            "production_contract_version": "premium-story-voice-v1+runtime-policy-v1",
+            "implementation_sha": "158bc953d31ef15db5b7b77e2eb9731282430070",
+            "created_at": "2026-11-28T16:09:44.469029+00:00",
+            "job_relative_path": "tayvoriq-youtube-tiktok/candidate-01/20261128_124435_stuttgarts-vergleichsmiete-steigt-in-zwei-jahren-um-6-1-prozent",
+            "trend_id": "2",
+            "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+            "controller_state": "PUBLISHABLE_OUTPUT_RETRY_REQUIRED",
+            "run_id": "46162895881",
+            "run_attempt": "1",
+            "quality_gates_weakened": false,
+            "files_sha256": {
+              "content_bundle.json": "7202a8409c5530dbddd792b88db4d7d0c638d438798a927540a2df11db60663a",
+              "job.json": "7202a8409c5530dbddd792b88db4d7d0c638d438798a927540a2df11db60663a",
+              "platform_package.json": "2716a240d5b615149c604fbce64ef08ea61fbfc286c2b1e0c1237aff6df8e5cd",
+              "preapproval_ai_audit.json": "53f585e32a96d7794f344ad7d77085857786854e972e45b758a20a2b777331d9",
+              "publication_quality_gate.json": "e8ed1194a58794e4dcf60cd04dfdb802c58b6fb4e64b6f39454abbc3f6f8fbe3",
+              "quality_report.json": "a11204402a66b8e343bb87120cbb20fb321e4f9ad2ee167057e17751d48338fb",
+              "short.mp4": "9985a3f034c70a3506ce5abea88d65c451a5ddeba51d467713ba004a59d04e66",
+              "short_tiktok.mp4": "7d675db7eea0662c53161f55373a6158f01fc94f8cb79a6244288cfa5b18af22",
+              "short_youtube.mp4": "9985a3f034c70a3506ce5abea88d65c451a5ddeba51d467713ba004a59d04e66",
+              "source_context.resume.json": "157840bead5608bb7324e1b117ad109bb8b057852a7995c07c18cb5430dd2178",
+              "tiktok/audio_report.json": "98f013e9498cccfc59688615bb8b34b6e27092b28434add7e53e928f9e2d7a03",
+              "tiktok/deep_voice_self_heal.json": "8b4fc23aebbecc41f52064ae94978d10548fc863fce8e69033ec1b6335926677",
+              "tiktok/quality_report.json": "ffdf002767b1b526314fedbec51b6daf9c8473f78e24b2548df63bffa7033246",
+              "tiktok/render_report.json": "4bb673b4d197fcc517067f8b839a33c7cbadb01c37f1325d357f210d40f8943f",
+              "tiktok/text_package.json": "09576ab3e416a4183cbe876a12026182265e89d28720604a9d5a79b0b36dbe01",
+              "tiktok/voice.mp3": "9ffca8da106f41174b263726f70e995f19c5b18db31bb6b753d08ea2233be6b3",
+              "tiktok/voice_chatterbox_raw.wav": "4a8ea408a1538518f381dd8ffce6ec62e7cb45f3f2eaed26fdaec239e1fe83c0",
+              "tiktok/voice_chatterbox_report.json": "c84c6bf9789e4f1db6d5f02318297acd907dc631cbec6e21f363ab166f1cca02",
+              "tiktok_metadata.json": "9597603043856872bc541c7a23ffb1c893c8ffbf98f70a9081405459e9eeaaa2",
+              "youtube_metadata.json": "5c9227516704eea5d18377f1c7cc67d29fb282306ad621196c7910ce6b1ce8e4",
+              "youtube_shorts/audio_report.json": "32e715c18806f4013fa1ac1713ac247a3610005d736d994f16a8604b8f8f746d",
+              "youtube_shorts/deep_voice_self_heal.json": "f380d7183e62d8a05daaead8d467c2051e0c474a63364bb2515d3e651043521b",
+              "youtube_shorts/quality_report.json": "2653da2042f21288abe7873c8fac3886bbdf41871e9adf8e4d33e94e708b2e91",
+              "youtube_shorts/render_report.json": "22391da3f9017e10a5423c64fb2e91617a49b8a4ba8ccb3589702e2bf52a6343",
+              "youtube_shorts/text_package.json": "3c1488b13f7e217b1b299b0160f2324661fed744cd126d7473dd4f433bc1943a",
+              "youtube_shorts/voice.mp3": "b8a3d11be4585e7a915122442ecbb57dc18abc3f55d6b0b705c3b9bc1f7bc7e8",
+              "youtube_shorts/voice_chatterbox_raw.wav": "3ecce8211ab8d0cbc03c1ff602610b219994d2de2d91a981e68abdb18729884b",
+              "youtube_shorts/voice_chatterbox_report.json": "46733498737aa805fa7390a8d809e3877e3953039e2ba5638b1ff0ad99c3dea9"
+            }
+          },
+          "file_sha256": "3bce271cbc6c04ed59711d78a0b898535e0b69234bd60b36b421d239a12e2b5b",
+          "content_sha256": "962e856f82a3ee4ed742400c0adad0393e848b372e48431e40ac7a1233f09e16"
+        },
+        "self-heal/report.json": {
+          "document": {
+            "schema_version": 2,
+            "run_id": "46167029464",
+            "state": "PUBLISHABLE_OUTPUT_RETRY_REQUIRED",
+            "repair_kind": "EDITORIAL_CHECKPOINT_REPAIR",
+            "attempt_count": 1,
+            "reason": "POST_AUDIO_QUALITY_GATE_BLOCKED:pre-render-voice-synthesis-exhausted",
+            "owner": "TAYVORIQ-Produktionstechnik",
+            "request_id": "telegram-3888-trend-2",
+            "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+            "render_reused": false,
+            "voice_reused": false,
+            "full_pipeline_restarted": false,
+            "original_checkpoint_preserved": true,
+            "quality_gates_weakened": false
+          },
+          "file_sha256": "3da406fbb5a98021c298f2dc9a9905fa7f921d6a2c45aed126c8bcd03c334a18",
+          "content_sha256": "ef7b0a25f305ba719a69a3800888b040474d16ce5580b8b7f0367aeaad43edac"
+        },
+        "control-plane/contabo-result.json": {
+          "document": {
+            "schema": "tayvoriq-contabo-result-v1",
+            "request_id": "telegram-3888-trend-2",
+            "run_id": 46167029464,
+            "run_attempt": 1,
+            "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+            "quality_passed": false,
+            "quality_gates_weakened": false
+          },
+          "file_sha256": "cb5ebed19d7dd169dd0cac794b30439910d7da5ab56418c97fea31d0513d1221",
+          "content_sha256": "6628dd322f0c9a1d50086442d0de89d471ea11fca2f35e31b7eff82b3210d85f"
+        }
+      },
+      "console_evidence": {
+        "text": "{\"pre_render_voice_attempt\": {\"attempt\": 1, \"stage\": \"synthesis\", \"reason\": \"Chatterbox exceeded its 240-second budget\"}, \"quality_gates_weakened\": false}\n{\"pre_render_voice_attempt\": {\"attempt\": 2, \"stage\": \"synthesis\", \"reason\": \"Chatterbox exceeded its 240-second budget\"}, \"quality_gates_weakened\": false}\n{\"pre_render_voice_attempt\": {\"attempt\": 3, \"stage\": \"synthesis\", \"reason\": \"Chatterbox exceeded its 240-second budget\"}, \"quality_gates_weakened\": false}\n{\"schema_version\": 2, \"run_id\": \"46167029464\", \"state\": \"PUBLISHABLE_OUTPUT_RETRY_REQUIRED\", \"repair_kind\": \"EDITORIAL_CHECKPOINT_REPAIR\", \"attempt_count\": 1, \"reason\": \"POST_AUDIO_QUALITY_GATE_BLOCKED:pre-render-voice-synthesis-exhausted\", \"owner\": \"TAYVORIQ-Produktionstechnik\", \"request_id\": \"telegram-3888-trend-2\", \"source_context_sha256\": \"7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4\", \"render_reused\": false, \"voice_reused\": false, \"full_pipeline_restarted\": false, \"original_checkpoint_preserved\": true, \"quality_gates_weakened\": false}\n",
+        "file_sha256": "e3385655d1739fd1da584828f676e261c9ee9afb74c69e3092d7dc3ad104f3ac"
+      },
+      "timed_out_takes": [
+        {
+          "attempt": 1,
+          "timeout_seconds": 240
+        },
+        {
+          "attempt": 2,
+          "timeout_seconds": 240
+        },
+        {
+          "attempt": 3,
+          "timeout_seconds": 240
+        }
+      ],
+      "artifact_id": 15272676248,
+      "worker_run_attempt": 1,
+      "worker_status": "completed",
+      "worker_conclusion": "failure",
+      "worker_workflow": ".github/workflows/tayvoriq-contabo-produce.yml",
+      "worker_head_branch": "main",
+      "stopped_at": "2026-11-28T17:01:59Z"
+    },
+    "decision_key": "f6cdd2aef27c4d89a9c14080f91da1bce81589d9503bf43489dd2ac541c17554",
+    "state": "DISPATCHED",
+    "controller_run_id": 46170925621,
+    "worker_run_id": 0
   }
 }
