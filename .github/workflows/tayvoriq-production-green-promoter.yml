@@ -129,7 +129,7 @@ jobs:
     env:
       TAYVORIQ_CHATTERBOX_REQUIRED: "true"
       TAYVORIQ_TTS_PROVIDER: "chatterbox"
-      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v9"
+      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v10"
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
@@ -525,6 +525,18 @@ jobs:
             echo 'verified=true' >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Verify exact scene repair across both platform exports
+        if: steps.refs.outputs.changed == 'true'
+        id: scoped_scene_plan
+        working-directory: implementation
+        run: |
+          set -euo pipefail
+          test -f tests/test_tayvoriq_scoped_scene_plan.py
+          command -v ffmpeg
+          command -v ffprobe
+          python -m pytest -q tests/test_tayvoriq_scoped_scene_plan.py
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
+
       - name: Promote exact fully verified SHA in control plane
         if: github.event_name != 'pull_request' && steps.refs.outputs.changed == 'true'
         shell: bash
@@ -539,6 +551,7 @@ jobs:
           VOICE_CHECKPOINT_ISOLATION_VERIFIED: ${{ steps.voice_checkpoint.outputs.verified }}
           SINGLE_SCENE_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.single_scene.outputs.verified }}
           TERMINAL_PADDING_CHECKPOINT_VERIFIED: ${{ steps.terminal_padding.outputs.verified }}
+          SCOPED_SCENE_PLAN_VERIFIED: ${{ steps.scoped_scene_plan.outputs.verified }}
         run: |
           set -euo pipefail
           git pull --rebase origin main
@@ -566,6 +579,7 @@ jobs:
               'voice_checkpoint_isolation_verified':os.environ.get('VOICE_CHECKPOINT_ISOLATION_VERIFIED')=='true',
               'single_scene_checkpoint_repair_verified':os.environ.get('SINGLE_SCENE_CHECKPOINT_REPAIR_VERIFIED')=='true',
               'terminal_padding_checkpoint_verified':os.environ.get('TERMINAL_PADDING_CHECKPOINT_VERIFIED')=='true',
+              'scoped_scene_plan_verified':os.environ.get('SCOPED_SCENE_PLAN_VERIFIED')=='true',
               'quality_gates_weakened':False,
           }
           path=Path('.github/state/tayvoriq-production-green.json')
