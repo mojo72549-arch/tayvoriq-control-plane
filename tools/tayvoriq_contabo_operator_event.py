@@ -75,6 +75,17 @@ def build_event(result, dispatch_outcome=None):
                 event["failure_evidence"] = repair.get("failure_evidence")
             elif repair.get("diagnostic_error_code"):
                 event["decision_required"] = "Die Produktionstechnik muss den fehlenden oder ungültigen Fehlernachweis des neuen Versuchs wiederherstellen."
+    if repair.get("repair_kind") == "CALIBRATED_NATIVE_EDITORIAL_DELIVERY":
+        event["cause"] = "Die vollständige Sprecheraufnahme war für die freigegebene Filmlänge zu kurz."
+        event["done"] = "Die gemessene Sprechgeschwindigkeit dient der Textplanung. Quellen, ursprünglicher Zwischenstand und bisherige Versuche bleiben gesichert."
+        event["decision_required"] = "Die Produktionstechnik prüft den ergänzten Text mit neuer Stimme, Untertiteln und unveränderten abschließenden Qualitätsprüfungen."
+        if state == "CALIBRATED_NATIVE_RATE_DIAGNOSTICS_REQUIRED":
+            event["cause"] = "Der Nachweis zur gemessenen Sprecheraufnahme wird geprüft."
+            event["done"] = "Die Quellen, der ursprüngliche Zwischenstand und die bisherigen Versuche bleiben gesichert."
+            event["decision_required"] = "Die Produktionstechnik muss den vollständigen Diagnose- und Sprachnachweis verifizieren."
+        if state == "RECOVERY_EXHAUSTED":
+            event["cause"] = "Die Produktion mit dem neu berechneten Sprechertext ist fehlgeschlagen; der genaue Fehler dieses neuen Versuchs ist noch nicht verifiziert."
+            event["decision_required"] = "Dieser einmalige Lieferlauf ist beendet. Die Produktionstechnik muss seinen Fehlernachweis prüfen."
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:

@@ -129,7 +129,7 @@ jobs:
     env:
       TAYVORIQ_CHATTERBOX_REQUIRED: "true"
       TAYVORIQ_TTS_PROVIDER: "chatterbox"
-      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v12"
+      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v13"
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
@@ -567,6 +567,34 @@ jobs:
           PY
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
+      - name: Verify calibrated source-bound native delivery
+        if: steps.refs.outputs.changed == 'true'
+        id: calibrated_native
+        working-directory: implementation
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          cmp tools/tayvoriq_calibrated_editorial_compiler_v1.py ../tools/tayvoriq_calibrated_editorial_compiler_v1.py
+          cmp tools/tayvoriq_calibrated_native_delivery_v1.py ../tools/tayvoriq_calibrated_native_delivery_v1.py
+          cmp tools/tayvoriq_local_cta_corroboration_v1.py ../tools/tayvoriq_local_cta_corroboration_v1.py
+          python -m pytest -q tests/test_tayvoriq_calibrated_editorial_compiler_v1.py \
+            tests/test_tayvoriq_calibrated_native_delivery_v1.py \
+            tests/test_tayvoriq_local_cta_corroboration_v1.py \
+            tests/test_tayvoriq_native_profile_runtime_v1.py \
+            tests/test_tayvoriq_editorial_duration_v1.py \
+            tests/test_tayvoriq_editorial_checkpoint_repair_v1.py
+          PYTHONPATH=tools python -S - <<'PY'
+          from tayvoriq_calibrated_native_delivery_v1 import RUNTIME_BUDGET_CONTRACT, VOICE_PROFILE
+          assert RUNTIME_BUDGET_CONTRACT == dict(worker_timeout_seconds=480, maximum_takes=1,
+              voice_phase_budget_seconds=720, combined_voice_budget_seconds=1440,
+              controller_budget_seconds=2160, final_stage_reserve_seconds=720)
+          assert VOICE_PROFILE['cfg_weight'] == .30 and VOICE_PROFILE['exaggeration'] == .50
+          assert VOICE_PROFILE['speed_factor'] == VOICE_PROFILE['pitch_factor'] == 1.0
+          assert VOICE_PROFILE['tail_padding_seconds'] == 0.0
+          PY
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
+
       - name: Promote exact fully verified SHA in control plane
         if: github.event_name != 'pull_request' && steps.refs.outputs.changed == 'true'
         shell: bash
@@ -584,6 +612,7 @@ jobs:
           SCOPED_SCENE_PLAN_VERIFIED: ${{ steps.scoped_scene_plan.outputs.verified }}
           EDITORIAL_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           EDITORIAL_CPU_BUDGET_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
+          CALIBRATED_NATIVE_DELIVERY_VERIFIED: ${{ steps.calibrated_native.outputs.verified }}
         run: |
           set -euo pipefail
           git pull --rebase origin main
@@ -592,6 +621,9 @@ jobs:
           cmp implementation/tools/tayvoriq_editorial_duration_v1.py tools/tayvoriq_editorial_duration_v1.py
           cmp implementation/tools/tayvoriq_editorial_retention_v1.py tools/tayvoriq_editorial_retention_v1.py
           cmp implementation/tools/tayvoriq_editorial_cpu_continuation.py tools/tayvoriq_editorial_cpu_continuation.py
+          cmp implementation/tools/tayvoriq_calibrated_editorial_compiler_v1.py tools/tayvoriq_calibrated_editorial_compiler_v1.py
+          cmp implementation/tools/tayvoriq_calibrated_native_delivery_v1.py tools/tayvoriq_calibrated_native_delivery_v1.py
+          cmp implementation/tools/tayvoriq_local_cta_corroboration_v1.py tools/tayvoriq_local_cta_corroboration_v1.py
           python - <<'PY'
           import hashlib, json, os
           from datetime import datetime, timezone
@@ -599,6 +631,8 @@ jobs:
           import sys
           sys.path.insert(0, 'tools')
           from tayvoriq_editorial_cpu_continuation import RUNTIME_BUDGET_CONTRACT
+          from tayvoriq_calibrated_native_delivery_v1 import (
+              RUNTIME_BUDGET_CONTRACT as CALIBRATED_BUDGET, VOICE_PROFILE, shared_contract_hashes)
           sha=str(os.environ['CANDIDATE_SHA']).strip().lower()
           if len(sha) != 40 or any(c not in '0123456789abcdef' for c in sha):
               raise SystemExit('CANDIDATE_SHA_INVALID_BEFORE_PROMOTION')
@@ -626,6 +660,10 @@ jobs:
               'editorial_contract_hashes':{name:hashlib.sha256((Path('tools')/name).read_bytes()).hexdigest()
                   for name in ('tayvoriq_spoken_claim_contract_v1.py','tayvoriq_editorial_duration_v1.py',
                                'tayvoriq_editorial_retention_v1.py','tayvoriq_editorial_cpu_continuation.py')},
+              'calibrated_native_delivery_verified':os.environ.get('CALIBRATED_NATIVE_DELIVERY_VERIFIED')=='true',
+              'calibrated_native_voice_profile':VOICE_PROFILE,
+              'calibrated_native_delivery_budget':CALIBRATED_BUDGET,
+              'calibrated_native_delivery_contract_hashes':shared_contract_hashes(),
               'quality_gates_weakened':False,
           }
           path=Path('.github/state/tayvoriq-production-green.json')

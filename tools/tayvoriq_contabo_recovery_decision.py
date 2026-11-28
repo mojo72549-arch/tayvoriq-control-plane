@@ -16,6 +16,7 @@ from pathlib import Path
 from tayvoriq_contabo_handoff import STUDIO, identity, verify
 from tayvoriq_editorial_recovery_plan import EDITORIAL_RECOVERY
 from tayvoriq_editorial_cpu_continuation import KIND as EDITORIAL_CPU_RECOVERY
+from tayvoriq_calibrated_native_delivery_v1 import KIND as CALIBRATED_NATIVE_DELIVERY
 
 ARTIFACT_LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "recovery-checkpoint-meta.json",
@@ -350,7 +351,20 @@ def private_editorial_cpu_stop(controller, token):
         return {}
 
 
-def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=False, editorial_cpu=False):
+def private_native_rate_measurement(controller, token):
+    if not token:
+        return {}
+    try:
+        response = subprocess.check_output(
+            ["gh", "api", f"repos/{STUDIO}/contents/run-status/contabo/native-rate-proof/{controller}-canonical-v1.json?ref=main"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=12, stderr=subprocess.DEVNULL)
+        return json.loads(base64.b64decode(json.loads(response)["content"]))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return {}
+
+
+def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=False, editorial_cpu=False,
+                               calibrated_native=False):
     """Check the executable private workflow's immutable reusable-workflow pin."""
     def content(repo, path, ref):
         payload = subprocess.check_output(
@@ -368,9 +382,12 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
             return False
         called = content(control_repo, reusable, pins[0])
         markers = ("SINGLE_SCENE_CHECKPOINT_REQUIRED", "--single-scene-parent-run", "--single-scene")
-        if editorial or editorial_cpu:
+        if editorial or editorial_cpu or calibrated_native:
             markers += ("EDITORIAL_CHECKPOINT_REQUIRED", "tayvoriq_editorial_checkpoint_repair_v1.py", "--plan")
-            if editorial_cpu:
+            if calibrated_native:
+                markers += ("CALIBRATED_NATIVE_EDITORIAL_DELIVERY", "--calibrated-native-delivery",
+                            "calibrated_native_delivery")
+            elif editorial_cpu:
                 markers += ("EDITORIAL_CPU_TECHNICAL_CONTINUATION", "--technical-continuation",
                             "editorial_cpu_recovery")
         elif padding:
@@ -387,7 +404,8 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
 def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, technical_lookup=None,
                      scoped_worker_ready=None, editorial_worker_ready=None,
                      editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
-                     terminal_failure_lookup=None, now=None):
+                     terminal_failure_lookup=None,
+                     native_rate_lookup=None, calibrated_native_worker_ready=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -417,13 +435,42 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         return decision
     previous = request.get("quality_recovery") or {}
     cpu_claim = request.get("editorial_cpu_recovery") or {}
+    calibrated_claim = request.get("calibrated_native_delivery") or {}
+    if calibrated_claim.get("controller_run_id") == controller:
+        decision.update(state="RECOVERY_EXHAUSTED", repair_kind=CALIBRATED_NATIVE_DELIVERY,
+                        attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
+                        decision_required="REVIEW_FAILED_CALIBRATED_NATIVE_DELIVERY")
+        return decision
     if cpu_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind=EDITORIAL_CPU_RECOVERY,
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
-                        decision_required="REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION",
-                        diagnostic_state="UNAVAILABLE", next_check_at=None)
+                        decision_required="REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION")
+        if native_rate_lookup and not calibrated_claim:
+            proof = native_rate_lookup(controller)
+            if proof:
+                decision.update(state="CALIBRATED_NATIVE_RATE_DIAGNOSTICS_REQUIRED",
+                                repair_kind=CALIBRATED_NATIVE_DELIVERY,
+                                decision_required="VERIFY_NATIVE_RATE_MEASUREMENT")
+                from tayvoriq_calibrated_native_delivery_v1 import (
+                    CalibratedNativeDeliveryError, build_calibrated_native_delivery, validate_rate_measurement,
+                )
+                try:
+                    verified = validate_rate_measurement(proof, request, controller=controller, worker=worker)
+                    decision.update(state="AWAITING_VERIFIED_CALIBRATED_NATIVE_DELIVERY",
+                        repair_kind=CALIBRATED_NATIVE_DELIVERY, attempt_used=False,
+                        verified_rate=verified["verified_rate"], original_duration_passed=False,
+                        decision_required="VERIFY_SOURCE_BOUND_CALIBRATED_NATIVE_IMPLEMENTATION")
+                    plan = build_calibrated_native_delivery(request, proof, green, controller=controller, worker=worker)
+                    if plan and calibrated_native_worker_ready and calibrated_native_worker_ready():
+                        decision.update(state="RETRY_ELIGIBLE", calibrated_native_plan=plan,
+                            decision_key=plan["decision_key"], next_implementation_sha=plan["next_implementation_sha"],
+                            decision_required="EXECUTE_BOUND_CALIBRATED_NATIVE_DELIVERY")
+                except CalibratedNativeDeliveryError as error:
+                    return diagnostic_failure(decision, str(error))
+                return decision
         # Production is bounded, but reading the failed attempt is still allowed.
         # Its old preserved checkpoint cannot authenticate this new failure.
+        decision.update(diagnostic_state="UNAVAILABLE", next_check_at=None)
         from tayvoriq_contabo_terminal_failure import TerminalFailureError, verify_terminal_failure
         try:
             if not terminal_failure_lookup:
