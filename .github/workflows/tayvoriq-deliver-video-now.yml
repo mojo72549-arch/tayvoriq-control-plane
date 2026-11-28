@@ -2500,6 +2500,7 @@ jobs:
           mkdir -p out/diagnostics-bundle/control-plane out/diagnostics-bundle/self-heal out/diagnostics-bundle/job
           cp -f out/control-plane/*.json out/diagnostics-bundle/control-plane/ 2>/dev/null || true
           cp -f out/tayvoriq-self-heal/*.json out/tayvoriq-self-heal/*.log out/diagnostics-bundle/self-heal/ 2>/dev/null || true
+          cp -a out/tayvoriq-self-heal/native-voice-failure out/diagnostics-bundle/self-heal/ 2>/dev/null || true
           cp -f out/tayvoriq-review-state.json out/diagnostics-bundle/ 2>/dev/null || true
           cp -f out/recovery-checkpoint/meta.json out/diagnostics-bundle/recovery-checkpoint-meta.json 2>/dev/null || true
           python - <<'PY'
