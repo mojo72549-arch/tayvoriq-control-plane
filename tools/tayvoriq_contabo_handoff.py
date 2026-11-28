@@ -58,6 +58,12 @@ def bind(request, pointer, controller, worker, release):
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=read('.github/state/tayvoriq-production-green.json')
+    calibrated = request.get('calibrated_native_delivery') or {}
+    if calibrated.get('controller_run_id') == controller:
+        assert calibrated['state'] == 'DISPATCHED'
+        assert calibrated['next_implementation_sha'] == green['implementation_sha']
+        assert calibrated.get('worker_run_id') in {0, worker}, 'CALIBRATED_NATIVE_WORKER_ALREADY_BOUND'
+        calibrated['worker_run_id'] = worker
     technical = request.get('editorial_cpu_recovery') or {}
     if technical.get('controller_run_id') == controller:
         assert technical['state'] == 'DISPATCHED'

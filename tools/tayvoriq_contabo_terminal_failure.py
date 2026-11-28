@@ -1,4 +1,6 @@
 """Read a consumed continuation's failure without granting another production attempt."""
+import base64
+import binascii
 import hashlib
 import io
 import json
@@ -13,6 +15,7 @@ LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "self-heal/report.json",
          "control-plane/contabo-result.json")
 WORKFLOW = ".github/workflows/tayvoriq-contabo-produce.yml"
+CONTENTS_SCHEMA = "tayvoriq-contabo-terminal-failure-proof-v1"
 
 
 class TerminalFailureError(ValueError):
@@ -29,28 +32,71 @@ def digest(value):
                                      ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def read_terminal_failure(worker, token):
-    """Authenticate the current worker's small diagnostic ZIP; never load its old checkpoint."""
-    def api(path):
-        payload = subprocess.check_output(["gh", "api", f"repos/{STUDIO}{path}"],
-            env={**os.environ, "GH_TOKEN": token}, timeout=20, stderr=subprocess.DEVNULL)
+def read_terminal_failure(worker, token, *, controller=None):
+    """Prefer the private worker's verified Contents proof over cross-repository Actions reads."""
+    def api(path, stage):
+        try:
+            payload = subprocess.check_output(["gh", "api", f"repos/{STUDIO}{path}"],
+                env={**os.environ, "GH_TOKEN": token}, timeout=20, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as error:
+            # Only retain the HTTP status; stderr can contain signed URLs or
+            # sensitive authentication context and must never reach state/logs.
+            stderr = error.stderr.decode("utf-8", "replace") if isinstance(error.stderr, bytes) else str(error.stderr or "")
+            status = re.search(r"\bHTTP\s+(\d{3})\b", stderr)
+            suffix = "HTTP_" + status[1] if status else "COMMAND_FAILED"
+            raise TerminalFailureError(f"TERMINAL_DIAGNOSTIC_{stage}_{suffix}") from None
+        except subprocess.TimeoutExpired:
+            raise TerminalFailureError(f"TERMINAL_DIAGNOSTIC_{stage}_TIMEOUT") from None
+        except OSError:
+            raise TerminalFailureError(f"TERMINAL_DIAGNOSTIC_{stage}_COMMAND_UNAVAILABLE") from None
         require(len(payload) <= LIMIT, "TERMINAL_DIAGNOSTIC_RESPONSE_TOO_LARGE")
         return payload
 
-    run = json.loads(api(f"/actions/runs/{worker}"))
+    def json_api(path, stage):
+        try:
+            value = json.loads(api(path, stage))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise TerminalFailureError(f"TERMINAL_DIAGNOSTIC_{stage}_INVALID_JSON") from None
+        require(isinstance(value, dict), f"TERMINAL_DIAGNOSTIC_{stage}_NOT_OBJECT")
+        return value
+
+    if controller is not None:
+        require(type(controller) is int and controller > 0, "TERMINAL_DIAGNOSTIC_CONTROLLER_INVALID")
+        try:
+            response = json_api(f"/contents/run-status/contabo/terminal-failure/{controller}.json?ref=main", "CONTENTS")
+        except TerminalFailureError as error:
+            if str(error) != "TERMINAL_DIAGNOSTIC_CONTENTS_HTTP_404":
+                raise
+        else:
+            try:
+                raw = base64.b64decode("".join(response["content"].split()), validate=True)
+                evidence = json.loads(raw)
+            except (KeyError, TypeError, AttributeError, binascii.Error, UnicodeDecodeError, json.JSONDecodeError):
+                raise TerminalFailureError("TERMINAL_DIAGNOSTIC_CONTENTS_INVALID_JSON") from None
+            require(isinstance(evidence, dict) and evidence.get("schema") == CONTENTS_SCHEMA
+                    and evidence.get("proof_source") == "verified-diagnostic-artifact"
+                    and evidence.get("quality_gates_weakened") is False
+                    and evidence.get("controller_run_id") == controller and evidence.get("worker_run_id") == worker,
+                    "TERMINAL_DIAGNOSTIC_CONTENTS_BINDING_MISMATCH")
+            # verify_terminal_failure checks these exact documents and the full
+            # current request/claim before any fact is exposed as verified.
+            return evidence
+
+    run = json_api(f"/actions/runs/{worker}", "WORKER")
     require(run.get("id") == worker and run.get("status") == "completed"
             and run.get("conclusion") == "failure" and run.get("head_branch") == "main"
             and str(run.get("path", "")).split("@")[0] == WORKFLOW
             and type(run.get("run_attempt")) is int and run["run_attempt"] > 0,
             "TERMINAL_DIAGNOSTIC_WORKER_UNVERIFIED")
     expected = f"tayvoriq-x-diagnostics-{worker}-attempt-{run['run_attempt']}"
-    artifacts = json.loads(api(f"/actions/runs/{worker}/artifacts?name={expected}"))["artifacts"]
+    artifacts = json_api(f"/actions/runs/{worker}/artifacts?name={expected}", "ARTIFACT_LIST").get("artifacts")
+    require(isinstance(artifacts, list), "TERMINAL_DIAGNOSTIC_ARTIFACT_LIST_INVALID")
     matches = [a for a in artifacts if a.get("name") == expected and a.get("expired") is False
                and (a.get("workflow_run") or {}).get("id") == worker
                and 0 < a.get("size_in_bytes", 0) <= LIMIT]
     require(len(matches) == 1, "TERMINAL_DIAGNOSTIC_ARTIFACT_UNAVAILABLE_OR_AMBIGUOUS")
     artifact = matches[0]
-    payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip")
+    payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip", "ARCHIVE")
     require(artifact.get("digest") == "sha256:" + hashlib.sha256(payload).hexdigest(),
             "TERMINAL_DIAGNOSTIC_ARTIFACT_DIGEST_MISMATCH")
     records = {}
@@ -69,7 +115,19 @@ def read_terminal_failure(worker, token):
             "artifact_id": artifact["id"], "artifact_digest": artifact["digest"], "files": records}
 
 
-def verify_terminal_failure(request, evidence, *, controller, worker, attempt):
+def terminal_evidence_from_rate_measurement(proof):
+    """Adapt a separately verified rate proof's unchanged original failure documents."""
+    execution = proof["failed_execution"]
+    return {"worker": {"id": execution["worker_run_id"],
+            "run_attempt": execution["worker_run_attempt"], "status": execution["worker_status"],
+            "conclusion": execution["worker_conclusion"], "head_branch": execution["worker_head_branch"],
+            "path": execution["worker_workflow"], "updated_at": execution["stopped_at"]},
+            "artifact_id": execution["artifact_id"], "artifact_digest": execution["artifact_digest"],
+            "files": {name: execution["files"][name] for name in FILES}}
+
+
+def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
+                            claim_field="editorial_cpu_recovery"):
     """Return diagnostic facts only; the consumed retry token stays consumed."""
     require(isinstance(evidence, dict), "TERMINAL_DIAGNOSTIC_EVIDENCE_MISSING")
     run = evidence.get("worker") or {}
@@ -88,7 +146,19 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt):
                 and re.fullmatch(r"[a-f0-9]{64}", str(row.get("file_sha256") or "")),
                 "TERMINAL_DIAGNOSTIC_DOCUMENT_HASH_MISMATCH")
     manifest, report, result = (records[name]["document"] for name in FILES)
-    claim = request["editorial_cpu_recovery"]
+    if "schema" in evidence:
+        require(evidence.get("schema") == CONTENTS_SCHEMA
+                and evidence.get("proof_source") == "verified-diagnostic-artifact"
+                and evidence.get("quality_gates_weakened") is False
+                and evidence.get("controller_run_id") == controller and evidence.get("worker_run_id") == worker
+                and evidence.get("run_attempt") == attempt
+                and evidence.get("request_id") == request["request_id"]
+                and evidence.get("source_context_sha256") == request["source_context_sha256"]
+                and evidence.get("implementation_sha") == manifest.get("implementation_sha"),
+                "TERMINAL_DIAGNOSTIC_CONTENTS_BINDING_MISMATCH")
+    require(claim_field in {"editorial_cpu_recovery", "calibrated_native_delivery"},
+            "TERMINAL_DIAGNOSTIC_CLAIM_KIND_INVALID")
+    claim = request[claim_field]
     require(claim.get("controller_run_id") == controller and claim.get("worker_run_id") == worker
             and claim.get("state") == "DISPATCHED"
             and manifest.get("source_request_id") == request["request_id"]
@@ -101,18 +171,35 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt):
             and manifest.get("implementation_binding") == "production-green-immutable-sha"
             and manifest.get("autocodefix_overlay_applied") is False,
             "TERMINAL_DIAGNOSTIC_MANIFEST_BINDING_MISMATCH")
-    require(report.get("schema_version") == 2 and report.get("state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+    calibrated = claim_field == "calibrated_native_delivery"
+    kind_field = "calibrated_delivery_kind" if calibrated else "technical_repair_kind"
+    decision_field = "calibrated_delivery_decision_key" if calibrated else "technical_decision_key"
+    content_field = "calibrated_delivery_content_sha256" if calibrated else "technical_continuation_content_sha256"
+    expected_kind = "CALIBRATED_NATIVE_EDITORIAL_DELIVERY" if calibrated else "EDITORIAL_CPU_TECHNICAL_CONTINUATION"
+    opposite_fields = (("technical_repair_kind", "technical_decision_key", "technical_continuation_content_sha256")
+                       if calibrated else ("calibrated_delivery_kind", "calibrated_delivery_decision_key",
+                                           "calibrated_delivery_content_sha256"))
+    require(claim.get("repair_kind") == expected_kind
+            and report.get("schema_version") == 2 and report.get("state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+            and not any(field in report for field in opposite_fields)
+            and report.get("repair_kind") == (expected_kind if calibrated else "EDITORIAL_CHECKPOINT_REPAIR")
             and report.get("request_id") == request["request_id"]
             and str(report.get("run_id")) == str(controller)
             and report.get("execution_controller_run_id") == controller
             and report.get("execution_worker_run_id") == worker
             and report.get("execution_worker_run_attempt") == attempt
-            and report.get("technical_repair_kind") == claim.get("repair_kind")
-            and report.get("technical_decision_key") == claim.get("decision_key")
-            and report.get("technical_continuation_content_sha256") == digest(claim)
+            and report.get(kind_field) == expected_kind
+            and report.get(decision_field) == claim.get("decision_key")
+            and report.get(content_field) == digest(claim)
             and report.get("original_plan_content_sha256") == claim.get("original_plan_content_sha256")
             and report.get("original_checkpoint_preserved") is True,
             "TERMINAL_DIAGNOSTIC_REPORT_BINDING_MISMATCH")
+    if calibrated:
+        original = request.get("editorial_recovery") or {}
+        require(report.get("repair_kind") == expected_kind
+                and report.get("original_plan_content_sha256") == digest(original)
+                and report.get("original_decision_key") == original.get("decision_key"),
+                "TERMINAL_DIAGNOSTIC_ORIGINAL_PLAN_BINDING_MISMATCH")
     require(result.get("schema") == "tayvoriq-contabo-result-v1"
             and result.get("request_id") == request["request_id"] and result.get("run_id") == controller
             and result.get("run_attempt") == attempt and result.get("quality_passed") is False
@@ -120,9 +207,14 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt):
                     and row.get("quality_gates_weakened") is False for row in (manifest, report, result)),
             "TERMINAL_DIAGNOSTIC_RESULT_BINDING_MISMATCH")
     reason = report.get("reason")
-    require(isinstance(reason, str) and 0 < len(reason) <= 1000 and "\n" not in reason,
+    require(isinstance(reason, str) and 0 < len(reason) <= 1000 and "\n" not in reason and "\r" not in reason,
             "TERMINAL_DIAGNOSTIC_REASON_INVALID")
-    failure = {"failure_reason": reason, "failure_code": reason.split(":", 1)[0],
+    # Runtime exception text can contain credentials, signed URLs or provider
+    # output. Keep it in the authenticated private proof; public state gets a
+    # fixed code and a correlation hash unless the full known grammar is safe.
+    failure = {"failure_reason": "TERMINAL_CONTINUATION_FAILED:details_retained_in_private_evidence",
+               "failure_code": "TERMINAL_CONTINUATION_FAILED",
+               "failure_reason_sha256": hashlib.sha256(reason.encode()).hexdigest(),
                "diagnostic_state": "VERIFIED", "stopped_at": run.get("updated_at"),
                "implementation_sha": manifest["implementation_sha"], "artifact_id": evidence["artifact_id"],
                "failure_evidence": {"artifact_id": evidence["artifact_id"],
@@ -130,12 +222,15 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt):
                    "worker_run_attempt": attempt, "file_sha256": {
                        name: row["file_sha256"] for name, row in records.items()}},
                "decision_required": "VERIFY_TARGETED_FIX_FOR_NEW_CONTINUATION_FAILURE"}
-    duration = re.fullmatch(r"NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:([0-9.]+):expected=([0-9.]+)\.\.([0-9.]+)", reason)
+    number = r"([0-9]+(?:\.[0-9]+)?)"
+    duration = re.fullmatch(r"NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:" + number
+                            + r":expected=" + number + r"\.\." + number, reason)
     if duration:
         measured, minimum, maximum = map(float, duration.groups())
         require(0 < minimum < maximum < 3600 and 0 < measured < 3600
                 and not minimum <= measured <= maximum, "TERMINAL_DIAGNOSTIC_DURATION_INVALID")
-        failure.update(voice_duration_seconds=measured, minimum_voice_duration_seconds=minimum,
+        failure.update(failure_reason=reason, failure_code="NATIVE_DURATION_OUTSIDE_TARGET",
+                       voice_duration_seconds=measured, minimum_voice_duration_seconds=minimum,
                        maximum_voice_duration_seconds=maximum,
                        decision_required="VERIFY_SOURCE_BOUND_VOICE_DURATION_FIX")
     failure["failure_signature"] = digest([controller, worker, attempt, evidence["artifact_digest"], reason])

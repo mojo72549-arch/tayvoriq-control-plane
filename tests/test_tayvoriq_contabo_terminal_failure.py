@@ -1,10 +1,12 @@
 """A spent production attempt still gets an authenticated, read-only diagnosis."""
+import base64
 import copy
 import hashlib
 import io
 import json
 from pathlib import Path
 import sys
+import subprocess
 from unittest.mock import Mock
 import zipfile
 
@@ -139,3 +141,198 @@ def test_private_transport_reads_the_current_attempt_and_verifies_archive_digest
         assert read["files"][failure.FILES[1]]["document"] == evidence["files"][failure.FILES[1]]["document"]
     assert len(calls) == 3
     assert all(command[:2] == ["gh", "api"] and "--method" not in command for command in calls)
+
+
+def calibrated_terminal_case():
+    """A synthetic future failure with the real admitted plan and runtime report contract."""
+    from test_tayvoriq_calibrated_native_integration import fixture as calibrated_fixture
+    from test_tayvoriq_calibrated_native_delivery_v1 import NEXT_CONTROLLER, NEXT_WORKER
+    import tayvoriq_calibrated_native_delivery_v1 as calibrated
+    args, proof = calibrated_fixture()
+    pointer, request, run, green, receipt = args
+    claim = {**calibrated.build_calibrated_native_delivery(request, proof, green,
+        controller=run["id"], worker=pointer["execution_run_id"]),
+        "controller_run_id": NEXT_CONTROLLER, "worker_run_id": NEXT_WORKER, "state": "DISPATCHED"}
+    request.update(calibrated_native_delivery=claim, golden_path_run_id=NEXT_CONTROLLER)
+    request["contabo_handoff"].update(controller_run_id=NEXT_CONTROLLER, worker_run_id=NEXT_WORKER)
+    pointer.update(schema="tayvoriq-active-production-request-v1", golden_path_run_id=NEXT_CONTROLLER,
+                   execution_run_id=NEXT_WORKER, recovery_generation=0)
+    run["id"] = NEXT_CONTROLLER
+    receipt.update(controller_run_id=NEXT_CONTROLLER, worker_run_id=NEXT_WORKER)
+    _, evidence = fixture()
+    evidence["worker"]["id"] = NEXT_WORKER
+    manifest, report, result = (evidence["files"][name]["document"] for name in failure.FILES)
+    manifest.update(run_id=str(NEXT_CONTROLLER), execution_run_id=str(NEXT_WORKER),
+                    implementation_sha=green["implementation_sha"], implementation_ref=green["implementation_sha"])
+    for key in ("technical_repair_kind", "technical_decision_key", "technical_continuation_content_sha256"):
+        report.pop(key)
+    report.update(run_id=str(NEXT_CONTROLLER), repair_kind=calibrated.KIND,
+        calibrated_delivery_kind=calibrated.KIND, calibrated_delivery_decision_key=claim["decision_key"],
+        calibrated_delivery_content_sha256=failure.digest(claim),
+        execution_controller_run_id=NEXT_CONTROLLER, execution_worker_run_id=NEXT_WORKER,
+        reason="NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:29.750000:expected=30.800000..39.200000")
+    result["run_id"] = NEXT_CONTROLLER
+    for row in evidence["files"].values():
+        row["content_sha256"] = failure.digest(row["document"])
+    return args, evidence
+
+
+def test_consumed_calibrated_delivery_reads_its_new_failure_without_a_second_rate_lookup():
+    args, evidence = calibrated_terminal_case()
+    before = copy.deepcopy(args)
+    forbidden = Mock(side_effect=AssertionError("Consumed plans must never reopen"))
+    lookup = Mock(return_value=evidence)
+    repair = contabo_decision(*args, diagnostics=forbidden, editorial_cpu_lookup=forbidden,
+        native_rate_lookup=forbidden, terminal_failure_lookup=lookup)
+    lookup.assert_called_once_with(args[0]["execution_run_id"])
+    forbidden.assert_not_called()
+    assert repair["state"] == "RECOVERY_EXHAUSTED" and repair["attempt_used"] is True
+    assert repair["repair_kind"] == "CALIBRATED_NATIVE_EDITORIAL_DELIVERY"
+    assert repair["diagnostic_state"] == "VERIFIED" and repair["voice_duration_seconds"] == 29.75
+    assert "decision_key" not in repair and "calibrated_native_plan" not in repair
+    assert decide(args[0], args[1], args[2], contabo=repair)["action"] == "NONE"
+    event = build_event({"contabo_repair": repair})
+    assert "29,75 Sekunden" in event["cause"] and "26,4" not in event["cause"]
+    assert "wird geprüft" not in event["text"] and "kein Reparaturjob eingeplant" in event["next"]
+    assert args == before
+
+
+@pytest.mark.parametrize("field", ["calibrated_delivery_decision_key", "calibrated_delivery_content_sha256",
+                                   "calibrated_delivery_kind", "original_plan_content_sha256",
+                                   "original_decision_key", "execution_worker_run_id"])
+def test_consumed_calibrated_delivery_requires_its_own_exact_report_binding(field):
+    args, evidence = calibrated_terminal_case()
+    record = evidence["files"][failure.FILES[1]]
+    record["document"][field] = "wrong"
+    record["content_sha256"] = failure.digest(record["document"])
+    repair = contabo_decision(*args, diagnostics=Mock(side_effect=AssertionError("Wrong diagnostic route")),
+        terminal_failure_lookup=lambda worker: evidence)
+    assert repair["state"] == "RECOVERY_EXHAUSTED" and repair["diagnostic_state"] == "UNAVAILABLE"
+    assert "failure_reason" not in repair and "decision_key" not in repair
+    assert repair["decision_required"] == "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
+
+
+@pytest.mark.parametrize("calibrated", [False, True])
+@pytest.mark.parametrize("opposite_field_index", [0, 1, 2])
+@pytest.mark.parametrize("present_binding", [True, False])
+def test_terminal_report_rejects_opposite_continuation_provenance_even_when_rehashed(
+        calibrated, opposite_field_index, present_binding):
+    args, evidence = calibrated_terminal_case() if calibrated else fixture()
+    opposite_fields = (("technical_repair_kind", "technical_decision_key", "technical_continuation_content_sha256")
+                       if calibrated else ("calibrated_delivery_kind", "calibrated_delivery_decision_key",
+                                           "calibrated_delivery_content_sha256"))
+    opposite_kind = "EDITORIAL_CPU_TECHNICAL_CONTINUATION" if calibrated else "CALIBRATED_NATIVE_EDITORIAL_DELIVERY"
+    value = (opposite_kind if opposite_field_index == 0 else "a" * 64) if present_binding else None
+    record = evidence["files"][failure.FILES[1]]
+    record["document"][opposite_fields[opposite_field_index]] = value
+    record["content_sha256"] = failure.digest(record["document"])
+    with pytest.raises(failure.TerminalFailureError, match="TERMINAL_DIAGNOSTIC_REPORT_BINDING_MISMATCH"):
+        failure.verify_terminal_failure(args[1], evidence, controller=args[2]["id"],
+            worker=args[0]["execution_run_id"], attempt=1,
+            claim_field="calibrated_native_delivery" if calibrated else "editorial_cpu_recovery")
+
+
+@pytest.mark.parametrize("calibrated", [False, True])
+@pytest.mark.parametrize("reason", [
+    "PROVIDER_HTTP_ERROR:Authorization=Bearer_REVIEW_PLACEHOLDER signed_url=https://example.invalid/?signature=REVIEW_PLACEHOLDER",
+    "REVIEW_PLACEHOLDER_SECRET_PREFIX:provider stdout contains REVIEW_PLACEHOLDER",
+    "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:26.400000:expected=30.800000..39.200000:REVIEW_PLACEHOLDER",
+])
+def test_unrecognized_runtime_reason_stays_private_in_the_public_lifecycle_and_operator_event(calibrated, reason):
+    args, evidence = calibrated_terminal_case() if calibrated else fixture()
+    record = evidence["files"][failure.FILES[1]]
+    record["document"]["reason"] = reason
+    record["content_sha256"] = failure.digest(record["document"])
+    before = copy.deepcopy(evidence)
+    forbidden = Mock(side_effect=AssertionError("The spent attempt cannot reopen"))
+    repair = contabo_decision(*args, diagnostics=forbidden, editorial_cpu_lookup=forbidden,
+        native_rate_lookup=forbidden if calibrated else None, terminal_failure_lookup=lambda _: evidence)
+    assert repair["state"] == "RECOVERY_EXHAUSTED" and repair["diagnostic_state"] == "VERIFIED"
+    assert repair["failure_code"] == "TERMINAL_CONTINUATION_FAILED"
+    assert repair["failure_reason"] == "TERMINAL_CONTINUATION_FAILED:details_retained_in_private_evidence"
+    assert repair["failure_reason_sha256"] == hashlib.sha256(reason.encode()).hexdigest()
+    assert "voice_duration_seconds" not in repair
+    decision = decide(args[0], args[1], args[2], contabo=repair)
+    assert decision["action"] == "NONE" and decision["state"] == "REPAIR_REQUIRED"
+    public = json.dumps({"repair": repair, "decision": decision, "event": build_event(decision)})
+    assert all(secret not in public for secret in ("REVIEW_PLACEHOLDER", "Authorization", "signed_url", "example.invalid"))
+    assert evidence == before
+    forbidden.assert_not_called()
+
+
+def contents_proof(args, evidence):
+    manifest = evidence["files"][failure.FILES[0]]["document"]
+    return {**evidence, "schema": failure.CONTENTS_SCHEMA, "proof_source": "verified-diagnostic-artifact",
+        "quality_gates_weakened": False, "controller_run_id": args[2]["id"],
+        "worker_run_id": args[0]["execution_run_id"], "run_attempt": evidence["worker"]["run_attempt"],
+        "request_id": args[1]["request_id"], "source_context_sha256": args[1]["source_context_sha256"],
+        "implementation_sha": manifest["implementation_sha"]}
+
+
+@pytest.mark.parametrize("calibrated", [False, True])
+def test_verified_contents_avoids_all_cross_repository_actions_reads(monkeypatch, calibrated):
+    args, evidence = calibrated_terminal_case() if calibrated else fixture()
+    proof = contents_proof(args, evidence)
+    response = json.dumps({"content": base64.b64encode(json.dumps(proof).encode()).decode()}).encode()
+    api = Mock(return_value=response)
+    monkeypatch.setattr(failure.subprocess, "check_output", api)
+    lookup = lambda worker: failure.read_terminal_failure(worker, "test-token", controller=args[2]["id"])
+    repair = contabo_decision(*args, diagnostics=Mock(side_effect=AssertionError("Wrong diagnostic route")),
+                             terminal_failure_lookup=lookup)
+    assert repair["diagnostic_state"] == "VERIFIED" and repair["state"] == "RECOVERY_EXHAUSTED"
+    api.assert_called_once()
+    assert api.call_args.args[0][2].endswith(f"/contents/run-status/contabo/terminal-failure/{args[2]['id']}.json?ref=main")
+    assert not {"decision_key", "editorial_cpu_plan", "calibrated_native_plan"}.intersection(repair)
+
+
+@pytest.mark.parametrize("field", ["controller_run_id", "worker_run_id", "run_attempt", "request_id",
+                                   "source_context_sha256", "implementation_sha", "quality_gates_weakened"])
+def test_untrusted_contents_metadata_cannot_replace_current_binding(monkeypatch, field):
+    args, evidence = fixture()
+    proof = contents_proof(args, evidence)
+    proof[field] = "wrong"
+    api = Mock(return_value=json.dumps({"content": base64.b64encode(json.dumps(proof).encode()).decode()}).encode())
+    monkeypatch.setattr(failure.subprocess, "check_output", api)
+    repair = contabo_decision(*args, diagnostics=Mock(side_effect=AssertionError("Wrong diagnostic route")),
+        terminal_failure_lookup=lambda worker: failure.read_terminal_failure(worker, "test-token", controller=args[2]["id"]))
+    assert repair["diagnostic_state"] == "UNAVAILABLE" and repair["state"] == "RECOVERY_EXHAUSTED"
+    assert repair["diagnostic_error_code"] == "TERMINAL_DIAGNOSTIC_CONTENTS_BINDING_MISMATCH"
+    api.assert_called_once()  # Invalid proof must not silently fall back.
+
+
+def test_contents_document_tamper_still_fails_full_claim_verification(monkeypatch):
+    args, evidence = fixture()
+    proof = contents_proof(args, evidence)
+    report = proof["files"][failure.FILES[1]]
+    report["document"]["technical_continuation_content_sha256"] = "0" * 64
+    report["content_sha256"] = failure.digest(report["document"])
+    monkeypatch.setattr(failure.subprocess, "check_output", Mock(return_value=json.dumps({
+        "content": base64.b64encode(json.dumps(proof).encode()).decode()}).encode()))
+    repair = contabo_decision(*args, diagnostics=Mock(side_effect=AssertionError("Wrong diagnostic route")),
+        terminal_failure_lookup=lambda worker: failure.read_terminal_failure(worker, "test-token", controller=args[2]["id"]))
+    assert repair["diagnostic_error_code"] == "TERMINAL_DIAGNOSTIC_REPORT_BINDING_MISMATCH"
+    assert "failure_reason" not in repair and "decision_key" not in repair
+
+
+@pytest.mark.parametrize("scenario,expected", [
+    ("contents_forbidden", "TERMINAL_DIAGNOSTIC_CONTENTS_HTTP_403"),
+    ("missing_then_worker_forbidden", "TERMINAL_DIAGNOSTIC_WORKER_HTTP_403"),
+    ("worker_not_found", "TERMINAL_DIAGNOSTIC_WORKER_HTTP_404"),
+    ("contents_timeout", "TERMINAL_DIAGNOSTIC_CONTENTS_TIMEOUT"),
+    ("contents_invalid_json", "TERMINAL_DIAGNOSTIC_CONTENTS_INVALID_JSON"),
+    ("contents_invalid_base64", "TERMINAL_DIAGNOSTIC_CONTENTS_INVALID_JSON"),
+])
+def test_safe_specific_fetch_errors_never_persist_stderr_or_signed_urls(monkeypatch, scenario, expected):
+    private = b"token=TEST_SECRET signed_url=https://example.invalid/?signature=PRIVATE (HTTP 403)"
+    forbidden = subprocess.CalledProcessError(1, ["gh", "api"], stderr=private)
+    missing = subprocess.CalledProcessError(1, ["gh", "api"], stderr=b"Not Found (HTTP 404)")
+    scenarios = {"contents_forbidden": [forbidden], "missing_then_worker_forbidden": [missing, forbidden],
+                 "worker_not_found": [missing], "contents_timeout": [subprocess.TimeoutExpired("gh", 20)],
+                 "contents_invalid_json": [b"not json"], "contents_invalid_base64": [b'{"content":"!invalid!"}']}
+    api = Mock(side_effect=scenarios[scenario]); monkeypatch.setattr(failure.subprocess, "check_output", api)
+    kwargs = {} if scenario == "worker_not_found" else {"controller": 46170925621}
+    with pytest.raises(failure.TerminalFailureError, match=expected) as error:
+        failure.read_terminal_failure(46170953648, "test-token", **kwargs)
+    assert str(error.value) == expected
+    assert "TEST_SECRET" not in str(error.value) and "signature" not in str(error.value)
+    assert api.call_count == (2 if scenario == "missing_then_worker_forbidden" else 1)
