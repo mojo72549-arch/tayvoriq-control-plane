@@ -925,6 +925,33 @@ jobs:
           repair = request.get('quality_recovery') or {}
           technical_path = Path('out/control-plane/editorial-cpu-continuation.json')
           technical_path.unlink(missing_ok=True)
+          calibrated_path = Path('out/control-plane/calibrated-native-delivery.json')
+          calibrated_path.unlink(missing_ok=True)
+          calibrated = request.get('calibrated_native_delivery') or {}
+          if str(calibrated.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
+              import sys
+              sys.path.insert(0, 'tools')
+              from tayvoriq_calibrated_native_delivery_v1 import CLAIM_FIELDS, digest, verify_runtime_delivery
+              actual_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+              assert calibrated['repair_kind'] == 'CALIBRATED_NATIVE_EDITORIAL_DELIVERY'
+              assert request['editorial_recovery'] == repair
+              assert all(digest(request[name]) == calibrated['preserved_claims_content_sha256'][name] for name in CLAIM_FIELDS)
+              assert request['request_id'] == calibrated['request_id'] == request_id
+              assert str(request['golden_path_run_id']) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']
+              assert request['source_context_sha256'] == calibrated['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
+              assert request['contract_sha256'] == calibrated['contract_sha256']
+              assert str(calibrated['worker_run_id']) == os.environ['GITHUB_RUN_ID']
+              assert os.environ['GITHUB_RUN_ATTEMPT'] == '1', 'CALIBRATED_NATIVE_FRESH_WORKER_REQUIRED'
+              effective = verify_runtime_delivery(repair, calibrated,
+                  controller=int(os.environ['TAYVORIQ_PRODUCTION_RUN_ID']), worker=int(os.environ['GITHUB_RUN_ID']),
+                  implementation=actual_sha)
+              assert effective['next_implementation_sha'] == actual_sha
+              path = Path('out/control-plane/editorial-repair-plan.json')
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(json.dumps(repair, ensure_ascii=False, sort_keys=True) + '\n')
+              calibrated_path.write_text(json.dumps(calibrated, ensure_ascii=False, sort_keys=True) + '\n')
+              print(f"editorial {repair['parent_run_id']}")
+              raise SystemExit(0)
           technical = request.get('editorial_cpu_recovery') or {}
           if str(technical.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
               import sys
@@ -1006,6 +1033,9 @@ jobs:
                 echo 'TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN=out/control-plane/editorial-repair-plan.json' >> "$GITHUB_ENV"
                 if [ -f out/control-plane/editorial-cpu-continuation.json ]; then
                   echo 'TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION=out/control-plane/editorial-cpu-continuation.json' >> "$GITHUB_ENV"
+                fi
+                if [ -f out/control-plane/calibrated-native-delivery.json ]; then
+                  echo 'TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_DELIVERY=out/control-plane/calibrated-native-delivery.json' >> "$GITHUB_ENV"
                 fi
                 echo 'restored=false' >> "$GITHUB_OUTPUT"
                 echo 'Editorial parent retained unchanged; dependent media will be rebuilt after preflight.'
@@ -1591,7 +1621,9 @@ jobs:
 
           if [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN:-}" ]; then
             editorial_args=()
-            if [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION:-}" ]; then
+            if [ -n "${TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_DELIVERY:-}" ]; then
+              editorial_args+=(--calibrated-native-delivery "$TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_DELIVERY")
+            elif [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION:-}" ]; then
               editorial_args+=(--technical-continuation "$TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION")
             fi
             editorial_stop="${RUNNER_TEMP}/tayvoriq-editorial-observer-${TAYVORIQ_PRODUCTION_RUN_ID}-${GITHUB_RUN_ATTEMPT}.stop"
@@ -2500,6 +2532,7 @@ jobs:
           mkdir -p out/diagnostics-bundle/control-plane out/diagnostics-bundle/self-heal out/diagnostics-bundle/job
           cp -f out/control-plane/*.json out/diagnostics-bundle/control-plane/ 2>/dev/null || true
           cp -f out/tayvoriq-self-heal/*.json out/tayvoriq-self-heal/*.log out/diagnostics-bundle/self-heal/ 2>/dev/null || true
+          cp -a out/tayvoriq-self-heal/native-voice-failure out/diagnostics-bundle/self-heal/ 2>/dev/null || true
           cp -f out/tayvoriq-review-state.json out/diagnostics-bundle/ 2>/dev/null || true
           cp -f out/recovery-checkpoint/meta.json out/diagnostics-bundle/recovery-checkpoint-meta.json 2>/dev/null || true
           python - <<'PY'
