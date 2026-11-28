@@ -427,7 +427,64 @@ class _BootstrapContentsNoRedirect(HTTPRedirectHandler):
         return None
 
 
-def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main"):
+def private_native_completeness_failure(controller, token):
+    """Read the exact reviewed private diagnostic; no Actions access is needed."""
+    from tayvoriq_native_completeness_repair_v1 import FAILED_CONTROLLER, PROOF_PATH
+    if type(controller) is not int or controller != FAILED_CONTROLLER or not token:
+        return {}
+    try:
+        request = Request(f"https://api.github.com/repos/{STUDIO}/contents/{PROOF_PATH}?ref=main",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "tayvoriq-native-completeness",
+                     "Authorization": "Bearer " + token})
+        with build_opener(_BootstrapContentsNoRedirect()).open(request, timeout=15) as response:
+            payload = response.read(2 * 1024 * 1024 + 1)
+        if len(payload) > 2 * 1024 * 1024:
+            return {}
+        record = json.loads(payload)
+        raw = base64.b64decode("".join(record["content"].split()), validate=True)
+        if len(raw) >= 1024 * 1024 or record.get("encoding") != "base64":
+            return {}
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if record.get("sha") != blob:
+            return {}
+        value = json.loads(raw)
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def private_native_completeness_worker_contract(token, public_repo, *, worker_ref="main",
+                                                worker_id=None, worker_attempt=1):
+    contract = private_bootstrap_worker_contract(token, public_repo, worker_ref=worker_ref, completeness=True)
+    if not contract or worker_id is None:
+        return contract
+    # Admission inspects the pinned wrapper. Hydration additionally proves that
+    # this actual fresh worker called that same immutable reusable workflow.
+    if (type(worker_id) is not int or worker_id <= 0 or type(worker_attempt) is not int
+            or worker_attempt != 1 or not re.fullmatch(r"[a-f0-9]{40}", str(worker_ref))):
+        return {}
+    try:
+        request = Request(f"https://api.github.com/repos/{STUDIO}/actions/runs/{worker_id}",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "tayvoriq-native-completeness",
+                     "Authorization": "Bearer " + token})
+        with build_opener(_BootstrapContentsNoRedirect()).open(request, timeout=15) as response:
+            raw = response.read(1024 * 1024 + 1)
+        if len(raw) >= 1024 * 1024:
+            return {}
+        run = json.loads(raw)
+        expected = f"{public_repo}/.github/workflows/tayvoriq-deliver-video-now.yml@{contract['reusable_workflow_pin']}"
+        references = [row for row in run.get("referenced_workflows", []) if row.get("path") == expected
+                      and row.get("sha") == contract["reusable_workflow_pin"]]
+        if (run.get("id") != worker_id or run.get("run_attempt") != 1 or run.get("head_sha") != worker_ref
+                or run.get("head_branch") != "main" or str(run.get("path", "")).split("@")[0] != STUDIO_WORKFLOW
+                or run.get("status") != "in_progress" or len(references) != 1):
+            return {}
+        return contract
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main", completeness=False):
     """Read the real private worker pin and prove its immutable bootstrap transport."""
     if (not token or public_repo != "mojo72549-arch/tayvoriq-control-plane"
             or (worker_ref != "main" and not re.fullmatch(r"[a-f0-9]{40}", str(worker_ref)))):
@@ -484,6 +541,15 @@ def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main"):
             and bool(re.search(r"(?m)^\s*editorial_args\+=\(--calibrated-native-bootstrap-continuation\s+[^\n]+\)\s*$", executable)))
         if not implementation_verified or not cli_verified:
             return {}
+        if completeness:
+            from tayvoriq_native_completeness_repair_v1 import KIND, CLAIM_FIELD, WORKER_SCHEMA
+            scoped_cli = (KIND in executable and CLAIM_FIELD in executable
+                and bool(re.search(r"(?m)^\s*editorial_args\+=\(--native-speech-completeness-repair\s+[^\n]+\)\s*$", executable)))
+            if not scoped_cli:
+                return {}
+            return {"schema": WORKER_SCHEMA, "reusable_workflow_pin": pins[0],
+                "workflow_file_sha256": hashlib.sha256(called_raw).hexdigest(),
+                "implementation_export_verified": True, "completeness_cli_verified": True}
         return {"schema": "tayvoriq-calibrated-bootstrap-worker-contract-v1",
                 "reusable_workflow_pin": pins[0],
                 "workflow_file_sha256": hashlib.sha256(called_raw).hexdigest(),
@@ -496,7 +562,8 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                      scoped_worker_ready=None, editorial_worker_ready=None,
                      editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
                      native_rate_lookup=None, calibrated_native_worker_ready=None,
-                     terminal_failure_lookup=None, bootstrap_worker_contract=None, now=None):
+                     terminal_failure_lookup=None, bootstrap_worker_contract=None,
+                     completeness_lookup=None, completeness_worker_contract=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -521,13 +588,53 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         "controller_ended_at": run.get("updated_at"), "failed_step": receipt.get("failed_step"),
         "user_action_required": False, "quality_gates_weakened": False,
     }
+    completeness_claim = request.get("native_speech_completeness_repair") or {}
+    if completeness_claim.get("controller_run_id") == controller:
+        decision.update(state="RECOVERY_EXHAUSTED", repair_kind="NATIVE_SPEECH_COMPLETENESS_REPAIR",
+                        attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
+                        decision_required="REVIEW_FAILED_NATIVE_SPEECH_COMPLETENESS_REPAIR")
+        return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
+                                     claim_field="native_speech_completeness_repair")
     bootstrap_claim = request.get("calibrated_native_bootstrap_continuation") or {}
     if bootstrap_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind="CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
                         decision_required="REVIEW_FAILED_CALIBRATED_BOOTSTRAP_CONTINUATION")
-        return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
-                                     claim_field="calibrated_native_bootstrap_continuation")
+        exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
+                              claim_field="calibrated_native_bootstrap_continuation")
+        # This spent native take cannot reopen the bootstrap or any older slot.
+        # Only the separately authenticated content-loss diagnosis can support
+        # an explicit additional one-use operation with a different native scope.
+        if "native_speech_completeness_repair" in request or not completeness_lookup:
+            return decision
+        from tayvoriq_native_completeness_repair_v1 import (
+            NativeCompletenessError, validate_completeness_failure, build_completeness_repair)
+        proof = completeness_lookup(controller)
+        if not proof:
+            return decision
+        try:
+            facts = validate_completeness_failure(request, proof, controller=controller, worker=worker,
+                worker_attempt=receipt.get("worker_run_attempt", 1))
+            exhausted_diagnostics(decision, request, receipt, lambda _: proof["terminal_proof"],
+                                  claim_field="calibrated_native_bootstrap_continuation")
+            if decision.get("diagnostic_state") != "VERIFIED":
+                return decision
+            decision.update(state="AWAITING_VERIFIED_NATIVE_SPEECH_COMPLETENESS_FIX",
+                repair_kind="NATIVE_SPEECH_COMPLETENESS_REPAIR", attempt_used=False,
+                failure_code=facts["failure_code"], spent_parent_generation=facts["spent_parent_generation"],
+                diagnostic_classification=facts["diagnostic_classification"],
+                original_duration_passed=False, diagnostic_quality_approved=False,
+                decision_required="VERIFY_NATIVE_SPEECH_COMPLETENESS_RUNTIME_AND_CALLER")
+            contract = completeness_worker_contract() if completeness_worker_contract else {}
+            plan = build_completeness_repair(request, proof, green, controller=controller, worker=worker,
+                worker_attempt=receipt.get("worker_run_attempt", 1), worker_contract=contract)
+            if plan:
+                decision.update(state="RETRY_ELIGIBLE", native_completeness_plan=plan,
+                    decision_key=plan["decision_key"], next_implementation_sha=plan["next_implementation_sha"],
+                    decision_required="EXECUTE_BOUND_NATIVE_SPEECH_COMPLETENESS_REPAIR")
+        except NativeCompletenessError as error:
+            diagnostic_failure(decision, str(error))
+        return decision
     if receipt.get("failed_step") != "Assert publishable production output":
         decision["state"] = "TECHNICAL_REPAIR_REQUIRED"
         return decision

@@ -58,6 +58,20 @@ def bind(request, pointer, controller, worker, release):
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=read('.github/state/tayvoriq-production-green.json')
+    completeness = request.get('native_speech_completeness_repair') or {}
+    if completeness.get('controller_run_id') == controller:
+        from tayvoriq_native_completeness_repair_v1 import PRESERVED_FIELDS, verify_runtime_completeness, digest
+        assert completeness['state'] == 'DISPATCHED'
+        assert completeness['next_implementation_sha'] == green['implementation_sha']
+        assert completeness.get('worker_run_id') in {0, worker}, 'NATIVE_COMPLETENESS_WORKER_ALREADY_BOUND'
+        assert all(digest(request[name]) == completeness['preserved_claims_content_sha256'][name]
+                   for name in PRESERVED_FIELDS), 'NATIVE_COMPLETENESS_PARENT_CLAIMS_CHANGED'
+        bound = {**completeness, 'worker_run_id': worker}
+        verify_runtime_completeness(request['editorial_recovery'], request['calibrated_native_delivery'], bound,
+            controller=controller, worker=worker, implementation=green['implementation_sha'],
+            reusable_workflow_pin=completeness['reusable_workflow_pin'],
+            bootstrap_continuation=request['calibrated_native_bootstrap_continuation'])
+        completeness['worker_run_id'] = worker
     bootstrap = request.get('calibrated_native_bootstrap_continuation') or {}
     if bootstrap.get('controller_run_id') == controller:
         from tayvoriq_calibrated_bootstrap_continuation_v1 import PRESERVED_FIELDS, project_bootstrap_delivery, digest
