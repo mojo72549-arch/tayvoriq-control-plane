@@ -143,3 +143,39 @@ def test_real_hydration_shell_preserves_parent_and_never_migrates_editorial_inpu
         assert run.returncode == 0, run.stderr
         assert "TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN=" in (tmp_path / "env").read_text()
         assert "restored=false" in (tmp_path / "outputs").read_text()
+
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_native_execution_observes_progress_and_cleans_up_on_success_or_failure(tmp_path, failure):
+    implementation = tmp_path / "implementation"
+    (implementation / "tools").mkdir(parents=True)
+    (tmp_path / "tools").mkdir()
+    collector = tmp_path / "tools/tayvoriq_live_progress_collector.py"
+    collector.write_text("import os,time\nfrom pathlib import Path\n"
+        "Path('out/observer-started').write_text(str(os.getpid()))\n"
+        "while True: time.sleep(.02)\n")
+    adapter = implementation / "tools/tayvoriq_editorial_checkpoint_repair_v1.py"
+    adapter.write_text("import json,time\nfrom pathlib import Path\n"
+        "for _ in range(80):\n"
+        " if Path('out/observer-started').exists(): break\n"
+        " time.sleep(.025)\n"
+        "else: raise SystemExit('MISSING_LIVE_OBSERVER')\n"
+        "Path('out/tayvoriq-self-heal/report.json').write_text(json.dumps({'state': "
+        + repr("PUBLISHABLE_OUTPUT_RETRY_REQUIRED" if failure else "SUCCESS") + "}))\n"
+        "raise SystemExit(" + ("24" if failure else "0") + ")\n")
+    workflow = yaml.safe_load((ROOT / ".github/workflows/tayvoriq-deliver-video-now.yml").read_text())
+    command = next(s["run"] for s in workflow["jobs"]["orchestrate"]["steps"] if s.get("id") == "controller")
+    env = {**os.environ, "TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN": "plan.json", "RUNNER_TEMP": str(tmp_path),
+        "TAYVORIQ_PRODUCTION_RUN_ID": "404", "GITHUB_RUN_ATTEMPT": "1",
+        "TAYVORIQ_CONTABO_CONTROLLER_TIMEOUT_SECONDS": "5", "RESTORED_CHECKPOINT": "false",
+        "GITHUB_OUTPUT": str(tmp_path / "outputs")}
+    result = subprocess.run(["bash", "-c", command], cwd=implementation, env=env,
+                            text=True, capture_output=True, timeout=8)
+    assert result.returncode == 0, result.stderr
+    output = (tmp_path / "outputs").read_text()
+    assert ("process_exit=24" if failure else "process_exit=0") in output
+    assert ("reusable_master=false" if failure else "reusable_master=true") in output
+    assert (tmp_path / "tayvoriq-editorial-observer-404-1.stop").is_file()
+    pid = int((implementation / "out/observer-started").read_text())
+    with pytest.raises(ProcessLookupError):
+        os.kill(pid, 0)

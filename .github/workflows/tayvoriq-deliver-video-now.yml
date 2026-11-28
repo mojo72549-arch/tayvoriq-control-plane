@@ -1562,6 +1562,16 @@ jobs:
           mkdir -p out/tayvoriq-self-heal
 
           if [ -n "${TAYVORIQ_AUTHORIZED_EDITORIAL_PLAN:-}" ]; then
+            editorial_stop="${RUNNER_TEMP}/tayvoriq-editorial-observer-${TAYVORIQ_PRODUCTION_RUN_ID}-${GITHUB_RUN_ATTEMPT}.stop"
+            rm -f "$editorial_stop"
+            python -S ../tools/tayvoriq_live_progress_collector.py --stop-file "$editorial_stop" > out/tayvoriq-self-heal/editorial-observer.log 2>&1 &
+            editorial_observer_pid=$!
+            stop_editorial_observer() {
+              touch "$editorial_stop"
+              kill "$editorial_observer_pid" 2>/dev/null || true
+              wait "$editorial_observer_pid" 2>/dev/null || true
+            }
+            trap stop_editorial_observer EXIT
             set +e
             timeout --signal=TERM --kill-after=30s "${TAYVORIQ_CONTABO_CONTROLLER_TIMEOUT_SECONDS}s" \
               python tools/tayvoriq_editorial_checkpoint_repair_v1.py \
