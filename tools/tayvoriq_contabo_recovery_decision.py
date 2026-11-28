@@ -376,7 +376,7 @@ def private_native_rate_measurement(controller, token):
         return {}
     try:
         response = subprocess.check_output(
-            ["gh", "api", f"repos/{STUDIO}/contents/run-status/contabo/native-rate-proof/{controller}.json?ref=main"],
+            ["gh", "api", f"repos/{STUDIO}/contents/run-status/contabo/native-rate-proof/{controller}-canonical-v1.json?ref=main"],
             env={**os.environ, "GH_TOKEN": token}, timeout=12, stderr=subprocess.DEVNULL)
         return json.loads(base64.b64decode(json.loads(response)["content"]))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

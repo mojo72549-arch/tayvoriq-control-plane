@@ -1,5 +1,6 @@
 """Execute the real append-only controller and untouched-checkpoint hydration."""
 import copy
+import base64
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import tayvoriq_calibrated_native_delivery_v1 as calibrated
 import tayvoriq_contabo_handoff as handoff
 import tayvoriq_contabo_recovery_decision as routing
+import tayvoriq_lifecycle_controller_v1 as lifecycle
 from test_tayvoriq_calibrated_native_delivery_v1 import fixture as evidence_fixture, NEXT_CONTROLLER, NEXT_WORKER
 from test_tayvoriq_editorial_cpu_integration import preparation_code, workflow_run, write_json
 
@@ -71,6 +73,17 @@ def test_missing_or_corrupt_measurement_never_reopens_the_consumed_cpu_attempt()
     assert "decision_key" not in result
 
 
+def test_rate_reader_uses_only_canonical_file_and_never_falls_back(monkeypatch):
+    expected = ["gh", "api", "repos/" + handoff.STUDIO
+                + "/contents/run-status/contabo/native-rate-proof/"
+                + str(calibrated.FAILED_CONTROLLER) + "-canonical-v1.json?ref=main"]
+    missing = Mock(side_effect=subprocess.CalledProcessError(1, expected))
+    monkeypatch.setattr(subprocess, "check_output", missing)
+    assert routing.private_native_rate_measurement(calibrated.FAILED_CONTROLLER, "test-read") == {}
+    missing.assert_called_once()
+    assert missing.call_args.args[0] == expected
+
+
 def install_state(directory, args):
     pointer, request, run, green, receipt = args
     write_json(directory / handoff.POINTER, pointer)
@@ -112,6 +125,7 @@ def test_actual_controller_appends_once_and_preserves_all_three_consumed_claims(
     assert operation["state"] == "DISPATCHED" and operation["controller_run_id"] == NEXT_CONTROLLER
     assert operation["worker_run_id"] == 0 and operation["decision_key"] == decision["decision_key"]
     assert request["golden_path_run_id"] == pointer["golden_path_run_id"] == NEXT_CONTROLLER
+    assert len(json.dumps({"content": base64.b64encode(request_path.read_bytes()).decode()}).encode()) < 1024 * 1024
     before = (request_path.read_bytes(), handoff.POINTER.read_bytes())
     remote.reset_mock(); proof_read.reset_mock()
     with pytest.raises(SystemExit):
@@ -141,6 +155,67 @@ def test_actual_controller_appends_once_and_preserves_all_three_consumed_claims(
     assert result["diagnostic_state"] == "UNAVAILABLE"
     terminal_lookup.assert_called_once_with(NEXT_WORKER)
     unused.assert_not_called()
+
+
+def test_actual_lifecycle_reads_full_contents_proof_and_emits_only_small_scalar_outputs(tmp_path, monkeypatch, capsys):
+    args, proof = fixture()
+    args[0].update(schema="tayvoriq-active-production-request-v1",
+                   recovery_generation=args[1].get("recovery_generation", 0))
+    install_state(tmp_path, args)
+    monkeypatch.chdir(tmp_path)
+    output = tmp_path / "github-output"
+    decision_file = tmp_path / "full-lifecycle-decision.json"
+    for key, value in {"GITHUB_OUTPUT": str(output), "GITHUB_REPOSITORY": "mojo72549-arch/tayvoriq-control-plane",
+                       "STUDIO_READ_TOKEN": "test-private-read", "SIGNAL_RUN_ID": "", "SIGNAL_RUN_ATTEMPT": "",
+                       "EVENT_WORKFLOW": "TAYVORIQ Production Green Promoter", "EVENT_RUN_ID": "123456"}.items():
+        monkeypatch.setenv(key, value)
+    proof_raw = json.dumps(proof, ensure_ascii=False, separators=(",", ":")).encode()
+    contents_response = json.dumps({"content": base64.b64encode(proof_raw).decode()})
+    expected_path = ("repos/" + handoff.STUDIO + "/contents/run-status/contabo/native-rate-proof/"
+                     + str(calibrated.FAILED_CONTROLLER) + "-canonical-v1.json?ref=main")
+    terminal_path = ("repos/" + handoff.STUDIO + "/contents/run-status/contabo/terminal-failure/"
+                     + str(calibrated.FAILED_CONTROLLER) + ".json?ref=main")
+    worker_path = "repos/" + handoff.STUDIO + "/actions/runs/" + str(calibrated.FAILED_WORKER)
+    calls = []
+    def command(argv, **kwargs):
+        calls.append(argv)
+        if argv == ["gh", "api", expected_path]:
+            assert kwargs["env"]["GH_TOKEN"] == "test-private-read"
+            return contents_response
+        if argv == ["gh", "api", terminal_path]:
+            raise subprocess.CalledProcessError(1, argv, stderr=b"Not Found (HTTP 404)")
+        if argv == ["gh", "api", worker_path]:
+            raise subprocess.CalledProcessError(1, argv, stderr=b"Forbidden (HTTP 403)")
+        assert argv == ["git", "log", "-1", "--format=%H", "--", "tools", "scripts", ".github/workflows"]
+        return "f" * 40
+    monkeypatch.setattr(subprocess, "check_output", command)
+    monkeypatch.setattr(lifecycle, "api", lambda path: {"workflow_runs": []} if "/workflows/" in path else args[2])
+    monkeypatch.setattr(lifecycle, "private_scene_worker_ready", lambda *a, **k: k.get("calibrated_native") is True)
+    monkeypatch.setattr(lifecycle, "followup", lambda: None)
+    monkeypatch.setattr(lifecycle, "research_lifecycle", lambda result: result)
+    monkeypatch.setattr(lifecycle, "Path", lambda path: decision_file if
+        str(path) == "/tmp/tayvoriq-lifecycle-decision.json" else Path(path))
+    lifecycle.main()
+    capsys.readouterr()
+    result = json.loads(decision_file.read_text())
+    assert result["action"] == "CONTABO_QUALITY_RECOVERY"
+    assert result["contabo_repair"]["calibrated_native_plan"]["rate_measurement_proof"] == proof
+    assert result["contabo_repair"]["diagnostic_state"] == "VERIFIED"
+    assert "diagnostic_error_code" not in result["contabo_repair"]
+    assert calls.count(["gh", "api", expected_path]) == 1
+    assert calls.count(["gh", "api", terminal_path]) == 1
+    assert calls.count(["gh", "api", worker_path]) == 1
+    values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+    assert values["decision_key"] == result["decision_key"]
+    assert "contabo_repair" not in values and "rate_measurement_proof" not in values
+    assert len(output.read_text().encode("utf-16-le")) < 4096
+    assert len(contents_response.encode()) < 1024 * 1024
+    request = copy.deepcopy(args[1])
+    request["calibrated_native_delivery"] = {**result["contabo_repair"]["calibrated_native_plan"],
+        "controller_run_id": NEXT_CONTROLLER, "worker_run_id": NEXT_WORKER, "state": "DISPATCHED"}
+    request_raw = json.dumps(request, ensure_ascii=False, indent=2).encode()
+    request_contents_bytes = len(json.dumps({"content": base64.b64encode(request_raw).decode()}).encode())
+    assert request_contents_bytes < 1024 * 1024
 
 
 def hydration_case(tmp_path, tamper=None):
