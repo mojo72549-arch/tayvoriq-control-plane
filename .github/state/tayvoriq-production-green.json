@@ -1,10 +1,10 @@
 {
   "schema": "tayvoriq-production-green-v1",
   "implementation_repository": "mojo72549-arch/shorts-agent-studio",
-  "implementation_sha": "c075357b18247ca43dd8fa17d9e6c7eb4d3deb4b",
-  "verified_at": "2026-11-28T17:30:52.211694Z",
-  "verification_run_id": "46170673956",
-  "verification_policy_version": "recovery-contract-v12",
+  "implementation_sha": "4eb101a0c6268a841efee10867b633a0626d2cf0",
+  "verified_at": "2026-11-28T20:08:35.757449Z",
+  "verification_run_id": "46184574717",
+  "verification_policy_version": "recovery-contract-v13",
   "full_preflight_passed": true,
   "scoped_platform_retry_verified": true,
   "cpu_platform_recovery_verified": true,
@@ -28,9 +28,41 @@
   },
   "editorial_contract_hashes": {
     "tayvoriq_spoken_claim_contract_v1.py": "2f7252869a5f475235f12f74a9eecda66ec5dd6e9aa028f48c85bda9c8dad913",
-    "tayvoriq_editorial_duration_v1.py": "a06687cc703987dba5d29a6b2b25f9c4650895682bdc6af75216ff2556c5cc4a",
+    "tayvoriq_editorial_duration_v1.py": "5131c6994257464c66a808c4399eb925eff8b38ed7aee70e1d722dcc4c4a6b83",
     "tayvoriq_editorial_retention_v1.py": "373f76ecf1ccdebf3b02d12c5d1d3b74fc9bc5d0f778efde0aa330d5c87988c0",
     "tayvoriq_editorial_cpu_continuation.py": "d9aa6e5414d0dff53eba7296e96345e2e2cf7e4da31c326964daf83aecb8b4c8"
+  },
+  "calibrated_native_delivery_verified": true,
+  "calibrated_native_voice_profile": {
+    "profile_id": "chatterbox-v3-native-de-cfg030-v1",
+    "provider": "chatterbox",
+    "model_version": "v3",
+    "language_id": "de",
+    "cfg_weight": 0.3,
+    "exaggeration": 0.5,
+    "reference_commit": "08e2dada47d4e823ae139d1151a07fea1ff5d92c",
+    "reference_source_sha256": "8e808b1748d68c2fbf879382453fc43b1e7427b90856a31f3ca21b002567452e",
+    "reference_pcm_sha256": "462ced1fa61b8e157d85f47a77ef41e1e852e9b4fb64f012b76366f360d6b4aa",
+    "chunk_count": 1,
+    "speed_factor": 1.0,
+    "pitch_factor": 1.0,
+    "tail_padding_seconds": 0.0
+  },
+  "calibrated_native_delivery_budget": {
+    "worker_timeout_seconds": 480,
+    "maximum_takes": 1,
+    "voice_phase_budget_seconds": 720,
+    "combined_voice_budget_seconds": 1440,
+    "controller_budget_seconds": 2160,
+    "final_stage_reserve_seconds": 720
+  },
+  "calibrated_native_delivery_contract_hashes": {
+    "tayvoriq_spoken_claim_contract_v1.py": "2f7252869a5f475235f12f74a9eecda66ec5dd6e9aa028f48c85bda9c8dad913",
+    "tayvoriq_editorial_duration_v1.py": "5131c6994257464c66a808c4399eb925eff8b38ed7aee70e1d722dcc4c4a6b83",
+    "tayvoriq_editorial_retention_v1.py": "373f76ecf1ccdebf3b02d12c5d1d3b74fc9bc5d0f778efde0aa330d5c87988c0",
+    "tayvoriq_editorial_cpu_continuation.py": "d9aa6e5414d0dff53eba7296e96345e2e2cf7e4da31c326964daf83aecb8b4c8",
+    "tayvoriq_calibrated_editorial_compiler_v1.py": "90927884f0ae22ecb83a51cdb806521961a62a86c55208f7076d8db337d8fb5e",
+    "tayvoriq_calibrated_native_delivery_v1.py": "7350dae9e4be55d8a8dcf35034dd5e9cb3be3f5b2071b83ab88df3a8e2522317"
   },
   "quality_gates_weakened": false
 }
