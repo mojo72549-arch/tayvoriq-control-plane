@@ -16,6 +16,7 @@ from tayvoriq_scheduled_render import scheduled_authority
 
 from tayvoriq_chat_direct_approval_v1 import authorized_for_review
 from tayvoriq_contabo_recovery_decision import SCENE_RECOVERY, contabo_decision, private_diagnostics, private_editorial_cpu_stop, private_scene_worker_ready, private_technical_case
+from tayvoriq_contabo_terminal_failure import read_terminal_failure
 from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
 
 ACTIVE = {'queued', 'in_progress', 'waiting', 'requested', 'pending'}
@@ -260,6 +261,7 @@ def main():
                 scoped_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], padding=include_mix),
                 editorial_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial=True),
                 editorial_cpu_lookup=lambda controller: private_editorial_cpu_stop(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
+                terminal_failure_lookup=lambda worker: read_terminal_failure(worker, os.environ.get('STUDIO_READ_TOKEN', '')),
                 editorial_cpu_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial_cpu=True))
         except (AssertionError, KeyError, ValueError, TypeError):
             pass

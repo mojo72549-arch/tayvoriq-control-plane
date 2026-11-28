@@ -57,11 +57,24 @@ def build_event(result, dispatch_outcome=None):
         event["done"] = "Der Inhaltsplan und der ursprüngliche Zwischenstand bleiben unverändert gesichert. Es liegt noch kein neuer fertiger Film vor."
         event["decision_required"] = "Die Produktionstechnik prüft eine einmalige technische Fortsetzung mit passender Rechenzeit und unveränderten Qualitätsprüfungen."
         if state == "EDITORIAL_CPU_DIAGNOSTICS_REQUIRED":
-            event["cause"] = "Der neue Sprachversuch ist gestoppt; sein genauer technischer Fehlernachweis wird geprüft."
+            event["cause"] = "Der neue Sprachversuch ist gestoppt; sein genauer technischer Fehlernachweis fehlt noch."
         if state == "RECOVERY_EXHAUSTED":
             # The consumed continuation can fail for a different reason than its parent.
-            event["cause"] = "Die technische Fortsetzung ist fehlgeschlagen; der Fehler dieses neuen Versuchs wird geprüft."
+            event["cause"] = "Die technische Fortsetzung ist fehlgeschlagen; der genaue Fehler dieses neuen Versuchs ist noch nicht verifiziert."
             event["decision_required"] = "Die einmalige technische Fortsetzung ist beendet. Die Produktionstechnik muss den neuen Fehler prüfen."
+            if repair.get("diagnostic_state") == "VERIFIED":
+                event["cause"] = "Die technische Fortsetzung ist fehlgeschlagen. Der Fehlernachweis des neuen Versuchs ist gespeichert."
+                if repair.get("failure_code") == "NATIVE_DURATION_OUTSIDE_TARGET" and repair.get("voice_duration_seconds"):
+                    measured, minimum, maximum = (f"{repair[key]:g}".replace(".", ",") for key in
+                        ("voice_duration_seconds", "minimum_voice_duration_seconds", "maximum_voice_duration_seconds"))
+                    event["cause"] = (f"Die neue Sprecheraufnahme dauert {measured} Sekunden. "
+                                      f"Die unveränderte Längenprüfung verlangt {minimum} bis {maximum} Sekunden.")
+                    event["decision_required"] = ("Die Produktionstechnik muss die Textlänge anhand der gemessenen "
+                        "Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.")
+                event["failure_code"] = repair.get("failure_code")
+                event["failure_evidence"] = repair.get("failure_evidence")
+            elif repair.get("diagnostic_error_code"):
+                event["decision_required"] = "Die Produktionstechnik muss den fehlenden oder ungültigen Fehlernachweis des neuen Versuchs wiederherstellen."
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:
