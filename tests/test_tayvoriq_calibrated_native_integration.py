@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import tayvoriq_calibrated_native_delivery_v1 as calibrated
 import tayvoriq_contabo_handoff as handoff
 import tayvoriq_contabo_recovery_decision as routing
+import tayvoriq_contabo_terminal_failure as terminal
 import tayvoriq_lifecycle_controller_v1 as lifecycle
 from test_tayvoriq_calibrated_native_delivery_v1 import fixture as evidence_fixture, NEXT_CONTROLLER, NEXT_WORKER
 from test_tayvoriq_editorial_cpu_integration import preparation_code, workflow_run, write_json
@@ -109,6 +110,7 @@ def test_actual_controller_appends_once_and_preserves_all_three_consumed_claims(
     forbidden = Mock(side_effect=AssertionError("Wrong historical route"))
     monkeypatch.setattr(routing, "private_editorial_cpu_stop", forbidden)
     monkeypatch.setattr(routing, "private_diagnostics", forbidden)
+    monkeypatch.setattr(terminal, "read_terminal_failure", Mock(return_value=None))
     def api(command, **kwargs):
         assert command == ["gh", "api", "repos/mojo72549-arch/tayvoriq-control-plane/actions/runs/" + str(calibrated.FAILED_CONTROLLER)]
         return json.dumps(args[2])
@@ -291,7 +293,8 @@ def test_actual_hydration_rejects_changed_lineage_or_repeat_worker_before_provid
 
 
 @pytest.mark.parametrize("failed", [False, True])
-def test_actual_runtime_shell_forwards_separate_delivery_and_cleans_observer(tmp_path, failed):
+@pytest.mark.parametrize("bootstrap", [False, True])
+def test_actual_runtime_shell_forwards_separate_delivery_and_cleans_observer(tmp_path, failed, bootstrap):
     implementation = tmp_path / "implementation"
     (implementation / "tools").mkdir(parents=True)
     (tmp_path / "tools").mkdir()
@@ -316,6 +319,10 @@ def test_actual_runtime_shell_forwards_separate_delivery_and_cleans_observer(tmp
            "GITHUB_RUN_ATTEMPT": "1", "TAYVORIQ_CONTABO_CONTROLLER_TIMEOUT_SECONDS": "5",
            "RESTORED_CHECKPOINT": "false", "GITHUB_OUTPUT": str(tmp_path / "outputs")}
     env.pop("TAYVORIQ_AUTHORIZED_EDITORIAL_CPU_CONTINUATION", None)
+    env.pop("TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION", None)
+    bootstrap_path = "out/control-plane/bootstrap continuation.json"
+    if bootstrap:
+        env["TAYVORIQ_AUTHORIZED_CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION"] = bootstrap_path
     result = subprocess.run(["bash", "-c", workflow_run("tayvoriq-deliver-video-now.yml", step_id="controller")],
                             cwd=implementation, env=env, text=True, capture_output=True, timeout=8)
     assert result.returncode == 0, result.stderr
@@ -324,6 +331,11 @@ def test_actual_runtime_shell_forwards_separate_delivery_and_cleans_observer(tmp
     assert argv[argv.index("--calibrated-native-delivery") + 1] == delivery_path
     assert argv.count("--calibrated-native-delivery") == 1
     assert "--technical-continuation" not in argv
+    if bootstrap:
+        assert argv.count("--calibrated-native-bootstrap-continuation") == 1
+        assert argv[argv.index("--calibrated-native-bootstrap-continuation") + 1] == bootstrap_path
+    else:
+        assert "--calibrated-native-bootstrap-continuation" not in argv
     assert argv[argv.index("--run-id") + 1] == str(NEXT_CONTROLLER)
     output = (tmp_path / "outputs").read_text()
     assert ("process_exit=24" if failed else "process_exit=0") in output
@@ -333,3 +345,4 @@ def test_actual_runtime_shell_forwards_separate_delivery_and_cleans_observer(tmp
     pid = int((implementation / "out/observer-started").read_text())
     with pytest.raises(ProcessLookupError):
         os.kill(pid, 0)
+

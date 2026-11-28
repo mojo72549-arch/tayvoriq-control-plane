@@ -156,9 +156,36 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
                 and evidence.get("source_context_sha256") == request["source_context_sha256"]
                 and evidence.get("implementation_sha") == manifest.get("implementation_sha"),
                 "TERMINAL_DIAGNOSTIC_CONTENTS_BINDING_MISMATCH")
-    require(claim_field in {"editorial_cpu_recovery", "calibrated_native_delivery"},
+    require(claim_field in {"editorial_cpu_recovery", "calibrated_native_delivery",
+                            "calibrated_native_bootstrap_continuation"},
             "TERMINAL_DIAGNOSTIC_CLAIM_KIND_INVALID")
-    claim = request[claim_field]
+    bootstrap = claim_field == "calibrated_native_bootstrap_continuation"
+    bootstrap_fields = ("bootstrap_continuation_kind", "bootstrap_decision_key",
+                        "bootstrap_continuation_content_sha256", "parent_calibrated_delivery_content_sha256")
+    if bootstrap:
+        from tayvoriq_calibrated_bootstrap_continuation_v1 import (
+            KIND as BOOTSTRAP_KIND, PRESERVED_FIELDS, BootstrapContinuationError, project_bootstrap_delivery,
+        )
+        child = request[claim_field]
+        parent = request["calibrated_native_delivery"]
+        require(all(digest(request[name]) == child.get("preserved_claims_content_sha256", {}).get(name)
+                    for name in PRESERVED_FIELDS), "TERMINAL_DIAGNOSTIC_BOOTSTRAP_PARENT_CLAIMS_CHANGED")
+        try:
+            claim = project_bootstrap_delivery(request["editorial_recovery"], parent, child,
+                controller=controller, worker=worker, worker_attempt=attempt,
+                implementation=manifest.get("implementation_sha"),
+                reusable_workflow_pin=child.get("reusable_workflow_pin"))
+        except BootstrapContinuationError:
+            raise TerminalFailureError("TERMINAL_DIAGNOSTIC_BOOTSTRAP_EXECUTION_BINDING_MISMATCH") from None
+        require(report.get("bootstrap_continuation_kind") == BOOTSTRAP_KIND
+                and report.get("bootstrap_decision_key") == child.get("decision_key")
+                and report.get("bootstrap_continuation_content_sha256") == digest(child)
+                and report.get("parent_calibrated_delivery_content_sha256") == digest(parent),
+                "TERMINAL_DIAGNOSTIC_BOOTSTRAP_REPORT_BINDING_MISMATCH")
+    else:
+        claim = request[claim_field]
+        require(not any(field in report for field in bootstrap_fields),
+                "TERMINAL_DIAGNOSTIC_REPORT_BINDING_MISMATCH")
     require(claim.get("controller_run_id") == controller and claim.get("worker_run_id") == worker
             and claim.get("state") == "DISPATCHED"
             and manifest.get("source_request_id") == request["request_id"]
@@ -171,7 +198,7 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
             and manifest.get("implementation_binding") == "production-green-immutable-sha"
             and manifest.get("autocodefix_overlay_applied") is False,
             "TERMINAL_DIAGNOSTIC_MANIFEST_BINDING_MISMATCH")
-    calibrated = claim_field == "calibrated_native_delivery"
+    calibrated = claim_field in {"calibrated_native_delivery", "calibrated_native_bootstrap_continuation"}
     kind_field = "calibrated_delivery_kind" if calibrated else "technical_repair_kind"
     decision_field = "calibrated_delivery_decision_key" if calibrated else "technical_decision_key"
     content_field = "calibrated_delivery_content_sha256" if calibrated else "technical_continuation_content_sha256"

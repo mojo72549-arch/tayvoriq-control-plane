@@ -126,8 +126,10 @@ jobs:
           import json, os, subprocess
           from pathlib import Path
           from tayvoriq_contabo_handoff import POINTER, identity, prepare, read, write
-          from tayvoriq_contabo_recovery_decision import CALIBRATED_NATIVE_DELIVERY, EDITORIAL_CPU_RECOVERY, EDITORIAL_RECOVERY, PADDING_RECOVERY, SCENE_RECOVERY, VOICE_RECOVERY, contabo_decision, private_diagnostics, private_editorial_cpu_stop, private_native_rate_measurement, private_scene_worker_ready, private_technical_case
+          from tayvoriq_contabo_recovery_decision import CALIBRATED_NATIVE_DELIVERY, EDITORIAL_CPU_RECOVERY, EDITORIAL_RECOVERY, PADDING_RECOVERY, SCENE_RECOVERY, VOICE_RECOVERY, contabo_decision, private_bootstrap_worker_contract, private_diagnostics, private_editorial_cpu_stop, private_native_rate_measurement, private_scene_worker_ready, private_technical_case
           from tayvoriq_calibrated_native_delivery_v1 import CLAIM_FIELDS, digest
+          from tayvoriq_calibrated_bootstrap_continuation_v1 import KIND as BOOTSTRAP_NATIVE_CONTINUATION, PRESERVED_FIELDS
+          from tayvoriq_contabo_terminal_failure import read_terminal_failure
 
           parent = int(os.environ['QUALITY_PARENT_RUN_ID'])
           controller = int(os.environ['GITHUB_RUN_ID'])
@@ -137,6 +139,13 @@ jobs:
           if pointer['golden_path_run_id'] == controller:
               identity(request, pointer)
               assert pointer['state'] == 'ACTIVE'
+              bootstrap = request.get('calibrated_native_bootstrap_continuation') or {}
+              if bootstrap.get('controller_run_id') == controller:
+                  assert bootstrap['failed_controller_run_id'] == parent
+                  assert bootstrap['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY']
+                  assert bootstrap['state'] == 'DISPATCHED'
+                  assert all(digest(request[name]) == bootstrap['preserved_claims_content_sha256'][name] for name in PRESERVED_FIELDS)
+                  raise SystemExit(0)
               calibrated = request.get('calibrated_native_delivery') or {}
               if calibrated.get('controller_run_id') == controller:
                   assert calibrated['failed_controller_run_id'] == parent
@@ -167,9 +176,25 @@ jobs:
               editorial_cpu_lookup=lambda controller: private_editorial_cpu_stop(controller, os.environ['GH_TOKEN']),
               editorial_cpu_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial_cpu=True),
               native_rate_lookup=lambda controller: private_native_rate_measurement(controller, os.environ['GH_TOKEN']),
-              calibrated_native_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], calibrated_native=True))
+              calibrated_native_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], calibrated_native=True),
+              terminal_failure_lookup=lambda worker: read_terminal_failure(worker, os.environ['GH_TOKEN'], controller=parent),
+              bootstrap_worker_contract=lambda: private_bootstrap_worker_contract(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY']))
           assert plan and plan['state'] == 'RETRY_ELIGIBLE' and plan['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY'], 'QUALITY_REPAIR_PROOF_UNVERIFIED'
           new_kind, previous_kind = plan.get('repair_kind'), previous.get('repair_kind')
+          if new_kind == BOOTSTRAP_NATIVE_CONTINUATION:
+              assert 'calibrated_native_bootstrap_continuation' not in request, 'BOOTSTRAP_NATIVE_CONTINUATION_ALREADY_USED'
+              preserved = {name: json.loads(json.dumps(request[name])) for name in PRESERVED_FIELDS}
+              bootstrap = plan['bootstrap_native_plan']
+              assert bootstrap['failed_controller_run_id'] == request['calibrated_native_delivery']['controller_run_id'] == parent
+              assert bootstrap['decision_key'] == os.environ['ORCHESTRATOR_DECISION_KEY']
+              assert all(digest(request[name]) == bootstrap['preserved_claims_content_sha256'][name] for name in PRESERVED_FIELDS)
+              prepare(request, pointer, controller)
+              request['calibrated_native_bootstrap_continuation'] = {**bootstrap, 'controller_run_id': controller,
+                                                                   'worker_run_id': 0, 'state': 'DISPATCHED'}
+              assert all(request[name] == preserved[name] for name in PRESERVED_FIELDS)
+              write(path, request)
+              write(POINTER, pointer)
+              raise SystemExit(0)
           if new_kind == CALIBRATED_NATIVE_DELIVERY:
               assert 'calibrated_native_delivery' not in request, 'CALIBRATED_NATIVE_DELIVERY_ALREADY_USED'
               preserved = {name: json.loads(json.dumps(request[name])) for name in CLAIM_FIELDS}
