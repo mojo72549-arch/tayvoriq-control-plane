@@ -16,12 +16,16 @@
     "controller_run_id": 46151125516,
     "worker_run_id": 46151147285,
     "state": "DIAGNOSTICS_REQUIRED",
-    "checked_at": "2026-11-28T15:47:01.449875+00:00",
+    "checked_at": "2026-11-28T15:47:20.960606+00:00",
     "controller_ended_at": "2026-11-28T14:12:10Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
-    "attempt_used": false
+    "attempt_used": false,
+    "diagnostic_error_code": "DIAGNOSTIC_FETCH_OR_FORMAT_FAILED",
+    "diagnostic_error_files": [],
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "decision_required": "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -34,8 +38,8 @@
     "executor_run_id": 46015106689,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T15:47:01.878153+00:00",
-  "orchestrator_run_id": 46161646229,
+  "checked_at": "2026-11-28T15:47:21.470942+00:00",
+  "orchestrator_run_id": 46161675735,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
