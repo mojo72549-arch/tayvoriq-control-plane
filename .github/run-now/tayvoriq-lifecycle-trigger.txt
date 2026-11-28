@@ -1,5 +1,8 @@
-trigger=reconcile-terminal-operator-message-2026-11-28-17:48:54-UTC
+trigger=reconcile-verified-bootstrap-2026-11-28T20:56Z
 request_id=telegram-3888-trend-2
-controller_run_id=46170925621
-worker_run_id=46170953648
-reason=Refresh the persisted exhausted-attempt explanation after PR411. Preserve consumed recovery claims and action NONE; no new production is authorized.
+failed_controller_run_id=46184954716
+failed_worker_run_id=46184987193
+production_green_run_id=46188643544
+implementation_sha=94b24b4d894236d1abece8c58213fca1d3c16109
+worker_workflow_pin=480d4dbd96153c44aea37e7053d06ee2791d02bf
+reason=Reconcile verified v14 runtime and activated immutable caller through the existing central one-child policy. Preserve all four consumed claims, approved source and final quality gates; this wake does not directly dispatch the private worker.
