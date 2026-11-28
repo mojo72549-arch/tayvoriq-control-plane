@@ -42,6 +42,111 @@ def route(args, evidence):
     return result
 
 
+def native_duration_case():
+    """Bind a synthetic new diagnostic to the retained real failure contract."""
+    import tayvoriq_calibrated_native_delivery_v1 as policy
+    args, evidence = fixture()
+    report = evidence["files"][failure.FILES[1]]["document"]
+    report["reason"] = "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000"
+    binding = {"request_id": args[1]["request_id"], "controller_run_id": args[2]["id"],
+               "worker_run_id": evidence["worker"]["id"], "worker_run_attempt": 1}
+    hashes = {"raw_audio_sha256": "a" * 64, "input_sha256": "b" * 64,
+              "script_sha256": "c" * 64, "spoken_text_sha256": "d" * 64,
+              "source_context_sha256": args[1]["source_context_sha256"]}
+    transcript = "Zum Vergleich Baden Württembergs Nettokaltmiete mit der passenden Wohnungskategorie."
+    asr = {"schema": "tayvoriq-native-raw-asr-v1", "raw_audio_sha256": hashes["raw_audio_sha256"],
+        "input_sha256": hashes["input_sha256"], "transcript": transcript,
+        "transcript_sha256": hashlib.sha256(transcript.encode()).hexdigest(),
+        "offline": True, "audio_mutated": False, "expected_script_prompt_used": False, "provider_calls": 0,
+        "asr_model": policy.LOCAL_CTA_MODEL, "model_revision": policy.LOCAL_CTA_MODEL_REVISION,
+        "model_hashes": policy.LOCAL_CTA_MODEL_HASHES, "faster_whisper_version": policy.LOCAL_CTA_ASR_VERSION,
+        "decoder": policy.LOCAL_CTA_DECODER, "runner_sha256": failure.NATIVE_UTTERANCE_RUNNER_SHA256}
+    report["native_voice_failure"] = {**binding,
+        "implementation_sha": evidence["files"][failure.FILES[0]]["document"]["implementation_sha"],
+        "source_context_sha256": hashes["source_context_sha256"],
+        "files": {"voice_chatterbox_raw.wav": {"sha256": hashes["raw_audio_sha256"]},
+                  "voice_chatterbox_input.txt": {"sha256": hashes["input_sha256"]}},
+        "editorial_checkpoint_contract": hashes,
+        "utterance_completeness": {**binding, **hashes,
+            "schema": "tayvoriq-native-utterance-completeness-v1", "status": "INCOMPLETE",
+            "diagnostic_only": True, "quality_approved": False, "quality_gates_weakened": False,
+            "rate_recalibration_allowed": False, "evidence": asr, "word_coverage": 0.72,
+            "missing_spans": ["stiegen um vier komma sechs prozent"], "tail_present": False,
+            "source_claims": {"passed": False}}}
+    return args, evidence, report
+
+
+def seal_report(evidence):
+    row = evidence["files"][failure.FILES[1]]
+    row["content_sha256"] = failure.digest(row["document"])
+
+
+def test_missing_speech_takes_precedence_without_deriving_a_false_95_word_rate():
+    args, evidence, report = native_duration_case()
+    seal_report(evidence)
+    before = copy.deepcopy((args, evidence))
+    repair = route(args, evidence)
+    assert repair["voice_failure_classification"] == "NATIVE_UTTERANCE_INCOMPLETE"
+    assert repair["failure_code"] == "NATIVE_DURATION_OUTSIDE_TARGET"
+    assert repair["voice_duration_seconds"] == 30.32 and repair["voice_completeness_state"] == "INCOMPLETE"
+    assert repair["rate_recalibration_allowed"] is False
+    assert repair["state"] == "RECOVERY_EXHAUSTED" and repair["next_check_at"] is None
+    assert not {"verified_rate", "estimated_wpm", "decision_key", "next_implementation_sha"}.intersection(repair)
+    event = build_event({"contabo_repair": repair})
+    assert "ausgelassene Textteile" in event["cause"] and "30,32 Sekunden" in event["cause"]
+    assert "30,8 bis 39,2 Sekunden" in event["cause"] and "kein Reparaturjob eingeplant" in event["next"]
+    assert "keine neue Sprechgeschwindigkeit" in event["next"] and (args, evidence) == before
+
+
+@pytest.mark.parametrize("tamper", ["absent", "raw", "input", "source", "worker", "prompt", "model",
+    "runner", "transcript", "coverage", "short_span", "unverified", "rate", "malformed"])
+def test_unverified_optional_speech_proof_keeps_verified_duration_and_requires_completeness_first(tamper):
+    args, evidence, report = native_duration_case()
+    proof = report["native_voice_failure"]["utterance_completeness"]
+    if tamper == "absent":
+        report.pop("native_voice_failure")
+    elif tamper in {"raw", "input", "prompt", "model", "runner", "transcript"}:
+        key = {"raw": "raw_audio_sha256", "input": "input_sha256", "prompt": "expected_script_prompt_used",
+               "model": "model_revision", "runner": "runner_sha256", "transcript": "transcript"}[tamper]
+        proof["evidence"][key] = True if tamper == "prompt" else "changed"
+    elif tamper == "source":
+        proof["source_context_sha256"] = "e" * 64
+    elif tamper == "worker":
+        proof["worker_run_id"] += 1
+    elif tamper == "coverage":
+        proof["word_coverage"] = True
+    elif tamper == "short_span":
+        proof["missing_spans"] = ["stuttgart"]
+    elif tamper == "unverified":
+        proof["status"] = "UNVERIFIED"
+    elif tamper == "rate":
+        proof["rate_recalibration_allowed"] = True
+    else:
+        proof["evidence"] = None
+    seal_report(evidence)
+    repair = route(args, evidence)
+    assert repair["diagnostic_state"] == "VERIFIED" and repair["voice_completeness_state"] == "UNVERIFIED"
+    assert repair["failure_code"] == "NATIVE_DURATION_OUTSIDE_TARGET" and repair["voice_duration_seconds"] == 30.32
+    assert repair["rate_recalibration_allowed"] is False
+    event = build_event({"contabo_repair": repair})
+    assert "zuerst die vollständige Wiedergabe" in event["next"] and "ausgelassene Textteile" not in event["cause"]
+    assert "kein Reparaturjob eingeplant" in event["next"]
+
+
+def test_complete_diagnostic_is_not_duration_or_quality_approval_and_never_reopens_a_claim():
+    args, evidence, report = native_duration_case()
+    proof = report["native_voice_failure"]["utterance_completeness"]
+    proof.update(status="COMPLETE", word_coverage=1.0, missing_spans=[], tail_present=True, source_claims={"passed": True})
+    seal_report(evidence)
+    repair = route(args, evidence)
+    assert repair["voice_completeness_state"] == "COMPLETE" and repair["rate_recalibration_allowed"] is False
+    assert repair["failure_code"] == "NATIVE_DURATION_OUTSIDE_TARGET" and repair["state"] == "RECOVERY_EXHAUSTED"
+    assert "quality_approved" not in repair and "decision_key" not in repair
+    proof["missing_spans"] = ["nicht"]
+    seal_report(evidence)
+    assert route(args, evidence)["voice_completeness_state"] == "UNVERIFIED"
+
+
 def test_real_consumed_worker_keeps_retry_closed_but_records_the_new_duration_failure():
     args, evidence = fixture()
     before = copy.deepcopy(args)
@@ -52,7 +157,7 @@ def test_real_consumed_worker_keeps_retry_closed_but_records_the_new_duration_fa
     assert repair["voice_duration_seconds"] == 26.4
     assert repair["minimum_voice_duration_seconds"] == 30.8
     assert repair["maximum_voice_duration_seconds"] == 39.2
-    assert repair["decision_required"] == "VERIFY_SOURCE_BOUND_VOICE_DURATION_FIX"
+    assert repair["decision_required"] == "VERIFY_SOURCE_BOUND_UTTERANCE_BEFORE_DURATION_FIX"
     assert repair["failure_evidence"]["artifact_id"] == 15273509780
     assert repair["failure_evidence"]["worker_run_attempt"] == 1
     assert repair["owner"] == "TAYVORIQ-Produktionstechnik" and repair["next_check_at"] is None

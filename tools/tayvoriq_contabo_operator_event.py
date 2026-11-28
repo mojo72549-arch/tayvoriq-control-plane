@@ -95,8 +95,15 @@ def build_event(result, dispatch_outcome=None):
                     ("voice_duration_seconds", "minimum_voice_duration_seconds", "maximum_voice_duration_seconds"))
                 event["cause"] = (f"Die neue Sprecheraufnahme dauert {measured} Sekunden. "
                                   f"Die unveränderte Längenprüfung verlangt {minimum} bis {maximum} Sekunden.")
-                event["decision_required"] = ("Die Produktionstechnik muss die Textlänge anhand der gemessenen "
-                    "Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.")
+                event["decision_required"] = ("Die Produktionstechnik muss zuerst die vollständige Wiedergabe des "
+                    "gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach "
+                    "dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.")
+                if (repair.get("voice_failure_classification") == "NATIVE_UTTERANCE_INCOMPLETE"
+                        and repair.get("voice_completeness_state") == "INCOMPLETE"):
+                    event["cause"] += " Die Sprachprüfung weist auf ausgelassene Textteile hin."
+                    event["decision_required"] = ("Die Produktionstechnik muss zuerst die vollständige Wiedergabe "
+                        "des gesicherten Sprechertexts wiederherstellen und prüfen. Die unvollständige "
+                        "Aufnahme darf keine neue Sprechgeschwindigkeit für die Textplanung begründen.")
             event["failure_code"] = repair.get("failure_code")
             event["failure_evidence"] = repair.get("failure_evidence")
         elif repair.get("diagnostic_error_code"):
