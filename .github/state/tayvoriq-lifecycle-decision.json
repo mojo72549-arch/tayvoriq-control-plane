@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "RUNNING",
-  "reason": "VERIFIED_CONTABO_OWNER_ACTIVE",
+  "state": "REPAIR_REQUIRED",
+  "reason": "RECOVERY_EXHAUSTED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46170925621",
   "generation": "0",
@@ -9,7 +9,27 @@
   "request_substate": "",
   "decision_key": "",
   "dispatch_verified": false,
+  "contabo_repair": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "controller_run_id": 46170925621,
+    "worker_run_id": 46170953648,
+    "state": "RECOVERY_EXHAUSTED",
+    "checked_at": "2026-11-28T17:39:36.703835+00:00",
+    "controller_ended_at": "2026-11-28T17:39:22Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "repair_kind": "EDITORIAL_CPU_TECHNICAL_CONTINUATION",
+    "attempt_used": true,
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "decision_required": "REVIEW_FAILED_EDITORIAL_CPU_CONTINUATION"
+  },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 46170925621,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "f6cdd2aef27c4d89a9c14080f91da1bce81589d9503bf43489dd2ac541c17554",
     "request_id": "telegram-3888-trend-2",
@@ -20,6 +40,23 @@
     "executor_run_id": 46170925621,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T17:31:56.548713+00:00",
-  "orchestrator_run_id": 46170885104
+  "checked_at": "2026-11-28T17:39:36.774585+00:00",
+  "orchestrator_run_id": 46171632030,
+  "operator_event": {
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "controller_run_id": 46170925621,
+    "worker_run_id": 46170953648,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "state": "RECOVERY_EXHAUSTED",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "user_action_required": false,
+    "happened_at": "2026-11-28T17:39:22Z",
+    "cause": "Die neue Sprecheraufnahme wurde durch ihr Rechenzeitlimit gestoppt.",
+    "done": "Der Inhaltsplan und der ursprüngliche Zwischenstand bleiben unverändert gesichert. Es liegt noch kein neuer fertiger Film vor.",
+    "decision_required": "Die einmalige technische Fortsetzung ist beendet. Die Produktionstechnik muss den neuen Fehler prüfen.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die einmalige technische Fortsetzung ist beendet. Die Produktionstechnik muss den neuen Fehler prüfen.",
+    "id": "3c3f4815eeab2df8afb7e50342e02654695fe2bf8200de13cc5171b7ca1f0f20",
+    "text": "Die neue Sprecheraufnahme wurde durch ihr Rechenzeitlimit gestoppt.\nDer Inhaltsplan und der ursprüngliche Zwischenstand bleiben unverändert gesichert. Es liegt noch kein neuer fertiger Film vor.\nEs ist kein Reparaturjob eingeplant. Die einmalige technische Fortsetzung ist beendet. Die Produktionstechnik muss den neuen Fehler prüfen.\nFür dich ist keine Aktion nötig."
+  }
 }
