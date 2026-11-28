@@ -16,7 +16,7 @@
     "controller_run_id": 46188944904,
     "worker_run_id": 46188966653,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-28T21:05:10.619498+00:00",
+    "checked_at": "2026-11-28T21:26:31.557153+00:00",
     "controller_ended_at": "2026-11-28T21:04:56Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -24,7 +24,7 @@
     "repair_kind": "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
     "attempt_used": true,
     "owner": "TAYVORIQ-Produktionstechnik",
-    "decision_required": "VERIFY_SOURCE_BOUND_VOICE_DURATION_FIX",
+    "decision_required": "VERIFY_SOURCE_BOUND_UTTERANCE_BEFORE_DURATION_FIX",
     "diagnostic_state": "VERIFIED",
     "next_check_at": null,
     "failure_reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
@@ -47,12 +47,11 @@
     "voice_duration_seconds": 30.32,
     "minimum_voice_duration_seconds": 30.8,
     "maximum_voice_duration_seconds": 39.2,
+    "rate_recalibration_allowed": false,
+    "voice_completeness_state": "UNVERIFIED",
     "failure_signature": "ba4462b900041593ab3bc89bb211d0caaf8123c603dc7e952d36bf2ec67b2fad"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 46188944904,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "ed03215bc9d225848e18672668fd09f67dd9f3b2fad2edf93be6ea5208e8c59f",
     "request_id": "telegram-3888-trend-2",
@@ -63,8 +62,8 @@
     "executor_run_id": 46188944904,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T21:05:11.182003+00:00",
-  "orchestrator_run_id": 46189713015,
+  "checked_at": "2026-11-28T21:26:32.048901+00:00",
+  "orchestrator_run_id": 46191579274,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -77,7 +76,7 @@
     "happened_at": "2026-11-28T21:04:44Z",
     "cause": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.",
     "done": "Die Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.",
-    "decision_required": "Die Produktionstechnik muss die Textlänge anhand der gemessenen Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.",
+    "decision_required": "Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
       "artifact_id": 15280788964,
@@ -90,8 +89,8 @@
         "control-plane/contabo-result.json": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
       }
     },
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss die Textlänge anhand der gemessenen Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.",
-    "id": "98a942880975c40c49fc6495bdc9a34f796b5d96c3be744204bfc2016688b043",
-    "text": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.\nDie Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss die Textlänge anhand der gemessenen Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.\nFür dich ist keine Aktion nötig."
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.",
+    "id": "5f6b3f066a596eb2c508689c133163587052a5d4cdec8cdb4d2c60833a5f39bc",
+    "text": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.\nDie Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.\nFür dich ist keine Aktion nötig."
   }
 }
