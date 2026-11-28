@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "RUNNING",
-  "reason": "VERIFIED_CONTABO_OWNER_ACTIVE",
+  "state": "REPAIR_REQUIRED",
+  "reason": "RECOVERY_EXHAUSTED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46188944904",
   "generation": "0",
@@ -9,7 +9,50 @@
   "request_substate": "",
   "decision_key": "",
   "dispatch_verified": false,
+  "contabo_repair": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "controller_run_id": 46188944904,
+    "worker_run_id": 46188966653,
+    "state": "RECOVERY_EXHAUSTED",
+    "checked_at": "2026-11-28T21:05:10.619498+00:00",
+    "controller_ended_at": "2026-11-28T21:04:56Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "repair_kind": "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
+    "attempt_used": true,
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "decision_required": "VERIFY_SOURCE_BOUND_VOICE_DURATION_FIX",
+    "diagnostic_state": "VERIFIED",
+    "next_check_at": null,
+    "failure_reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:30.320000:expected=30.800000..39.200000",
+    "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
+    "failure_reason_sha256": "8b0068096500928621ac07773180a226cf3cacbc0fbfcea0d40cccee2f683863",
+    "stopped_at": "2026-11-28T21:04:44Z",
+    "implementation_sha": "94b24b4d894236d1abece8c58213fca1d3c16109",
+    "artifact_id": 15280788964,
+    "failure_evidence": {
+      "artifact_id": 15280788964,
+      "artifact_digest": "sha256:f20b8dcaf59447f83f0c01c823fe9bd540167b262265bf0a1ec6b8b962757424",
+      "worker_run_id": 46188966653,
+      "worker_run_attempt": 1,
+      "file_sha256": {
+        "control-plane/production-manifest.json": "6907ac220ab6956e9ce00f3efdd97adab496211a618996946fbd8be7b08e3dd2",
+        "self-heal/report.json": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7",
+        "control-plane/contabo-result.json": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
+      }
+    },
+    "voice_duration_seconds": 30.32,
+    "minimum_voice_duration_seconds": 30.8,
+    "maximum_voice_duration_seconds": 39.2,
+    "failure_signature": "ba4462b900041593ab3bc89bb211d0caaf8123c603dc7e952d36bf2ec67b2fad"
+  },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 46188944904,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "ed03215bc9d225848e18672668fd09f67dd9f3b2fad2edf93be6ea5208e8c59f",
     "request_id": "telegram-3888-trend-2",
@@ -20,6 +63,35 @@
     "executor_run_id": 46188944904,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T20:56:47.255898+00:00",
-  "orchestrator_run_id": 46188992793
+  "checked_at": "2026-11-28T21:05:11.182003+00:00",
+  "orchestrator_run_id": 46189713015,
+  "operator_event": {
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "controller_run_id": 46188944904,
+    "worker_run_id": 46188966653,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "state": "RECOVERY_EXHAUSTED",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "user_action_required": false,
+    "happened_at": "2026-11-28T21:04:44Z",
+    "cause": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.",
+    "done": "Die Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.",
+    "decision_required": "Die Produktionstechnik muss die Textlänge anhand der gemessenen Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.",
+    "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
+    "failure_evidence": {
+      "artifact_id": 15280788964,
+      "artifact_digest": "sha256:f20b8dcaf59447f83f0c01c823fe9bd540167b262265bf0a1ec6b8b962757424",
+      "worker_run_id": 46188966653,
+      "worker_run_attempt": 1,
+      "file_sha256": {
+        "control-plane/production-manifest.json": "6907ac220ab6956e9ce00f3efdd97adab496211a618996946fbd8be7b08e3dd2",
+        "self-heal/report.json": "f00e0029345078406617122efc2b8898b1be6a979bb386db5bd8a965b0edaac7",
+        "control-plane/contabo-result.json": "8c7e9332f15b645cc0a039948bf57e9fa5e947866079a095e2a543d82def8477"
+      }
+    },
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss die Textlänge anhand der gemessenen Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.",
+    "id": "98a942880975c40c49fc6495bdc9a34f796b5d96c3be744204bfc2016688b043",
+    "text": "Die neue Sprecheraufnahme dauert 30,32 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.\nDie Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss die Textlänge anhand der gemessenen Sprechgeschwindigkeit prüfen und eine gezielte Korrektur verifizieren.\nFür dich ist keine Aktion nötig."
+  }
 }
