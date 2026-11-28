@@ -16,7 +16,7 @@
     "controller_run_id": 46170925621,
     "worker_run_id": 46170953648,
     "state": "CALIBRATED_NATIVE_RATE_DIAGNOSTICS_REQUIRED",
-    "checked_at": "2026-11-28T20:06:19.101196+00:00",
+    "checked_at": "2026-11-28T20:09:04.663674+00:00",
     "controller_ended_at": "2026-11-28T17:39:22Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -25,12 +25,36 @@
     "attempt_used": true,
     "owner": "TAYVORIQ-Produktionstechnik",
     "decision_required": "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE",
-    "diagnostic_state": "UNAVAILABLE",
+    "diagnostic_state": "VERIFIED",
     "next_check_at": null,
+    "failure_reason": "NATIVE_DURATION_OUTSIDE_TARGET:raw_voice:26.400000:expected=30.800000..39.200000",
+    "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
+    "failure_reason_sha256": "786d082d5a4fefd147ba739d5afd250fb816198a6c325461f4240db6d18999d5",
+    "stopped_at": "2026-11-28T17:39:03Z",
+    "implementation_sha": "c075357b18247ca43dd8fa17d9e6c7eb4d3deb4b",
+    "artifact_id": 15273509780,
+    "failure_evidence": {
+      "artifact_id": 15273509780,
+      "artifact_digest": "sha256:7362bc19a8c14d5a6c95a6e9428177099750a74bb77a8cd2c93f56f315d16cf6",
+      "worker_run_id": 46170953648,
+      "worker_run_attempt": 1,
+      "file_sha256": {
+        "control-plane/production-manifest.json": "4998211dbaf78426a1ee211ba8be21cb55ba4df802505af37817f0bc45b746c8",
+        "self-heal/report.json": "e96148ef56f1b3aae9e3e4be96c3d3bd5b3671dda17ea4261676fac36e14d460",
+        "control-plane/contabo-result.json": "f926e2d6b1dcec67627697415ad855cd410587065d79eb75eb4b92cae2b3fc6d"
+      }
+    },
+    "voice_duration_seconds": 26.4,
+    "minimum_voice_duration_seconds": 30.8,
+    "maximum_voice_duration_seconds": 39.2,
+    "failure_signature": "cf121f43a2c2848eec3a91754b411a41922f58a4327213685ebd64306363d71b",
     "diagnostic_error_code": "CALIBRATED_NATIVE_PARENT_JOB_UNBOUND",
     "diagnostic_error_files": []
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 46184574717,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "f6cdd2aef27c4d89a9c14080f91da1bce81589d9503bf43489dd2ac541c17554",
     "request_id": "telegram-3888-trend-2",
@@ -41,8 +65,8 @@
     "executor_run_id": 46170925621,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T20:06:20.489850+00:00",
-  "orchestrator_run_id": 46184574701,
+  "checked_at": "2026-11-28T20:09:05.224903+00:00",
+  "orchestrator_run_id": 46184817657,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -52,12 +76,12 @@
     "state": "CALIBRATED_NATIVE_RATE_DIAGNOSTICS_REQUIRED",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
-    "happened_at": "2026-11-28T17:39:22Z",
+    "happened_at": "2026-11-28T17:39:03Z",
     "cause": "Der Nachweis zur gemessenen Sprecheraufnahme ist noch nicht verifiziert.",
     "done": "Die Quellen, der ursprüngliche Zwischenstand und die bisherigen Versuche bleiben gesichert.",
     "decision_required": "Die Produktionstechnik muss den vollständigen Diagnose- und Sprachnachweis verifizieren.",
     "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den vollständigen Diagnose- und Sprachnachweis verifizieren.",
-    "id": "d2af6c6a326fed66b82fd9c24e50f0659da517e06984983a6825aa227331a358",
+    "id": "6ef8fe811d8793983b013f8389b867458dc7d17165230bcfd52a4cabbdb2d886",
     "text": "Der Nachweis zur gemessenen Sprecheraufnahme ist noch nicht verifiziert.\nDie Quellen, der ursprüngliche Zwischenstand und die bisherigen Versuche bleiben gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den vollständigen Diagnose- und Sprachnachweis verifizieren.\nFür dich ist keine Aktion nötig."
   }
 }
