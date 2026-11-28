@@ -1,7 +1,7 @@
 {
   "action": "NONE",
   "state": "REPAIR_REQUIRED",
-  "reason": "RECOVERY_EXHAUSTED",
+  "reason": "AWAITING_VERIFIED_CALIBRATED_BOOTSTRAP_FIX",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46184954716",
   "generation": "0",
@@ -15,20 +15,20 @@
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46184954716,
     "worker_run_id": 46184987193,
-    "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-28T20:52:00.308746+00:00",
+    "state": "AWAITING_VERIFIED_CALIBRATED_BOOTSTRAP_FIX",
+    "checked_at": "2026-11-28T20:52:39.484619+00:00",
     "controller_ended_at": "2026-11-28T20:12:29Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
-    "repair_kind": "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
-    "attempt_used": true,
+    "repair_kind": "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",
+    "attempt_used": false,
     "owner": "TAYVORIQ-Produktionstechnik",
-    "decision_required": "VERIFY_TARGETED_FIX_FOR_NEW_CONTINUATION_FAILURE",
+    "decision_required": "VERIFY_CALIBRATED_BOOTSTRAP_RUNTIME_AND_TRANSPORT",
     "diagnostic_state": "VERIFIED",
     "next_check_at": null,
     "failure_reason": "TERMINAL_CONTINUATION_FAILED:details_retained_in_private_evidence",
-    "failure_code": "TERMINAL_CONTINUATION_FAILED",
+    "failure_code": "NATIVE_PROFILE_ACTUAL_EXECUTION_CHANGED",
     "failure_reason_sha256": "19c405fa3ad6741cdd0a853072223fd89dd40c2e678e22792c684f453b8311cf",
     "stopped_at": "2026-11-28T20:12:22Z",
     "implementation_sha": "4eb101a0c6268a841efee10867b633a0626d2cf0",
@@ -44,7 +44,9 @@
         "control-plane/contabo-result.json": "16c3c5d0d732fc47a328a596708718faa942bb57f4c1f9f5bf44b7316e183c11"
       }
     },
-    "failure_signature": "fcebe5f4c40b5bc1991e60e3dd9216505836d80724ce22f32170daaef91ceaaa"
+    "failure_signature": "fcebe5f4c40b5bc1991e60e3dd9216505836d80724ce22f32170daaef91ceaaa",
+    "zero_generation_verified": true,
+    "parent_local_claim_consumed": true
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -57,35 +59,23 @@
     "executor_run_id": 46184954716,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-28T20:52:00.570589+00:00",
-  "orchestrator_run_id": 46188583742,
+  "checked_at": "2026-11-28T20:52:40.398825+00:00",
+  "orchestrator_run_id": 46188643617,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46184954716,
     "worker_run_id": 46184987193,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_EXHAUSTED",
+    "state": "AWAITING_VERIFIED_CALIBRATED_BOOTSTRAP_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-11-28T20:12:22Z",
-    "cause": "Die Produktion ist fehlgeschlagen. Der Fehlernachweis des neuen Versuchs ist gespeichert.",
-    "done": "Die gemessene Sprechgeschwindigkeit dient der Textplanung. Quellen, ursprünglicher Zwischenstand und bisherige Versuche bleiben gesichert.",
-    "decision_required": "Die Produktionstechnik muss anhand des gespeicherten Fehlernachweises eine gezielte Korrektur verifizieren.",
-    "failure_code": "TERMINAL_CONTINUATION_FAILED",
-    "failure_evidence": {
-      "artifact_id": 15279635439,
-      "artifact_digest": "sha256:5d54cbca571254130ba4b9b3b6976df0d269dd342dd83e6801c35d0a8afbe36d",
-      "worker_run_id": 46184987193,
-      "worker_run_attempt": 1,
-      "file_sha256": {
-        "control-plane/production-manifest.json": "2c9a969d0e33ed34d5a4d849989b275a5bfca0f53af20e36d4ee966a7ccb8d5f",
-        "self-heal/report.json": "e63e571a80aa96a3ecef0542f8ffd58f501cee6e4dca90b65070bff170f835b0",
-        "control-plane/contabo-result.json": "16c3c5d0d732fc47a328a596708718faa942bb57f4c1f9f5bf44b7316e183c11"
-      }
-    },
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss anhand des gespeicherten Fehlernachweises eine gezielte Korrektur verifizieren.",
-    "id": "6307f6cba322b05e49c363e4f1669dba196a1682ae28e8d7dab60197480915c9",
-    "text": "Die Produktion ist fehlgeschlagen. Der Fehlernachweis des neuen Versuchs ist gespeichert.\nDie gemessene Sprechgeschwindigkeit dient der Textplanung. Quellen, ursprünglicher Zwischenstand und bisherige Versuche bleiben gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss anhand des gespeicherten Fehlernachweises eine gezielte Korrektur verifizieren.\nFür dich ist keine Aktion nötig."
+    "cause": "Der Lieferlauf wurde vor der ersten Sprecheraufnahme durch eine fehlende technische Ausführungsbindung gestoppt.",
+    "done": "Die Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert. In diesem gestoppten Lauf wurde keine neue Sprecheraufnahme erzeugt.",
+    "decision_required": "Die Produktionstechnik muss die korrigierte Ausführungsbindung und eine separat gebundene technische Fortsetzung verifizieren.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss die korrigierte Ausführungsbindung und eine separat gebundene technische Fortsetzung verifizieren.",
+    "id": "439325a833d200bf0d531261e70887f170d49a3c819f7c2c0b7c43e242f6e732",
+    "text": "Der Lieferlauf wurde vor der ersten Sprecheraufnahme durch eine fehlende technische Ausführungsbindung gestoppt.\nDie Quellen, der ursprüngliche Zwischenstand, der berechnete Sprechertext und alle bisherigen Versuche bleiben unverändert gesichert. In diesem gestoppten Lauf wurde keine neue Sprecheraufnahme erzeugt.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss die korrigierte Ausführungsbindung und eine separat gebundene technische Fortsetzung verifizieren.\nFür dich ist keine Aktion nötig."
   }
 }
