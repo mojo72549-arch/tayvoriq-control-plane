@@ -16,7 +16,7 @@ from tayvoriq_orchestration_contract import create_from_telegram, validate
 # Model replies are fixtures. The source packets and approval pipeline are the originals.
 CASES = {
     '3888-trend-2': (
-        'Der neue Stuttgarter Mietspiegel weist im Mittel 11,83 Euro pro Quadratmeter aus. '
+        'Der Stuttgarter Mietspiegel weist im Mittel 11,83 Euro pro Quadratmeter aus. '
         'Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Für Baden-Württemberg nennt die Stadt '
         'dagegen 4,6 Prozent bei den Nettokaltmieten. Doch wie der Mietspiegel den Wohnwert erfasst, '
         'kritisieren Haus und Grund und Mitglieder des Gemeinderats.',
@@ -107,7 +107,7 @@ class LocalVideoTreatmentTests(unittest.TestCase):
                         hf.base.clean(s['supports'], 600) for s in candidate['sources']])
                     self.assertEqual(original['viewer_question'], candidate['viewer_question'])
                     self.assertEqual(purpose, 'video_treatment')
-                    self.assertLessEqual(time_limit, hf.local.MAXIMUM_REPAIR_SECONDS)
+                    self.assertLessEqual(time_limit, hf.local.MAXIMUM_VIDEO_TREATMENT_SECONDS)
                     return {'choices': [{'message': {'content': json.dumps({pair: reply})}}]}
 
                 with patch.object(hf.local, 'complete', side_effect=answer) as model:
@@ -132,7 +132,8 @@ class LocalVideoTreatmentTests(unittest.TestCase):
     def test_unsupported_script_and_visual_are_checked_independently(self):
         _, rent, reply = example('3888-trend-2')
         _, _, rail = example('3728-trend-1')
-        for story in (rail['story'], reply['story'].replace('6,1 Prozent', '6,1 Euro'),
+        for story in (rail['story'], reply['story'].replace('Der Stuttgarter', 'Der neue Stuttgarter'),
+                      reply['story'].replace('6,1 Prozent', '6,1 Euro'),
                       reply['story'].replace('6,1 Prozent', '9,9 Prozent')):
             candidate = deepcopy(rent)
             with patch.object(hf.local, 'video_treatment', return_value={**reply, 'story': story}):
@@ -167,6 +168,8 @@ class LocalVideoTreatmentTests(unittest.TestCase):
         with patch.object(hf.local, 'complete') as model:
             hf._add_local_video_treatment({**candidate, '_checkpoint_model': 'previous-model'})
             hf._add_local_video_treatment({**candidate, '_retrieved_regional_assessment': {'passed': False}})
-            with patch.object(hf.local, 'repair_budget', return_value=0):
+            with patch.object(hf.local, 'remaining_research_seconds', return_value=30):
                 hf._add_local_video_treatment(candidate)
             model.assert_not_called()
+        with patch.object(hf.local, 'remaining_research_seconds', return_value=90):
+            self.assertEqual(hf.local.video_treatment_budget(), 70)

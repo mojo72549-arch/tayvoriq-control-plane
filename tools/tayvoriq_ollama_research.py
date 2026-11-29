@@ -17,6 +17,7 @@ VALIDATION_RESERVE_SECONDS = 20
 MAXIMUM_CANDIDATE_SECONDS = 210
 MINIMUM_REPAIR_SECONDS = 25
 MAXIMUM_REPAIR_SECONDS = 45
+MAXIMUM_VIDEO_TREATMENT_SECONDS = 90
 
 WIRE_KEYS = {
     'content_angle': 'angle', 'category': 'cat', 'trend_scope': 'scope', 'regional_relevance': 'region',
@@ -121,7 +122,8 @@ def video_treatment(pair_key, headline, question, sources, seconds):
         'je mindestens vier Wörter. Beantworte die Zuschauerfrage mit der belegten Folge, dem Mechanismus '
         'oder dem offenen Punkt. Nutze einen passenden Übergang wie aber, denn oder deshalb. '
         'Pläne, Forderungen und Schätzungen müssen als solche erkennbar bleiben. Verwende Zahlen mit '
-        'den belegten Einheiten. brief: Beantworte die Frage und benenne das konkrete sichtbare Motiv '
+        'den belegten Einheiten. Die Zifferngruppen einer Dezimalzahl zählen im Sprechertext einzeln. '
+        'brief: Beantworte die Frage und benenne das konkrete sichtbare Motiv '
         'der ersten zwei Sekunden und was es erklärt. Eine Grafik darf belegte Zahlen vergleichen. '
         'Keine erfundene Ereignisaufnahme. Fehlen Belege, setze das betreffende Feld auf null.'
         'Erhalte Verneinungen, Pläne, Forderungen, Zahlen, Bezugsgröße und Einheit. Keine Listenformeln, '
@@ -149,6 +151,13 @@ def remaining_research_seconds():
 def repair_budget():
     remaining = remaining_research_seconds() - VALIDATION_RESERVE_SECONDS
     return min(MAXIMUM_REPAIR_SECONDS, remaining) if remaining >= MINIMUM_REPAIR_SECONDS else 0
+
+
+def video_treatment_budget():
+    # Source ranking and its repairs take precedence. A complete story and visual need
+    # a longer warm inference than a single missing score, inside the same worker deadline.
+    remaining = remaining_research_seconds() - VALIDATION_RESERVE_SECONDS
+    return min(MAXIMUM_VIDEO_TREATMENT_SECONDS, remaining) if remaining >= MAXIMUM_REPAIR_SECONDS else 0
 
 
 def source_pair_key(urls):

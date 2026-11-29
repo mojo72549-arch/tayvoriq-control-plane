@@ -415,7 +415,7 @@ def _add_local_video_treatment(candidate):
     ids = {item['url']: item['source_id'] for item in candidate['sources']}
     sources = [{**item, 'source_id': ids[item['url']]} for item in normalized]
     pair = '+'.join(sorted(source['source_id'] for source in sources))
-    seconds = local.repair_budget()
+    seconds = local.video_treatment_budget()
     if not seconds:
         print(json.dumps({'event': 'video_treatment_skipped', 'pair': pair, 'reason': 'validation_time_reserved'}), flush=True)
         return
