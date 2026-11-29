@@ -1,0 +1,172 @@
+import json
+import sys
+import unittest
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import tayvoriq_agent_hf_v2 as hf
+from tayvoriq_orchestration_contract import create_from_telegram, validate
+
+
+# Model replies are fixtures. The source packets and approval pipeline are the originals.
+CASES = {
+    '3888-trend-2': (
+        'Der neue Stuttgarter Mietspiegel weist im Mittel 11,83 Euro pro Quadratmeter aus. '
+        'Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Für Baden-Württemberg nennt die Stadt '
+        'dagegen 4,6 Prozent bei den Nettokaltmieten. Doch wie der Mietspiegel den Wohnwert erfasst, '
+        'kritisieren Haus und Grund und Mitglieder des Gemeinderats.',
+        'BEFORE_AFTER', 'DATA_GRAPHIC', 'Stuttgarter Vergleichsmiete und Nettokaltmieten in Baden-Württemberg',
+        'Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.'),
+    '3751-trend-1': (
+        'Bei Aldi und Lidl kostet ein Stück Butter jetzt weniger als einen Euro. '
+        'Noch vor einem Jahr zahlten Verbraucher für 250 Gramm Butter 2,39 Euro. '
+        'Die Händler verweisen auf gesunkene Einkaufspreise. Der Bauernverband kritisiert die Senkung '
+        'aber als Ohrfeige für Milchbauern, während der Butterpreis im Regal fällt.',
+        'MECHANISM', 'DATA_GRAPHIC', 'Preis für 250 Gramm Butter',
+        'Die Händler verweisen auf gesunkene Einkaufspreise.'),
+    '3728-trend-1': (
+        'Flixtrain und DB lassen sich bald gemeinsam buchen. Doch die gemeinsame Buchung bringt keine '
+        'durchgehenden Fahrgastrechte mit sich. Für kombinierte Verbindungen entstehen zwei getrennte '
+        'Fahrscheine und Beförderungsverträge. Wer den Anschluss verpasst, kann deshalb nicht automatisch '
+        'mit jedem anderen Zug weiterfahren. Die Fahrgastrechte gelten für den jeweiligen Vertrag.',
+        'CONSEQUENCE', 'DIAGRAM', 'Zwei getrennte Fahrscheine und Beförderungsverträge',
+        'Die Fahrgastrechte gelten für den jeweiligen Vertrag.'),
+    '3821-trend-1': (
+        'SAP erwägt den Abbau von mehr als 10.000 Stellen. Der Softwarekonzern bereitet laut einem '
+        'Medienbericht offenbar einen Plan für den weltweiten Stellenabbau vor. Die Ausrichtung auf KI '
+        'spielt dabei eine Rolle. Doch ob die Zahl der Mitarbeiter nach dem möglichen Abbau wirklich '
+        'kleiner sein wird, bleibt offen.',
+        'EVIDENCE_CHECK', 'LABELED_ILLUSTRATION', 'Geplanter Stellenabbau beim Softwarekonzern SAP',
+        'SAP erwägt den Abbau von mehr als 10.000 Stellen.'),
+}
+
+
+def example(key):
+    released = json.loads((ROOT / f'requests/telegram-{key}.json').read_text())
+    context = released['source_context']
+    candidate = {**context['retention_v5'], 'title': released['topic'], 'trend_scope': released['trend_scope'],
+                 'criteria': dict.fromkeys(('aktualitaet', 'viralitaet', 'tayvoriq_passung', 'quellenqualitaet', 'visuell'), 90),
+                 'sources': [{**s, 'source_id': f'S{i:03d}'} for i, s in enumerate(context['sources'][:2], 1)],
+                 'content_angle': released['content_angle'], 'fallback_editorial_answers': context['fallback_editorial_answers'],
+                 '_retrieved_regional_assessment': {'passed': True}}
+    story, structure, visual, subject, answer = CASES[key]
+    reply = {'story': story, 'brief': {'story_structure': structure, 'hook_answer': answer,
+             'opening_visual': {'type': visual, 'subject': subject, 'purpose': answer}}}
+    return released, candidate, reply
+
+
+class LocalVideoTreatmentTests(unittest.TestCase):
+    def test_local_ranking_adds_treatment_only_after_the_sources_and_platforms_pass(self):
+        released, candidate, treatment = example('3751-trend-1')
+        pool = [{'url': s['url'], 'domain': hf.domain(s['url']), 'title': s['publisher_headline'],
+                 'context': s['supports'], 'seen_date': s['source_date']} for s in candidate['sources']]
+        pool.extend({'url': f'https://example.org/archive/{i}', 'domain': 'example.org',
+                     'title': f'Archivmeldung {i}', 'context': '', 'seen_date': ''} for i in range(6))
+        assessment = released['source_context']['regional_assessment']
+        wire = {hf.local.WIRE_KEYS.get(key, key): value for key, value in candidate.items()
+                if key not in {'sources', 'title', '_retrieved_regional_assessment'}}
+        phases = []
+
+        def complete(payload, *, time_limit, purpose='research'):
+            phases.append(purpose)
+            pair, = payload['format']['required']
+            if purpose == 'video_treatment':
+                row = treatment
+            else:
+                ratings = {k: dict(zip(('y', 't', 'why'), values)) for k, values in assessment['ratings'].items()}
+                row = {**wire, 'region': 'germany', 'card': {'ratings': ratings, 'platform_fit': assessment['platform_fit'],
+                       'evidence': {sid: sid + ':title' for sid in pair.split('+')}}}
+            return {'choices': [{'message': {'content': json.dumps({pair: row})}}]}
+
+        with patch.object(hf.rss, 'enrich_evidence', side_effect=lambda records: records), \
+             patch.object(hf.local, 'complete', side_effect=complete):
+            data, chunks, _ = hf.structure('test', '', pool, 'multi-publisher-rss', provider_kind='ollama', allow_single=True)
+        self.assertEqual(phases, ['research', 'video_treatment'])
+        self.assertEqual({s['uri'] for s in chunks}, {s['url'] for s in candidate['sources']})
+        chosen, = data['candidates']
+        self.assertTrue(chosen['_retrieved_regional_assessment']['passed'])
+        self.assertEqual(chosen.get('story_first_script_body'), treatment['story'])
+        self.assertEqual(chosen.get('cinematic_brief'), treatment['brief'])
+
+    def test_source_pair_through_local_response_normalization_and_approval(self):
+        for key in CASES:
+            with self.subTest(key=key), TemporaryDirectory() as directory:
+                released, candidate, reply = example(key)
+
+                def answer(payload, *, time_limit, purpose):
+                    pair, = payload['format']['required']
+                    self.assertEqual(pair, 'S001+S002')
+                    self.assertEqual(set(payload['format']['properties'][pair]['required']), {'story', 'brief'})
+                    original = json.loads(payload['messages'][1]['content'])
+                    self.assertEqual([s['text'] for s in original['sources']], [
+                        hf.base.clean(s['supports'], 600) for s in candidate['sources']])
+                    self.assertEqual(original['viewer_question'], candidate['viewer_question'])
+                    self.assertEqual(purpose, 'video_treatment')
+                    self.assertLessEqual(time_limit, hf.local.MAXIMUM_REPAIR_SECONDS)
+                    return {'choices': [{'message': {'content': json.dumps({pair: reply})}}]}
+
+                with patch.object(hf.local, 'complete', side_effect=answer) as model:
+                    hf._add_local_video_treatment(candidate)
+                    model.assert_called_once()
+                trend = hf.base.normalized_candidate(candidate, released['source_context']['verified_at'])
+                with self.subTest(stage='normalization'):
+                    self.assertEqual(trend['source_context'].get('story_first_script_body'), reply['story'])
+                    self.assertEqual(trend['source_context'].get('cinematic_brief'), reply['brief'])
+                path = Path(directory) / 'selection.json'
+                path.write_text(json.dumps({'selection_id': 'test-cross-topic', 'slot': 'evening', 'trends': [{**trend, 'id': '1'}]}))
+                create_from_telegram(SimpleNamespace(trend_request=str(path), selection_id='test-cross-topic',
+                    trend_id='1', message_id='5000', payload_topic=released['topic'], approved_at=released['approved_at'],
+                    out_dir=directory))
+                request = json.loads((path.parent / 'telegram-5000-trend-1.json').read_text())
+                validate(request, require_claimable=True)
+                self.assertEqual(request['source_context']['story_first_script_body'], reply['story'])
+                self.assertEqual(request['source_context']['cinematic_brief'], reply['brief'])
+                self.assertEqual([s['url'] for s in request['source_context']['sources']],
+                                 [s['url'] for s in released['source_context']['sources'][:2]])
+
+    def test_unsupported_script_and_visual_are_checked_independently(self):
+        _, rent, reply = example('3888-trend-2')
+        _, _, rail = example('3728-trend-1')
+        for story in (rail['story'], reply['story'].replace('6,1 Prozent', '6,1 Euro'),
+                      reply['story'].replace('6,1 Prozent', '9,9 Prozent')):
+            candidate = deepcopy(rent)
+            with patch.object(hf.local, 'video_treatment', return_value={**reply, 'story': story}):
+                hf._add_local_video_treatment(candidate)
+            self.assertNotIn('story_first_script_body', candidate)
+            self.assertEqual(candidate['cinematic_brief'], reply['brief'])
+        with patch.object(hf.local, 'video_treatment', return_value={**reply, 'brief': rail['brief']}):
+            hf._add_local_video_treatment(rent)
+        self.assertNotIn('cinematic_brief', rent)
+        self.assertEqual(rent['story_first_script_body'], reply['story'])
+
+    def test_discussed_job_cuts_cannot_be_announced_as_final(self):
+        _, candidate, reply = example('3821-trend-1')
+        announced = reply['story'].replace('erwägt', 'bestätigt')
+        with patch.object(hf.local, 'video_treatment', return_value={**reply, 'story': announced}):
+            hf._add_local_video_treatment(candidate)
+        self.assertNotIn('story_first_script_body', candidate)
+
+    def test_failed_optional_response_cannot_discard_the_source_bound_candidate(self):
+        _, candidate, _ = example('3751-trend-1')
+        original = deepcopy(candidate)
+        for outcome in (TimeoutError(), ConnectionRefusedError(), RuntimeError('incomplete'),
+                        {'choices': [{'message': {'content': 'invalid'}}]},
+                        {'choices': [{'message': {'content': '{"S003+S004":{}}'}}]}):
+            with self.subTest(outcome=type(outcome).__name__), patch.object(hf.local, 'complete',
+                    side_effect=outcome if isinstance(outcome, Exception) else None, return_value=outcome):
+                hf._add_local_video_treatment(candidate)
+            self.assertEqual(candidate, original)
+
+    def test_no_call_for_recovered_drafts_unqualified_sources_or_exhausted_budget(self):
+        _, candidate, _ = example('3751-trend-1')
+        with patch.object(hf.local, 'complete') as model:
+            hf._add_local_video_treatment({**candidate, '_checkpoint_model': 'previous-model'})
+            hf._add_local_video_treatment({**candidate, '_retrieved_regional_assessment': {'passed': False}})
+            with patch.object(hf.local, 'repair_budget', return_value=0):
+                hf._add_local_video_treatment(candidate)
+            model.assert_not_called()
