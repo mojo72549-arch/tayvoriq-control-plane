@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 from datetime import datetime, timezone
+from difflib import SequenceMatcher
 import hashlib
 import io
 import json
@@ -88,6 +89,49 @@ def active(job):
             and p.get("execution_run_id") == job["worker_run_id"])
 
 
+def listening_windows(audio, segments, other):
+    """Index disagreements between existing observations; never decide what the recording actually says."""
+    def words(text):
+        text = re.sub(r"(?<=\d)\s*%", " prozent", text.casefold())
+        return re.findall(r"\d+(?:[.,]\d+)?|[^\W\d_]+", text)
+
+    reference, owners = [], []
+    for i, segment in enumerate(segments):
+        tokens = words(segment["text"])
+        reference.extend(tokens)
+        owners.extend([i] * len(tokens))
+    if not owners:
+        return [], {}
+    alternatives = words(other)
+    differences = {}
+    for operation, start, end, other_start, other_end in SequenceMatcher(None, reference, alternatives, autojunk=False).get_opcodes():
+        if operation == "equal":
+            continue
+        # An insertion between sentences can belong to either adjacent segment.
+        affected = set(owners[start:end] or owners[max(0, start - 1):start + 1])
+        for idx in sorted(affected):
+            differences.setdefault(idx, []).append({"local": " ".join(reference[start:end]),
+                                                   "independent": " ".join(alternatives[other_start:other_end])})
+    windows, files = [], {}
+    with wave.open(io.BytesIO(audio)) as src:
+        rate, frames = src.getframerate(), src.getnframes()
+        for idx in sorted(differences):
+            segment = segments[idx]
+            first = max(0, round((segment["start"] - .2) * rate))
+            last = min(frames, round((segment["end"] + .2) * rate))
+            require(first < last, "REVIEW_SEGMENT_TIMING_INVALID")
+            src.setpos(first)
+            name = f"stelle-{idx + 1:02}.wav"
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as out:
+                out.setparams(src.getparams())
+                out.writeframes(src.readframes(last - first))
+            files[name] = buf.getvalue()
+            windows.append(dict(start=first / rate, end=last / rate, file=name,
+                                differences=differences[idx], sha256=sha(files[name])))
+    return windows, files
+
+
 def inspect_archive(data, job, observation):
     # Only known members are read; the archive is never extracted on disk.
     names = ("adjudication-job.json", "adjudication-result.json", "parent-diagnostic-result.json",
@@ -123,6 +167,9 @@ def inspect_archive(data, job, observation):
                 duration_seconds=seconds, minimum_seconds=contract["minimum_duration_seconds"],
                 maximum_seconds=contract["maximum_duration_seconds"], new_provider_calls=0,
                 voice_generation_calls=0, quality_approved=False)
+    windows, clips = listening_windows(files[WAV], local_text["segments"], other_text)
+    case["listening_windows"] = windows
+    marks = "\n".join("- [%.2f–%.2f s](%s)" % (w["start"], w["end"], w["file"]) for w in windows)
     transcript_lines = ["- %.2f–%.2f s · %s" % (s["start"], s["end"], s["text"].strip())
                         for s in local_text["segments"]]
     notes = ("# Hörprüfung für " + job["request_id"] + "\n\n"
@@ -134,12 +181,13 @@ def inspect_archive(data, job, observation):
              "3. Den Befund auf dem Hauptbranch in [hoerbefund.json](hoerbefund.json) eintragen. "
              "Mögliche Entscheidungen sind VOLLSTAENDIG, ABWEICHUNG oder UNKLAR. Für ABWEICHUNG und UNKLAR "
              "mindestens eine Stelle mit den Feldern sekunde (Zahl) und beobachtung (gehörte Wortfolge) angeben. Der Orchestrator übernimmt den Eintrag.\n\n"
-             "<details><summary>Gesicherte maschinelle Lesarten zum Abgleich nach dem Anhören</summary>\n\n"
+             + ("Unterschiedlich erkannte Stellen zum direkten Anhören\n\n" + marks + "\n\n" if marks else "")
+             + "<details><summary>Gesicherte maschinelle Lesarten zum Abgleich nach dem Anhören</summary>\n\n"
              + "\n".join(transcript_lines) + "\n\nUnabhängige Volltranskription\n\n" + other_text
              + "\n\n</details>\n").encode()
     form = {"raw_audio_sha256": job["raw_audio_sha256"], "input_sha256": job["input_sha256"],
             "entscheidung": "OFFEN", "vollstaendig_angehoert": False, "gehoerter_wortlaut": "", "stellen": []}
-    return case, {"aufnahme.wav": files[WAV], "sprechertext.txt": files[SCRIPT], "README.md": notes,
+    return case, {**clips, "aufnahme.wav": files[WAV], "sprechertext.txt": files[SCRIPT], "README.md": notes,
                   "hoerbefund.json": json_bytes(form)}
 
 
@@ -273,7 +321,8 @@ def process(state, *, now):
     ticket_url = engineering_ticket(job, folder, case_url)
     public = dict(case_url=case_url, ticket_url=ticket_url, decision_key=job["decision_key"], opened_at=case["opened_at"],
                   engineering_run_id=case["engineering_run_id"], provider_attempt_run_id=case["provider_attempt_run_id"],
-                  final_transcript_present=case["final_transcript_present"], duration_seconds=case["duration_seconds"])
+                  final_transcript_present=case["final_transcript_present"], duration_seconds=case["duration_seconds"],
+                  listening_window_count=len(case.get("listening_windows", [])))
     state.update(action="NONE", state="AWAITING_SPEECH_REVIEW", reason="VOICE_ENGINEERING_CASE_ACCEPTED",
                  voice_engineering=public, next_check_at=next_tick(now))
     try:

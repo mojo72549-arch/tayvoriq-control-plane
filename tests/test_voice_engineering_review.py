@@ -131,3 +131,15 @@ def test_operator_sees_engineering_decision_and_no_spurious_delivery():
                              next_check_at="2026-01-01T12:05:00Z"))
     assert event["state"] == "AWAITING_SPEECH_REVIEW" and event["ticket_url"] in event["next"]
     assert event["engineering_run_id"] == 97 and "keine Aktion nötig" not in event["text"]
+
+
+def test_listening_windows_only_locate_disagreements_and_preserve_the_pcm_samples():
+    files, _, _ = archive()
+    segments = [dict(start=0, end=.3, text="6,1 Prozent."), dict(start=.4, end=.8, text="für Mieter")]
+    windows, clips = review.listening_windows(files[review.WAV], segments, "6,1% Vermieter")
+    assert len(windows) == 1 and windows[0]["differences"] == [{"local": "für mieter", "independent": "vermieter"}]
+    w = windows[0]
+    with wave.open(io.BytesIO(files[review.WAV])) as src, wave.open(io.BytesIO(clips[w["file"]])) as clip:
+        src.setpos(round(w["start"] * src.getframerate()))
+        assert clip.readframes(clip.getnframes()) == src.readframes(clip.getnframes())
+    assert review.listening_windows(files[review.WAV], segments, "6,1% für Mieter") == ([], {})
