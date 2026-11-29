@@ -235,6 +235,12 @@ def build_event(result, dispatch_outcome=None):
                 "Die Produktionstechnik prüft die örtlich begrenzte Sprachkorrektur für die dokumentierten Zeitmarken.")
             event["next"] = event["decision_required"] + " Der technische Folgeauftrag ist gespeichert: " + case["case_url"]
             closing = "Ein neuer Produktionslauf benötigt eine bestätigte Übernahme des Folgeauftrags."
+    elif result.get("state") == "VOICE_ENGINEERING_AWAITING_RECEIPT":
+        event.update(state=result["state"], next_check_at=result.get("next_check_at"), owner=OWNER,
+                     cause="Die automatische Sprachprüfung ist beendet. Der fachliche Hörbefund steht aus.",
+                     decision_required="Die Produktionstechnik muss die Annahme des Prüfauftrags bestätigen.",
+                     next="Der Orchestrator gleicht die Bestätigung mit dem privaten Produktionssystem ab.")
+        closing = "Die Annahme des Prüfauftrags steht aus."
     elif result.get("state") == "VOICE_ENGINEERING_HANDOFF_FAILED":
         event.update(state=result["state"], next_check_at=result.get("next_check_at"), owner=OWNER,
                      cause="Die Übergabe der gesicherten Aufnahme an die Produktionstechnik ist fehlgeschlagen.",

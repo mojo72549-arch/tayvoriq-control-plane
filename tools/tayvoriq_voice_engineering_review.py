@@ -11,9 +11,11 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 import wave
 import zipfile
+from urllib.request import Request, urlopen
 
 import tayvoriq_native_voice_adjudication_job as adjudication
 from tayvoriq_native_voice_diagnostic_job import digest, next_tick, require
@@ -56,6 +58,16 @@ def api(repo, path, *, method="GET", body=None, binary=False, optional=False):
 
 
 def document(repo, path, ref="main"):
+    if repo == CONTROL:
+        # The operator state is public. Never send the private installation token to another repository.
+        require(path in {".github/state/tayvoriq-active-production-request.json",
+                         ".github/state/tayvoriq-lifecycle-decision.json"} and ref == "main", "REVIEW_PUBLIC_PATH_INVALID")
+        url = "https://api.github.com/repos/" + CONTROL + "/contents/" + path + "?ref=main"
+        req = Request(url, headers={"User-Agent": "tayvoriq-voice-engineering", "Accept": "application/vnd.github.raw+json"})
+        with urlopen(req, timeout=15) as response:
+            data = response.read(1024 * 1024 + 1)
+        require(len(data) <= 1024 * 1024, "REVIEW_PUBLIC_STATE_TOO_LARGE")
+        return json.loads(data)
     row = api(repo, "contents/" + path + "?ref=" + ref, optional=True)
     if row is None:
         return None
@@ -348,23 +360,88 @@ def process(state, *, now):
         save_new_files(folder, {filename: json_bytes(plan)}, "Record scoped voice follow-up for " + job["request_id"], job, filename)
     require(document(STUDIO, save_path) == plan, "REVIEW_FOLLOWUP_UNCONFIRMED")
     public.update(followup_kind=plan["kind"], hearing=plan["hearing"], reviewed_at=plan["reviewed_at"])
-    state.update(state="VOICE_ENGINEERING_FOLLOWUP_READY", reason=plan["kind"], next_check_at=None)
+    state.update(state="VOICE_ENGINEERING_FOLLOWUP_READY", reason=plan["kind"], next_check_at=next_tick(now))
+
+
+def observation_path(job):
+    return ROOT + "/" + job["decision_key"] + "/worker-status.json"
+
+
+def worker():
+    state = document(CONTROL, ".github/state/tayvoriq-lifecycle-decision.json")
+    job = bound_job(state)
+    if not job or not active(job):
+        return
+    now = datetime.now(timezone.utc)
+    process(state, now=now)
+    require(active(job), "REVIEW_SUPERSEDED")
+    report = {key: job[key] for key in IDENTITY}
+    report.update(schema="tayvoriq-private-voice-engineering-observation-v1", state=state["state"], reason=state["reason"],
+                  result_content_sha256=state["native_voice_adjudication"]["result_content_sha256"],
+                  voice_engineering=state["voice_engineering"])
+    path = observation_path(job)
+    target = api(STUDIO, "contents/" + path + "?ref=main", optional=True)
+    if target and json.loads(base64.b64decode(target["content"])) == report:
+        return
+    payload = {"branch": "main", "message": "Confirm private voice engineering status for " + job["request_id"],
+               "content": base64.b64encode(json_bytes(report)).decode()}
+    if target:
+        payload["sha"] = target["sha"]
+    api(STUDIO, "contents/" + path, method="PUT", body=payload)
+    require(document(STUDIO, path) == report, "REVIEW_OBSERVATION_UNCONFIRMED")
+
+
+def observe(state, now):
+    job = bound_job(state)
+    if not job:
+        return
+    report = document(STUDIO, observation_path(job))
+    if report is None:
+        state.update(action="NONE", state="VOICE_ENGINEERING_AWAITING_RECEIPT", reason="VOICE_ENGINEERING_RECEIPT_PENDING",
+                     next_check_at=next_tick(now))
+        return
+    require(report.get("schema") == "tayvoriq-private-voice-engineering-observation-v1"
+            and all(report.get(k) == job[k] for k in IDENTITY)
+            and report.get("result_content_sha256") == state["native_voice_adjudication"]["result_content_sha256"]
+            and report.get("state") in {"AWAITING_SPEECH_REVIEW", "VOICE_ENGINEERING_FOLLOWUP_READY"},
+            "REVIEW_PRIVATE_OBSERVATION_CHANGED")
+    case = report["voice_engineering"]
+    folder = ROOT + "/" + job["decision_key"]
+    require(case.get("decision_key") == job["decision_key"]
+            and case.get("case_url") == "https://github.com/" + STUDIO + "/tree/main/" + folder
+            and re.fullmatch(r"https://github\.com/" + STUDIO + r"/issues/[1-9]\d*", case.get("ticket_url", ""))
+            and case.get("provider_attempt_run_id") == state["native_voice_adjudication"]["executor_run_id"]
+            and type(case.get("engineering_run_id")) is int and case["engineering_run_id"] > 0,
+            "REVIEW_PRIVATE_WORK_ORDER_CHANGED")
+    states = {"AWAITING_SPEECH_REVIEW": {"VOICE_ENGINEERING_CASE_ACCEPTED", "VOICE_ENGINEERING_REPORT_NEEDS_CORRECTION"},
+              "VOICE_ENGINEERING_FOLLOWUP_READY": {"NATIVE_DURATION_ENGINEERING", "LOCAL_SPEECH_REPAIR_ENGINEERING"}}
+    require(report["reason"] in states[report["state"]], "REVIEW_PRIVATE_DECISION_INVALID")
+    state.update(action="NONE", state=report["state"], reason=report["reason"],
+                 voice_engineering=case, next_check_at=next_tick(now))
 
 
 def main():
     path = Path("/tmp/tayvoriq-lifecycle-decision.json")
-    state = json.loads(path.read_text())
+    is_worker = sys.argv[1:] == ["work"]
+    require(is_worker or sys.argv[1:] == ["observe"], "REVIEW_MODE_INVALID")
+    if is_worker:
+        require(os.environ.get("GITHUB_REPOSITORY") == STUDIO, "REVIEW_PRIVATE_EXECUTOR_REQUIRED")
+    state = None if is_worker else json.loads(path.read_text())
     now = datetime.now(timezone.utc)
     try:
-        process(state, now=now)
+        if is_worker:
+            worker()
+        else:
+            observe(state, now)
     except (KeyError, ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile, wave.Error) as error:
-        # Persist the failed handoff as well. The scheduled lifecycle retries delivery, never the provider.
-        state.update(action="NONE", state="VOICE_ENGINEERING_HANDOFF_FAILED", reason="VOICE_ENGINEERING_HANDOFF_UNCONFIRMED",
-                     next_check_at=next_tick(now))
-        path.write_bytes(json_bytes(state))
+        if state is not None:
+            state.update(action="NONE", state="VOICE_ENGINEERING_HANDOFF_FAILED", reason="VOICE_ENGINEERING_HANDOFF_UNCONFIRMED",
+                         next_check_at=next_tick(now))
+            path.write_bytes(json_bytes(state))
         code = str(error) if re.fullmatch(r"(?:REVIEW|GITHUB)_[A-Z0-9_]+", str(error)) else "UNCONFIRMED"
         raise SystemExit("Voice engineering handoff: " + code) from None
-    path.write_bytes(json_bytes(state))
+    if state is not None:
+        path.write_bytes(json_bytes(state))
 
 
 if __name__ == "__main__":
