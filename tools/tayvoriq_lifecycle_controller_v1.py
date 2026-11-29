@@ -19,6 +19,7 @@ from tayvoriq_contabo_recovery_decision import SCENE_RECOVERY, contabo_decision,
 from tayvoriq_contabo_terminal_failure import read_terminal_failure
 from tayvoriq_contabo_recovery_decision import private_native_completeness_failure, private_native_completeness_worker_contract
 from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
+from tayvoriq_native_voice_diagnostic_job import ACTION as VOICE_DIAGNOSTIC, build_job, client as diagnostic_client, observe as observe_diagnostic
 
 ACTIVE = {'queued', 'in_progress', 'waiting', 'requested', 'pending'}
 EXECUTORS = ('tayvoriq-deterministic-codefix-continuity.yml',
@@ -42,7 +43,7 @@ def review_message_id(request, run_id):
 
 def decide(pointer, request, run, *, event_name='', event_run=0,
            revision='', green='', previous=None, review_followup=None, approved_parent=None,
-           contabo=None):
+           contabo=None, native_diagnostic=None):
     result = dict(action='NONE', state='IDLE', reason='NO_ACTIVE_REQUEST',
                   request_id='', run_id='0', generation='0', request_status='',
                   request_substate='', decision_key='', dispatch_verified=False)
@@ -98,6 +99,26 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
     if pointer.get('execution_backend') == 'contabo_private_runner' and pointer.get('state') == 'ACTIVE':
         if contabo:
             result['contabo_repair'] = contabo
+            try:
+                diagnostic_job = build_job(contabo)
+            except (KeyError, TypeError, ValueError):
+                return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_DIAGNOSTIC_PLAN_UNVERIFIED')
+            if diagnostic_job:
+                observation = native_diagnostic or {'status': 'NOT_QUEUED', 'queue_verified': False,
+                    'decision_key': diagnostic_job['decision_key'], 'next_check_at': None}
+                result.update(decision_key=diagnostic_job['decision_key'], native_voice_diagnostic_job=diagnostic_job,
+                              native_voice_diagnostic=observation, next_check_at=None)
+                if observation.get('decision_key') != diagnostic_job['decision_key']:
+                    return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_DIAGNOSTIC_OBSERVATION_MISMATCH')
+                if observation['status'] == 'NOT_QUEUED':
+                    return finish('DIAGNOSTIC_REQUIRED', 'RETAINED_AUDIO_DIAGNOSIS_REQUIRED', VOICE_DIAGNOSTIC)
+                if observation.get('queue_verified') is not True:
+                    return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_DIAGNOSTIC_QUEUE_UNCONFIRMED')
+                result['next_check_at'] = observation.get('next_check_at')
+                state = {'QUEUED': 'QUEUED', 'RETRY_PENDING': 'QUEUED', 'RUNNING': 'RUNNING', 'COMPLETED': 'COMPLETE', 'BLOCKED': 'BLOCKED'}.get(observation['status'])
+                if state:
+                    return finish('DIAGNOSTIC_' + state, 'RETAINED_AUDIO_DIAGNOSIS_' + state)
+                return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_DIAGNOSTIC_STATUS_UNVERIFIED')
             if contabo['state'] == 'RETRY_ELIGIBLE':
                 result['decision_key'] = contabo['decision_key']
                 if previous and previous.get('decision_key') == result['decision_key'] and previous.get('dispatch_verified'):
@@ -271,12 +292,23 @@ def main():
                 calibrated_native_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], calibrated_native=True))
         except (AssertionError, KeyError, ValueError, TypeError):
             pass
+    native_diagnostic = None
+    diagnostic_job = None
+    try:
+        diagnostic_job = build_job(terminal or {})
+        if diagnostic_job:
+            read_diagnostic, _ = diagnostic_client(os.environ.get('STUDIO_READ_TOKEN', ''))
+            native_diagnostic = observe_diagnostic(diagnostic_job, read_diagnostic)
+    except (OSError, KeyError, ValueError, TypeError):
+        if diagnostic_job:
+            native_diagnostic = {'status': 'UNCONFIRMED', 'decision_key': diagnostic_job['decision_key'],
+                                 'queue_verified': False, 'next_check_at': None}
     result = decide(pointer, request, run, event_name=os.environ.get('EVENT_WORKFLOW', ''),
                     event_run=int(os.environ.get('EVENT_RUN_ID') or 0), revision=revision,
                     green=green, previous=previous.get('last_dispatch'), review_followup=followup(),
-                    approved_parent=parent, contabo=terminal)
+                    approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic)
     result = research_lifecycle(result)
-    if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key']:
+    if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key'] and not result.get('native_voice_diagnostic_job'):
         for workflow in EXECUTORS:
             runs = api(f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/{workflow}/runs?branch=main&per_page=20')
             active = [r for r in runs.get('workflow_runs', []) if r.get('status') in ACTIVE]
