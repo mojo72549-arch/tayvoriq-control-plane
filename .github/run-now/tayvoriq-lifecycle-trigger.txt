@@ -1,10 +1,7 @@
-trigger=reconcile-verified-native-speech-completeness-2026-11-28T22:19Z
+trigger=reconcile-completed-retained-speech-2026-11-29T06:13Z
 request_id=telegram-3888-trend-2
-failed_controller_run_id=46188944904
-failed_worker_run_id=46188966653
-verified_implementation=59cbb437c93cb64c1f8ab8144f717822b3f8abeb
-verified_public_caller=247c55b0f965cbb981a67b5927690f6f64d53438
-production_green_run_id=46195444484
-production_green_policy=recovery-contract-v15
-private_wrapper_merge=f78ff0e304bbce172c2eef5cb0521ad6e4933576
-reason=Reconcile the existing approved request once through the central lifecycle after the verified speech-completeness implementation, actual v15 main promotion and immutable private caller became available. Let the existing central policy verify and exclusively claim its bounded new operation. Preserve all five consumed historical claims, approved sources and text, unchanged quality gates and publication approval. This wake itself grants no quality approval or retry reset.
+controller_run_id=46196121446
+worker_run_id=46196164830
+corroboration_decision_key=16d084c01cc79198f155f22f8947e41d354b04f0a00c9f4d3066c6161c715c95
+completed_diagnostic_executor_run_id=46231974572
+reason=Refresh the canonical lifecycle from the completed private full-recording corroboration. The actual result remains UNVERIFIED and grants no production, duration revision, quality approval, provider retry or publication authority. Preserve the original audio, all prior claims and all quality gates. The central orchestrator alone owns the reconciliation.
