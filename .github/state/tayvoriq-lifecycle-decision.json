@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "DIAGNOSTIC_QUEUED",
-  "reason": "RETAINED_AUDIO_ADJUDICATION_QUEUED",
+  "state": "DIAGNOSTIC_BLOCKED",
+  "reason": "RETAINED_AUDIO_ADJUDICATION_BLOCKED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -16,7 +16,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-29T06:37:28.742865+00:00",
+    "checked_at": "2026-11-29T06:40:24.566334+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -108,7 +108,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-29T06:40:00+00:00",
+  "next_check_at": null,
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -181,14 +181,24 @@
     "maximum_provider_calls": 1
   },
   "native_voice_adjudication": {
-    "status": "QUEUED",
+    "status": "BLOCKED",
     "decision_key": "0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804",
     "queue_verified": true,
     "queue_path": ".automation/native-voice-adjudications/0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804.json",
     "queue_blob_sha": "88326f29a34f70e3953da62315698166ca2e9c04",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "queued_at": "2026-11-29T06:37:35+00:00",
-    "next_check_at": "2026-11-29T06:40:00+00:00"
+    "next_check_at": null,
+    "executor_run_id": 46234328003,
+    "executor_run_attempt": 1,
+    "result_content_sha256": "550d190bad2c9b0116a3b4dd8dc4869866148c048ab417950d2c07ded5a30b5e",
+    "actual_provider_calls": 1,
+    "error_code": "ADJUDICATION_EXECUTION_FAILED",
+    "decision_required": "REVIEW_BOUND_ADJUDICATION_FAILURE",
+    "started_at": "2026-11-29T06:37:48.622741+00:00",
+    "completed_at": "2026-11-29T06:39:52.906002+00:00",
+    "checked_at": "2026-11-29T06:39:52.905963+00:00",
+    "automatic_diagnostic_budget_exhausted": true
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -201,20 +211,21 @@
     "executor_run_id": 46196121446,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-29T06:37:39.159382+00:00",
-  "orchestrator_run_id": 46234298098,
+  "checked_at": "2026-11-29T06:40:30.476776+00:00",
+  "orchestrator_run_id": 46234500127,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "DIAGNOSTIC_QUEUED",
-    "owner": "TAYVORIQ Agent Orchestrator V2",
+    "state": "DIAGNOSTIC_BLOCKED",
+    "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
-    "happened_at": "2026-11-29T06:37:35+00:00",
+    "happened_at": "2026-11-29T06:39:52.906002+00:00",
     "cause": "Zwei vollständige Prüfungen der gespeicherten Aufnahme haben eine Sprachabweichung noch nicht eindeutig geklärt.",
     "done": "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.",
+    "decision_required": "Die Produktionstechnik muss den Fehlernachweis des abschließenden Prüfversuchs auswerten. Ein weiterer Anbieteraufruf ist nicht freigegeben.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
       "artifact_id": 15283642975,
@@ -231,13 +242,15 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Der Orchestrator hat genau eine abschließende Prüfung der gesamten Originalaufnahme durch eine andere Modellfamilie verbindlich eingeplant. Sie erhält keinen vorgegebenen Sprechertext und erzeugt keine neue Aufnahme.",
+    "next": "Die Diagnose ist blockiert. Die Produktionstechnik muss den Fehlernachweis des abschließenden Prüfversuchs auswerten. Ein weiterer Anbieteraufruf ist nicht freigegeben.",
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-29T06:40:00+00:00",
+    "next_check_at": null,
     "diagnostic_operation": "independent_full_recording_adjudication",
-    "id": "6eebe0a9c825bdd1c656206be4d0bc2a866c49c519b54f1188e2b14855878bc6",
-    "text": "Zwei vollständige Prüfungen der gespeicherten Aufnahme haben eine Sprachabweichung noch nicht eindeutig geklärt.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDer Orchestrator hat genau eine abschließende Prüfung der gesamten Originalaufnahme durch eine andere Modellfamilie verbindlich eingeplant. Sie erhält keinen vorgegebenen Sprechertext und erzeugt keine neue Aufnahme.\nFür dich ist keine Aktion nötig."
+    "executor_run_id": 46234328003,
+    "automatic_diagnostic_budget_exhausted": true,
+    "id": "73e4f454a391b191986eb78972387cf1fefa03cb5fdb4f215e599d1baea22a13",
+    "text": "Zwei vollständige Prüfungen der gespeicherten Aufnahme haben eine Sprachabweichung noch nicht eindeutig geklärt.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDie Diagnose ist blockiert. Die Produktionstechnik muss den Fehlernachweis des abschließenden Prüfversuchs auswerten. Ein weiterer Anbieteraufruf ist nicht freigegeben.\nDie Produktion bleibt angehalten; ein weiterer Prüflauf ist noch nicht bestätigt."
   }
 }
