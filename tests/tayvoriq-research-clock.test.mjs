@@ -91,3 +91,23 @@ test('a failed bound repair wakes replacement research, while an ongoing repair 
     assert.equal(posts.length, Number(state === 'FAILED'));
   }
 });
+
+test('the existing clock reconciles only a live due hearing case, including outside research windows', async () => {
+  const at = Date.parse('2026-11-29T19:25:00Z');
+  const key = 'a'.repeat(64);
+  const owner = {state:'ACTIVE', execution_backend:'contabo_private_runner', request_id:'voice-1',
+    golden_path_run_id:51,execution_run_id:53,source_context_sha256:'b'.repeat(64)};
+  const job = {decision_key:key,request_id:owner.request_id,controller_run_id:51,worker_run_id:53,
+    source_context_sha256:owner.source_context_sha256};
+  const path = '.github/state/tayvoriq-lifecycle-decision.json';
+  const live = {state:'AWAITING_SPEECH_REVIEW',decision_owner:'tayvoriq-agent-orchestrator-v2',
+    checked_at:'2026-11-29T19:21:12Z',next_check_at:'2026-11-29T19:25:00Z',request_id:owner.request_id,
+    run_id:'51',decision_key:key,native_voice_adjudication_job:job,
+    native_voice_adjudication:{decision_key:key,queue_verified:true,automatic_diagnostic_budget_exhausted:true}};
+  for (const [caseState, expected] of [[live, true], [{...live, request_id:'different'}, false],
+    [{...live, next_check_at:'2026-11-29T19:30:00Z'}, false], [{...live, state:'REVIEW_READY'}, false]]) {
+    const {fetcher, posts} = github(null, null, {[pointer]:owner,[path]:caseState});
+    assert.equal(await requestResearchTick(at, env, at, fetcher), expected);
+    assert.deepEqual(posts,expected?[{ref:'main',inputs:{reconcile_only:'true'}}]:[]);
+  }
+});

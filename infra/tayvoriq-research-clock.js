@@ -14,8 +14,7 @@ function deliveryConfirmed(receipt, selection) {
     && Number.isSafeInteger(receipt.telegram_message_id) && receipt.telegram_message_id > 0;
 }
 
-async function replacementWakeup(read, timestamp) {
-  const pointer = await read('.github/state/tayvoriq-active-production-request.json');
+async function replacementWakeup(read, timestamp, pointer) {
   const run = pointer?.golden_path_run_id;
   const slot = String(pointer?.selection_id || '').match(/(?:^|-)(morning|evening)(?:-|$)/)?.[1];
   if (pointer?.state !== 'COMPLETED' || !Number.isSafeInteger(run) || run <= 0 || !slot) return null;
@@ -45,6 +44,26 @@ async function replacementWakeup(read, timestamp) {
     if (!repairFailed && (planBound || !Number.isFinite(requested) || timestamp - requested >= 15 * 60_000)) return null;
   }
   return {slot, mode:'review', selection_id:selection};
+}
+
+async function voiceCaseDue(read, pointer, scheduledTime) {
+  if (pointer?.state !== 'ACTIVE' || pointer.execution_backend !== 'contabo_private_runner') return false;
+  const state = await read('.github/state/tayvoriq-lifecycle-decision.json');
+  const states = ['VOICE_ENGINEERING_AWAITING_RECEIPT', 'VOICE_ENGINEERING_HANDOFF_FAILED',
+    'AWAITING_SPEECH_REVIEW', 'VOICE_ENGINEERING_FOLLOWUP_READY'];
+  if (!states.includes(state?.state) || state.decision_owner !== 'tayvoriq-agent-orchestrator-v2') return false;
+  const job = state.native_voice_adjudication_job;
+  const result = state.native_voice_adjudication;
+  if (!job || typeof pointer.request_id !== 'string' || !Number.isSafeInteger(pointer.golden_path_run_id)
+      || !Number.isSafeInteger(pointer.execution_run_id)) return false;
+  const due = Date.parse(state.next_check_at);
+  return Number.isFinite(due) && due <= scheduledTime && Date.parse(state.checked_at) < scheduledTime
+    && job.request_id === pointer.request_id && state.request_id === pointer.request_id
+    && job.controller_run_id === pointer.golden_path_run_id && String(job.controller_run_id) === state.run_id
+    && job.worker_run_id === pointer.execution_run_id && job.source_context_sha256 === pointer.source_context_sha256
+    && /^[a-f0-9]{64}$/.test(job.decision_key) && state.decision_key === job.decision_key
+    && result?.decision_key === job.decision_key && result.queue_verified === true
+    && result.automatic_diagnostic_budget_exhausted === true;
 }
 
 export async function requestResearchTick(scheduledTime, env, timestamp = Date.now(), fetcher = fetch) {
@@ -78,7 +97,18 @@ export async function requestResearchTick(scheduledTime, env, timestamp = Date.n
     const receipt = await read(`${ROOT}/deliveries/${selection}.json`);
     if (!deliveryConfirmed(receipt, selection)) target = {slot, mode:retryDue?'retry':'catchup'};
   }
-  target ??= await replacementWakeup(read, timestamp);
+  if (!target) {
+    const pointer = await read('.github/state/tayvoriq-active-production-request.json');
+    target = await replacementWakeup(read, timestamp, pointer);
+    if (!target && await voiceCaseDue(read, pointer, scheduledTime)) {
+      const response = await fetcher(api + '/actions/workflows/tayvoriq-agent-orchestrator-v2.yml/dispatches', {
+        method: 'POST', headers: {...headers, 'Content-Type':'application/json'},
+        body: JSON.stringify({ref:'main', inputs:{reconcile_only:'true'}}),
+      });
+      if (response.status !== 204) throw Error(`TAYVORIQ voice case reconciliation failed (${response.status})`);
+      return true;
+    }
+  }
   if (!target) return false;
   const response = await fetcher(`${api}/dispatches`, {
     method:'POST', headers:{...headers,'Content-Type':'application/json'},
