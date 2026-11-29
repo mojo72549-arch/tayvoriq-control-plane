@@ -16,7 +16,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-29T19:21:29.996585+00:00",
+    "checked_at": "2026-11-29T19:34:42.745191+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -108,7 +108,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-29T19:25:00+00:00",
+  "next_check_at": "2026-11-29T19:35:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -222,8 +222,8 @@
     "duration_seconds": 43.48,
     "listening_window_count": 3
   },
-  "checked_at": "2026-11-29T19:21:37.386096+00:00",
-  "orchestrator_run_id": 46300411064,
+  "checked_at": "2026-11-29T19:34:48.298696+00:00",
+  "orchestrator_run_id": 46301655782,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -257,7 +257,7 @@
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-29T19:25:00+00:00",
+    "next_check_at": "2026-11-29T19:35:00+00:00",
     "diagnostic_operation": "retained_voice_engineering_review",
     "executor_run_id": 46234328003,
     "automatic_diagnostic_budget_exhausted": true,
