@@ -1068,6 +1068,7 @@ jobs:
           steps.decision.outputs.reason == 'RETAINED_AUDIO_ADJUDICATION_COMPLETE'
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          VOICE_ENGINEERING_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
         run: python -S tools/tayvoriq_voice_engineering_review.py observe
 
       - name: Persist actual lifecycle result

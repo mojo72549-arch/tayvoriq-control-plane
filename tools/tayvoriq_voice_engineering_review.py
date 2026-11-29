@@ -432,9 +432,28 @@ def observation_path(job):
     return ROOT + "/" + job["decision_key"] + "/worker-status.json"
 
 
+def wake_key():
+    if os.environ.get("GITHUB_EVENT_NAME") != "push" or not os.environ.get("GITHUB_EVENT_PATH"):
+        return None
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    files = [path for commit in event.get("commits", []) for path in commit.get("added", [])]
+    keys = {m[1] for path in files if (m := re.fullmatch(r"\.automation/native-voice-engineering/([0-9a-f]{64})\.json", path))}
+    return keys.pop() if len(keys) == 1 else None
+
+
 def worker():
-    state = document(CONTROL, ".github/state/tayvoriq-lifecycle-decision.json")
-    job = bound_job(state)
+    key = wake_key()
+    intent = document(STUDIO, ".automation/native-voice-engineering/" + key + ".json") if key else None
+    deadline = time.monotonic() + 90
+    while True:
+        state = document(CONTROL, ".github/state/tayvoriq-lifecycle-decision.json") or {}
+        job = bound_job(state)
+        if not key or (job and job["decision_key"] == key):
+            break
+        if not intent or intent.get("decision_key") != key or not active(intent):
+            return
+        require(time.monotonic() < deadline, "REVIEW_PUBLIC_DECISION_PENDING")
+        time.sleep(5)
     if not job or not active(job):
         return
     now = datetime.now(timezone.utc)
@@ -456,12 +475,30 @@ def worker():
     require(document(STUDIO, path) == report, "REVIEW_OBSERVATION_UNCONFIRMED")
 
 
+def queue_private_review(job):
+    require(active(job), "REVIEW_SUPERSEDED")
+    read, create = adjudication.local.client(os.environ.get("VOICE_ENGINEERING_WAKE_TOKEN", ""))
+    path = ".automation/native-voice-engineering/" + job["decision_key"] + ".json"
+    wake = {k: job[k] for k in IDENTITY}
+    wake.update(schema="tayvoriq-voice-engineering-wakeup-v1", diagnostic_only=True, additional_provider_calls=0)
+    row = read(path)
+    if row is None:
+        try:
+            create(path, wake)
+        except OSError:
+            if read(path) is None:
+                raise
+        row = read(path)
+    require(row and row.get("document") == wake, "REVIEW_WAKEUP_UNCONFIRMED")
+
+
 def observe(state, now):
     job = bound_job(state)
     if not job:
         return
     report = document(STUDIO, observation_path(job))
     if report is None:
+        queue_private_review(job)
         state.update(action="NONE", state="VOICE_ENGINEERING_AWAITING_RECEIPT", reason="VOICE_ENGINEERING_RECEIPT_PENDING",
                      next_check_at=next_tick(now))
         return

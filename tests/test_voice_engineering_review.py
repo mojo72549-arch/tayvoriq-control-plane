@@ -146,13 +146,15 @@ def test_listening_windows_only_locate_disagreements_and_preserve_the_pcm_sample
     assert review.listening_windows(files[review.WAV], segments, "6,1% für Mieter") == ([], {})
 
 
-def test_public_controller_reads_only_confirmed_case_and_never_opens_a_private_issue(monkeypatch):
+def test_public_controller_queues_evidence_and_only_mirrors_a_confirmed_private_case(monkeypatch):
     files, job, obs = archive()
     state = {"native_voice_adjudication": obs}
     now = datetime(2026, 1, 1, 12, 1, tzinfo=timezone.utc)
     monkeypatch.setattr(review, "bound_job", lambda s: job)
     seen = {}
     monkeypatch.setattr(review, "document", lambda repo, path: seen.get(path))
+    wakes = []
+    monkeypatch.setattr(review, "queue_private_review", lambda j: wakes.append(j["decision_key"]))
     monkeypatch.setattr(review, "api", lambda *a, **kw: pytest.fail("unexpected network write"))
     review.observe(state, now)
     assert state["state"] == "VOICE_ENGINEERING_AWAITING_RECEIPT" and "voice_engineering" not in state
@@ -164,7 +166,7 @@ def test_public_controller_reads_only_confirmed_case_and_never_opens_a_private_i
                   reason="VOICE_ENGINEERING_CASE_ACCEPTED", result_content_sha256=obs["result_content_sha256"], voice_engineering=case)
     seen[review.observation_path(job)] = packet
     review.observe(state, now)
-    assert state["voice_engineering"] == case
+    assert state["voice_engineering"] == case and wakes == [job["decision_key"]]
     packet["raw_audio_sha256"] = "a" * 64
     with pytest.raises(ValueError):
         review.observe(state, now)
@@ -194,3 +196,41 @@ def test_verified_followup_is_delivered_once_to_existing_work_order(monkeypatch)
     args = ("https://github.com/" + review.STUDIO + "/issues/3", "https://github.com/x/y/tree/main/case", "order.json", data)
     assert review.deliver_followup(*args) == review.deliver_followup(*args)
     assert len(comments) == 1 and "Zeitmarken" in comments[0]["body"]
+
+
+def test_private_consumers_wake_once_for_unchanged_exhausted_source(monkeypatch):
+    files, job, obs = archive()
+    queue, writes = {}, []
+    def create(path, wake):
+        queue[path] = {"document": wake}
+        writes.append(path)
+    monkeypatch.setattr(review, "active", lambda job: True)
+    monkeypatch.setattr(review.adjudication.local, "client", lambda token: (queue.get, create))
+    for _ in range(2):
+        review.queue_private_review(job)
+    assert len(writes) == 1 and queue[writes[0]]["document"]["additional_provider_calls"] == 0
+
+
+def test_queue_push_waits_for_its_canonical_decision_before_processing(monkeypatch, tmp_path):
+    _, job, _ = archive()
+    key = job["decision_key"]
+    event = tmp_path / "push.json"
+    event.write_text(json.dumps({"commits": [{"added": [".automation/native-voice-engineering/" + key + ".json"]}]}))
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    assert review.wake_key() == key
+    states = iter([{}, {"job": job}])
+    monkeypatch.setattr(review, "document", lambda repo, path: next(states) if repo == review.CONTROL else job)
+    monkeypatch.setattr(review, "bound_job", lambda state: state.get("job"))
+    monkeypatch.setattr(review, "active", lambda candidate: candidate == job)
+    waits = []
+    monkeypatch.setattr(review.time, "sleep", waits.append)
+    class Recognized(Exception):
+        pass
+    def process(state, now):
+        assert state["job"] == job
+        raise Recognized()
+    monkeypatch.setattr(review, "process", process)
+    with pytest.raises(Recognized):
+        review.worker()
+    assert waits == [5]
