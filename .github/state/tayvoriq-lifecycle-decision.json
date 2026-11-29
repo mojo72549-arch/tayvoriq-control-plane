@@ -1,13 +1,13 @@
 {
   "action": "NONE",
-  "state": "REPAIR_REQUIRED",
-  "reason": "RECOVERY_EXHAUSTED",
+  "state": "DIAGNOSTIC_QUEUED",
+  "reason": "RETAINED_AUDIO_DIAGNOSTIC_QUEUED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "",
+  "decision_key": "513177a6cc74950e57a0d0315ee48911d0c8264d914e3373df1335b5680051df",
   "dispatch_verified": false,
   "contabo_repair": {
     "schema": "tayvoriq-contabo-quality-decision-v1",
@@ -16,7 +16,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-29T05:01:16.808294+00:00",
+    "checked_at": "2026-11-29T05:43:59.031748+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -53,8 +53,53 @@
     "maximum_voice_duration_seconds": 39.2,
     "rate_recalibration_allowed": false,
     "voice_completeness_state": "UNVERIFIED",
+    "voice_completeness_error_code": "OFFLINE_MODEL_MISSING",
+    "native_voice_diagnostic_binding": {
+      "request_id": "telegram-3888-trend-2",
+      "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+      "controller_run_id": 46196121446,
+      "worker_run_id": 46196164830,
+      "worker_run_attempt": 1,
+      "raw_audio_sha256": "d4d9da76390a5cf36cc8716d4ca561db7a9cb726499a5f8d46a4902c16e720ef",
+      "input_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+      "artifact_id": 15283642975,
+      "artifact_digest": "sha256:b61937c7b213dca30969c8f55059c47fb78b7211bf91e2bce234959a79e54d69",
+      "implementation_sha": "59cbb437c93cb64c1f8ab8144f717822b3f8abeb"
+    },
     "failure_signature": "a20a2bc0e1a24d4126c2f49725856c3a03395693ab7da78c8040084c0df0b1f1"
   },
+  "native_voice_diagnostic_job": {
+    "schema": "tayvoriq-native-voice-diagnostic-job-v1",
+    "operation_version": "retained-native-offline-v1",
+    "state": "PENDING",
+    "diagnostic_only": true,
+    "voice_generation_calls": 0,
+    "quality_approved": false,
+    "audio_mutated": false,
+    "quality_gates_weakened": false,
+    "maximum_diagnostic_attempts": 2,
+    "request_id": "telegram-3888-trend-2",
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "controller_run_id": 46196121446,
+    "worker_run_id": 46196164830,
+    "worker_run_attempt": 1,
+    "artifact_id": 15283642975,
+    "artifact_digest": "sha256:b61937c7b213dca30969c8f55059c47fb78b7211bf91e2bce234959a79e54d69",
+    "raw_audio_sha256": "d4d9da76390a5cf36cc8716d4ca561db7a9cb726499a5f8d46a4902c16e720ef",
+    "input_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+    "implementation_sha": "59cbb437c93cb64c1f8ab8144f717822b3f8abeb",
+    "decision_key": "513177a6cc74950e57a0d0315ee48911d0c8264d914e3373df1335b5680051df"
+  },
+  "native_voice_diagnostic": {
+    "status": "QUEUED",
+    "decision_key": "513177a6cc74950e57a0d0315ee48911d0c8264d914e3373df1335b5680051df",
+    "queue_verified": true,
+    "queue_path": ".automation/native-voice-diagnostics/513177a6cc74950e57a0d0315ee48911d0c8264d914e3373df1335b5680051df.json",
+    "queue_blob_sha": "147c70c5c8e6c0eab1430bf5de01e831371944e7",
+    "next_check_at": "2026-11-29T05:45:00+00:00",
+    "decision_owner": "tayvoriq-agent-orchestrator-v2"
+  },
+  "next_check_at": "2026-11-29T05:45:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "372bec8fd124a4fed3012e695c6ca8b8f7f071d3108a8fd08c82572c21cbdec3",
@@ -66,21 +111,20 @@
     "executor_run_id": 46196121446,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-29T05:01:17.588678+00:00",
-  "orchestrator_run_id": 46227271341,
+  "checked_at": "2026-11-29T05:44:01.433845+00:00",
+  "orchestrator_run_id": 46230386792,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_EXHAUSTED",
-    "owner": "TAYVORIQ-Produktionstechnik",
+    "state": "DIAGNOSTIC_QUEUED",
+    "owner": "TAYVORIQ Agent Orchestrator V2",
     "user_action_required": false,
     "happened_at": "2026-11-28T22:30:00Z",
-    "cause": "Die neue Sprecheraufnahme dauert 43,48 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.",
+    "cause": "Die vollständige Sprachprüfung konnte wegen eines fehlenden lokalen Prüfmodells nicht ausgeführt werden.",
     "done": "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.",
-    "decision_required": "Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
       "artifact_id": 15283642975,
@@ -97,8 +141,11 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.",
-    "id": "f147e9d985b30f57ab074d230cf7e9f040603819cae562197cff6589e94d3c25",
-    "text": "Die neue Sprecheraufnahme dauert 43,48 Sekunden. Die unveränderte Längenprüfung verlangt 30,8 bis 39,2 Sekunden.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss zuerst die vollständige Wiedergabe des gesicherten Sprechertexts einschließlich Zahlen und Satzende prüfen. Erst danach dürfen Sprechgeschwindigkeit und Textlänge bewertet und gezielt korrigiert werden.\nFür dich ist keine Aktion nötig."
+    "next": "Der Orchestrator hat die Prüfung der gespeicherten Aufnahme verbindlich eingeplant. Der lokale Diagnose-Worker übernimmt sie; sein automatischer Abgleich erfolgt alle fünf Minuten.",
+    "decision_owner": "tayvoriq-agent-orchestrator-v2",
+    "diagnostic_only": true,
+    "next_check_at": "2026-11-29T05:45:00+00:00",
+    "id": "052a3119ec2ca5c6c330acbb0837a1ccb48995c46a22786d17cb0651d0ad07e5",
+    "text": "Die vollständige Sprachprüfung konnte wegen eines fehlenden lokalen Prüfmodells nicht ausgeführt werden.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDer Orchestrator hat die Prüfung der gespeicherten Aufnahme verbindlich eingeplant. Der lokale Diagnose-Worker übernimmt sie; sein automatischer Abgleich erfolgt alle fünf Minuten.\nFür dich ist keine Aktion nötig."
   }
 }
