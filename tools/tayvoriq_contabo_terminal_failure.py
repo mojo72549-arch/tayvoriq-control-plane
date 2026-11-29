@@ -357,5 +357,10 @@ def verify_terminal_failure(request, evidence, *, controller, worker, attempt,
         if failure["voice_completeness_state"] == "INCOMPLETE":
             failure.update(voice_failure_classification="NATIVE_UTTERANCE_INCOMPLETE",
                            decision_required="VERIFY_SOURCE_BOUND_UTTERANCE_REPAIR")
+        elif failure["voice_completeness_state"] == "UNVERIFIED":
+            from tayvoriq_native_voice_diagnostic_job import project_environment_failure
+            failure.update(project_environment_failure(report, request, controller=controller, worker=worker,
+                attempt=attempt, implementation=manifest["implementation_sha"], artifact=evidence["artifact_id"],
+                artifact_digest=evidence["artifact_digest"]))
     failure["failure_signature"] = digest([controller, worker, attempt, evidence["artifact_digest"], reason])
     return failure

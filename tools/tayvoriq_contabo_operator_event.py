@@ -133,9 +133,47 @@ def build_event(result, dispatch_outcome=None):
             event["decision_required"] = "Prüfen, warum der bestätigte Reparaturlauf den Auftrag nicht übernommen hat."
             event["next"] = ("GitHub hat den Reparaturlauf angenommen. Die Übernahme wurde innerhalb von zehn Minuten "
                              "nicht bestätigt. " + event["decision_required"])
-    identity = json.dumps(event, sort_keys=True, ensure_ascii=False).encode()
+    closing = "Für dich ist keine Aktion nötig."
+    diagnostic = result.get("native_voice_diagnostic")
+    if result.get("native_voice_diagnostic_job") and isinstance(diagnostic, dict):
+        status = diagnostic.get("status")
+        event.update(state=result.get("state", "DIAGNOSTIC_REQUIRED"), owner="TAYVORIQ Agent Orchestrator V2",
+            decision_owner="tayvoriq-agent-orchestrator-v2", diagnostic_only=True,
+            cause="Die vollständige Sprachprüfung konnte wegen eines fehlenden lokalen Prüfmodells nicht ausgeführt werden.",
+            next_check_at=diagnostic.get("next_check_at") if diagnostic.get("queue_verified") is True else None)
+        event.pop("executor_run_id", None)
+        if diagnostic.get("queue_verified") is True and status in {"QUEUED", "RETRY_PENDING"}:
+            event["next"] = ("Der Orchestrator hat die Prüfung der gespeicherten Aufnahme verbindlich eingeplant. "
+                "Der lokale Diagnose-Worker übernimmt sie; sein automatischer Abgleich erfolgt alle fünf Minuten.")
+            if status == "RETRY_PENDING":
+                event["next"] = ("Der erste Diagnoseversuch konnte wegen eines vorübergehenden technischen Fehlers nicht abschließen. "
+                    "Ein begrenzter weiterer Prüflauf ist über den bestehenden automatischen Abgleich eingeplant.")
+            event.pop("decision_required", None)
+        elif diagnostic.get("queue_verified") is True and status == "RUNNING":
+            event["executor_run_id"] = diagnostic["executor_run_id"]
+            event["next"] = f"Die Prüfung der vorhandenen Aufnahme läuft (Run {diagnostic['executor_run_id']}). Dabei wird keine neue Sprecheraufnahme erzeugt."
+            event.pop("decision_required", None)
+        elif diagnostic.get("queue_verified") is True and status == "COMPLETED":
+            completeness = diagnostic.get("voice_completeness_state", "UNVERIFIED")
+            event.update(executor_run_id=diagnostic["executor_run_id"], voice_completeness_state=completeness,
+                         cause="Die erneute Prüfung der gespeicherten Sprecheraufnahme ist abgeschlossen.")
+            event["decision_required"] = {
+                "COMPLETE": "Der Orchestrator muss anhand der vollständigen Aufnahme die gezielte Längenkorrektur verifizieren und einplanen.",
+                "INCOMPLETE": "Der Orchestrator muss die ausgelassenen Textteile gezielt korrigieren und die vollständige Wiedergabe erneut prüfen.",
+            }.get(completeness, "Der Orchestrator muss die verbleibende Abweichung im Sprachnachweis auflösen, bevor Tempo oder Textlänge geändert werden.")
+            event["next"] = event["decision_required"]
+            closing = "Die Diagnose erteilt keine Video- oder Veröffentlichungsfreigabe. Die technische Folgeentscheidung ist noch offen."
+        else:
+            if diagnostic.get("executor_run_id"):
+                event["executor_run_id"] = diagnostic["executor_run_id"]
+            event["decision_required"] = "Der Orchestrator muss die gebundene Diagnoseausführung wiederherstellen und ihre Annahme bestätigen."
+            event["next"] = ("Die Diagnose ist blockiert. " if status == "BLOCKED" else "Die Einplanung der Diagnose ist noch nicht bestätigt. ") + event["decision_required"]
+            event["next_check_at"] = None
+            closing = "Die Produktion bleibt angehalten; ein weiterer Prüflauf ist noch nicht bestätigt."
+    # A new polling deadline is not a new operator event or Telegram transition.
+    identity = json.dumps({key: value for key, value in event.items() if key != "next_check_at"}, sort_keys=True, ensure_ascii=False).encode()
     event["id"] = hashlib.sha256(identity).hexdigest()
-    event["text"] = "\n".join((event["cause"], event["done"], event["next"], "Für dich ist keine Aktion nötig."))
+    event["text"] = "\n".join((event["cause"], event["done"], event["next"], closing))
     return event
 
 
