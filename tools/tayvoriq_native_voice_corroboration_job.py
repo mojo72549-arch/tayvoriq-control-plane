@@ -162,7 +162,7 @@ def summarize_result(job, result, *, request):
         "NATIVE_CORROBORATION_RESULT_STATUS_INVALID")
     summary = {"status": status, "executor_run_id": result["executor_run_id"],
         "executor_run_attempt": result["executor_run_attempt"], "result_content_sha256": digest(result),
-        "actual_provider_calls": result["actual_provider_calls"]}
+        "actual_provider_calls": result["actual_provider_calls"], **local.evidence_times(result)}
     if status == "BLOCKED":
         summary.update(error_code=result.get("error_code") if result.get("error_code") in SAFE_ERRORS
             else "CORROBORATION_RESULT_UNVERIFIED", decision_required="REVIEW_BOUND_CORROBORATION_FAILURE")
@@ -207,6 +207,7 @@ def observe(job, read_file, *, request, now=None):
     require(queue["document"] == job, "NATIVE_CORROBORATION_QUEUE_BINDING_MISMATCH")
     summary = {"status": "QUEUED", "decision_key": job["decision_key"], "queue_verified": True,
         "queue_path": queue_path(job), "queue_blob_sha": queue["sha"], "decision_owner": local.OWNER,
+        "queued_at": local.utc_timestamp(queue.get("committed_at")),
         "next_check_at": local.next_tick(now or datetime.now(timezone.utc))}
     value = read_file(result_path(job))
     if value is not None:
