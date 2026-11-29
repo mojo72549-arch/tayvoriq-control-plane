@@ -77,6 +77,15 @@ def research_format(example, pairs, scopes, *, compact=False):
     return {'type': 'object', 'properties': properties, 'required': list(properties), 'additionalProperties': False}
 
 
+def separate_scorecard(form, key):
+    """Move the scorecard to a short first completion, preserving the original field schemas."""
+    draft = form['properties'][key]['anyOf'][0]
+    card = draft['properties'].pop('card')
+    draft['required'].remove('card')
+    row = {'type': 'object', 'properties': {'card': card}, 'required': ['card'], 'additionalProperties': False}
+    return {'type': 'object', 'properties': {key: row}, 'required': [key], 'additionalProperties': False}
+
+
 def read_candidates(reply, pairs, *, compact=False):
     expected = {'+'.join(pair) for pair in pairs}
     if not isinstance(reply, dict) or set(reply) != expected or any(
