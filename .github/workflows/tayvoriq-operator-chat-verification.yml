@@ -1,0 +1,44 @@
+name: TAYVORIQ Operator Chat Live Verification
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/tayvoriq-operator-chat-verification.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tayvoriq-operator-chat-live-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify one bound status intent through the live private worker
+        env:
+          CHAT_PUBLIC_TOKEN: ${{ github.token }}
+          CHAT_PRIVATE_READ_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          CHAT_PRIVATE_WRITE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          python3 -S - <<'PY'
+          import json, os, sys, uuid
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          from tayvoriq_operator_chat_transport import POINTER, MODEL, relay
+          pointer = json.loads(Path(POINTER).read_text())
+          envelope = {'reply': uuid.uuid4().hex, 'intent': 'owner',
+              'request_id': pointer['request_id'], 'run_id': pointer['golden_path_run_id']}
+          result = relay(envelope, Path.cwd(), polls=42)
+          assert result['state'] == 'answered' and result['model'] == MODEL, 'LIVE_CHAT_ANSWER_UNCONFIRMED'
+          assert result['worker_run_id'] > 0 and result['keys'], 'LIVE_CHAT_WORKER_UNCONFIRMED'
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('The existing Ollama worker answered one canonical owner-status intent.\n\n')
+              out.write('Only validated fact IDs returned; no production or notification action was requested.\n\n')
+              out.write('Worker run: ' + str(result['worker_run_id']) + '\n')
+          print(json.dumps({'state':result['state'], 'reply':result['reply'],
+              'worker_run_id':result['worker_run_id'], 'model':result['model'], 'keys':result['keys']}))
+          PY
