@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "DIAGNOSTIC_QUEUED",
-  "reason": "RETAINED_AUDIO_CORROBORATION_QUEUED",
+  "state": "DIAGNOSTIC_COMPLETE",
+  "reason": "RETAINED_AUDIO_CORROBORATION_COMPLETE",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -16,7 +16,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-29T06:05:58.901919+00:00",
+    "checked_at": "2026-11-29T06:13:18.350999+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -104,7 +104,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-29T06:10:00+00:00",
+  "next_check_at": null,
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -130,13 +130,19 @@
     "maximum_provider_calls": 1
   },
   "native_voice_corroboration": {
-    "status": "QUEUED",
+    "status": "COMPLETED",
     "decision_key": "16d084c01cc79198f155f22f8947e41d354b04f0a00c9f4d3066c6161c715c95",
     "queue_verified": true,
     "queue_path": ".automation/native-voice-corroborations/16d084c01cc79198f155f22f8947e41d354b04f0a00c9f4d3066c6161c715c95.json",
     "queue_blob_sha": "2c34b6562ac0d098b8930c04a2c58fa0749219c5",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
-    "next_check_at": "2026-11-29T06:10:00+00:00"
+    "next_check_at": null,
+    "executor_run_id": 46231974572,
+    "executor_run_attempt": 1,
+    "result_content_sha256": "314c1a2dbd25d4fedc7ad2f4f853b774e43d55ca7cb71ff62a2a17828afaf6c0",
+    "actual_provider_calls": 1,
+    "voice_completeness_state": "UNVERIFIED",
+    "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -149,20 +155,21 @@
     "executor_run_id": 46196121446,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-29T06:06:04.597127+00:00",
-  "orchestrator_run_id": 46231945713,
+  "checked_at": "2026-11-29T06:13:20.357831+00:00",
+  "orchestrator_run_id": 46232478920,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "DIAGNOSTIC_QUEUED",
+    "state": "DIAGNOSTIC_COMPLETE",
     "owner": "TAYVORIQ Agent Orchestrator V2",
     "user_action_required": false,
     "happened_at": "2026-11-28T22:30:00Z",
-    "cause": "Die lokale Prüfung der gesamten Sprecheraufnahme hat noch Abweichungen im Sprachnachweis ergeben.",
+    "cause": "Die unabhängige Prüfung der gesamten gespeicherten Sprecheraufnahme ist abgeschlossen.",
     "done": "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.",
+    "decision_required": "Der Orchestrator muss die verbleibende Abweichung im Sprachnachweis auflösen, bevor Tempo oder Textlänge geändert werden.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
       "artifact_id": 15283642975,
@@ -179,12 +186,14 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Der Orchestrator hat genau eine unabhängige Prüfung der gesamten gespeicherten Aufnahme verbindlich eingeplant. Der Diagnose-Worker übernimmt sie über seinen automatischen Abgleich alle fünf Minuten.",
+    "next": "Der Orchestrator muss die verbleibende Abweichung im Sprachnachweis auflösen, bevor Tempo oder Textlänge geändert werden.",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-29T06:10:00+00:00",
+    "next_check_at": null,
     "diagnostic_operation": "independent_full_recording_corroboration",
-    "id": "f35652e8e65944512745bf2b21a4cafab5efcb74856b243b1a07473027b071ee",
-    "text": "Die lokale Prüfung der gesamten Sprecheraufnahme hat noch Abweichungen im Sprachnachweis ergeben.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDer Orchestrator hat genau eine unabhängige Prüfung der gesamten gespeicherten Aufnahme verbindlich eingeplant. Der Diagnose-Worker übernimmt sie über seinen automatischen Abgleich alle fünf Minuten.\nFür dich ist keine Aktion nötig."
+    "executor_run_id": 46231974572,
+    "voice_completeness_state": "UNVERIFIED",
+    "id": "fe4601fbc9320da8a35951f533d09c079d60354871ac5deb8676156b3975da12",
+    "text": "Die unabhängige Prüfung der gesamten gespeicherten Sprecheraufnahme ist abgeschlossen.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDer Orchestrator muss die verbleibende Abweichung im Sprachnachweis auflösen, bevor Tempo oder Textlänge geändert werden.\nDie Diagnose erteilt keine Video- oder Veröffentlichungsfreigabe. Die technische Folgeentscheidung ist noch offen."
   }
 }
