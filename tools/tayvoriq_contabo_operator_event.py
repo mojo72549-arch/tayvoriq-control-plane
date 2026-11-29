@@ -212,6 +212,35 @@ def build_event(result, dispatch_outcome=None):
             event["next"] = ("Die Diagnose ist blockiert. " if status == "BLOCKED" else "Die Einplanung der Diagnose ist noch nicht bestätigt. ") + event["decision_required"]
             event["next_check_at"] = None
             closing = "Die Produktion bleibt angehalten; ein weiterer Prüflauf ist noch nicht bestätigt."
+    case = result.get("voice_engineering")
+    if case:
+        event.update(state=result["state"], owner=OWNER, decision_owner="tayvoriq-agent-orchestrator-v2",
+                     diagnostic_operation="retained_voice_engineering_review", happened_at=case["opened_at"],
+                     engineering_run_id=case["engineering_run_id"], case_url=case["case_url"], ticket_url=case["ticket_url"],
+                     next_check_at=result.get("next_check_at"), user_action_required=False,
+                     cause="Die Produktionstechnik hat die Originalaufnahme, den Sprechertext und die beiden Prüfberichte abgeglichen.")
+        event["done"] = ("Der abschließende automatische Versuch endete ohne Transkript."
+                         if not case["final_transcript_present"] else
+                         "Der abschließende Prüfversuch hat die Sprachabweichung offengelassen.")
+        event["decision_required"] = "Die Produktionstechnik muss den hörbaren Wortlaut der Originalaufnahme bestätigen oder die abweichende Stelle mit Zeitmarke melden."
+        event["next"] = "Der Hörprüfauftrag liegt in der Arbeitsliste der Produktionstechnik. Aufnahme und Befundformular sind im Auftrag verlinkt. " + case["ticket_url"]
+        closing = "Der Orchestrator prüft den Eingang beim regulären Fünf-Minuten-Abgleich. Ein Termin für die Videofreigabe ist offen."
+        if result.get("reason") == "VOICE_ENGINEERING_REPORT_NEEDS_CORRECTION":
+            event["next"] = "Der abgegebene Hörbefund ist unvollständig. Die Produktionstechnik ergänzt ihn im Auftrag " + case["case_url"]
+        elif case.get("followup_kind"):
+            event["happened_at"] = case["reviewed_at"]
+            event["done"] = "Der Hörbefund liegt vor und ist an diese Originalaufnahme gebunden."
+            event["decision_required"] = ("Die Produktionstechnik prüft die Aufnahme gegen das Zielfenster."
+                if case["followup_kind"] == "NATIVE_DURATION_ENGINEERING" else
+                "Die Produktionstechnik prüft die örtlich begrenzte Sprachkorrektur für die dokumentierten Zeitmarken.")
+            event["next"] = event["decision_required"] + " Der technische Folgeauftrag ist gespeichert: " + case["case_url"]
+            closing = "Ein neuer Produktionslauf benötigt eine bestätigte Übernahme des Folgeauftrags."
+    elif result.get("state") == "VOICE_ENGINEERING_HANDOFF_FAILED":
+        event.update(state=result["state"], next_check_at=result.get("next_check_at"), owner=OWNER,
+                     cause="Die Übergabe der gesicherten Aufnahme an die Produktionstechnik ist fehlgeschlagen.",
+                     decision_required="Der Orchestrator muss die Annahme des Hörprüfauftrags bestätigen.",
+                     next="Der Orchestrator wiederholt die technische Übergabe beim regulären Fünf-Minuten-Abgleich.")
+        closing = "Der Produktionslauf ist angehalten."
     # A new polling deadline is not a new operator event or Telegram transition.
     identity = json.dumps({key: value for key, value in event.items() if key != "next_check_at"}, sort_keys=True, ensure_ascii=False).encode()
     event["id"] = hashlib.sha256(identity).hexdigest()
