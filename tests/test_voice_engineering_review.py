@@ -1,0 +1,133 @@
+"""Regression coverage for a terminal diagnosis that previously had no successor."""
+import io
+import json
+from pathlib import Path
+import sys
+import wave
+import zipfile
+from datetime import datetime, timezone
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import tayvoriq_voice_engineering_review as review
+from tayvoriq_contabo_operator_event import build_event
+
+
+def archive():
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+        out.writeframes(b"\0\0" * 8000)
+    audio, script = buf.getvalue(), b"Beispieltext.\n"
+    core = dict(request_id="another-approved-trend", source_context_sha256="a" * 64,
+                controller_run_id=21, worker_run_id=22, raw_audio_sha256=review.sha(audio),
+                input_sha256=review.sha(script))
+    first = dict(**core, raw_audio={"frames": 8000, "sample_rate": 8000, "channels": 1},
+                 utterance_completeness={"evidence": {"segments": [dict(start=0, end=1, text="erste Lesart")]}})
+    second = dict(**core, transcript_evidence={"transcript": "zweite Lesart"})
+    job = dict(**core, decision_key="d" * 64, parent_diagnostic_result_sha256=review.digest(first),
+               parent_corroboration_result_sha256=review.digest(second))
+    result = dict(**core, executor_run_id=25, status="BLOCKED", error_code="ADJUDICATION_EXECUTION_FAILED")
+    obs = dict(status="BLOCKED", executor_run_id=25, result_content_sha256=review.digest(result))
+    fail = dict(source_context_sha256=core["source_context_sha256"], execution_controller_run_id=21,
+                execution_worker_run_id=22, duration_contract={"minimum_duration_seconds": .7, "maximum_duration_seconds": .9})
+    files = {"adjudication-job.json": job, "adjudication-result.json": result,
+             "parent-diagnostic-result.json": first, "parent-corroboration-result.json": second,
+             "native_voice_failure_receipt.json": fail, review.WAV: audio, review.SCRIPT: script}
+    return files, job, obs
+
+
+def packed(files):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, value in files.items():
+            z.writestr(name, value if isinstance(value, bytes) else review.json_bytes(value))
+    return buf.getvalue()
+
+
+def test_inspection_retains_audio_without_inventing_transport_evidence_or_authorizing_voice():
+    files, job, obs = archive()
+    case, media = review.inspect_archive(packed(files), job, obs)
+    assert media["aufnahme.wav"] == files[review.WAV]
+    assert not case["final_transcript_present"] and case["observed_provider_status"] is None
+    assert case["duration_seconds"] == 1 and not case["new_provider_calls"] and not case["quality_approved"]
+    assert review.followup_plan(case, json.loads(media["hoerbefund.json"])) is None
+
+
+@pytest.mark.parametrize("name", [review.WAV, review.SCRIPT, "parent-corroboration-result.json", "adjudication-result.json"])
+def test_inspection_rejects_mixed_or_changed_evidence(name):
+    files, job, obs = archive()
+    files[name] = files[name] + b"x" if isinstance(files[name], bytes) else {**files[name], "extra": 1}
+    with pytest.raises(ValueError):
+        review.inspect_archive(packed(files), job, obs)
+
+
+@pytest.mark.parametrize("verdict,kind", [("ABWEICHUNG", "LOCAL_SPEECH_REPAIR_ENGINEERING"),
+                                         ("UNKLAR", "LOCAL_SPEECH_REPAIR_ENGINEERING"),
+                                         ("VOLLSTAENDIG", "NATIVE_DURATION_ENGINEERING")])
+def test_listener_decision_routes_one_scoped_plan(verdict, kind):
+    files, job, obs = archive()
+    case, media = review.inspect_archive(packed(files), job, obs)
+    form = json.loads(media["hoerbefund.json"])
+    form.update(entscheidung=verdict, gehoerter_wortlaut="Beispieltext.", vollstaendig_angehoert=True,
+                stellen=[] if verdict == "VOLLSTAENDIG" else [{"sekunde": 0.2, "beobachtung": "unklare Silbe"}])
+    plan = review.followup_plan(case, form)
+    assert plan["kind"] == kind and not plan["production_dispatch_authorized"]
+    assert ("target_window_seconds" in plan) == (verdict == "VOLLSTAENDIG")
+    form["raw_audio_sha256"] = "f" * 64
+    with pytest.raises(ValueError):
+        review.followup_plan(case, form)
+
+
+def test_lifecycle_reuses_private_case_and_confirms_receipt_before_reporting(monkeypatch):
+    files, job, obs = archive()
+    state = {"native_voice_adjudication": obs}
+    docs, writes = {}, []
+    case, media = review.inspect_archive(packed(files), job, obs)
+    folder = review.ROOT + "/" + job["decision_key"]
+    monkeypatch.setenv("GITHUB_RUN_ID", "97")
+    monkeypatch.setattr(review, "bound_job", lambda s: job)
+    monkeypatch.setattr(review, "active", lambda j: True)
+    monkeypatch.setattr(review, "collect", lambda j, o: (case.copy(), media.copy()))
+    monkeypatch.setattr(review, "document", lambda repo, path, ref="main": docs.get(path))
+    monkeypatch.setattr(review, "engineering_ticket", lambda *a: "https://github.com/" + review.STUDIO + "/issues/1")
+    def save(folder, files, msg, job, sentinel):
+        writes.append(sentinel)
+        for k, v in files.items():
+            if k.endswith(".json"):
+                docs[folder + "/" + k] = json.loads(v)
+    monkeypatch.setattr(review, "save_new_files", save)
+    def api(repo, path):
+        if path == "git/ref/heads/main":
+            return {"object": {"sha": "c" * 40}}
+        if path.startswith("contents/"):
+            return [{"name": n, "type": "file", "sha": review.git_blob(media[n])}
+                    for n in ("aufnahme.wav", "sprechertext.txt")]
+        if path.startswith("commits?"):
+            return [{"sha": "d" * 40, "author": {"type": "User", "login": "reviewer"},
+                     "commit": {"committer": {"date": "2026-01-01T12:04:00Z"}}}]
+        raise AssertionError(path)
+    monkeypatch.setattr(review, "api", api)
+    now = datetime(2026, 1, 1, 12, 1, tzinfo=timezone.utc)
+    for _ in range(2):
+        review.process(state, now=now)
+    assert writes == ["case.json"] and state["state"] == "AWAITING_SPEECH_REVIEW"
+    assert state["next_check_at"].endswith("12:05:00+00:00")
+    docs[folder + "/hoerbefund.json"].update(entscheidung="VOLLSTAENDIG", vollstaendig_angehoert=True,
+                                             gehoerter_wortlaut="Beispieltext.")
+    for _ in range(2):
+        review.process(state, now=now)
+    assert len(writes) == 2 and state["state"] == "VOICE_ENGINEERING_FOLLOWUP_READY"
+    assert state["voice_engineering"]["hearing"] == "VOLLSTAENDIG"
+
+
+def test_operator_sees_engineering_decision_and_no_spurious_delivery():
+    repair = dict(state="RECOVERY_EXHAUSTED", request_id="x", source_context_sha256="f" * 64,
+                  controller_run_id=21, worker_run_id=22)
+    case = {"case_url": "private-case", "ticket_url": "private-issue", "engineering_run_id": 97,
+            "opened_at": "2026-01-01T12:01:00Z", "final_transcript_present": False}
+    event = build_event(dict(contabo_repair=repair, voice_engineering=case, state="AWAITING_SPEECH_REVIEW",
+                             next_check_at="2026-01-01T12:05:00Z"))
+    assert event["state"] == "AWAITING_SPEECH_REVIEW" and event["ticket_url"] in event["next"]
+    assert event["engineering_run_id"] == 97 and "keine Aktion nötig" not in event["text"]

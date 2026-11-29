@@ -1,0 +1,322 @@
+"""Process the evidence of a spent voice adjudication inside the owning lifecycle run."""
+from __future__ import annotations
+
+import base64
+from datetime import datetime, timezone
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import wave
+import zipfile
+
+import tayvoriq_native_voice_adjudication_job as adjudication
+from tayvoriq_native_voice_diagnostic_job import digest, next_tick, require
+
+STUDIO = "mojo72549-arch/shorts-agent-studio"
+CONTROL = "mojo72549-arch/tayvoriq-control-plane"
+ROOT = "run-status/native-voice-engineering"
+LIMIT = 16 * 1024 * 1024
+IDENTITY = ("decision_key", "request_id", "source_context_sha256", "controller_run_id",
+            "worker_run_id", "raw_audio_sha256", "input_sha256")
+WAV = "voice_chatterbox_raw.wav"
+SCRIPT = "voice_chatterbox_input.txt"
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git_blob(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+
+
+def api(repo, path, *, method="GET", body=None, binary=False, optional=False):
+    args = ["gh", "api", "--method", method, "repos/" + repo + "/" + path]
+    if body is not None:
+        args.extend(["--input", "-"])
+    run = subprocess.run(args, input=json_bytes(body) if body is not None else None,
+                         capture_output=True, timeout=45)
+    if optional and run.returncode and b"HTTP 404" in run.stderr:
+        return None
+    if run.returncode:
+        status = re.search(rb"HTTP (\d{3})", run.stderr)
+        raise OSError("GITHUB_" + (status[1].decode() if status else "UNAVAILABLE"))
+    require(len(run.stdout) <= LIMIT, "REVIEW_RESPONSE_TOO_LARGE")
+    return run.stdout if binary else json.loads(run.stdout)
+
+
+def document(repo, path, ref="main"):
+    row = api(repo, "contents/" + path + "?ref=" + ref, optional=True)
+    if row is None:
+        return None
+    require(row.get("type") == "file" and row.get("encoding") == "base64", "REVIEW_FILE_INVALID")
+    return json.loads(base64.b64decode(row["content"]))
+
+
+def bound_job(state):
+    job = state.get("native_voice_adjudication_job")
+    observation = state.get("native_voice_adjudication") or {}
+    if not job or observation.get("automatic_diagnostic_budget_exhausted") is not True:
+        return None
+    if observation.get("status") not in {"BLOCKED", "COMPLETED"}:
+        return None
+    if observation.get("voice_completeness_state") == "COMPLETE":
+        return None
+    adjudication.validate_job(job)
+    require(observation.get("queue_verified") is True and observation.get("decision_key") == job["decision_key"]
+            and state.get("request_id") == job["request_id"] and str(job["controller_run_id"]) == state.get("run_id")
+            and type(observation.get("executor_run_id")) is int and observation["executor_run_id"] > 0
+            and re.fullmatch(r"[a-f0-9]{64}", observation.get("result_content_sha256", "")),
+            "REVIEW_RESULT_UNCONFIRMED")
+    return job
+
+
+def active(job):
+    p = document(CONTROL, ".github/state/tayvoriq-active-production-request.json") or {}
+    return (p.get("state") == "ACTIVE" and p.get("request_id") == job["request_id"]
+            and p.get("source_context_sha256") == job["source_context_sha256"]
+            and p.get("golden_path_run_id") == job["controller_run_id"]
+            and p.get("execution_run_id") == job["worker_run_id"])
+
+
+def inspect_archive(data, job, observation):
+    # Only known members are read; the archive is never extracted on disk.
+    names = ("adjudication-job.json", "adjudication-result.json", "parent-diagnostic-result.json",
+             "parent-corroboration-result.json", "native_voice_failure_receipt.json", WAV, SCRIPT)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        require(all(archive.namelist().count(n) == 1 for n in names)
+                and sum(archive.getinfo(n).file_size for n in names) <= LIMIT, "REVIEW_ARCHIVE_MEMBERS_INVALID")
+        files = {n: archive.read(n) for n in names}
+    result, local, independent, failure = [json.loads(files[n]) for n in names[1:5]]
+    require(json.loads(files[names[0]]) == job and digest(result) == observation["result_content_sha256"]
+            and result["executor_run_id"] == observation["executor_run_id"] and result["status"] == observation["status"]
+            and digest(local) == job["parent_diagnostic_result_sha256"]
+            and digest(independent) == job["parent_corroboration_result_sha256"], "REVIEW_ARCHIVE_BINDING_CHANGED")
+    require(all(item.get(k) == job[k] for item in (local, independent, result)
+                for k in ("raw_audio_sha256", "input_sha256", "source_context_sha256", "controller_run_id", "worker_run_id"))
+            and sha(files[WAV]) == job["raw_audio_sha256"] and sha(files[SCRIPT]) == job["input_sha256"]
+            and failure["source_context_sha256"] == job["source_context_sha256"]
+            and failure["execution_worker_run_id"] == job["worker_run_id"]
+            and failure["execution_controller_run_id"] == job["controller_run_id"], "REVIEW_SOURCE_CHANGED")
+    with wave.open(io.BytesIO(files[WAV])) as wav:
+        seconds = wav.getnframes() / wav.getframerate()
+        require(wav.getnframes() == local["raw_audio"]["frames"] and wav.getframerate() == local["raw_audio"]["sample_rate"]
+                and wav.getnchannels() == local["raw_audio"]["channels"], "REVIEW_MEDIA_CHANGED")
+    local_text = local["utterance_completeness"]["evidence"]
+    other_text = independent["transcript_evidence"]["transcript"]
+    contract = failure["duration_contract"]
+    case = {k: job[k] for k in IDENTITY}
+    case.update(schema="tayvoriq-voice-engineering-case-v1", provider_attempt_run_id=result["executor_run_id"],
+                result_content_sha256=digest(result), observed_provider_status=result.get("http_status"),
+                observed_failure_stage=result.get("failure_stage"), attempt_error=result.get("error_code"),
+                final_transcript_present=isinstance(result.get("transcript_evidence", {}).get("transcript"), str),
+                audio_git_blob=git_blob(files[WAV]), input_git_blob=git_blob(files[SCRIPT]),
+                duration_seconds=seconds, minimum_seconds=contract["minimum_duration_seconds"],
+                maximum_seconds=contract["maximum_duration_seconds"], new_provider_calls=0,
+                voice_generation_calls=0, quality_approved=False)
+    transcript_lines = ["- %.2f–%.2f s · %s" % (s["start"], s["end"], s["text"].strip())
+                        for s in local_text["segments"]]
+    notes = ("# Hörprüfung für " + job["request_id"] + "\n\n"
+             "Zuständig ist die TAYVORIQ-Produktionstechnik. Die automatische Auswertung des letzten "
+             "Prüfversuchs ist abgeschlossen. Die Entscheidung über die gesprochene Fassung steht aus.\n\n"
+             "1. [Originalaufnahme öffnen](aufnahme.wav) und die gesamte Aufnahme in Originalgeschwindigkeit anhören.\n"
+             "2. Gehörten Wortlaut und unklare Stellen mit Zeitmarken festhalten. Dann mit dem "
+             "[freigegebenen Sprechertext](sprechertext.txt) abgleichen, einschließlich Zahlen, Bezugsgrößen und Schluss.\n"
+             "3. Den Befund auf dem Hauptbranch in [hoerbefund.json](hoerbefund.json) eintragen. "
+             "Mögliche Entscheidungen sind VOLLSTAENDIG, ABWEICHUNG oder UNKLAR. Für ABWEICHUNG und UNKLAR "
+             "mindestens eine Stelle mit den Feldern sekunde (Zahl) und beobachtung (gehörte Wortfolge) angeben. Der Orchestrator übernimmt den Eintrag.\n\n"
+             "<details><summary>Gesicherte maschinelle Lesarten zum Abgleich nach dem Anhören</summary>\n\n"
+             + "\n".join(transcript_lines) + "\n\nUnabhängige Volltranskription\n\n" + other_text
+             + "\n\n</details>\n").encode()
+    form = {"raw_audio_sha256": job["raw_audio_sha256"], "input_sha256": job["input_sha256"],
+            "entscheidung": "OFFEN", "vollstaendig_angehoert": False, "gehoerter_wortlaut": "", "stellen": []}
+    return case, {"aufnahme.wav": files[WAV], "sprechertext.txt": files[SCRIPT], "README.md": notes,
+                  "hoerbefund.json": json_bytes(form)}
+
+
+def collect(job, observation):
+    run = observation["executor_run_id"]
+    name = f"retained-voice-adjudication-{run}"
+    entries = api(STUDIO, f"actions/runs/{run}/artifacts?name={name}")["artifacts"]
+    selected = [r for r in entries if r["name"] == name and r.get("expired") is False
+                and r.get("workflow_run", {}).get("id") == run]
+    require(len(selected) == 1 and selected[0]["size_in_bytes"] <= LIMIT, "REVIEW_ARTIFACT_UNAVAILABLE")
+    meta = selected[0]
+    data = api(STUDIO, f"actions/artifacts/{meta['id']}/zip", binary=True)
+    require("sha256:" + sha(data) == meta.get("digest"), "REVIEW_ARTIFACT_DIGEST_CHANGED")
+    return inspect_archive(data, job, observation)
+
+
+def save_new_files(folder, files, message, job, sentinel):
+    # All files and their receipt appear together. A branch race cannot overwrite another owner's commit.
+    entries = []
+    for name, data in files.items():
+        blob = api(STUDIO, "git/blobs", method="POST",
+                   body={"encoding": "base64", "content": base64.b64encode(data).decode()})
+        entries.append({"path": folder + "/" + name, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+    for attempt in range(3):
+        head = api(STUDIO, "git/ref/heads/main")["object"]["sha"]
+        if document(STUDIO, folder + "/" + sentinel) is not None:
+            return
+        require(active(job), "REVIEW_SUPERSEDED")
+        base_tree = api(STUDIO, "git/commits/" + head)["tree"]["sha"]
+        tree = api(STUDIO, "git/trees", method="POST", body={"base_tree": base_tree, "tree": entries})
+        commit = api(STUDIO, "git/commits", method="POST",
+                     body={"message": message, "tree": tree["sha"], "parents": [head]})
+        try:
+            api(STUDIO, "git/refs/heads/main", method="PATCH", body={"sha": commit["sha"], "force": False})
+            return
+        except OSError as error:
+            if str(error) not in {"GITHUB_409", "GITHUB_422"} or attempt == 2:
+                raise
+            time.sleep(attempt + 1)
+
+
+def followup_plan(case, form):
+    require(form.get("raw_audio_sha256") == case["raw_audio_sha256"] and form.get("input_sha256") == case["input_sha256"],
+            "REVIEW_REPORT_BINDING_CHANGED")
+    if form.get("entscheidung") == "OFFEN":
+        return None
+    outcome = form.get("entscheidung")
+    require(outcome in {"VOLLSTAENDIG", "ABWEICHUNG", "UNKLAR"} and form.get("vollstaendig_angehoert") is True
+            and isinstance(form.get("gehoerter_wortlaut"), str) and form["gehoerter_wortlaut"].strip()
+            and isinstance(form.get("stellen"), list), "REVIEW_REPORT_INCOMPLETE")
+    for row in form["stellen"]:
+        require(isinstance(row, dict) and type(row.get("sekunde")) in {float, int}
+                and 0 <= row["sekunde"] < case["duration_seconds"] and isinstance(row.get("beobachtung"), str)
+                and row["beobachtung"].strip(), "REVIEW_TIMESTAMP_INVALID")
+    require(bool(form["stellen"]) == (outcome != "VOLLSTAENDIG"), "REVIEW_REPORT_SPANS_REQUIRED")
+    kind = {"VOLLSTAENDIG": "NATIVE_DURATION_ENGINEERING", "ABWEICHUNG": "LOCAL_SPEECH_REPAIR_ENGINEERING",
+            "UNKLAR": "LOCAL_SPEECH_REPAIR_ENGINEERING"}[outcome]
+    plan = {k: case[k] for k in IDENTITY}
+    plan.update(schema="tayvoriq-voice-engineering-followup-v1", kind=kind, hearing=outcome,
+                hearing_report_sha256=digest(form), affected_spans=form["stellen"], quality_approved=False,
+                production_dispatch_authorized=False, voice_generation_calls=0)
+    if outcome == "VOLLSTAENDIG":
+        plan["measured_seconds"] = case["duration_seconds"]
+        plan["target_window_seconds"] = [case["minimum_seconds"], case["maximum_seconds"]]
+    return plan
+
+
+def engineering_ticket(job, folder, case_url):
+    receipt_path = folder + "/arbeitsauftrag.json"
+    receipt = document(STUDIO, receipt_path)
+    marker = "<!-- tayvoriq-voice-engineering:" + job["decision_key"] + " -->"
+    if receipt is None:
+        # Listing the private work queue also recovers an issue created before a lost acknowledgement.
+        ticket = None
+        for page in range(1, 11):
+            rows = api(STUDIO, f"issues?state=all&sort=created&direction=desc&per_page=100&page={page}")
+            ticket = next((row for row in rows if "pull_request" not in row
+                           and (row.get("body") or "").startswith(marker)), None)
+            if ticket or len(rows) < 100:
+                break
+        else:
+            raise ValueError("REVIEW_ISSUE_LOOKUP_INCOMPLETE")
+        if ticket is None:
+            require(active(job), "REVIEW_SUPERSEDED")
+            ticket = api(STUDIO, "issues", method="POST", body={
+                "title": "Hörprüfung der gesicherten Aufnahme · " + job["request_id"],
+                "body": marker + "\n\nDie automatischen Vollprüfungen lassen den gesprochenen Wortlaut offen. "
+                    "Die Produktionstechnik prüft die Originalaufnahme und hinterlegt den zeitmarkierten Hörbefund "
+                    "im Auftrag. Der Orchestrator liest die Entscheidung beim regulären Abgleich ein.\n\n"
+                    "[Aufnahme, Sprechertext und Befundformular](" + case_url + ")"})
+        require(type(ticket.get("number")) is int and ticket["number"] > 0
+                and (ticket.get("body") or "").startswith(marker), "REVIEW_ISSUE_UNCONFIRMED")
+        value = {"decision_key": job["decision_key"], "number": ticket["number"]}
+        save_new_files(folder, {"arbeitsauftrag.json": json_bytes(value)}, "Bind private hearing work order",
+                       job, "arbeitsauftrag.json")
+        receipt = document(STUDIO, receipt_path)
+    require(receipt and receipt.get("decision_key") == job["decision_key"] and type(receipt.get("number")) is int
+            and receipt["number"] > 0, "REVIEW_ISSUE_RECEIPT_CHANGED")
+    return "https://github.com/" + STUDIO + "/issues/" + str(receipt["number"])
+
+
+def process(state, *, now):
+    job = bound_job(state)
+    if job is None:
+        return
+    require(active(job), "REVIEW_SUPERSEDED")
+    obs = state["native_voice_adjudication"]
+    folder = ROOT + "/" + job["decision_key"]
+    case_path = folder + "/case.json"
+    case = document(STUDIO, case_path)
+    if case is None:
+        case, files = collect(job, obs)
+        case.update(opened_at=now.isoformat(), engineering_run_id=int(os.environ["GITHUB_RUN_ID"]))
+        files["case.json"] = json_bytes(case)
+        save_new_files(folder, files, "Open voice engineering case for " + job["request_id"], job, "case.json")
+        case = document(STUDIO, case_path)
+    require(case and case.get("schema") == "tayvoriq-voice-engineering-case-v1"
+            and all(case.get(k) == job[k] for k in IDENTITY)
+            and case.get("result_content_sha256") == obs["result_content_sha256"]
+            and case.get("provider_attempt_run_id") == obs["executor_run_id"]
+            and case.get("quality_approved") is False, "REVIEW_CASE_UNCONFIRMED")
+    tip = api(STUDIO, "git/ref/heads/main")["object"]["sha"]
+    listing = api(STUDIO, "contents/" + folder + "?ref=" + tip)
+    blobs = {item["name"]: item["sha"] for item in listing if item.get("type") == "file"}
+    require(blobs.get("aufnahme.wav") == case["audio_git_blob"] and blobs.get("sprechertext.txt") == case["input_git_blob"],
+            "REVIEW_STORED_MEDIA_CHANGED")
+    form_path = folder + "/hoerbefund.json"
+    form = document(STUDIO, form_path, tip)
+    require(isinstance(form, dict), "REVIEW_REPORT_UNAVAILABLE")
+    case_url = "https://github.com/" + STUDIO + "/tree/main/" + folder
+    ticket_url = engineering_ticket(job, folder, case_url)
+    public = dict(case_url=case_url, ticket_url=ticket_url, decision_key=job["decision_key"], opened_at=case["opened_at"],
+                  engineering_run_id=case["engineering_run_id"], provider_attempt_run_id=case["provider_attempt_run_id"],
+                  final_transcript_present=case["final_transcript_present"], duration_seconds=case["duration_seconds"])
+    state.update(action="NONE", state="AWAITING_SPEECH_REVIEW", reason="VOICE_ENGINEERING_CASE_ACCEPTED",
+                 voice_engineering=public, next_check_at=next_tick(now))
+    try:
+        plan = followup_plan(case, form)
+    except (TypeError, KeyError, ValueError):
+        state["reason"] = "VOICE_ENGINEERING_REPORT_NEEDS_CORRECTION"
+        return
+    if plan is None:
+        return
+    history = api(STUDIO, "commits?path=" + form_path + "&sha=" + tip + "&per_page=1")
+    require(len(history) == 1, "REVIEW_REPORT_PROVENANCE_MISSING")
+    author = history[0]["author"] or {}
+    if author.get("type") != "User" or not author.get("login"):
+        state["reason"] = "VOICE_ENGINEERING_REPORT_NEEDS_CORRECTION"
+        return
+    plan.update(review_commit=history[0]["sha"], reviewed_by=author["login"],
+                reviewed_at=history[0]["commit"]["committer"]["date"])
+    # Pin the verified result to a specific accepted report. A later edit creates a distinct order.
+    filename = "folgeauftrag-" + plan["review_commit"] + ".json"
+    save_path = folder + "/" + filename
+    prior = document(STUDIO, save_path)
+    if prior is None:
+        save_new_files(folder, {filename: json_bytes(plan)}, "Record scoped voice follow-up for " + job["request_id"], job, filename)
+    require(document(STUDIO, save_path) == plan, "REVIEW_FOLLOWUP_UNCONFIRMED")
+    public.update(followup_kind=plan["kind"], hearing=plan["hearing"], reviewed_at=plan["reviewed_at"])
+    state.update(state="VOICE_ENGINEERING_FOLLOWUP_READY", reason=plan["kind"], next_check_at=None)
+
+
+def main():
+    path = Path("/tmp/tayvoriq-lifecycle-decision.json")
+    state = json.loads(path.read_text())
+    now = datetime.now(timezone.utc)
+    try:
+        process(state, now=now)
+    except (KeyError, ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile, wave.Error) as error:
+        # Persist the failed handoff as well. The scheduled lifecycle retries delivery, never the provider.
+        state.update(action="NONE", state="VOICE_ENGINEERING_HANDOFF_FAILED", reason="VOICE_ENGINEERING_HANDOFF_UNCONFIRMED",
+                     next_check_at=next_tick(now))
+        path.write_bytes(json_bytes(state))
+        code = str(error) if re.fullmatch(r"(?:REVIEW|GITHUB)_[A-Z0-9_]+", str(error)) else "UNCONFIRMED"
+        raise SystemExit("Voice engineering handoff: " + code) from None
+    path.write_bytes(json_bytes(state))
+
+
+if __name__ == "__main__":
+    main()

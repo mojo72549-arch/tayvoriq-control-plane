@@ -109,6 +109,8 @@ def canonical_facts(root, binding, run):
         from tayvoriq_contabo_operator_event import build_event
         event = build_event(decision)
         facts.update(now='Produktion gestoppt.', reason=event['cause'], proven=event['done'], next=event['next'])
+        if event.get('diagnostic_operation') == 'retained_voice_engineering_review':
+            facts['action'] = event['decision_required']
     return {key: value[:1300] for key, value in facts.items() if isinstance(value, str) and value}
 
 
