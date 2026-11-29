@@ -8,6 +8,8 @@ on:
       - .github/workflows/tayvoriq-contabo-research-verification.yml
       - tools/tayvoriq_contabo_research.py
       - tools/tayvoriq_ollama_research.py
+      - tools/tayvoriq_agent_hf_v2.py
+      - tests/test_tayvoriq_local_video_treatment.py
       - tools/tayvoriq_agent_research_resilience_v2.py
       - tools/tayvoriq_agent_trend_radar_v5.py
 
@@ -31,6 +33,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_tayvoriq_ollama_research.py
           python3 -m unittest discover -s tests -p test_tayvoriq_local_research_article.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_local_video_treatment.py
       - name: Verify the live private research path without sending a selection
         run: |
           export TAYVORIQ_RESEARCH_SELECTION_ID TAYVORIQ_CONTROL_REVISION
@@ -38,3 +41,16 @@ jobs:
           TAYVORIQ_CONTROL_REVISION="$GITHUB_SHA"
           python3 tools/tayvoriq_contabo_research.py --slot evening \
             --output "$RUNNER_TEMP/researched-selection.json" --audit-output "$RUNNER_TEMP/researched-audit.json"
+      - name: Record which editorial proposals survived the live research gates
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          selection = json.loads((Path(os.environ['RUNNER_TEMP']) / 'researched-selection.json').read_text())
+          for trend in selection['trends']:
+              context = trend['source_context']
+              print(json.dumps({'topic': trend['title'], 'sources': len(context['sources']),
+                                'story': bool(context.get('story_first_script_body')),
+                                'opening_visual': bool(context.get('cinematic_brief'))}, ensure_ascii=False))
+          PY

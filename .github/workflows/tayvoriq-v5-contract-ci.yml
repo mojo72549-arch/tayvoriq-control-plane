@@ -13,6 +13,10 @@ on:
       - "dashboard/live.html"
       - "infra/telegram-approval-worker-v2.js"
       - "tools/tayvoriq_agent_trend_radar_v2.py"
+      - "tools/tayvoriq_agent_hf_v2.py"
+      - "tools/tayvoriq_ollama_research.py"
+      - "tests/test_tayvoriq_local_video_treatment.py"
+      - "tests/check_tayvoriq_video_treatment_platforms.py"
       - "tools/tayvoriq_agent_trend_provider_v3.py"
       - "tools/tayvoriq_agent_trend_radar_v8.py"
       - "tools/tayvoriq_orchestration_contract.py"
@@ -94,3 +98,11 @@ jobs:
             tests/test_tayvoriq_retention_v5.py \
             tests/test_tayvoriq_quality_gates.py::test_publication_gate_v2_accepts_strict_chatterbox_primary \
             tests/test_tayvoriq_review_actions.py::test_review_page_is_dual_platform_and_telegram_decision_status
+
+      - name: Replay four approved topics through the active speech and scene planners
+        run: |
+          runtime_sha=$(PYTHONPATH=tools python -c 'from tayvoriq_resolve_production_green_v1 import resolve; print(resolve()["implementation_sha"])')
+          git -C implementation fetch --depth=1 origin "$runtime_sha"
+          git -C implementation checkout --detach "$runtime_sha"
+          TAYVORIQ_VERIFY_IMPLEMENTATION_TOOLS="$GITHUB_WORKSPACE/implementation/tools" \
+            python -m unittest discover -s tests -p test_tayvoriq_local_video_treatment.py

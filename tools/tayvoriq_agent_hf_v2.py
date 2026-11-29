@@ -3,6 +3,7 @@ import json, os, re, unicodedata
 from collections import defaultdict, deque
 from datetime import datetime
 from functools import lru_cache
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -18,6 +19,7 @@ from tayvoriq_regional_relevance import (
 )
 from tayvoriq_retention_v5 import evaluate_content_depth, evaluate_return_viewer
 from tayvoriq_source_evidence_v1 import validate_pair, source_support, claim_terms, record_events, _words, _events, _status, _publisher
+from tayvoriq_source_evidence_v1 import _numbers
 base=provider.base
 HF_URL="https://router.huggingface.co/v1/chat/completions"
 EDITORIAL_RESCAN = "\n\nAUTOMATIC REGIONAL CONTRACT RESCAN:"
@@ -383,6 +385,113 @@ def _repair_editorial_fields(candidates, generate):
         draft.update({field: rewritten[field] for field in missing if field != "action_now"})
         if applied:
             print({"event": "source_bound_editorial_fields_repaired", "headline": draft["title"], "fields": applied})
+
+
+_QUANTITY_WITH_UNIT = re.compile(
+    r'(?<![\w.,])([+-]?\d+(?:[.,]\d+)*)\s*((?:prozentpunkt(?:e|en)?|prozent|euro|cent|gramm|kilogramm|kilometer)\b|[%€])',
+    re.I)
+
+
+def _quantities(text):
+    result = set()
+    for amount, unit in _QUANTITY_WITH_UNIT.findall(text):
+        unit = unit.casefold()
+        unit = {'%': 'prozent', '€': 'euro'}.get(unit, unit)
+        if unit.startswith('prozentpunkt'):
+            unit = 'prozentpunkt'
+        result.update((number, unit) for number in _numbers(amount))
+    return result
+
+
+def _claim_status(text):
+    negative, tentative = _status(text)
+    return (negative or bool(re.search(r'\b(?:ohne|ausgeschlossen)\b', text, re.I)),
+            tentative or bool(re.search(r'\b(?:möglich\w*|offenbar|offen,? ob|unklar,? ob|laut (?:einem )?Medienbericht)\b',
+                                        text, re.I)))
+
+
+def _claim_phrases(text):
+    terms = _words(text)
+    tokens = [word for word in re.findall(r'[^\W_]+', unicodedata.normalize('NFKC', text).casefold()) if word in terms]
+    return set(zip(tokens, tokens[1:]))
+
+
+def _add_local_video_treatment(candidate):
+    question = candidate.get('viewer_question')
+    if (candidate.get('_checkpoint_model') or not candidate.get('_retrieved_regional_assessment', {}).get('passed')
+            or not question):
+        return
+    _, _, _, normalized, answers, issues = base.base_editorial_fields(candidate)
+    if issues or len(normalized) != 2:
+        return
+    # Use exactly the evidence that the subsequent approval carries (including its length limit).
+    ids = {item['url']: item['source_id'] for item in candidate['sources']}
+    sources = [{**item, 'source_id': ids[item['url']]} for item in normalized]
+    pair = '+'.join(sorted(source['source_id'] for source in sources))
+    seconds = local.video_treatment_budget()
+    if not seconds:
+        print(json.dumps({'event': 'video_treatment_skipped', 'pair': pair, 'reason': 'validation_time_reserved'}), flush=True)
+        return
+    try:
+        reply = local.video_treatment(pair, candidate['title'], question, sources, seconds)
+    except (OSError, HTTPException, ValueError, RuntimeError) as exc:
+        print(json.dumps({'event': 'video_treatment_unavailable', 'pair': pair, 'error': type(exc).__name__}), flush=True)
+        return
+
+    # These are admission checks for a proposal. Final voice, fact and frame audits still run on the master.
+    supports = [source['supports'] for source in sources]
+    source_terms = [claim_terms(value) for value in supports]
+    title = candidate['title']
+    title_terms, title_events = claim_terms(title), _events(title)
+    denied, tentative = _claim_status(title)
+    # A secondary claim can be denied or merely proposed even under a factual headline.
+    # Keep the status of each distinctive phrase in every source clause that uses it.
+    phrase_status = defaultdict(set)
+    negative_clauses = []
+    for support in supports:
+        for clause in re.split(r'(?<=[.!?])\s+(?=[A-ZÄÖÜ])', support):
+            status = _claim_status(clause)
+            if status[0]:
+                negative_clauses.append(claim_terms(clause))
+            for phrase in _claim_phrases(clause):
+                phrase_status[phrase].add(status)
+
+    def grounded(text):
+        terms = claim_terms(text)
+        return any(len(terms & words) >= 2 and _numbers(text) <= _numbers(support)
+                   and _quantities(text) <= _quantities(support) for words, support in zip(source_terms, supports))
+
+    def preserves_claim(sentence):
+        negative, proposed = _claim_status(sentence)
+        terms = claim_terms(sentence)
+        if negative and not any(len(terms & clause) >= 2 for clause in negative_clauses):
+            return False
+        for phrase in _claim_phrases(sentence):
+            statuses = phrase_status.get(phrase)
+            if statuses and not any((not neg or negative) and (not prop or proposed or negative)
+                                    for neg, prop in statuses):
+                return False
+        if not (title_events & _events(sentence) or len(title_terms & terms) >= 2):
+            return True
+        return (not denied or negative) and (not tentative or proposed)
+
+    story = base._story_first_fields({'editorial_story_contract_version': 2, 'story_first_script_body': reply.get('story')},
+                                    sources, answers)
+    body = story.get('story_first_script_body', '')
+    sentences = re.split(r'(?<=[.!?])\s+(?=[A-ZÄÖÜ])', body)
+    if (body and all(grounded(sentence) and preserves_claim(sentence) for sentence in sentences)
+            and all(claim_terms(body) & words for words in source_terms)):
+        candidate.update(story)
+    brief = base._cinematic_brief(reply.get('brief'))
+    if brief:
+        opening = brief['opening_visual']
+        if (opening['type'] == 'DOCUMENTARY_REFERENCE' and grounded(brief['hook_answer']) and preserves_claim(brief['hook_answer'])
+                and grounded(opening['subject']) and preserves_claim(opening['subject'])
+                and grounded(opening['purpose']) and preserves_claim(opening['purpose'])):
+            candidate['cinematic_brief'] = brief
+    print(json.dumps({'event': 'local_video_treatment', 'pair': pair,
+                      'story': bool(candidate.get('story_first_script_body')),
+                      'opening_visual': bool(candidate.get('cinematic_brief'))}), flush=True)
 
 
 def _groq_source_records(records):
@@ -919,6 +1028,9 @@ Verwende die kurzen Antwortfeld-Namen (kurz = fachlicher Feldname):
             if provider_kind == 'ollama' and _platform_rejection(assessment.get('issues')):
                 raise RejectedSourceHeadline(candidate['title'], source_label)
             raise InsufficientSourceEvidence(f"No eligible individual candidate from {source_label}")
+    if provider_kind == 'ollama':
+        for candidate in valid_candidates:
+            _add_local_video_treatment(candidate)
     data["candidates"]=valid_candidates
     return data,chunks,f"{provider_kind}/{model}+{source_label}"
 

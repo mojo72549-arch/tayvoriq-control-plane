@@ -402,6 +402,9 @@ def _usable_story_body(value: Any, evidence: str, answer_body: str) -> str:
     lower = body.casefold()
     if not 46 <= len(body.split()) <= 49 or len(sentences) < 3 or not body.endswith((".", "!", "?")):
         return ""
+    # The production speech compiler counts decimal and grouped numbers as separate tokens.
+    if not 38 <= len(re.findall(r"\b[\wÄÖÜäöüß'-]+\b", body)) <= 49:
+        return ""
     if any(len(sentence.split()) < 4 for sentence in sentences):
         return ""
     if not re.search(

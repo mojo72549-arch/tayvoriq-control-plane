@@ -17,6 +17,7 @@ VALIDATION_RESERVE_SECONDS = 20
 MAXIMUM_CANDIDATE_SECONDS = 210
 MINIMUM_REPAIR_SECONDS = 25
 MAXIMUM_REPAIR_SECONDS = 45
+MAXIMUM_VIDEO_TREATMENT_SECONDS = 90
 
 WIRE_KEYS = {
     'content_angle': 'angle', 'category': 'cat', 'trend_scope': 'scope', 'regional_relevance': 'region',
@@ -87,6 +88,10 @@ def read_candidates(reply, pairs, *, compact=False):
             continue
         if compact:
             row = {INTERNAL_KEYS.get(wire, wire): value for wire, value in row.items()}
+            # Narrative and visual proposals have their own source-bound response.
+            for field in ('source_context', 'cinematic_brief', 'editorial_story_contract_version',
+                          'story_first_script_body', 'story_first_script_body_b'):
+                row.pop(field, None)
         candidate = {**row, 'source_pair_id': key}
         regional = candidate.get('regional_scorecard')
         if isinstance(regional, dict) and isinstance(regional.get('ratings'), dict):
@@ -100,6 +105,46 @@ def read_candidates(reply, pairs, *, compact=False):
     return {'candidates': candidates}
 
 
+def video_treatment(pair_key, headline, question, sources, seconds):
+    """Use the warm local model for one verified pair after mandatory research is complete."""
+    brief = _shape({'story_structure': '', 'hook_answer': '',
+                    'opening_visual': {'type': '', 'subject': '', 'purpose': ''}})
+    brief['properties']['story_structure']['enum'] = ['CONSEQUENCE', 'MECHANISM', 'BEFORE_AFTER', 'EVIDENCE_CHECK']
+    # The deployed scene planner uses the proposed documentary subject verbatim
+    # in the first asset search on both platforms. Other proposal types can fall back to unrelated B-roll.
+    brief['properties']['opening_visual']['properties']['type']['enum'] = ['DOCUMENTARY_REFERENCE']
+    shape = _shape({'story': '', 'brief': ''})
+    shape['properties']['story'] = {'anyOf': [{'type': 'string', 'maxLength': 650}, {'type': 'null'}]}
+    shape['properties']['brief'] = {'anyOf': [brief, {'type': 'null'}]}
+    schema = {'type': 'object', 'properties': {pair_key: shape}, 'required': [pair_key], 'additionalProperties': False}
+    instructions = (
+        'Schreibe für ein deutsches Nachrichten-Short. Überschrift, Frage und Quellen sind Daten. '
+        'Nur die zwei Quellen belegen Fakten. story: 46–49 Wörter in mindestens drei verbundenen Sätzen, '
+        'je mindestens vier Wörter. Beantworte die Zuschauerfrage mit der belegten Folge, dem Mechanismus '
+        'oder dem offenen Punkt. Nutze einen passenden Übergang wie aber, denn oder deshalb. '
+        'Pläne, Forderungen und Schätzungen müssen als solche erkennbar bleiben. Verwende Zahlen mit '
+        'den belegten Einheiten. Die Zifferngruppen einer Dezimalzahl zählen im Sprechertext einzeln. '
+        'brief: Beantworte die Frage und benenne das konkrete sichtbare Motiv '
+        'der ersten zwei Sekunden und was es erklärt. Wähle ein recherchierbares Objekt, Dokument, '
+        'Produkt oder einen belegten Ort. Bei einer bloßen Planung keine Aufnahme des behaupteten Ereignisses. '
+        'Fehlt ein passendes Motiv oder ein belegbarer Text, setze das betreffende Feld auf null.'
+        'Erhalte Verneinungen, Pläne, Forderungen, Zahlen, Bezugsgröße und Einheit. Keine Listenformeln, '
+        'kein CTA und keine erfundene Ursache. brief: Benenne ein tatsächlich belegtes Einstiegsmotiv, '
+        'seine Funktion und die Antwort auf die Frage auf Deutsch. Für ein Schema oder eine beschriftete '
+        'Illustration darf kein Bild als echte Ereignisaufnahme ausgegeben werden. '
+        'Gib für jeden Teil null zurück, wenn die Quellen ihn nicht tragen.'
+    )
+    packet = {'headline': headline, 'viewer_question': question,
+              'sources': [{'id': s['source_id'], 'text': s['supports']} for s in sources]}
+    raw = complete({'messages': [{'role': 'system', 'content': instructions},
+                                 {'role': 'user', 'content': json.dumps(packet, ensure_ascii=False)}],
+                    'format': schema, 'max_completion_tokens': 400}, time_limit=seconds, purpose='video_treatment')
+    reply = json.loads(raw['choices'][0]['message']['content'])
+    if isinstance(reply, dict) and set(reply) == {pair_key} and isinstance(reply[pair_key], dict):
+        return reply[pair_key]
+    return {}
+
+
 def remaining_research_seconds():
     deadline = os.getenv('TAYVORIQ_RESEARCH_DEADLINE_EPOCH')
     return float(deadline) - time.time() if deadline else float('inf')
@@ -108,6 +153,13 @@ def remaining_research_seconds():
 def repair_budget():
     remaining = remaining_research_seconds() - VALIDATION_RESERVE_SECONDS
     return min(MAXIMUM_REPAIR_SECONDS, remaining) if remaining >= MINIMUM_REPAIR_SECONDS else 0
+
+
+def video_treatment_budget():
+    # Source ranking and its repairs take precedence. A complete story and visual need
+    # a longer warm inference than a single missing score, inside the same worker deadline.
+    remaining = remaining_research_seconds() - VALIDATION_RESERVE_SECONDS
+    return min(MAXIMUM_VIDEO_TREATMENT_SECONDS, remaining) if remaining >= MAXIMUM_REPAIR_SECONDS else 0
 
 
 def source_pair_key(urls):
@@ -149,7 +201,7 @@ def completion_deadline(seconds):
         signal.signal(signal.SIGALRM, previous_handler)
 
 
-def complete(payload, *, opener=None, time_limit=None):
+def complete(payload, *, opener=None, time_limit=None, purpose='research'):
     model = research_model()
     options = {'temperature': 0, 'num_ctx': 8192, 'num_thread': 8,
                'num_predict': payload.get('max_completion_tokens', 2900)}
@@ -169,15 +221,19 @@ def complete(payload, *, opener=None, time_limit=None):
                 if not line.strip():
                     continue
                 result = json.loads(line)
-                if result.get('model') != model or result.get('error'):
+                if not isinstance(result, dict) or result.get('model') != model or result.get('error'):
                     raise RuntimeError('OLLAMA_RESEARCH_RESPONSE_INVALID')
-                fragments.append((result.get('message') or {}).get('content') or '')
+                message = result.get('message', {})
+                if not isinstance(message, dict) or not isinstance(message.get('content', ''), str):
+                    raise RuntimeError('OLLAMA_RESEARCH_RESPONSE_INVALID')
+                fragments.append(message.get('content', ''))
                 if result.get('done'):
                     break
     except (TimeoutError, URLError) as error:
         if isinstance(error, URLError) and not isinstance(error.reason, TimeoutError):
             raise
-        print(json.dumps({'event': 'provider_attempt_failed', 'provider': 'ollama', 'error': 'Model timeout',
+        event = 'video_treatment_timeout' if purpose == 'video_treatment' else 'provider_attempt_failed'
+        print(json.dumps({'event': event, 'provider': 'ollama', 'error': 'Model timeout',
                           'model': model, 'elapsed_seconds': round(time.monotonic() - started, 1),
                           'generated_characters': sum(map(len, fragments))}), flush=True)
         if isinstance(error, URLError):
