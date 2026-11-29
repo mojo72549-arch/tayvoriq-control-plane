@@ -1062,13 +1062,13 @@ jobs:
           GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
         run: python -S tools/tayvoriq_native_voice_adjudication_job.py
 
-      - name: Inspect exhausted speech evidence and reconcile the private engineering case
+      - name: Read the verified private engineering decision for exhausted speech evidence
         if: >-
           steps.decision.outputs.reason == 'RETAINED_AUDIO_ADJUDICATION_BLOCKED' ||
           steps.decision.outputs.reason == 'RETAINED_AUDIO_ADJUDICATION_COMPLETE'
         env:
-          GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
-        run: python -S tools/tayvoriq_voice_engineering_review.py
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: python -S tools/tayvoriq_voice_engineering_review.py observe
 
       - name: Persist actual lifecycle result
         if: always() && steps.decision.outcome == 'success'

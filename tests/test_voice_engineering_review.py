@@ -143,3 +143,27 @@ def test_listening_windows_only_locate_disagreements_and_preserve_the_pcm_sample
         src.setpos(round(w["start"] * src.getframerate()))
         assert clip.readframes(clip.getnframes()) == src.readframes(clip.getnframes())
     assert review.listening_windows(files[review.WAV], segments, "6,1% für Mieter") == ([], {})
+
+
+def test_public_controller_reads_only_confirmed_case_and_never_opens_a_private_issue(monkeypatch):
+    files, job, obs = archive()
+    state = {"native_voice_adjudication": obs}
+    now = datetime(2026, 1, 1, 12, 1, tzinfo=timezone.utc)
+    monkeypatch.setattr(review, "bound_job", lambda s: job)
+    seen = {}
+    monkeypatch.setattr(review, "document", lambda repo, path: seen.get(path))
+    monkeypatch.setattr(review, "api", lambda *a, **kw: pytest.fail("unexpected network write"))
+    review.observe(state, now)
+    assert state["state"] == "VOICE_ENGINEERING_AWAITING_RECEIPT" and "voice_engineering" not in state
+    packet = {key: job[key] for key in review.IDENTITY}
+    case = {"decision_key": job["decision_key"], "provider_attempt_run_id": obs["executor_run_id"], "engineering_run_id": 99,
+            "case_url": "https://github.com/" + review.STUDIO + "/tree/main/" + review.ROOT + "/" + job["decision_key"],
+            "ticket_url": "https://github.com/" + review.STUDIO + "/issues/1"}
+    packet.update(schema="tayvoriq-private-voice-engineering-observation-v1", state="AWAITING_SPEECH_REVIEW",
+                  reason="VOICE_ENGINEERING_CASE_ACCEPTED", result_content_sha256=obs["result_content_sha256"], voice_engineering=case)
+    seen[review.observation_path(job)] = packet
+    review.observe(state, now)
+    assert state["voice_engineering"] == case
+    packet["raw_audio_sha256"] = "a" * 64
+    with pytest.raises(ValueError):
+        review.observe(state, now)
