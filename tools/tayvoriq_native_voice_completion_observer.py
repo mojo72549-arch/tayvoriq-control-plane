@@ -12,13 +12,14 @@ from urllib.request import Request, urlopen
 
 import tayvoriq_native_voice_diagnostic_job as diagnostic
 import tayvoriq_native_voice_corroboration_job as corroboration
+import tayvoriq_native_voice_adjudication_job as adjudication
 
 CONTROL = "mojo72549-arch/tayvoriq-control-plane"
 STUDIO = "mojo72549-arch/shorts-agent-studio"
 LIFECYCLE = ".github/state/tayvoriq-lifecycle-decision.json"
 POINTER = ".github/state/tayvoriq-active-production-request.json"
 RECEIPTS = ".github/state/native-voice-completion-wakeups/"
-MODULES = {"diagnostic": diagnostic, "corroboration": corroboration}
+MODULES = {"diagnostic": diagnostic, "corroboration": corroboration, "adjudication": adjudication}
 DISPATCH = {"ref": "main", "inputs": {"reconcile_only": "true"}}
 require = diagnostic.require
 
@@ -28,7 +29,8 @@ def accepted_target(read_public):
     decision = row["document"] if row else {}
     if decision.get("state") not in {"DIAGNOSTIC_QUEUED", "DIAGNOSTIC_RUNNING"}:
         return None
-    kind = "corroboration" if decision.get("native_voice_corroboration_job") is not None else "diagnostic"
+    kind = ("adjudication" if decision.get("native_voice_adjudication_job") is not None else
+            "corroboration" if decision.get("native_voice_corroboration_job") is not None else "diagnostic")
     module = MODULES[kind]; field = "native_voice_" + kind
     job, observation = decision.get(field + "_job"), decision.get(field) or {}
     module.validate_job(job)
@@ -71,12 +73,19 @@ def observe(read_public, read_private, save_receipt, dispatch, *, observer_run_i
         row = read_private(module.result_path(job))
         if row:
             request = {}
-            if kind == "corroboration" and row["document"].get("status") == "COMPLETED":
+            if kind == "adjudication" or (kind == "corroboration" and row["document"].get("status") == "COMPLETED"):
                 source = read_public("requests/" + job["request_id"] + ".json")
                 require(source is not None, "COMPLETION_REQUEST_UNAVAILABLE")
                 request = source["document"]
-            summary = (corroboration.summarize_result(job, row["document"], request=request)
-                       if kind == "corroboration" else diagnostic.summarize_result(job, row["document"]))
+            if kind == "adjudication":
+                local_parent = read_private(diagnostic.result_path(adjudication.diagnostic_job(job)))
+                groq_parent = read_private(corroboration.result_path(adjudication.corroboration_job(job)))
+                require(local_parent is not None and groq_parent is not None, "COMPLETION_ADJUDICATION_PARENTS_UNAVAILABLE")
+                summary = adjudication.summarize_result(job, row["document"], request=request,
+                    parent_diagnostic_result=local_parent["document"], parent_corroboration_result=groq_parent["document"])
+            else:
+                summary = (corroboration.summarize_result(job, row["document"], request=request)
+                           if kind == "corroboration" else diagnostic.summarize_result(job, row["document"]))
             if summary["status"] in {"COMPLETED", "BLOCKED"}:
                 # A newer owner, key or terminal lifecycle already has this work.
                 if accepted_target(read_public) != target or clock() >= deadline:

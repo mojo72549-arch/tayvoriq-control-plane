@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 from urllib.error import HTTPError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 REPOSITORY = "mojo72549-arch/shorts-agent-studio"
@@ -128,6 +129,75 @@ def next_tick(now):
     return (instant.replace(second=0, microsecond=0) + timedelta(minutes=5 - instant.minute % 5)).isoformat()
 
 
+def utc_timestamp(value):
+    """Return a timestamp only when the immutable evidence supplied UTC."""
+    try:
+        instant = datetime.fromisoformat(value)
+        if instant.tzinfo is not None and instant.utcoffset() == timedelta(0):
+            return instant.astimezone(timezone.utc).isoformat()
+    except (ValueError, TypeError):
+        pass
+    return None
+
+
+def evidence_times(value):
+    result = {key: parsed for key in ("started_at", "completed_at", "checked_at")
+              if (parsed := utc_timestamp(value.get(key))) is not None}
+    if result.get("started_at") and result.get("completed_at"):
+        if datetime.fromisoformat(result["completed_at"]) < datetime.fromisoformat(result["started_at"]):
+            return {}
+    return result
+
+
+def retain_queue_time(observation, previous):
+    """A confirmed immutable commit time survives temporary metadata outages."""
+    if (isinstance(observation, dict) and isinstance(previous, dict)
+            and observation.get("queue_verified") is True and previous.get("queue_verified") is True
+            and re.fullmatch(r"[a-f0-9]{64}", str(observation.get("decision_key")))
+            and re.fullmatch(r"[a-f0-9]{40}", str(observation.get("queue_blob_sha")))
+            and observation.get("decision_key") == previous.get("decision_key")
+            and observation.get("queue_blob_sha") == previous.get("queue_blob_sha")):
+        saved = utc_timestamp(previous.get("queued_at"))
+        if saved is not None:
+            observation["queued_at"] = saved
+    return observation
+
+
+def queue_commit_time(path, blob_sha, token):
+    """Bind a queue's creation time to its only path commit and exact Git blob.
+
+    Missing commit visibility or a mutable history produces an honest null.
+    A reconciliation timestamp is never substituted for the accepted event.
+    """
+    if not re.fullmatch(r"\.automation/native-voice-(?:diagnostics|corroborations|adjudications)/[a-f0-9]{64}\.json", path):
+        return None
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+               "User-Agent": "tayvoriq-native-diagnostic-owner"}
+    def get(suffix):
+        with urlopen(Request("https://api.github.com/repos/" + REPOSITORY + suffix, headers=headers), timeout=15) as response:
+            payload = response.read(2 * 1024 * 1024 + 1)
+        require(len(payload) <= 2 * 1024 * 1024, "NATIVE_DIAGNOSTIC_COMMIT_TOO_LARGE")
+        return json.loads(payload)
+    try:
+        commits = get("/commits?sha=main&per_page=2&path=" + quote(path, safe=""))
+        if not isinstance(commits, list) or len(commits) != 1:
+            return None
+        commit = commits[0]
+        if not re.fullmatch(r"[a-f0-9]{40}", str(commit.get("sha"))):
+            return None
+        stamp = utc_timestamp(commit["commit"]["committer"]["date"])
+        if stamp is None:
+            return None
+        record = get("/contents/" + path + "?ref=" + commit["sha"])
+        raw = base64.b64decode("".join(record["content"].split()), validate=True)
+        actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if record.get("sha") == blob_sha == actual and record.get("encoding") == "base64":
+            return stamp
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return None
+
+
 def summarize_result(job, value):
     from tayvoriq_calibrated_native_delivery_v1 import (
         LOCAL_CTA_MODEL, LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES, LOCAL_CTA_ASR_VERSION)
@@ -143,7 +213,8 @@ def summarize_result(job, value):
             and all(type(value.get(key)) is int and value[key] > 0
                     for key in ("executor_run_id", "executor_run_attempt")), "NATIVE_DIAGNOSTIC_RESULT_STATUS_INVALID")
     summary = {"status": status, "executor_run_id": value["executor_run_id"],
-               "executor_run_attempt": value["executor_run_attempt"], "result_content_sha256": digest(value)}
+               "executor_run_attempt": value["executor_run_attempt"], "result_content_sha256": digest(value),
+               **evidence_times(value)}
     if status == "RETRY_PENDING":
         checked = datetime.fromisoformat(value.get("checked_at", ""))
         due = datetime.fromisoformat(value.get("next_check_at", ""))
@@ -196,7 +267,8 @@ def observe(job, read_file, *, now=None):
     validate_job(queue["document"])
     require(queue["document"] == job, "NATIVE_DIAGNOSTIC_QUEUE_BINDING_MISMATCH")
     result = {"status": "QUEUED", "decision_key": job["decision_key"], "queue_verified": True, "queue_path": queue_path(job),
-              "queue_blob_sha": queue["sha"], "next_check_at": next_tick(clock), "decision_owner": OWNER}
+              "queue_blob_sha": queue["sha"], "queued_at": utc_timestamp(queue.get("committed_at")),
+              "next_check_at": next_tick(clock), "decision_owner": OWNER}
     document = read_file(result_path(job))
     if document is not None:
         result.update(summarize_result(job, document["document"]))
@@ -239,7 +311,8 @@ def client(token):
             return value
         require(value.get("encoding") == "base64" and value.get("type") == "file"
                 and value.get("size", 0) <= 1024 * 1024, "NATIVE_DIAGNOSTIC_REMOTE_FILE_INVALID")
-        return {"document": json.loads(base64.b64decode(value["content"], validate=False)), "sha": value["sha"]}
+        return {"document": json.loads(base64.b64decode(value["content"], validate=False)), "sha": value["sha"],
+                "committed_at": queue_commit_time(path, value["sha"], token) if path.startswith(".automation/") else None}
     def create(path, job):
         return call(path, {"branch": "main", "message": "Queue retained voice diagnosis " + job["decision_key"],
             "content": base64.b64encode((json.dumps(job, ensure_ascii=False, indent=2) + "\n").encode()).decode()})
