@@ -92,6 +92,7 @@ def test_lifecycle_reuses_private_case_and_confirms_receipt_before_reporting(mon
     monkeypatch.setattr(review, "collect", lambda j, o: (case.copy(), media.copy()))
     monkeypatch.setattr(review, "document", lambda repo, path, ref="main": docs.get(path))
     monkeypatch.setattr(review, "engineering_ticket", lambda *a: "https://github.com/" + review.STUDIO + "/issues/1")
+    monkeypatch.setattr(review, "deliver_followup", lambda t, *a: t + "#issuecomment-2")
     def save(folder, files, msg, job, sentinel):
         writes.append(sentinel)
         for k, v in files.items():
@@ -167,3 +168,29 @@ def test_public_controller_reads_only_confirmed_case_and_never_opens_a_private_i
     packet["raw_audio_sha256"] = "a" * 64
     with pytest.raises(ValueError):
         review.observe(state, now)
+
+
+def test_private_github_redirect_drops_auth_and_refuses_redirected_writes():
+    from urllib.request import Request
+    r = Request("https://api.github.com/repos/" + review.STUDIO + "/actions/artifacts/1/zip")
+    r.add_unredirected_header("Authorization", "Bearer example")
+    handler = review.GitHubRedirect()
+    hop = handler.redirect_request(r, None, 302, "redirect", {}, "https://archive.example/file.zip")
+    assert not hop.has_header("Authorization")
+    with pytest.raises(ValueError):
+        handler.redirect_request(Request(r.full_url, method="POST"), None, 302, "", {}, "https://archive.example/file.zip")
+
+
+def test_verified_followup_is_delivered_once_to_existing_work_order(monkeypatch):
+    comments = []
+    def api(repo, path, method="GET", body=None):
+        if method == "GET":
+            return comments
+        row = {"body": body["body"], "html_url": "https://github.com/" + review.STUDIO + "/issues/3#issuecomment-4"}
+        comments.append(row)
+        return row
+    monkeypatch.setattr(review, "api", api)
+    data = dict(review_commit="f" * 40, kind="LOCAL_SPEECH_REPAIR_ENGINEERING", affected_spans=[{}])
+    args = ("https://github.com/" + review.STUDIO + "/issues/3", "https://github.com/x/y/tree/main/case", "order.json", data)
+    assert review.deliver_followup(*args) == review.deliver_followup(*args)
+    assert len(comments) == 1 and "Zeitmarken" in comments[0]["body"]

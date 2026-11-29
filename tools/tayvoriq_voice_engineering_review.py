@@ -15,7 +15,8 @@ import sys
 import time
 import wave
 import zipfile
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 import tayvoriq_native_voice_adjudication_job as adjudication
 from tayvoriq_native_voice_diagnostic_job import digest, next_tick, require
@@ -42,30 +43,61 @@ def json_bytes(value):
     return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
 
 
+class GitHubRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require(req.get_method() == "GET" and newurl.startswith("https://"), "REVIEW_REDIRECT_INVALID")
+        redirect = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirect:
+            redirect.remove_header("Authorization")
+        return redirect
+
+
+class RepositoryFailure(OSError):
+    def __init__(self, stage, status):
+        super().__init__("GITHUB_" + str(status))
+        self.stage = stage
+
+
 def api(repo, path, *, method="GET", body=None, binary=False, optional=False):
-    args = ["gh", "api", "--method", method, "repos/" + repo + "/" + path]
-    if body is not None:
-        args.extend(["--input", "-"])
-    run = subprocess.run(args, input=json_bytes(body) if body is not None else None,
-                         capture_output=True, timeout=45)
-    if optional and run.returncode and b"HTTP 404" in run.stderr:
-        return None
-    if run.returncode:
-        status = re.search(rb"HTTP (\d{3})", run.stderr)
-        raise OSError("GITHUB_" + (status[1].decode() if status else "UNAVAILABLE"))
-    require(len(run.stdout) <= LIMIT, "REVIEW_RESPONSE_TOO_LARGE")
-    return run.stdout if binary else json.loads(run.stdout)
+    require(repo == STUDIO, "REVIEW_PRIVATE_REPOSITORY_INVALID")
+    token = os.environ.get("GH_TOKEN")
+    require(bool(token), "REVIEW_PRIVATE_CREDENTIAL_MISSING")
+    req = Request("https://api.github.com/repos/" + repo + "/" + path, method=method,
+                  headers={"User-Agent": "tayvoriq-private-voice-engineering", "Accept": "application/vnd.github+json",
+                           "Content-Type": "application/json"}, data=json_bytes(body) if body is not None else None)
+    req.add_unredirected_header("Authorization", "Bearer " + token)
+    stage = method + "_" + path.split("/", 1)[0].split("?", 1)[0].upper()
+    try:
+        with build_opener(GitHubRedirect()).open(req, timeout=30) as response:
+            data = response.read(LIMIT + 1)
+    except HTTPError as error:
+        if optional and error.code == 404:
+            return None
+        raise RepositoryFailure(stage, error.code) from None
+    except (URLError, TimeoutError):
+        raise RepositoryFailure(stage, "UNAVAILABLE") from None
+    require(len(data) <= LIMIT, "REVIEW_RESPONSE_TOO_LARGE")
+    return data if binary else json.loads(data)
 
 
 def document(repo, path, ref="main"):
     if repo == CONTROL:
-        # The operator state is public. Never send the private installation token to another repository.
+        # Use the public Git head and immutable raw file. Contabo does not need an anonymous REST quota
+        # or a cross-repository token to verify the current production owner before writing.
         require(path in {".github/state/tayvoriq-active-production-request.json",
                          ".github/state/tayvoriq-lifecycle-decision.json"} and ref == "main", "REVIEW_PUBLIC_PATH_INVALID")
-        url = "https://api.github.com/repos/" + CONTROL + "/contents/" + path + "?ref=main"
-        req = Request(url, headers={"User-Agent": "tayvoriq-voice-engineering", "Accept": "application/vnd.github.raw+json"})
-        with urlopen(req, timeout=15) as response:
-            data = response.read(1024 * 1024 + 1)
+        head = subprocess.run(["git", "ls-remote", "--exit-code", "https://github.com/" + CONTROL + ".git", "refs/heads/main"],
+                              capture_output=True, timeout=20)
+        match = re.fullmatch(rb"([0-9a-f]{40})\s+refs/heads/main\s*", head.stdout)
+        require(head.returncode == 0 and match, "REVIEW_PUBLIC_HEAD_UNAVAILABLE")
+        revision = match.group(1).decode()
+        url = "https://raw.githubusercontent.com/" + CONTROL + "/" + revision + "/" + path
+        req = Request(url, headers={"User-Agent": "tayvoriq-voice-engineering"})
+        try:
+            with urlopen(req, timeout=20) as response:
+                data = response.read(1024 * 1024 + 1)
+        except HTTPError as error:
+            raise RepositoryFailure("READ_PUBLIC_STATE", error.code) from None
         require(len(data) <= 1024 * 1024, "REVIEW_PUBLIC_STATE_TOO_LARGE")
         return json.loads(data)
     row = api(repo, "contents/" + path + "?ref=" + ref, optional=True)
@@ -264,6 +296,7 @@ def followup_plan(case, form):
     if outcome == "VOLLSTAENDIG":
         plan["measured_seconds"] = case["duration_seconds"]
         plan["target_window_seconds"] = [case["minimum_seconds"], case["maximum_seconds"]]
+        plan["minimum_seconds_to_remove"] = round(max(0, case["duration_seconds"] - case["maximum_seconds"]), 3)
     return plan
 
 
@@ -299,6 +332,36 @@ def engineering_ticket(job, folder, case_url):
     require(receipt and receipt.get("decision_key") == job["decision_key"] and type(receipt.get("number")) is int
             and receipt["number"] > 0, "REVIEW_ISSUE_RECEIPT_CHANGED")
     return "https://github.com/" + STUDIO + "/issues/" + str(receipt["number"])
+
+
+def deliver_followup(ticket_url, case_url, filename, plan):
+    number = ticket_url.rsplit("/", 1)[-1]
+    require(number.isdecimal(), "REVIEW_FOLLOWUP_TICKET_INVALID")
+    marker = "<!-- tayvoriq-hearing-followup:" + plan["review_commit"] + " -->"
+    path = "issues/" + number + "/comments"
+    for page in range(1, 11):
+        comments = api(STUDIO, path + f"?per_page=100&page={page}")
+        previous = next((row for row in comments if (row.get("body") or "").startswith(marker)), None)
+        if previous:
+            return previous["html_url"]
+        if len(comments) < 100:
+            break
+    else:
+        raise ValueError("REVIEW_FOLLOWUP_LOOKUP_INCOMPLETE")
+    if plan["kind"] == "NATIVE_DURATION_ENGINEERING":
+        action = ("Der vollständige Wortlaut wurde bestätigt. Gemessen wurden "
+                  + str(plan["measured_seconds"]) + " Sekunden. Für das zugelassene Zeitfenster müssen mindestens "
+                  + str(plan["minimum_seconds_to_remove"]) + " Sekunden eingespart werden. "
+                  "Die Produktionstechnik prüft die native Längenkorrektur gegen den vollständigen Sprechertext.")
+    else:
+        action = ("Der Hörbefund nennt " + str(len(plan["affected_spans"])) + " beanstandete Stellen. "
+                  "Die Produktionstechnik prüft die gezielte Nachvertonung dieser Stellen anhand der gesicherten Zeitmarken.")
+    plan_url = case_url.replace("/tree/main/", "/blob/main/") + "/" + filename
+    row = api(STUDIO, path, method="POST", body={"body": marker + "\n\n" + action
+              + "\n\n[Gebundener technischer Folgeauftrag](" + plan_url + ")"})
+    require((row.get("body") or "").startswith(marker) and row.get("html_url", "").startswith(ticket_url + "#issuecomment-"),
+            "REVIEW_FOLLOWUP_DELIVERY_UNCONFIRMED")
+    return row["html_url"]
 
 
 def process(state, *, now):
@@ -359,7 +422,9 @@ def process(state, *, now):
     if prior is None:
         save_new_files(folder, {filename: json_bytes(plan)}, "Record scoped voice follow-up for " + job["request_id"], job, filename)
     require(document(STUDIO, save_path) == plan, "REVIEW_FOLLOWUP_UNCONFIRMED")
-    public.update(followup_kind=plan["kind"], hearing=plan["hearing"], reviewed_at=plan["reviewed_at"])
+    require(active(job), "REVIEW_SUPERSEDED")
+    link = deliver_followup(ticket_url, case_url, filename, plan)
+    public.update(followup_kind=plan["kind"], hearing=plan["hearing"], reviewed_at=plan["reviewed_at"], followup_url=link)
     state.update(state="VOICE_ENGINEERING_FOLLOWUP_READY", reason=plan["kind"], next_check_at=next_tick(now))
 
 
@@ -439,7 +504,8 @@ def main():
                          next_check_at=next_tick(now))
             path.write_bytes(json_bytes(state))
         code = str(error) if re.fullmatch(r"(?:REVIEW|GITHUB)_[A-Z0-9_]+", str(error)) else "UNCONFIRMED"
-        raise SystemExit("Voice engineering handoff: " + code) from None
+        stage = error.stage if isinstance(error, RepositoryFailure) else type(error).__name__
+        raise SystemExit("Voice engineering handoff: " + code + " (" + stage + ")") from None
     if state is not None:
         path.write_bytes(json_bytes(state))
 
