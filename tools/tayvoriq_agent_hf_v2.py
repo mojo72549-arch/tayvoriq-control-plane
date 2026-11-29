@@ -403,6 +403,19 @@ def _quantities(text):
     return result
 
 
+def _claim_status(text):
+    negative, tentative = _status(text)
+    return (negative or bool(re.search(r'\b(?:ohne|ausgeschlossen)\b', text, re.I)),
+            tentative or bool(re.search(r'\b(?:möglich\w*|offenbar|offen,? ob|unklar,? ob|laut (?:einem )?Medienbericht)\b',
+                                        text, re.I)))
+
+
+def _claim_phrases(text):
+    terms = _words(text)
+    tokens = [word for word in re.findall(r'[^\W_]+', unicodedata.normalize('NFKC', text).casefold()) if word in terms]
+    return set(zip(tokens, tokens[1:]))
+
+
 def _add_local_video_treatment(candidate):
     question = candidate.get('viewer_question')
     if (candidate.get('_checkpoint_model') or not candidate.get('_retrieved_regional_assessment', {}).get('passed')
@@ -430,7 +443,18 @@ def _add_local_video_treatment(candidate):
     source_terms = [claim_terms(value) for value in supports]
     title = candidate['title']
     title_terms, title_events = claim_terms(title), _events(title)
-    denied, tentative = _status(title)
+    denied, tentative = _claim_status(title)
+    # A secondary claim can be denied or merely proposed even under a factual headline.
+    # Keep the status of each distinctive phrase in every source clause that uses it.
+    phrase_status = defaultdict(set)
+    negative_clauses = []
+    for support in supports:
+        for clause in re.split(r'(?<=[.!?])\s+(?=[A-ZÄÖÜ])', support):
+            status = _claim_status(clause)
+            if status[0]:
+                negative_clauses.append(claim_terms(clause))
+            for phrase in _claim_phrases(clause):
+                phrase_status[phrase].add(status)
 
     def grounded(text):
         terms = claim_terms(text)
@@ -438,9 +462,17 @@ def _add_local_video_treatment(candidate):
                    and _quantities(text) <= _quantities(support) for words, support in zip(source_terms, supports))
 
     def preserves_claim(sentence):
-        if not (title_events & _events(sentence) or len(title_terms & claim_terms(sentence)) >= 2):
+        negative, proposed = _claim_status(sentence)
+        terms = claim_terms(sentence)
+        if negative and not any(len(terms & clause) >= 2 for clause in negative_clauses):
+            return False
+        for phrase in _claim_phrases(sentence):
+            statuses = phrase_status.get(phrase)
+            if statuses and not any((not neg or negative) and (not prop or proposed or negative)
+                                    for neg, prop in statuses):
+                return False
+        if not (title_events & _events(sentence) or len(title_terms & terms) >= 2):
             return True
-        negative, proposed = _status(sentence)
         return (not denied or negative) and (not tentative or proposed)
 
     story = base._story_first_fields({'editorial_story_contract_version': 2, 'story_first_script_body': reply.get('story')},

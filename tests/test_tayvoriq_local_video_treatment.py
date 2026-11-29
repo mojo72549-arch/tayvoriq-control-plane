@@ -163,6 +163,15 @@ class LocalVideoTreatmentTests(unittest.TestCase):
             hf._add_local_video_treatment(candidate)
         self.assertNotIn('story_first_script_body', candidate)
 
+    def test_qualification_in_the_source_clauses_survives_a_neutral_headline(self):
+        _, rail, reply = example('3728-trend-1')
+        for before, after in (('keine durchgehenden Fahrgastrechte', 'jetzt durchgehende Fahrgastrechte'),
+                              ('nicht automatisch', 'jetzt automatisch')):
+            candidate = deepcopy(rail)
+            with patch.object(hf.local, 'video_treatment', return_value={**reply, 'story': reply['story'].replace(before, after)}):
+                hf._add_local_video_treatment(candidate)
+            self.assertNotIn('story_first_script_body', candidate)
+
     def test_failed_optional_response_cannot_discard_the_source_bound_candidate(self):
         _, candidate, _ = example('3751-trend-1')
         original = deepcopy(candidate)
