@@ -129,7 +129,7 @@ jobs:
     env:
       TAYVORIQ_CHATTERBOX_REQUIRED: "true"
       TAYVORIQ_TTS_PROVIDER: "chatterbox"
-      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v15"
+      TAYVORIQ_GREEN_POLICY_VERSION: "recovery-contract-v16"
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
@@ -650,6 +650,39 @@ jobs:
           PY
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
+      - name: Verify source-bound duration revision through exact caller and runtime
+        if: steps.refs.outputs.changed == 'true'
+        id: native_duration_revision
+        working-directory: implementation
+        run: |
+          set -euo pipefail
+          cmp tools/tayvoriq_native_duration_revision_v1.py ../tools/tayvoriq_native_duration_revision_v1.py
+          cmp tools/tayvoriq_native_duration_revision_plan_v1.py ../tools/tayvoriq_native_duration_revision_plan_v1.py
+          cmp tools/tayvoriq_native_audio_adjudication_v1.py ../tools/tayvoriq_native_audio_adjudication_v1.py
+          python -m pytest -q tests/test_native_duration_revision_plan.py \
+            tests/test_native_duration_revision_authority.py tests/test_native_duration_revision_runtime.py \
+            tests/test_native_audio_adjudication.py tests/test_native_duration_revision_audit.py \
+            tests/test_native_duration_revision_metadata.py
+          python -m pytest -q ../tests/test_tayvoriq_native_duration_admission.py \
+            ../tests/test_tayvoriq_native_duration_integration.py ../tests/test_tayvoriq_native_duration_workflow.py
+          python ../tests/native_duration_hydration_executor_contract.py --implementation-root .
+          PYTHONPATH=tools python -S - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          from tayvoriq_native_duration_revision_v1 import RUNTIME_BUDGET_CONTRACT, VOICE_PROFILE, revision_contract_hashes, POLICY_VERSION
+          from tayvoriq_native_completeness_repair_v1 import RUNTIME_BUDGET_CONTRACT as PARENT_BUDGET, VOICE_PROFILE as PARENT_PROFILE
+          from tayvoriq_calibrated_native_delivery_v1 import SHARED_FILES, WORKER_SHA256
+          assert POLICY_VERSION == os.environ['TAYVORIQ_GREEN_POLICY_VERSION'] == 'recovery-contract-v16'
+          assert len(SHARED_FILES) == 6 and not any('duration_revision' in name for name in SHARED_FILES)
+          assert RUNTIME_BUDGET_CONTRACT == PARENT_BUDGET and VOICE_PROFILE == PARENT_PROFILE
+          assert hashlib.sha256(Path('tools/tayvoriq_chatterbox_worker.py').read_bytes()).hexdigest() == WORKER_SHA256
+          assert set(revision_contract_hashes()) == {'tayvoriq_native_duration_revision_v1.py', 'tayvoriq_native_duration_revision_plan_v1.py', 'tayvoriq_native_audio_adjudication_v1.py'}
+          caller = hashlib.sha256(Path('../.github/workflows/tayvoriq-deliver-video-now.yml').read_bytes()).hexdigest()
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('caller_file_sha256=' + caller + '\n')
+          PY
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
+
       - name: Promote exact fully verified SHA in control plane
         if: github.event_name != 'pull_request' && steps.refs.outputs.changed == 'true'
         shell: bash
@@ -671,6 +704,8 @@ jobs:
           CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION_VERIFIED: ${{ steps.calibrated_bootstrap.outputs.verified }}
           NATIVE_SPEECH_COMPLETENESS_VERIFIED: ${{ steps.native_completeness.outputs.verified }}
           NATIVE_SPEECH_COMPLETENESS_CALLER_SHA256: ${{ steps.native_completeness.outputs.caller_file_sha256 }}
+          NATIVE_DURATION_REVISION_VERIFIED: ${{ steps.native_duration_revision.outputs.verified }}
+          NATIVE_DURATION_REVISION_CALLER_SHA256: ${{ steps.native_duration_revision.outputs.caller_file_sha256 }}
         run: |
           set -euo pipefail
           git pull --rebase origin main
@@ -683,6 +718,9 @@ jobs:
           cmp implementation/tools/tayvoriq_calibrated_native_delivery_v1.py tools/tayvoriq_calibrated_native_delivery_v1.py
           cmp implementation/tools/tayvoriq_calibrated_bootstrap_continuation_v1.py tools/tayvoriq_calibrated_bootstrap_continuation_v1.py
           cmp implementation/tools/tayvoriq_native_completeness_repair_v1.py tools/tayvoriq_native_completeness_repair_v1.py
+          cmp implementation/tools/tayvoriq_native_duration_revision_v1.py tools/tayvoriq_native_duration_revision_v1.py
+          cmp implementation/tools/tayvoriq_native_duration_revision_plan_v1.py tools/tayvoriq_native_duration_revision_plan_v1.py
+          cmp implementation/tools/tayvoriq_native_audio_adjudication_v1.py tools/tayvoriq_native_audio_adjudication_v1.py
           python - <<'PY'
           import hashlib, json, os
           from datetime import datetime, timezone
@@ -696,9 +734,14 @@ jobs:
           from tayvoriq_native_completeness_repair_v1 import (
               completeness_contract_hashes, VOICE_PROFILE as COMPLETENESS_PROFILE,
               RUNTIME_BUDGET_CONTRACT as COMPLETENESS_BUDGET)
+          from tayvoriq_native_duration_revision_v1 import (
+              revision_contract_hashes, VOICE_PROFILE as DURATION_PROFILE,
+              RUNTIME_BUDGET_CONTRACT as DURATION_BUDGET)
           caller = hashlib.sha256(Path('.github/workflows/tayvoriq-deliver-video-now.yml').read_bytes()).hexdigest()
           assert caller == os.environ['NATIVE_SPEECH_COMPLETENESS_CALLER_SHA256'], 'NATIVE_COMPLETENESS_CALLER_CHANGED_AFTER_TEST'
           assert os.environ['NATIVE_SPEECH_COMPLETENESS_VERIFIED'] == 'true'
+          assert caller == os.environ['NATIVE_DURATION_REVISION_CALLER_SHA256'], 'NATIVE_DURATION_CALLER_CHANGED_AFTER_TEST'
+          assert os.environ['NATIVE_DURATION_REVISION_VERIFIED'] == 'true'
           sha=str(os.environ['CANDIDATE_SHA']).strip().lower()
           if len(sha) != 40 or any(c not in '0123456789abcdef' for c in sha):
               raise SystemExit('CANDIDATE_SHA_INVALID_BEFORE_PROMOTION')
@@ -738,6 +781,12 @@ jobs:
               'native_speech_completeness_budget':COMPLETENESS_BUDGET,
               'native_speech_completeness_caller_guard_verified':True,
               'native_speech_completeness_caller_file_sha256':caller,
+              'native_duration_revision_verified':True,
+              'native_duration_revision_contract_hashes':revision_contract_hashes(),
+              'native_duration_revision_voice_profile':DURATION_PROFILE,
+              'native_duration_revision_budget':DURATION_BUDGET,
+              'native_duration_revision_caller_guard_verified':True,
+              'native_duration_revision_caller_file_sha256':caller,
               'quality_gates_weakened':False,
           }
           path=Path('.github/state/tayvoriq-production-green.json')

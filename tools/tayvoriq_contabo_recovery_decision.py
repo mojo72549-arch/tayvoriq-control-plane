@@ -454,8 +454,9 @@ def private_native_completeness_failure(controller, token):
 
 
 def private_native_completeness_worker_contract(token, public_repo, *, worker_ref="main",
-                                                worker_id=None, worker_attempt=1):
-    contract = private_bootstrap_worker_contract(token, public_repo, worker_ref=worker_ref, completeness=True)
+                                                worker_id=None, worker_attempt=1, duration_revision=False):
+    contract = private_bootstrap_worker_contract(token, public_repo, worker_ref=worker_ref,
+                                                completeness=True, duration_revision=duration_revision)
     if not contract or worker_id is None:
         return contract
     # Admission inspects the pinned wrapper. Hydration additionally proves that
@@ -484,7 +485,14 @@ def private_native_completeness_worker_contract(token, public_repo, *, worker_re
         return {}
 
 
-def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main", completeness=False):
+def private_native_duration_revision_worker_contract(token, public_repo, *, worker_ref="main",
+                                                     worker_id=None, worker_attempt=1):
+    return private_native_completeness_worker_contract(token, public_repo, worker_ref=worker_ref,
+        worker_id=worker_id, worker_attempt=worker_attempt, duration_revision=True)
+
+
+def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main", completeness=False,
+                                      duration_revision=False):
     """Read the real private worker pin and prove its immutable bootstrap transport."""
     if (not token or public_repo != "mojo72549-arch/tayvoriq-control-plane"
             or (worker_ref != "main" and not re.fullmatch(r"[a-f0-9]{40}", str(worker_ref)))):
@@ -547,6 +555,17 @@ def private_bootstrap_worker_contract(token, public_repo, *, worker_ref="main", 
                 and bool(re.search(r"(?m)^\s*editorial_args\+=\(--native-speech-completeness-repair\s+[^\n]+\)\s*$", executable)))
             if not scoped_cli:
                 return {}
+            if duration_revision:
+                from tayvoriq_native_duration_revision_v1 import KIND, CLAIM_FIELD, WORKER_SCHEMA
+                revision_cli = (KIND in executable and CLAIM_FIELD in executable
+                    and all(bool(re.search(r"(?m)^\s*editorial_args\+=\(" + re.escape(flag)
+                        + r"\s+[^\n]+\)\s*$", executable)) for flag in
+                        ("--native-duration-revision", "--native-duration-revision-proposal")))
+                if not revision_cli:
+                    return {}
+                return {"schema": WORKER_SCHEMA, "reusable_workflow_pin": pins[0],
+                    "workflow_file_sha256": hashlib.sha256(called_raw).hexdigest(),
+                    "implementation_export_verified": True, "duration_revision_cli_verified": True}
             return {"schema": WORKER_SCHEMA, "reusable_workflow_pin": pins[0],
                 "workflow_file_sha256": hashlib.sha256(called_raw).hexdigest(),
                 "implementation_export_verified": True, "completeness_cli_verified": True}
@@ -563,7 +582,8 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                      editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
                      native_rate_lookup=None, calibrated_native_worker_ready=None,
                      terminal_failure_lookup=None, bootstrap_worker_contract=None,
-                     completeness_lookup=None, completeness_worker_contract=None, now=None):
+                     completeness_lookup=None, completeness_worker_contract=None,
+                     duration_revision_lookup=None, duration_revision_worker_contract=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -588,13 +608,55 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         "controller_ended_at": run.get("updated_at"), "failed_step": receipt.get("failed_step"),
         "user_action_required": False, "quality_gates_weakened": False,
     }
+    revision_claim = request.get("native_duration_revision") or {}
+    if revision_claim.get("controller_run_id") == controller:
+        decision.update(state="RECOVERY_EXHAUSTED", repair_kind="NATIVE_DURATION_REVISION",
+                        attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
+                        decision_required="REVIEW_FAILED_NATIVE_DURATION_REVISION")
+        return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
+                                     claim_field="native_duration_revision")
     completeness_claim = request.get("native_speech_completeness_repair") or {}
     if completeness_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind="NATIVE_SPEECH_COMPLETENESS_REPAIR",
                         attempt_used=True, owner="TAYVORIQ-Produktionstechnik",
                         decision_required="REVIEW_FAILED_NATIVE_SPEECH_COMPLETENESS_REPAIR")
-        return exhausted_diagnostics(decision, request, receipt, terminal_failure_lookup,
-                                     claim_field="native_speech_completeness_repair")
+        observed = []
+        def current_failure(bound_worker):
+            evidence = terminal_failure_lookup(bound_worker)
+            observed.append(evidence)
+            return evidence
+        exhausted_diagnostics(decision, request, receipt,
+            current_failure if terminal_failure_lookup else None, claim_field="native_speech_completeness_repair")
+        # The retained take remains consumed. A separate one-use authority is
+        # possible only after independently verified complete speech, a fresh
+        # production-green runtime and the actual immutable caller contract.
+        if ("native_duration_revision" in request or "native_duration_revision_history" in request
+                or not duration_revision_lookup or decision.get("diagnostic_state") != "VERIFIED" or not observed):
+            return decision
+        from tayvoriq_native_duration_revision_v1 import build_revision
+        try:
+            proposal = duration_revision_lookup(decision, observed[0])
+            if not proposal:
+                return decision
+            contract = duration_revision_worker_contract() if duration_revision_worker_contract else {}
+            plan = build_revision(request, proposal["complete_proof"], proposal["revision_plan"], green,
+                controller=controller, worker=worker, worker_attempt=receipt.get("worker_run_attempt", 1),
+                worker_contract=contract)
+            from tayvoriq_native_voice_diagnostic_job import evidence_times
+            times = evidence_times(proposal["complete_proof"]["result"])
+            decision.update(state="AWAITING_VERIFIED_NATIVE_DURATION_REVISION", repair_kind="NATIVE_DURATION_REVISION",
+                attempt_used=False, voice_completeness_state="COMPLETE", original_duration_passed=False,
+                verified_complete_at=times.get("completed_at") or times.get("checked_at"),
+                diagnostic_quality_approved=False, decision_required="VERIFY_NATIVE_DURATION_RUNTIME_AND_CALLER")
+            if plan:
+                decision.update(state="RETRY_ELIGIBLE", native_duration_revision_plan=plan,
+                    decision_key=plan["decision_key"], next_implementation_sha=plan["next_implementation_sha"],
+                    decision_required="EXECUTE_BOUND_NATIVE_DURATION_REVISION")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            # Never publish exception text from a private proposal or response.
+            decision.update(state="RECOVERY_EXHAUSTED", repair_kind="NATIVE_SPEECH_COMPLETENESS_REPAIR", attempt_used=True)
+            diagnostic_failure(decision, "NATIVE_DURATION_REVISION_ADMISSION_UNVERIFIED")
+        return decision
     bootstrap_claim = request.get("calibrated_native_bootstrap_continuation") or {}
     if bootstrap_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind="CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION",

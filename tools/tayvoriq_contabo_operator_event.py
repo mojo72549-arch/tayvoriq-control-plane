@@ -93,9 +93,22 @@ def build_event(result, dispatch_outcome=None):
         if state == "RECOVERY_EXHAUSTED":
             event["cause"] = "Die einmalige Korrektur der nativen Sprachausgabe ist fehlgeschlagen; ihr genauer Fehler ist noch nicht verifiziert."
             event["decision_required"] = "Dieser zusätzliche Sprachversuch ist beendet. Die Produktionstechnik muss seinen Fehlernachweis prüfen."
+    if repair.get("repair_kind") == "NATIVE_DURATION_REVISION":
+        event["cause"] = "Die vollständige Wiedergabe des gesicherten Sprechertexts ist belegt. Die Aufnahme überschreitet die unveränderte Längenvorgabe."
+        event["done"] = "Ein kürzerer quellengebundener Sprechertext ist als eigener Korrekturplan geprüft. Alle bisherigen Versuche und der ursprüngliche Zwischenstand bleiben unverändert gesichert."
+        event["decision_required"] = "Die Produktionstechnik muss die technische Umsetzung und den gebundenen Controller für diesen einmaligen Korrekturplan verifizieren."
+        event["stopped_at"] = repair.get("stopped_at") or repair.get("controller_ended_at")
+        if repair.get("verified_complete_at"):
+            event["happened_at"] = repair["verified_complete_at"]
+        if state == "RETRY_ELIGIBLE":
+            event["decision_required"] = "Der Orchestrator muss den geprüften Korrekturplan mit einer neuen Aufnahme je Plattform und allen bisherigen Qualitäts- und Video-Prüfungen über den bestehenden Controller einplanen."
+        if state == "RECOVERY_EXHAUSTED":
+            event["cause"] = "Die einmalige Längenkorrektur ist fehlgeschlagen; ihr Fehlernachweis muss ausgewertet werden."
+            event["done"] = "Der eigenständige Korrekturversuch und alle bisherigen Aufträge bleiben gesichert. Ein weiterer Sprecherlauf ist nicht freigegeben."
+            event["decision_required"] = "Die Produktionstechnik muss den Fehlernachweis der ausgeführten Längenkorrektur prüfen."
     if (state == "RECOVERY_EXHAUSTED" and repair.get("repair_kind") in {
             "EDITORIAL_CPU_TECHNICAL_CONTINUATION", "CALIBRATED_NATIVE_EDITORIAL_DELIVERY",
-            "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION", "NATIVE_SPEECH_COMPLETENESS_REPAIR"}):
+            "CALIBRATED_NATIVE_BOOTSTRAP_CONTINUATION", "NATIVE_SPEECH_COMPLETENESS_REPAIR", "NATIVE_DURATION_REVISION"}):
         if repair.get("diagnostic_state") == "VERIFIED":
             event["cause"] = "Die Produktion ist fehlgeschlagen. Der Fehlernachweis des neuen Versuchs ist gespeichert."
             event["decision_required"] = "Die Produktionstechnik muss anhand des gespeicherten Fehlernachweises eine gezielte Korrektur verifizieren."
@@ -122,6 +135,8 @@ def build_event(result, dispatch_outcome=None):
         if executor:
             event.update(state="RECOVERY_DISPATCHED", executor_run_id=int(executor),
                          next=f"Ein gezielter Reparaturlauf ist eingeplant (Run {executor}).")
+            if repair.get("repair_kind") == "NATIVE_DURATION_REVISION":
+                event["happened_at"] = (result.get("last_dispatch") or {}).get("checked_at") or event["happened_at"]
             event.pop("decision_required")
     if "next" not in event:
         event["next"] = "Es ist kein Reparaturjob eingeplant. " + event["decision_required"]

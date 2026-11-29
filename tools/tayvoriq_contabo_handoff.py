@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def prepare(request,pointer,controller):
     pointer.update(golden_path_run_id=controller,execution_backend='contabo_private_runner',execution_repository=STUDIO,
         execution_run_id=None,allow_recovery=False,reason='contabo-handoff-preparing',updated_at=datetime.now(timezone.utc).isoformat())
 
-def bind(request, pointer, controller, worker, release):
+def bind(request, pointer, controller, worker, release, *, proposal_reader=None):
     identity(request, pointer)
     assert not request.get('production_completion', {}).get('telegram_message_id'), 'ALREADY_DELIVERED'
     assert pointer['state'] == 'ACTIVE' and controller > 0 and worker > 0
@@ -58,6 +59,22 @@ def bind(request, pointer, controller, worker, release):
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=read('.github/state/tayvoriq-production-green.json')
+    revision = request.get('native_duration_revision') or {}
+    if revision.get('controller_run_id') == controller:
+        from tayvoriq_native_duration_revision_v1 import PRESERVED_FIELDS, verify_runtime_revision, digest
+        from tayvoriq_native_duration_admission import client, read_proposal
+        assert revision['state'] == 'DISPATCHED'
+        assert revision['next_implementation_sha'] == green['implementation_sha']
+        assert revision.get('worker_run_id') in {0, worker}, 'NATIVE_DURATION_WORKER_ALREADY_BOUND'
+        assert all(digest(request[name]) == revision['preserved_claims_sha256'][name]
+                   for name in PRESERVED_FIELDS), 'NATIVE_DURATION_PARENT_CLAIMS_CHANGED'
+        proposal = read_proposal(revision['proposal_reference'], proposal_reader or client(os.environ.get('GH_TOKEN', ''))[0])
+        bound = {**revision, 'worker_run_id': worker}
+        verify_runtime_revision(request['editorial_recovery'], request['calibrated_native_delivery'],
+            request['calibrated_native_bootstrap_continuation'], request['native_speech_completeness_repair'], bound,
+            controller=controller, worker=worker, implementation=green['implementation_sha'],
+            reusable_workflow_pin=revision['reusable_workflow_pin'], proposal=proposal)
+        revision['worker_run_id'] = worker
     completeness = request.get('native_speech_completeness_repair') or {}
     if completeness.get('controller_run_id') == controller:
         from tayvoriq_native_completeness_repair_v1 import PRESERVED_FIELDS, verify_runtime_completeness, digest

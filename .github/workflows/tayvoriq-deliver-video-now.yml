@@ -935,9 +935,53 @@ jobs:
           bootstrap_path.unlink(missing_ok=True)
           completeness_path = Path('out/control-plane/native-speech-completeness-repair.json')
           completeness_path.unlink(missing_ok=True)
+          revision_path = Path('out/control-plane/native-duration-revision.json')
+          revision_path.unlink(missing_ok=True)
+          proposal_path = Path('out/control-plane/native-duration-revision-proposal.json')
+          proposal_path.unlink(missing_ok=True)
           calibrated = request.get('calibrated_native_delivery') or {}
           bootstrap = request.get('calibrated_native_bootstrap_continuation') or {}
           completeness = request.get('native_speech_completeness_repair') or {}
+          revision = request.get('native_duration_revision') or {}
+          if str(revision.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
+              import sys
+              sys.path.insert(0, str(Path('..', 'tools').resolve()))
+              from tayvoriq_contabo_recovery_decision import private_native_duration_revision_worker_contract
+              from tayvoriq_native_duration_admission import client, read_proposal
+              from tayvoriq_native_duration_revision_v1 import KIND, NAMESPACE, PRESERVED_FIELDS, verify_runtime_revision, digest
+              actual_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+              assert revision['repair_kind'] == KIND == 'NATIVE_DURATION_REVISION'
+              assert request['editorial_recovery'] == repair
+              assert all(digest(request[name]) == revision['preserved_claims_sha256'][name] for name in PRESERVED_FIELDS)
+              assert request['request_id'] == revision['request_id'] == request_id
+              assert str(request['golden_path_run_id']) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']
+              assert request['source_context_sha256'] == revision['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
+              assert request['contract_sha256'] == revision['contract_sha256']
+              assert str(revision['worker_run_id']) == os.environ['GITHUB_RUN_ID']
+              assert os.environ['GITHUB_RUN_ATTEMPT'] == '1', 'NATIVE_DURATION_FRESH_WORKER_REQUIRED'
+              assert os.environ['TAYVORIQ_IMPLEMENTATION_SHA'] == actual_sha, 'NATIVE_DURATION_IMMUTABLE_EXPORT_CHANGED'
+              worker_contract = private_native_duration_revision_worker_contract(os.environ['GH_TOKEN'],
+                  'mojo72549-arch/tayvoriq-control-plane', worker_ref=os.environ['GITHUB_SHA'],
+                  worker_id=int(os.environ['GITHUB_RUN_ID']), worker_attempt=int(os.environ['GITHUB_RUN_ATTEMPT']))
+              assert worker_contract and worker_contract == revision['worker_contract'], 'NATIVE_DURATION_ACTUAL_WORKFLOW_CHANGED'
+              proposal = read_proposal(revision['proposal_reference'], client(os.environ['GH_TOKEN'])[0])
+              verified = verify_runtime_revision(repair, calibrated, bootstrap, completeness, revision,
+                  controller=int(os.environ['TAYVORIQ_PRODUCTION_RUN_ID']), worker=int(os.environ['GITHUB_RUN_ID']),
+                  implementation=actual_sha, reusable_workflow_pin=worker_contract['reusable_workflow_pin'], proposal=proposal)
+              assert len(json.dumps(verified, ensure_ascii=False).encode()) < 1024 * 1024, 'NATIVE_DURATION_EXECUTION_TRANSPORT_TOO_LARGE'
+              local_claim = Path('out/.editorial-checkpoints') / (NAMESPACE + '-' + revision['decision_key'] + '.json')
+              assert not local_claim.exists(), 'NATIVE_DURATION_LOCAL_ATTEMPT_ALREADY_CLAIMED'
+              path = Path('out/control-plane/editorial-repair-plan.json')
+              path.parent.mkdir(parents=True, exist_ok=True)
+              for target, value in ((path, repair), (calibrated_path, calibrated), (bootstrap_path, bootstrap),
+                                    (completeness_path, completeness), (revision_path, revision), (proposal_path, proposal)):
+                  payload = json.dumps(value, ensure_ascii=False, sort_keys=True) + '\n'
+                  assert len(payload.encode()) < 1024 * 1024, 'NATIVE_DURATION_FILE_TRANSPORT_TOO_LARGE'
+                  target.write_text(payload)
+              with open(os.environ['GITHUB_ENV'], 'a') as env:
+                  env.write('TAYVORIQ_REUSABLE_WORKFLOW_PIN=' + worker_contract['reusable_workflow_pin'] + '\n')
+              print(f"editorial {repair['parent_run_id']}")
+              raise SystemExit(0)
           if str(completeness.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
               import sys
               sys.path.insert(0, str(Path('..', 'tools').resolve()))
@@ -1128,6 +1172,10 @@ jobs:
                 fi
                 if [ -f out/control-plane/native-speech-completeness-repair.json ]; then
                   echo 'TAYVORIQ_AUTHORIZED_NATIVE_SPEECH_COMPLETENESS_REPAIR=out/control-plane/native-speech-completeness-repair.json' >> "$GITHUB_ENV"
+                fi
+                if [ -f out/control-plane/native-duration-revision.json ]; then
+                  echo 'TAYVORIQ_AUTHORIZED_NATIVE_DURATION_REVISION=out/control-plane/native-duration-revision.json' >> "$GITHUB_ENV"
+                  echo 'TAYVORIQ_AUTHORIZED_NATIVE_DURATION_REVISION_PROPOSAL=out/control-plane/native-duration-revision-proposal.json' >> "$GITHUB_ENV"
                 fi
                 echo 'restored=false' >> "$GITHUB_OUTPUT"
                 echo 'Editorial parent retained unchanged; dependent media will be rebuilt after preflight.'
@@ -1723,6 +1771,10 @@ jobs:
             fi
             if [ -n "${TAYVORIQ_AUTHORIZED_NATIVE_SPEECH_COMPLETENESS_REPAIR:-}" ]; then
               editorial_args+=(--native-speech-completeness-repair "$TAYVORIQ_AUTHORIZED_NATIVE_SPEECH_COMPLETENESS_REPAIR")
+            fi
+            if [ -n "${TAYVORIQ_AUTHORIZED_NATIVE_DURATION_REVISION:-}" ]; then
+              editorial_args+=(--native-duration-revision "$TAYVORIQ_AUTHORIZED_NATIVE_DURATION_REVISION")
+              editorial_args+=(--native-duration-revision-proposal "$TAYVORIQ_AUTHORIZED_NATIVE_DURATION_REVISION_PROPOSAL")
             fi
             editorial_stop="${RUNNER_TEMP}/tayvoriq-editorial-observer-${TAYVORIQ_PRODUCTION_RUN_ID}-${GITHUB_RUN_ATTEMPT}.stop"
             rm -f "$editorial_stop"
