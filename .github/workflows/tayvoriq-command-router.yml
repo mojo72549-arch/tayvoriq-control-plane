@@ -5,6 +5,7 @@ on:
     types:
       - tayvoriq_review_command
       - tayvoriq_control_command
+      - tayvoriq_operator_chat
   workflow_dispatch:
     inputs:
       action:
@@ -31,11 +32,12 @@ env:
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
 concurrency:
-  group: tayvoriq-command-${{ github.event.client_payload.request_id || inputs.request_id || github.run_id }}
+  group: tayvoriq-command-${{ github.event.client_payload.reply || github.event.client_payload.request_id || inputs.request_id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   route:
+    if: github.event.action != 'tayvoriq_operator_chat'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -154,3 +156,21 @@ jobs:
           curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=🎛 TAYVORIQ Control · ${ACTION}\nRequest: ${REQUEST_ID}\nRun: ${RUN_ID:-—}\nCommand wurde vom zentralen Router übernommen." >/dev/null
+
+  operator-chat:
+    if: github.event.action == 'tayvoriq_operator_chat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Relay a bound status intent through the private Contents queue
+        env:
+          CHAT_PUBLIC_TOKEN: ${{ github.token }}
+          CHAT_PRIVATE_READ_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          CHAT_PRIVATE_WRITE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
+        run: python3 -S tools/tayvoriq_operator_chat_transport.py relay
