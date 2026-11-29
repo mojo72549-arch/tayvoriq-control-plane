@@ -453,7 +453,7 @@ def _add_local_video_treatment(candidate):
     brief = base._cinematic_brief(reply.get('brief'))
     if brief:
         opening = brief['opening_visual']
-        if (grounded(brief['hook_answer']) and preserves_claim(brief['hook_answer'])
+        if (opening['type'] == 'DOCUMENTARY_REFERENCE' and grounded(brief['hook_answer']) and preserves_claim(brief['hook_answer'])
                 and grounded(opening['subject']) and preserves_claim(opening['subject'])
                 and grounded(opening['purpose']) and preserves_claim(opening['purpose'])):
             candidate['cinematic_brief'] = brief

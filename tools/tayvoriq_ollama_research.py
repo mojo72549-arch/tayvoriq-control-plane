@@ -110,8 +110,9 @@ def video_treatment(pair_key, headline, question, sources, seconds):
     brief = _shape({'story_structure': '', 'hook_answer': '',
                     'opening_visual': {'type': '', 'subject': '', 'purpose': ''}})
     brief['properties']['story_structure']['enum'] = ['CONSEQUENCE', 'MECHANISM', 'BEFORE_AFTER', 'EVIDENCE_CHECK']
-    brief['properties']['opening_visual']['properties']['type']['enum'] = [
-        'DOCUMENTARY_REFERENCE', 'MAP', 'DATA_GRAPHIC', 'DIAGRAM', 'LABELED_ILLUSTRATION']
+    # The deployed scene planner uses the proposed documentary subject verbatim
+    # in the first asset search on both platforms. Other proposal types can fall back to unrelated B-roll.
+    brief['properties']['opening_visual']['properties']['type']['enum'] = ['DOCUMENTARY_REFERENCE']
     shape = _shape({'story': '', 'brief': ''})
     shape['properties']['story'] = {'anyOf': [{'type': 'string', 'maxLength': 650}, {'type': 'null'}]}
     shape['properties']['brief'] = {'anyOf': [brief, {'type': 'null'}]}
@@ -124,8 +125,9 @@ def video_treatment(pair_key, headline, question, sources, seconds):
         'Pläne, Forderungen und Schätzungen müssen als solche erkennbar bleiben. Verwende Zahlen mit '
         'den belegten Einheiten. Die Zifferngruppen einer Dezimalzahl zählen im Sprechertext einzeln. '
         'brief: Beantworte die Frage und benenne das konkrete sichtbare Motiv '
-        'der ersten zwei Sekunden und was es erklärt. Eine Grafik darf belegte Zahlen vergleichen. '
-        'Keine erfundene Ereignisaufnahme. Fehlen Belege, setze das betreffende Feld auf null.'
+        'der ersten zwei Sekunden und was es erklärt. Wähle ein recherchierbares Objekt, Dokument, '
+        'Produkt oder einen belegten Ort. Bei einer bloßen Planung keine Aufnahme des behaupteten Ereignisses. '
+        'Fehlt ein passendes Motiv oder ein belegbarer Text, setze das betreffende Feld auf null.'
         'Erhalte Verneinungen, Pläne, Forderungen, Zahlen, Bezugsgröße und Einheit. Keine Listenformeln, '
         'kein CTA und keine erfundene Ursache. brief: Benenne ein tatsächlich belegtes Einstiegsmotiv, '
         'seine Funktion und die Antwort auf die Frage auf Deutsch. Für ein Schema oder eine beschriftete '

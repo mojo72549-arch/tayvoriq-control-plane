@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 import sys
 import unittest
 from copy import deepcopy
@@ -20,28 +22,28 @@ CASES = {
         'Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent. Für Baden-Württemberg nennt die Stadt '
         'dagegen 4,6 Prozent bei den Nettokaltmieten. Doch wie der Mietspiegel den Wohnwert erfasst, '
         'kritisieren Haus und Grund und Mitglieder des Gemeinderats.',
-        'BEFORE_AFTER', 'DATA_GRAPHIC', 'Stuttgarter Vergleichsmiete und Nettokaltmieten in Baden-Württemberg',
+        'BEFORE_AFTER', 'DOCUMENTARY_REFERENCE', 'Stuttgarter Mietspiegel mit Vergleichsmiete pro Quadratmeter',
         'Die Vergleichsmiete stieg binnen zwei Jahren um 6,1 Prozent.'),
     '3751-trend-1': (
         'Bei Aldi und Lidl kostet ein Stück Butter jetzt weniger als einen Euro. '
         'Noch vor einem Jahr zahlten Verbraucher für 250 Gramm Butter 2,39 Euro. '
         'Die Händler verweisen auf gesunkene Einkaufspreise. Der Bauernverband kritisiert die Senkung '
         'aber als Ohrfeige für Milchbauern, während der Butterpreis im Regal fällt.',
-        'MECHANISM', 'DATA_GRAPHIC', 'Preis für 250 Gramm Butter',
+        'MECHANISM', 'DOCUMENTARY_REFERENCE', 'Butter im Regal von Aldi oder Lidl',
         'Die Händler verweisen auf gesunkene Einkaufspreise.'),
     '3728-trend-1': (
         'Flixtrain und DB lassen sich bald gemeinsam buchen. Doch die gemeinsame Buchung bringt keine '
         'durchgehenden Fahrgastrechte mit sich. Für kombinierte Verbindungen entstehen zwei getrennte '
         'Fahrscheine und Beförderungsverträge. Wer den Anschluss verpasst, kann deshalb nicht automatisch '
         'mit jedem anderen Zug weiterfahren. Die Fahrgastrechte gelten für den jeweiligen Vertrag.',
-        'CONSEQUENCE', 'DIAGRAM', 'Zwei getrennte Fahrscheine und Beförderungsverträge',
+        'CONSEQUENCE', 'DOCUMENTARY_REFERENCE', 'Flixtrain im DB Navigator auf dem Smartphone',
         'Die Fahrgastrechte gelten für den jeweiligen Vertrag.'),
     '3821-trend-1': (
         'SAP erwägt den Abbau von mehr als 10.000 Stellen. Der Softwarekonzern bereitet laut einem '
         'Medienbericht offenbar einen Plan für den weltweiten Stellenabbau vor. Die Ausrichtung auf KI '
         'spielt dabei eine Rolle. Doch ob die Zahl der Mitarbeiter nach dem möglichen Abbau wirklich '
         'kleiner sein wird, bleibt offen.',
-        'EVIDENCE_CHECK', 'LABELED_ILLUSTRATION', 'Geplanter Stellenabbau beim Softwarekonzern SAP',
+        'EVIDENCE_CHECK', 'DOCUMENTARY_REFERENCE', 'Softwarekonzern SAP mit sichtbarem Firmenlogo',
         'SAP erwägt den Abbau von mehr als 10.000 Stellen.'),
 }
 
@@ -128,6 +130,10 @@ class LocalVideoTreatmentTests(unittest.TestCase):
                 self.assertEqual(request['source_context']['cinematic_brief'], reply['brief'])
                 self.assertEqual([s['url'] for s in request['source_context']['sources']],
                                  [s['url'] for s in released['source_context']['sources'][:2]])
+                implementation = os.environ.get('TAYVORIQ_VERIFY_IMPLEMENTATION_TOOLS')
+                if implementation:
+                    subprocess.run([sys.executable, str(ROOT / 'tests/check_tayvoriq_video_treatment_platforms.py'),
+                                    str(path.parent / 'telegram-5000-trend-1.json'), implementation], check=True)
 
     def test_unsupported_script_and_visual_are_checked_independently(self):
         _, rent, reply = example('3888-trend-2')
@@ -144,6 +150,11 @@ class LocalVideoTreatmentTests(unittest.TestCase):
             hf._add_local_video_treatment(rent)
         self.assertNotIn('cinematic_brief', rent)
         self.assertEqual(rent['story_first_script_body'], reply['story'])
+        unrenderable = deepcopy(reply)
+        unrenderable['brief']['opening_visual']['type'] = 'MAP'
+        with patch.object(hf.local, 'video_treatment', return_value=unrenderable):
+            hf._add_local_video_treatment(rent)
+        self.assertNotIn('cinematic_brief', rent)
 
     def test_discussed_job_cuts_cannot_be_announced_as_final(self):
         _, candidate, reply = example('3821-trend-1')
