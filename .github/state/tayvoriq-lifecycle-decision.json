@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "VOICE_ENGINEERING_HANDOFF_FAILED",
-  "reason": "VOICE_ENGINEERING_HANDOFF_UNCONFIRMED",
+  "state": "VOICE_ENGINEERING_AWAITING_RECEIPT",
+  "reason": "VOICE_ENGINEERING_RECEIPT_PENDING",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -16,7 +16,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-29T19:03:46.962267+00:00",
+    "checked_at": "2026-11-29T19:13:02.421398+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -108,7 +108,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-29T19:05:00+00:00",
+  "next_check_at": "2026-11-29T19:15:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -211,21 +211,21 @@
     "executor_run_id": 46196121446,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-29T19:03:57.272290+00:00",
-  "orchestrator_run_id": 46298696078,
+  "checked_at": "2026-11-29T19:13:10.861901+00:00",
+  "orchestrator_run_id": 46299614175,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "VOICE_ENGINEERING_HANDOFF_FAILED",
+    "state": "VOICE_ENGINEERING_AWAITING_RECEIPT",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-11-29T06:39:52.906002+00:00",
-    "cause": "Die Übergabe der gesicherten Aufnahme an die Produktionstechnik ist fehlgeschlagen.",
+    "cause": "Die automatische Sprachprüfung ist beendet. Der fachliche Hörbefund steht aus.",
     "done": "Der vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.",
-    "decision_required": "Der Orchestrator muss die Annahme des Hörprüfauftrags bestätigen.",
+    "decision_required": "Die Produktionstechnik muss die Annahme des Prüfauftrags bestätigen.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
       "artifact_id": 15283642975,
@@ -242,15 +242,15 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Der Orchestrator wiederholt die technische Übergabe beim regulären Fünf-Minuten-Abgleich.",
+    "next": "Der Orchestrator gleicht die Bestätigung mit dem privaten Produktionssystem ab.",
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-29T19:05:00+00:00",
+    "next_check_at": "2026-11-29T19:15:00+00:00",
     "diagnostic_operation": "independent_full_recording_adjudication",
     "executor_run_id": 46234328003,
     "automatic_diagnostic_budget_exhausted": true,
-    "id": "52f5b8014b0fc26e608a0df6c3b4191dcbf78b62ea09c2f24148a0d7b3153a1b",
-    "text": "Die Übergabe der gesicherten Aufnahme an die Produktionstechnik ist fehlgeschlagen.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDer Orchestrator wiederholt die technische Übergabe beim regulären Fünf-Minuten-Abgleich.\nDer Produktionslauf ist angehalten."
+    "id": "5b0d0c2bc645c4c4b91a9dccb9d8695d845a2ad59203bc4f29ee517caa3cc107",
+    "text": "Die automatische Sprachprüfung ist beendet. Der fachliche Hörbefund steht aus.\nDer vollständige freigegebene Sprechertext, die Quellen, der Zwischenstand und alle bisherigen Versuche bleiben unverändert gesichert.\nDer Orchestrator gleicht die Bestätigung mit dem privaten Produktionssystem ab.\nDie Annahme des Prüfauftrags steht aus."
   }
 }
