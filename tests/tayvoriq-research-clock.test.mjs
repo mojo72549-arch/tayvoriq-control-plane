@@ -108,6 +108,8 @@ test('the existing clock reconciles only a live due hearing case, including outs
     [{...live, next_check_at:'2026-11-29T19:30:00Z'}, false], [{...live, state:'REVIEW_READY'}, false]]) {
     const {fetcher, posts} = github(null, null, {[pointer]:owner,[path]:caseState});
     assert.equal(await requestResearchTick(at, env, at, fetcher), expected);
-    assert.deepEqual(posts,expected?[{ref:'main',inputs:{reconcile_only:'true'}}]:[]);
+    assert.deepEqual(posts,expected?[{event_type:'tayvoriq_voice_case_due',client_payload:{
+      request_id:owner.request_id,controller_run_id:51,worker_run_id:53,decision_key:key,scheduled_epoch:at/1000,
+    }}]:[]);
   }
 });

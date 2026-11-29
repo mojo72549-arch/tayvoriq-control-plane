@@ -57,13 +57,15 @@ async function voiceCaseDue(read, pointer, scheduledTime) {
   if (!job || typeof pointer.request_id !== 'string' || !Number.isSafeInteger(pointer.golden_path_run_id)
       || !Number.isSafeInteger(pointer.execution_run_id)) return false;
   const due = Date.parse(state.next_check_at);
-  return Number.isFinite(due) && due <= scheduledTime && Date.parse(state.checked_at) < scheduledTime
+  const bound = Number.isFinite(due) && due <= scheduledTime && Date.parse(state.checked_at) < scheduledTime
     && job.request_id === pointer.request_id && state.request_id === pointer.request_id
     && job.controller_run_id === pointer.golden_path_run_id && String(job.controller_run_id) === state.run_id
     && job.worker_run_id === pointer.execution_run_id && job.source_context_sha256 === pointer.source_context_sha256
     && /^[a-f0-9]{64}$/.test(job.decision_key) && state.decision_key === job.decision_key
     && result?.decision_key === job.decision_key && result.queue_verified === true
     && result.automatic_diagnostic_budget_exhausted === true;
+  return bound && {request_id:job.request_id, controller_run_id:job.controller_run_id,
+    worker_run_id:job.worker_run_id, decision_key:job.decision_key, scheduled_epoch:Math.floor(scheduledTime/1000)};
 }
 
 export async function requestResearchTick(scheduledTime, env, timestamp = Date.now(), fetcher = fetch) {
@@ -100,10 +102,11 @@ export async function requestResearchTick(scheduledTime, env, timestamp = Date.n
   if (!target) {
     const pointer = await read('.github/state/tayvoriq-active-production-request.json');
     target = await replacementWakeup(read, timestamp, pointer);
-    if (!target && await voiceCaseDue(read, pointer, scheduledTime)) {
-      const response = await fetcher(api + '/actions/workflows/tayvoriq-agent-orchestrator-v2.yml/dispatches', {
+    const due = !target && await voiceCaseDue(read, pointer, scheduledTime);
+    if (due) {
+      const response = await fetcher(api + '/dispatches', {
         method: 'POST', headers: {...headers, 'Content-Type':'application/json'},
-        body: JSON.stringify({ref:'main', inputs:{reconcile_only:'true'}}),
+        body: JSON.stringify({event_type:'tayvoriq_voice_case_due', client_payload:due}),
       });
       if (response.status !== 204) throw Error(`TAYVORIQ voice case reconciliation failed (${response.status})`);
       return true;
