@@ -54,6 +54,7 @@ on:
       - "tools/tayvoriq_lifecycle_controller_v1.py"
       - "tools/tayvoriq_contabo_recovery_decision.py"
       - "tools/tayvoriq_native_voice_diagnostic_job.py"
+      - "tools/tayvoriq_native_voice_corroboration_job.py"
       - "tools/tayvoriq_rejected_review_repair.py"
       - "tools/tayvoriq_review_trend_status.py"
       - ".automation/tayvoriq-artifact-decisions/*.json"
@@ -980,7 +981,7 @@ jobs:
           set -euo pipefail
           if [ "$ACTION" = "CODEFIX_CONTINUITY" ]; then
             workflow='tayvoriq-deterministic-codefix-continuity.yml'
-          elif [ "$ACTION" = "CONTABO_VOICE_DIAGNOSTIC" ]; then
+          elif [ "$ACTION" = "CONTABO_VOICE_DIAGNOSTIC" ] || [ "$ACTION" = "CONTABO_VOICE_CORROBORATION" ]; then
             # The immutable private queue is claimed by its serialized consumer.
             echo 'dispatch=true' >> "$GITHUB_OUTPUT"
             exit 0
@@ -1045,6 +1046,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
         run: python -S tools/tayvoriq_native_voice_diagnostic_job.py
+
+      - name: Queue one independent full-recording speech check
+        if: steps.decision.outputs.action == 'CONTABO_VOICE_CORROBORATION' && steps.guard.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
+        run: python -S tools/tayvoriq_native_voice_corroboration_job.py
 
       - name: Persist actual lifecycle result
         if: always() && steps.decision.outcome == 'success'
