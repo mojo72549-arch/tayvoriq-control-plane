@@ -20,6 +20,7 @@ from tayvoriq_contabo_terminal_failure import read_terminal_failure
 from tayvoriq_contabo_recovery_decision import private_native_completeness_failure, private_native_completeness_worker_contract
 from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
 from tayvoriq_native_voice_diagnostic_job import ACTION as VOICE_DIAGNOSTIC, build_job, client as diagnostic_client, observe as observe_diagnostic
+import tayvoriq_native_voice_corroboration_job as corroboration
 
 ACTIVE = {'queued', 'in_progress', 'waiting', 'requested', 'pending'}
 EXECUTORS = ('tayvoriq-deterministic-codefix-continuity.yml',
@@ -43,7 +44,7 @@ def review_message_id(request, run_id):
 
 def decide(pointer, request, run, *, event_name='', event_run=0,
            revision='', green='', previous=None, review_followup=None, approved_parent=None,
-           contabo=None, native_diagnostic=None):
+           contabo=None, native_diagnostic=None, native_corroboration_job=None, native_corroboration=None):
     result = dict(action='NONE', state='IDLE', reason='NO_ACTIVE_REQUEST',
                   request_id='', run_id='0', generation='0', request_status='',
                   request_substate='', decision_key='', dispatch_verified=False)
@@ -110,6 +111,31 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
                               native_voice_diagnostic=observation, next_check_at=None)
                 if observation.get('decision_key') != diagnostic_job['decision_key']:
                     return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_DIAGNOSTIC_OBSERVATION_MISMATCH')
+                if native_corroboration_job is not None:
+                    try:
+                        corroboration.validate_job(native_corroboration_job)
+                        corroboration.require(corroboration.original_job(native_corroboration_job) == diagnostic_job
+                            and observation.get('queue_verified') is True and observation.get('status') == 'COMPLETED'
+                            and observation.get('voice_completeness_state') == 'UNVERIFIED'
+                            and native_corroboration_job['parent_diagnostic_result_sha256'] == observation.get('result_content_sha256'),
+                            'NATIVE_CORROBORATION_PARENT_OBSERVATION_CHANGED')
+                    except (KeyError, TypeError, ValueError):
+                        return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_CORROBORATION_PLAN_UNVERIFIED')
+                    confirmation = native_corroboration or {'status': 'NOT_QUEUED', 'queue_verified': False,
+                        'decision_key': native_corroboration_job['decision_key'], 'next_check_at': None}
+                    result.update(decision_key=native_corroboration_job['decision_key'],
+                        native_voice_corroboration_job=native_corroboration_job, native_voice_corroboration=confirmation)
+                    if confirmation.get('decision_key') != native_corroboration_job['decision_key']:
+                        return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_CORROBORATION_OBSERVATION_MISMATCH')
+                    if confirmation.get('status') == 'NOT_QUEUED':
+                        return finish('DIAGNOSTIC_REQUIRED', 'RETAINED_AUDIO_CORROBORATION_REQUIRED', corroboration.ACTION)
+                    if confirmation.get('queue_verified') is not True:
+                        return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_CORROBORATION_QUEUE_UNCONFIRMED')
+                    result['next_check_at'] = confirmation.get('next_check_at')
+                    status = {'QUEUED': 'QUEUED', 'RUNNING': 'RUNNING', 'COMPLETED': 'COMPLETE', 'BLOCKED': 'BLOCKED'}.get(confirmation.get('status'))
+                    if status:
+                        return finish('DIAGNOSTIC_' + status, 'RETAINED_AUDIO_CORROBORATION_' + status)
+                    return finish('DIAGNOSTIC_BLOCKED', 'NATIVE_CORROBORATION_STATUS_UNVERIFIED')
                 if observation['status'] == 'NOT_QUEUED':
                     return finish('DIAGNOSTIC_REQUIRED', 'RETAINED_AUDIO_DIAGNOSIS_REQUIRED', VOICE_DIAGNOSTIC)
                 if observation.get('queue_verified') is not True:
@@ -303,10 +329,25 @@ def main():
         if diagnostic_job:
             native_diagnostic = {'status': 'UNCONFIRMED', 'decision_key': diagnostic_job['decision_key'],
                                  'queue_verified': False, 'next_check_at': None}
+    corroboration_job, native_corroboration = None, None
+    if (diagnostic_job and native_diagnostic and native_diagnostic.get('queue_verified') is True
+            and native_diagnostic.get('status') == 'COMPLETED'
+            and native_diagnostic.get('voice_completeness_state') == 'UNVERIFIED'):
+        try:
+            parent_result = read_diagnostic(corroboration.local.result_path(diagnostic_job))
+            if parent_result:
+                corroboration_job = corroboration.build_job(diagnostic_job, parent_result['document'])
+                if corroboration_job:
+                    native_corroboration = corroboration.observe(corroboration_job, read_diagnostic, request=request)
+        except (OSError, KeyError, ValueError, TypeError):
+            if corroboration_job:
+                native_corroboration = {'status': 'UNCONFIRMED', 'decision_key': corroboration_job['decision_key'],
+                                       'queue_verified': False, 'next_check_at': None}
     result = decide(pointer, request, run, event_name=os.environ.get('EVENT_WORKFLOW', ''),
                     event_run=int(os.environ.get('EVENT_RUN_ID') or 0), revision=revision,
                     green=green, previous=previous.get('last_dispatch'), review_followup=followup(),
-                    approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic)
+                    approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic,
+                    native_corroboration_job=corroboration_job, native_corroboration=native_corroboration)
     result = research_lifecycle(result)
     if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key'] and not result.get('native_voice_diagnostic_job'):
         for workflow in EXECUTORS:

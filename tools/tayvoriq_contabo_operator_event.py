@@ -134,13 +134,17 @@ def build_event(result, dispatch_outcome=None):
             event["next"] = ("GitHub hat den Reparaturlauf angenommen. Die Übernahme wurde innerhalb von zehn Minuten "
                              "nicht bestätigt. " + event["decision_required"])
     closing = "Für dich ist keine Aktion nötig."
-    diagnostic = result.get("native_voice_diagnostic")
+    corroboration = bool(result.get("native_voice_corroboration_job"))
+    diagnostic = result.get("native_voice_corroboration" if corroboration else "native_voice_diagnostic")
     if result.get("native_voice_diagnostic_job") and isinstance(diagnostic, dict):
         status = diagnostic.get("status")
         event.update(state=result.get("state", "DIAGNOSTIC_REQUIRED"), owner="TAYVORIQ Agent Orchestrator V2",
             decision_owner="tayvoriq-agent-orchestrator-v2", diagnostic_only=True,
             cause="Die vollständige Sprachprüfung konnte wegen eines fehlenden lokalen Prüfmodells nicht ausgeführt werden.",
             next_check_at=diagnostic.get("next_check_at") if diagnostic.get("queue_verified") is True else None)
+        if corroboration:
+            event["cause"] = "Die lokale Prüfung der gesamten Sprecheraufnahme hat noch Abweichungen im Sprachnachweis ergeben."
+            event["diagnostic_operation"] = "independent_full_recording_corroboration"
         event.pop("executor_run_id", None)
         if diagnostic.get("queue_verified") is True and status in {"QUEUED", "RETRY_PENDING"}:
             event["next"] = ("Der Orchestrator hat die Prüfung der gespeicherten Aufnahme verbindlich eingeplant. "
@@ -148,15 +152,22 @@ def build_event(result, dispatch_outcome=None):
             if status == "RETRY_PENDING":
                 event["next"] = ("Der erste Diagnoseversuch konnte wegen eines vorübergehenden technischen Fehlers nicht abschließen. "
                     "Ein begrenzter weiterer Prüflauf ist über den bestehenden automatischen Abgleich eingeplant.")
+            if corroboration:
+                event["next"] = ("Der Orchestrator hat genau eine unabhängige Prüfung der gesamten gespeicherten Aufnahme "
+                    "verbindlich eingeplant. Der Diagnose-Worker übernimmt sie über seinen automatischen Abgleich alle fünf Minuten.")
             event.pop("decision_required", None)
         elif diagnostic.get("queue_verified") is True and status == "RUNNING":
             event["executor_run_id"] = diagnostic["executor_run_id"]
             event["next"] = f"Die Prüfung der vorhandenen Aufnahme läuft (Run {diagnostic['executor_run_id']}). Dabei wird keine neue Sprecheraufnahme erzeugt."
+            if corroboration:
+                event["next"] = f"Die unabhängige Prüfung der gesamten vorhandenen Aufnahme läuft (Run {diagnostic['executor_run_id']}). Dabei wird keine neue Sprecheraufnahme erzeugt."
             event.pop("decision_required", None)
         elif diagnostic.get("queue_verified") is True and status == "COMPLETED":
             completeness = diagnostic.get("voice_completeness_state", "UNVERIFIED")
             event.update(executor_run_id=diagnostic["executor_run_id"], voice_completeness_state=completeness,
                          cause="Die erneute Prüfung der gespeicherten Sprecheraufnahme ist abgeschlossen.")
+            if corroboration:
+                event["cause"] = "Die unabhängige Prüfung der gesamten gespeicherten Sprecheraufnahme ist abgeschlossen."
             event["decision_required"] = {
                 "COMPLETE": "Der Orchestrator muss anhand der vollständigen Aufnahme die gezielte Längenkorrektur verifizieren und einplanen.",
                 "INCOMPLETE": "Der Orchestrator muss die ausgelassenen Textteile gezielt korrigieren und die vollständige Wiedergabe erneut prüfen.",
@@ -167,6 +178,8 @@ def build_event(result, dispatch_outcome=None):
             if diagnostic.get("executor_run_id"):
                 event["executor_run_id"] = diagnostic["executor_run_id"]
             event["decision_required"] = "Der Orchestrator muss die gebundene Diagnoseausführung wiederherstellen und ihre Annahme bestätigen."
+            if corroboration and status == "BLOCKED":
+                event["decision_required"] = "Der Orchestrator muss den Fehlernachweis des einmaligen unabhängigen Prüfversuchs auswerten. Ein weiterer Anbieteraufruf ist nicht freigegeben."
             event["next"] = ("Die Diagnose ist blockiert. " if status == "BLOCKED" else "Die Einplanung der Diagnose ist noch nicht bestätigt. ") + event["decision_required"]
             event["next_check_at"] = None
             closing = "Die Produktion bleibt angehalten; ein weiterer Prüflauf ist noch nicht bestätigt."
