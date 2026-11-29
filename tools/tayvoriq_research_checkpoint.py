@@ -52,6 +52,25 @@ def remember(raw, assessment, model):
         print({"event": "research_draft_saved", "title": raw["title"]})
 
 
+def saved_screen(key, sources):
+    _, state = _state()
+    screens = state.get('screens') or {}
+    row = screens.get(key) if isinstance(screens, dict) else None
+    if not isinstance(row, dict) or not isinstance(row.get('evidence'), dict):
+        return None
+    return {**row, 'evidence': {s['source_id']: row['evidence'].get(s['url']) for s in sources}}
+
+
+def save_screen(key, assessment):
+    path, state = _state()
+    if path:
+        screens = state.get('screens')
+        previous = list(screens.items()) if isinstance(screens, dict) else []
+        state['screens'] = dict(previous[-7:])
+        state['screens'][key] = {field: assessment[field] for field in ('ratings', 'platform_fit', 'evidence')}
+        write(path, state)
+
+
 def current(records):
     _, state = _state()
     by_url = {r["url"]: r for r in records}

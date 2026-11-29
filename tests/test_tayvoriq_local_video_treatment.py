@@ -1,5 +1,6 @@
 import json
 import os
+import os
 import subprocess
 import sys
 import unittest
@@ -73,22 +74,52 @@ class LocalVideoTreatmentTests(unittest.TestCase):
         wire = {hf.local.WIRE_KEYS.get(key, key): value for key, value in candidate.items()
                 if key not in {'sources', 'title', '_retrieved_regional_assessment'}}
         phases = []
+        stall_draft = True
 
         def complete(payload, *, time_limit, purpose='research'):
-            phases.append(purpose)
             pair, = payload['format']['required']
             if purpose == 'video_treatment':
+                phases.append('video')
                 row = treatment
-            else:
+            elif payload['format']['properties'][pair].get('required') == ['card']:
+                phases.append('screen')
                 ratings = {k: dict(zip(('y', 't', 'why'), values)) for k, values in assessment['ratings'].items()}
-                row = {**wire, 'region': 'germany', 'card': {'ratings': ratings, 'platform_fit': assessment['platform_fit'],
+                row = {'card': {'ratings': ratings, 'platform_fit': assessment['platform_fit'],
                        'evidence': {sid: sid + ':title' for sid in pair.split('+')}}}
+            else:
+                phases.append('draft')
+                self.assertNotIn('card', payload['format']['properties'][pair]['anyOf'][0]['properties'])
+                if stall_draft:
+                    raise TimeoutError('draft stopped after the complete source-bound screen')
+                row = {**wire, 'region': 'germany', 'card': {'ratings': 'untrusted replacement'}}
             return {'choices': [{'message': {'content': json.dumps({pair: row})}}]}
 
-        with patch.object(hf.rss, 'enrich_evidence', side_effect=lambda records: records), \
+        def research():
+            return hf.structure('test', '', pool, 'multi-publisher-rss', provider_kind='ollama', allow_single=True)
+
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+             'TAYVORIQ_RESEARCH_SELECTION_ID': 'test-screen', 'TAYVORIQ_RESEARCH_SLOT': 'evening',
+             'TAYVORIQ_RESEARCH_CHECKPOINT_FILE': str(Path(tmp) / 'drafts.json')}), \
+             patch.object(hf.rss, 'enrich_evidence', side_effect=lambda records: records), \
              patch.object(hf.local, 'complete', side_effect=complete):
-            data, chunks, _ = hf.structure('test', '', pool, 'multi-publisher-rss', provider_kind='ollama', allow_single=True)
-        self.assertEqual(phases, ['research', 'video_treatment'])
+            with self.assertRaises(TimeoutError):
+                research()
+            self.assertEqual(phases, ['screen', 'draft'])
+            stall_draft = False
+            phases.clear()
+            data, chunks, _ = research()
+            self.assertEqual(phases, ['draft', 'video'])
+            phases.clear()
+            pool[0]['context'] += ' Die Redaktion hat den Quelltext ergänzt.'
+            for values in assessment['ratings'].values():
+                values[1] = 1
+            with self.assertRaises(hf.RejectedSourceHeadline):
+                research()
+            self.assertEqual(phases, ['screen'])
+            phases.clear()
+            with self.assertRaises(hf.RejectedSourceHeadline):
+                research()
+            self.assertEqual(phases, [])
         self.assertEqual({s['uri'] for s in chunks}, {s['url'] for s in candidate['sources']})
         chosen, = data['candidates']
         self.assertTrue(chosen['_retrieved_regional_assessment']['passed'])

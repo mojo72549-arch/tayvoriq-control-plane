@@ -44,9 +44,11 @@ def local_grounded(prompt):
     rejected_titles = []
     last_error = None
     def article_sources():
-        if not isinstance(last_error, hf.InsufficientFeedEvidence):
+        if not isinstance(last_error, (hf.InsufficientFeedEvidence, hf.RejectedSourceHeadline)):
             return []
-        originals = hf.article_research_records(list(records.values()))
+        remaining = [record for record in records.values() if all(
+            hf.distinct_headlines(record['title'], title) for title in rejected_titles)]
+        originals = hf.article_research_records(remaining)
         enriched = rss.enrich_evidence(originals)
         # The same publisher URL gains its original article context. Discovery
         # time, reporting origin and the bound headline remain unchanged.
@@ -76,7 +78,7 @@ def local_grounded(prompt):
             return data, chunks, model, 'ollama_gdelt' if label == 'rss-gdelt-context' else 'ollama_rss'
         except hf.InsufficientSourceEvidence as error:
             if isinstance(error, hf.RejectedSourceHeadline):
-                rejected_titles.append(error.title)
+                rejected_titles.extend(error.titles)
             last_error = error
     if rejected_titles or (isinstance(last_error, hf.InsufficientSourceEvidence)
                            and not isinstance(last_error, hf.InsufficientFeedEvidence)):
