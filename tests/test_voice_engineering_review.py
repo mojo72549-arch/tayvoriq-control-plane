@@ -234,3 +234,21 @@ def test_queue_push_waits_for_its_canonical_decision_before_processing(monkeypat
     with pytest.raises(Recognized):
         review.worker()
     assert waits == [5]
+
+
+def test_clock_event_checks_current_binding_and_deadline_again_on_arrival(monkeypatch):
+    _, job, _ = archive()
+    now = datetime(2026, 11, 29, 19, 30, 50, tzinfo=timezone.utc)
+    payload = {k: job[k] for k in ("request_id", "controller_run_id", "worker_run_id", "decision_key")}
+    payload["scheduled_epoch"] = int(now.timestamp()) - 50
+    pointer = dict(state="ACTIVE", execution_backend="contabo_private_runner", request_id=job["request_id"],
+                   source_context_sha256=job["source_context_sha256"], golden_path_run_id=job["controller_run_id"],
+                   execution_run_id=job["worker_run_id"])
+    state = dict(state="AWAITING_SPEECH_REVIEW", decision_owner="tayvoriq-agent-orchestrator-v2",
+                 checked_at="2026-11-29T19:26:00Z", next_check_at="2026-11-29T19:30:00Z")
+    monkeypatch.setattr(review, "bound_job", lambda s:job)
+    assert review.due_wakeup(payload, pointer, state, now)
+    assert not review.due_wakeup({**payload, "decision_key": "0" * 64}, pointer, state, now)
+    assert not review.due_wakeup(payload, {**pointer, "execution_run_id": 1}, state, now)
+    assert not review.due_wakeup(payload, pointer, {**state, "next_check_at": "2026-11-29T19:35:00Z"}, now)
+    assert not review.due_wakeup({**payload, "scheduled_epoch": int(now.timestamp())-1201}, pointer, state, now)

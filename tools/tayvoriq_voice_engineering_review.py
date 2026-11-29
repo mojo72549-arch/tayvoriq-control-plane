@@ -127,10 +127,33 @@ def bound_job(state):
 
 def active(job):
     p = document(CONTROL, ".github/state/tayvoriq-active-production-request.json") or {}
+    return matches_pointer(job, p)
+
+
+def matches_pointer(job, p):
     return (p.get("state") == "ACTIVE" and p.get("request_id") == job["request_id"]
             and p.get("source_context_sha256") == job["source_context_sha256"]
             and p.get("golden_path_run_id") == job["controller_run_id"]
             and p.get("execution_run_id") == job["worker_run_id"])
+
+
+def due_wakeup(payload, pointer, state, now):
+    allowed = {"VOICE_ENGINEERING_AWAITING_RECEIPT", "VOICE_ENGINEERING_HANDOFF_FAILED",
+               "AWAITING_SPEECH_REVIEW", "VOICE_ENGINEERING_FOLLOWUP_READY"}
+    if state.get("state") not in allowed or state.get("decision_owner") != "tayvoriq-agent-orchestrator-v2":
+        return False
+    epoch = payload.get("scheduled_epoch")
+    if type(epoch) is not int or not 0 <= now.timestamp() - epoch < 20 * 60:
+        return False
+    job = bound_job(state)
+    if not job or not matches_pointer(job, pointer) or pointer.get("execution_backend") != "contabo_private_runner":
+        return False
+    fields = ("request_id", "controller_run_id", "worker_run_id", "decision_key")
+    if any(payload.get(k) != job[k] for k in fields):
+        return False
+    due = datetime.fromisoformat(state["next_check_at"]).timestamp()
+    checked = datetime.fromisoformat(state["checked_at"]).timestamp()
+    return checked < epoch and due <= epoch
 
 
 def listening_windows(audio, segments, other):

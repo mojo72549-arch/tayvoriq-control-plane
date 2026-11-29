@@ -8,6 +8,7 @@ on:
       - tayvoriq_telegram_trends_now
       - tayvoriq_trends_rejected
       - tayvoriq_research_tick
+      - tayvoriq_voice_case_due
   workflow_dispatch:
     inputs:
       reconcile_only:
@@ -88,6 +89,36 @@ env:
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
 jobs:
+  verify-voice-wakeup:
+    if: github.event.action == 'tayvoriq_voice_case_due'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.verify.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify scheduled case against the active production request
+        id: verify
+        run: |
+          PYTHONPATH=tools python -S - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from tayvoriq_voice_engineering_review import due_wakeup
+          payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["client_payload"]
+          def read(name):
+              path = Path(".github/state/tayvoriq-" + name + ".json")
+              return json.loads(path.read_text()) if path.is_file() else {}
+          due = due_wakeup(payload, read("active-production-request"), read("lifecycle-decision"), datetime.now(timezone.utc))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("due=" + str(due).lower(), file=out)
+          print("Verified scheduled hearing case:", due, "tick:", payload.get("scheduled_epoch"))
+          PY
+
   dispatch-telegram-approval:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'tayvoriq_trend_approved'
     needs: trend-gate
@@ -113,6 +144,7 @@ jobs:
     secrets: inherit
 
   trend-gate:
+    if: github.event.action != 'tayvoriq_voice_case_due'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -946,8 +978,8 @@ jobs:
           curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" >/dev/null || true
 
   lifecycle-controller:
-    needs: [trend-gate, dispatch-telegram-approval]
-    if: always()
+    needs: [trend-gate, dispatch-telegram-approval, verify-voice-wakeup]
+    if: always() && (github.event.action != 'tayvoriq_voice_case_due' || needs.verify-voice-wakeup.outputs.due == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
