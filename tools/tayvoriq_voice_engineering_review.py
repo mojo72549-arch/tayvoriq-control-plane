@@ -483,10 +483,17 @@ def worker():
     now = datetime.now(timezone.utc)
     process(state, now=now)
     if state.get("reason") == "VOICE_ENGINEERING_CASE_ACCEPTED":
-        from tayvoriq_voice_recovery_owner import execute, accepted_listener
+        from tayvoriq_voice_recovery_owner import execute, accepted_listener, secondary_conflict
         case = document(STUDIO, ROOT + "/" + job["decision_key"] + "/case.json")
         require(case and all(case.get(k) == job[k] for k in IDENTITY), "REVIEW_CASE_UNCONFIRMED")
         execute(state, job, case)
+        packet = document(STUDIO, ROOT + "/" + job["decision_key"] + "/secondary-offline-evidence.json")
+        if packet:
+            prior = document(STUDIO, observation_path(job)) or {}
+            verified = (prior.get("voice_engineering") or {}).get("secondary_check") or {}
+            if verified.get("packet_sha256") != digest(packet):
+                verified = secondary_conflict(job, case, packet)
+            state["voice_engineering"]["secondary_check"] = verified
         # The private worker owns issue-read access. The public observer only needs repository contents.
         listener = accepted_listener(state["voice_engineering"]["ticket_url"], datetime.now(timezone.utc))
         state["voice_engineering"]["listener_receipt"] = listener

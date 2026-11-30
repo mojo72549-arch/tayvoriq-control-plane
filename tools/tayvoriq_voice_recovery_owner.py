@@ -167,6 +167,12 @@ def supervise(state, job, now):
                       else "CHECKPOINT_IMPORT_REQUIRED")
         else:
             reason = ledger["reason"]
+            secondary = case.get("secondary_check") or {}
+            if (secondary.get("status") == "EVIDENCE_CONFLICT" and secondary.get("quality_approved") is False
+                    and secondary.get("raw_audio_sha256") == job["raw_audio_sha256"] and secondary.get("segments",0)>0):
+                outcome.update(segments_verified=secondary["segments"], last_progress_at=secondary["observed_at"],
+                               alternate_evidence_sha256=secondary["packet_sha256"])
+                reason = "INDEPENDENT_WORDING_UNRESOLVED"
     else:
         at = wake(job, 0)
         stage, reason = "LOCAL_REPAIR_PENDING", "OFFLINE_WORKER_REQUESTED"
@@ -187,3 +193,33 @@ def supervise(state, job, now):
                                            datetime.fromisoformat(listener["deadline_at"])).isoformat()
     outcome.update(state=stage, reason=reason)
     state.update(state=stage, reason=reason, owned_recovery=outcome, next_check_at=outcome["next_check_at"])
+
+
+def secondary_conflict(job, case, packet):
+    """Import only negative evidence from another execution environment. This path cannot pass a gate."""
+    from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES
+    require(packet.get("schema") == "tayvoriq-secondary-offline-evidence-v1"
+            and all(packet.get(k) == job[k] for k in review.IDENTITY)
+            and packet.get("model_revision") == LOCAL_CTA_MODEL_REVISION
+            and packet.get("model_files") == LOCAL_CTA_MODEL_HASHES
+            and packet.get("status") == "EVIDENCE_CONFLICT" and packet.get("quality_approved") is False
+            and packet.get("full_human_hearing") is False and packet.get("additional_external_provider_calls") == 0,
+            "REVIEW_SECONDARY_BINDING_CHANGED")
+    raw = material(case["audio_git_blob"],job["raw_audio_sha256"])
+    script = material(case["input_git_blob"],job["input_sha256"]).decode()
+    observed=[]
+    count=0
+    for (start,end,rate,pcm), row in zip(segment.pcm_parts(raw),packet["parts"],strict=True):
+        require(row["index"]==count and (row["start_frame"],row["end_frame"],row["sample_rate"])==(start,end,rate)
+                and review.sha(pcm)==row["audio_sha256"]
+                and isinstance(row["items"],list), "REVIEW_SECONDARY_FRAMES_CHANGED")
+        for item in row["items"]:
+            require(isinstance(item["text"],str) and 0<=item["start"]<=item["end"]<=(end-start)/rate+.05,
+                    "REVIEW_SECONDARY_TIMING_CHANGED")
+            observed.append(item["text"].strip())
+        count+=1
+    transcript=" ".join(observed).strip()
+    require(count>0 and transcript and transcript==packet.get("transcript") and packet["complete_frames"]==end
+            and segment.surface(script)!=segment.surface(transcript), "REVIEW_SECONDARY_CONFLICT_UNCONFIRMED")
+    return dict(status="EVIDENCE_CONFLICT",segments=count,complete_frames=end,raw_audio_sha256=job["raw_audio_sha256"],
+                observed_at=clock().isoformat(),packet_sha256=digest(packet),quality_approved=False)

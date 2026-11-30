@@ -265,9 +265,23 @@ def notify(event, token, bot, chat, *, fetch=api, save=mirror, open_response=url
     try:
         current = json.loads(base64.b64decode(fetch(CONTROL, path, token)["content"]))
     except HTTPError as error:
-        if error.code == 404:
+        if error.code == 404 and event.get("diagnostic_operation") == "owned_voice_recovery":
+            current = {}
+        elif error.code == 404:
             return False
-        raise
+        else:
+            raise
+    if event.get("diagnostic_operation") == "owned_voice_recovery":
+        from tayvoriq_notification_outbox import deliver
+        matched = all(current.get(k)==event[k] for k in ("request_id","source_context_sha256","controller_run_id"))
+        parent = current.get("telegram_message_id") if matched else None
+        if current and not matched:
+            return False
+        done = deliver(event, parent, token, bot, chat, fetch=fetch, http=open_response)
+        if done.get("status")=="DELIVERED" and current:
+            save(path, {**current,"operator_event_id":event["id"],
+                        "operator_message_id":done["message_id"],"operator_confirmed_at":done["confirmed_at"]}, token)
+        return done.get("status")=="DELIVERED"
     if (any(current.get(key) != event[key] for key in ("request_id", "source_context_sha256", "controller_run_id"))
             or current.get("phase_key") != "terminal:FAILED"
             or type(current.get("telegram_message_id")) is not int):
