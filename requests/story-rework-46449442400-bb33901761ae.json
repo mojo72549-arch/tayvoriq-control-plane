@@ -1,6 +1,6 @@
 {
   "request_id": "story-rework-46449442400-bb33901761ae",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:rework-46449442400-bb33901761ae",
@@ -525,6 +525,11 @@
       "state": "APPROVED",
       "at": "2026-11-30T19:10:38.130Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-11-30T19:36:03Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "fa9a512e7ea504f1c57dcdd1aba63e7aa6634eeebb58f0ec5140617fb741825c",
@@ -1030,6 +1035,14 @@
     "verification_receipt_url": "https://github.com/mojo72549-arch/shorts-agent-studio/actions/runs/46495090715"
   },
   "active_story_implementation_sha": "8ed5f146274ae4dd24ba0b7b468381ffc1ea848c",
-  "story_pending_at": "2026-11-30T19:36:03Z",
-  "story_dispatch_submitted_at": "2026-11-30T19:36:03Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46497014928,
+  "story_dispatches": [
+    {
+      "run_id": 46497014928,
+      "accepted_at": "2026-11-30T19:36:03Z",
+      "implementation_sha": "8ed5f146274ae4dd24ba0b7b468381ffc1ea848c"
+    }
+  ]
 }
