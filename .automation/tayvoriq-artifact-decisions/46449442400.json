@@ -11,7 +11,7 @@
   "rejection_reason": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
   "rejection_reason_code": "full_story_rework",
   "followup_action": "repair",
-  "followup_requested_at": "2026-11-30T18:14:59.079881+00:00",
+  "followup_requested_at": "2026-11-30T18:37:47.566Z",
   "rework": {
     "schema": "tayvoriq-story-rework-v1",
     "state": "QUALITY_REWORK_REQUESTED",
@@ -20,7 +20,7 @@
     "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
     "reference_verified": false,
     "production_started": false,
-    "next_action": "TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.",
+    "next_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
     "requirements": [
       "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
       "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
@@ -512,7 +512,7 @@
         "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
         "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
         "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
-        "duration_seconds": 112.0,
+        "duration_seconds": 112,
         "codec": "aac",
         "sample_rate": 48000,
         "channels": 1,
@@ -520,8 +520,25 @@
         "preserve_timing": true,
         "verified_at": "2026-11-30T18:14:59.079881+00:00"
       },
-      "state": "IMPLEMENTATION_REQUIRED",
-      "next_action": "VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE"
+      "state": "PROVIDER_AUTH_REQUIRED",
+      "next_action": "RECONNECT_VIDEO_PROVIDER",
+      "external_blocker": {
+        "schema": "tayvoriq-media-provider-blocker-v1",
+        "code": "VIDEO_PROVIDER_AUTH_REQUIRED",
+        "provider": "runway",
+        "observed_at": "2026-11-30T18:37:47.566Z",
+        "detail": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
+        "required_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
+        "authentication_requested": true,
+        "production_started": false,
+        "paid_generation_started": false,
+        "resume_requires": [
+          "authenticated_video_provider",
+          "audited_scene_bundle",
+          "verified_scene_rework_implementation"
+        ]
+      },
+      "user_action_required": true
     },
     "previous_version": {
       "state": "ARCHIVED_REJECTED",
@@ -536,13 +553,36 @@
       "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
       "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
       "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
-      "duration_seconds": 112.0,
+      "duration_seconds": 112,
       "codec": "aac",
       "sample_rate": 48000,
       "channels": 1,
       "forbid_tts": true,
       "preserve_timing": true,
       "verified_at": "2026-11-30T18:14:59.079881+00:00"
+    },
+    "external_blocker": {
+      "schema": "tayvoriq-media-provider-blocker-v1",
+      "code": "VIDEO_PROVIDER_AUTH_REQUIRED",
+      "provider": "runway",
+      "observed_at": "2026-11-30T18:37:47.566Z",
+      "detail": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
+      "required_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
+      "authentication_requested": true,
+      "production_started": false,
+      "paid_generation_started": false,
+      "resume_requires": [
+        "authenticated_video_provider",
+        "audited_scene_bundle",
+        "verified_scene_rework_implementation"
+      ]
+    },
+    "assembly_route": {
+      "implementation_sha": "d3aaceb0942e1b7cbea11bdb6f7b6e17d03ecaa7",
+      "verification_run_id": 46485755904,
+      "verification_state": "QUEUED",
+      "local_story_tests_passed": 17,
+      "scope": "technical_audio_preservation_and_assembly_only"
     }
   },
   "feedback_updates": [

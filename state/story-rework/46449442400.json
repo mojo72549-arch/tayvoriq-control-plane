@@ -41,7 +41,7 @@
     "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
     "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
     "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
-    "duration_seconds": 112.0,
+    "duration_seconds": 112,
     "codec": "aac",
     "sample_rate": 48000,
     "channels": 1,
@@ -49,6 +49,23 @@
     "preserve_timing": true,
     "verified_at": "2026-11-30T18:14:59.079881+00:00"
   },
-  "state": "IMPLEMENTATION_REQUIRED",
-  "next_action": "VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE"
+  "state": "PROVIDER_AUTH_REQUIRED",
+  "next_action": "RECONNECT_VIDEO_PROVIDER",
+  "external_blocker": {
+    "schema": "tayvoriq-media-provider-blocker-v1",
+    "code": "VIDEO_PROVIDER_AUTH_REQUIRED",
+    "provider": "runway",
+    "observed_at": "2026-11-30T18:37:47.566Z",
+    "detail": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
+    "required_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
+    "authentication_requested": true,
+    "production_started": false,
+    "paid_generation_started": false,
+    "resume_requires": [
+      "authenticated_video_provider",
+      "audited_scene_bundle",
+      "verified_scene_rework_implementation"
+    ]
+  },
+  "user_action_required": true
 }
