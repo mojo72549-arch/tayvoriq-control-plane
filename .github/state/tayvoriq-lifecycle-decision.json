@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T08:54:48.030342+00:00",
+    "checked_at": "2026-11-30T08:55:26.965655+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -109,7 +109,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-30T08:55:00+00:00",
+  "next_check_at": "2026-11-30T09:00:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -237,10 +237,10 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T08:54:57.648355+00:00",
+    "last_polled_at": "2026-11-30T08:55:34.847906+00:00",
     "worker_heartbeat_at": "2026-11-30T06:43:40.028042+00:00",
     "last_progress_at": "2026-11-30T06:55:08.006225+00:00",
-    "next_check_at": "2026-11-30T08:55:00+00:00",
+    "next_check_at": "2026-11-30T09:00:00+00:00",
     "route": "offline-pcm-segments-v1",
     "provider_calls": 0,
     "expected_evidence": "Zeitmarkierter Volltext der gesicherten Aufnahme",
@@ -255,8 +255,8 @@
     "state": "DETERMINISTIC_STOP",
     "reason": "VOICE_CANDIDATE_HANDOFF_UNCONFIRMED"
   },
-  "checked_at": "2026-11-30T08:55:00.104106+00:00",
-  "orchestrator_run_id": 46385696522,
+  "checked_at": "2026-11-30T08:55:37.059671+00:00",
+  "orchestrator_run_id": 46385807907,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -266,7 +266,7 @@
     "state": "DETERMINISTIC_STOP",
     "owner": "tayvoriq-agent-orchestrator-v2",
     "user_action_required": false,
-    "happened_at": "2026-11-30T06:55:08.006225+00:00",
+    "happened_at": "2026-11-30T08:55:08.006225+00:00",
     "cause": "Die Aufnahme aus dem vorigen Lauf hat die Sprach- oder Längenprüfung nicht bestanden.",
     "done": "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.",
     "decision_required": "Keine. Der technische Folgeauftrag liegt beim Orchestrator.",
@@ -290,7 +290,7 @@
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-30T08:55:00+00:00",
+    "next_check_at": "2026-11-30T09:00:00+00:00",
     "diagnostic_operation": "owned_voice_recovery",
     "executor_run_id": 46368373436,
     "automatic_diagnostic_budget_exhausted": true,
@@ -301,11 +301,11 @@
     "deadline_at": null,
     "worker_heartbeat_at": "2026-11-30T06:43:40.028042+00:00",
     "last_progress_at": "2026-11-30T06:55:08.006225+00:00",
-    "next_info_at": "2026-11-30T08:55:08.006225+00:00",
+    "next_info_at": "2026-11-30T10:55:08.006225+00:00",
     "alternative": "Contabo erzeugt die Sprecherfassung aus demselben Text mit einer anderen Satzaufteilung.",
     "next_proof": "Bestätigter Ausführungsnachweis",
     "review_forecast": "Die Prognose hängt vom geprüften Wortlaut, der Dauer und den beiden Plattformfassungen ab.",
-    "id": "dd4d97e2e69a3192658aab52e92f946ea5e53d4656273932b697d1a62e5adaa3",
-    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nStand: 30.11.2026 07:55\nSicher erledigt: Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.\nProblem: Die Aufnahme aus dem vorigen Lauf hat die Sprach- oder Längenprüfung nicht bestanden.\nJetzt aktiv: Für den Ersatzauftrag fehlt eine bestätigte Ausführung oder Zustellung des Ergebnisses.\nAlternative: Contabo erzeugt die Sprecherfassung aus demselben Text mit einer anderen Satzaufteilung.\nNächster überprüfbarer Schritt: Bestätigter Ausführungsnachweis\nReview-Prognose: Die Prognose hängt vom geprüften Wortlaut, der Dauer und den beiden Plattformfassungen ab.\nNächste Nachricht spätestens: 30.11.2026 09:55\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+    "id": "86ec22b1b5cbd85ab42a692aa37e39e864e7fefce8de1494398cd34ecf4c25a9",
+    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nStand: 30.11.2026 09:55\nSicher erledigt: Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.\nProblem: Die Aufnahme aus dem vorigen Lauf hat die Sprach- oder Längenprüfung nicht bestanden.\nJetzt aktiv: Für den Ersatzauftrag fehlt eine bestätigte Ausführung oder Zustellung des Ergebnisses.\nAlternative: Contabo erzeugt die Sprecherfassung aus demselben Text mit einer anderen Satzaufteilung.\nNächster überprüfbarer Schritt: Bestätigter Ausführungsnachweis\nReview-Prognose: Die Prognose hängt vom geprüften Wortlaut, der Dauer und den beiden Plattformfassungen ab.\nNächste Nachricht spätestens: 30.11.2026 11:55\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
   }
 }
