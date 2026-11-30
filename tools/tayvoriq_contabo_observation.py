@@ -66,6 +66,9 @@ def notify(progress,receipt,token):
             title={'voice':'Die Sprecheraufnahme wird gezielt korrigiert.',
                    'visuals':'Beanstandete Bilder werden gezielt ersetzt.'}.get(phase,'Eine gezielte Korrektur läuft.')
         detail = 'Die endgültige Qualitätsfreigabe und Zustellung stehen noch aus.'
+        scene, total = event.get('scene'), event.get('total')
+        if type(scene) is int and type(total) is int and 1 <= scene <= total <= 100:
+            detail = f'Szene {scene} von {total}.\n' + detail
     else:
         return
 
@@ -90,7 +93,14 @@ def notify(progress,receipt,token):
     if delivery=='edit':body['message_id']=previous['telegram_message_id']
     request=Request('https://api.telegram.org/bot'+bot+'/'+method,
         headers={'Content-Type':'application/json'},data=json.dumps(body).encode())
-    with urlopen(request,timeout=15) as response:result=json.load(response)
+    try:
+        with urlopen(request,timeout=15) as response:result=json.load(response)
+    except HTTPError as error:
+        payload=json.loads(error.read())
+        if (delivery!='edit' or error.code!=400
+                or 'message is not modified' not in str(payload.get('description','')).lower()):
+            raise
+        result={'ok':True,'result':{'message_id':previous['telegram_message_id']}}
     assert result.get('ok') is True,'TELEGRAM_PROGRESS_NOT_CONFIRMED'
     message=result['result']['message_id'] if delivery=='new' else previous['telegram_message_id']
     assert type(message) is int and message>0,'TELEGRAM_PROGRESS_MESSAGE_MISSING'
