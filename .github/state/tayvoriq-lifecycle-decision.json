@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "VOICE_REPAIR_RUNNING",
-  "reason": "VOICE_CANDIDATE_RUNNING",
+  "state": "DETERMINISTIC_STOP",
+  "reason": "VOICE_CANDIDATE_REJECTED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T10:24:03.255484+00:00",
+    "checked_at": "2026-11-30T10:25:20.235903+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -109,7 +109,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-30T10:25:00+00:00",
+  "next_check_at": "2026-11-30T10:30:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -237,10 +237,10 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T10:24:09.446686+00:00",
+    "last_polled_at": "2026-11-30T10:25:30.049807+00:00",
     "worker_heartbeat_at": null,
-    "last_progress_at": "2026-11-30T10:23:43.826915+00:00",
-    "next_check_at": "2026-11-30T10:25:00+00:00",
+    "last_progress_at": "2026-11-30T10:24:43.535248+00:00",
+    "next_check_at": "2026-11-30T10:30:00+00:00",
     "route": "contabo-retained-verified-wording-repair-v1",
     "provider_calls": 0,
     "expected_evidence": "Zeitmarkierter Volltext der gesicherten Aufnahme",
@@ -253,33 +253,59 @@
       "request_id": "telegram-3888-trend-2",
       "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
       "decision_key": "d33404af1ddc3f38d88307d7ff3efd4d56d638dd3398a9db5a8b342bfb068f86",
-      "status": "RUNNING",
+      "status": "CANDIDATE_REJECTED",
       "run_id": 46399514562,
       "started_at": "2026-11-30T10:23:43.826915+00:00",
       "deadline_at": "2026-11-30T10:53:43.826915+00:00",
       "quality_approved": false,
-      "synthesis_limit_seconds": 660
+      "synthesis_limit_seconds": 660,
+      "reason": "VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION",
+      "error_type": "ValueError",
+      "completed_at": "2026-11-30T10:24:43.535248+00:00",
+      "variants": {},
+      "wording_repair": {
+        "action": "RECHECK_FULL_RECORDING",
+        "decided_by": "RULES",
+        "model": "qwen3.5:4b",
+        "audio_sha256": "989775bd7e4c963c7d8738277e6f810d1a7d74dd5f5eab249450e45f7a3bdc82",
+        "input_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+        "prior_year_check": {
+          "expected_year": "2027",
+          "recognized_year": "2020"
+        },
+        "rechecked_year": {
+          "expected_year": "2027",
+          "recognized_year": "2020"
+        },
+        "remaining_issues": [
+          "source_main_claim_missing:stuttgart_comparative_rent_change",
+          "source_main_claim_missing:stuttgart_comparative_rent_level",
+          "source_main_claim_missing:baden_wurttemberg_rent_comparison",
+          "native_completeness_methodology_clause_missing_or_negated",
+          "native_completeness_ordered_full_utterance_mismatch"
+        ],
+        "confirmed_sentences": 0
+      }
     },
     "candidate_decision_key": "d33404af1ddc3f38d88307d7ff3efd4d56d638dd3398a9db5a8b342bfb068f86",
     "executor_run_id": 46399514562,
-    "deadline_at": "2026-11-30T10:53:43.826915+00:00",
-    "state": "VOICE_REPAIR_RUNNING",
-    "reason": "VOICE_CANDIDATE_RUNNING"
+    "state": "DETERMINISTIC_STOP",
+    "reason": "VOICE_CANDIDATE_REJECTED"
   },
-  "checked_at": "2026-11-30T10:24:13.181770+00:00",
-  "orchestrator_run_id": 46399589497,
+  "checked_at": "2026-11-30T10:25:36.717846+00:00",
+  "orchestrator_run_id": 46399778244,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "VOICE_REPAIR_RUNNING",
+    "state": "DETERMINISTIC_STOP",
     "owner": "tayvoriq-agent-orchestrator-v2",
     "user_action_required": false,
-    "happened_at": "2026-11-30T10:23:43.826915+00:00",
-    "cause": "Die Aufnahme passt ins Zeitfenster. Der erkannte Wortlaut weicht vom freigegebenen Text ab.",
-    "done": "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.",
+    "happened_at": "2026-11-30T10:24:43.535248+00:00",
+    "cause": "Im freigegebenen Text steht 2027. Die erste Spracherkennung meldete 2020.",
+    "done": "Die automatische Ausweichregel hat die vollständige Nachprüfung gewählt. Der Prüfnachweis ist gespeichert.",
     "decision_required": "Keine. Der technische Folgeauftrag liegt beim Orchestrator.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
@@ -297,26 +323,26 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Contabo hat die Wortlautprüfung und gezielte Korrektur übernommen.",
+    "next": "Contabo hat die zusätzliche Prüfung beendet. Für die offene Abweichung läuft kein Folgejob.",
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-30T10:25:00+00:00",
+    "next_check_at": "2026-11-30T10:30:00+00:00",
     "diagnostic_operation": "owned_voice_recovery",
     "executor_run_id": 46399514562,
     "automatic_diagnostic_budget_exhausted": true,
     "engineering_run_id": 46300032935,
     "case_url": "https://github.com/mojo72549-arch/shorts-agent-studio/tree/main/run-status/native-voice-engineering/0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804",
     "ticket_url": "https://github.com/mojo72549-arch/shorts-agent-studio/issues/478",
-    "reason": "VOICE_CANDIDATE_RUNNING",
-    "deadline_at": "2026-11-30T10:53:43.826915+00:00",
+    "reason": "VOICE_CANDIDATE_REJECTED",
+    "deadline_at": null,
     "worker_heartbeat_at": null,
-    "last_progress_at": "2026-11-30T10:23:43.826915+00:00",
-    "next_info_at": "2026-11-30T10:28:43.826915+00:00",
+    "last_progress_at": "2026-11-30T10:24:43.535248+00:00",
+    "next_info_at": "2026-11-30T12:24:43.535248+00:00",
     "alternative": "Contabo vergleicht den Wortlaut der Aufnahme mit einer zweiten Erkennung der betroffenen Passagen.",
-    "next_proof": "Abgleich von Zahlen und Wortlaut mit dem freigegebenen Sprechertext",
+    "next_proof": "Bestätigter Wortlaut der offenen Passage",
     "review_forecast": "Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.",
-    "id": "d25ce1768337f6d1d26dd54349d26ba4440725f0ff2bef2548ac371998d0b517",
-    "text": "TAYVORIQ · Alternativroute\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46399514562\nStand: 30.11.2026 11:23\nSicher erledigt: Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.\nProblem: Die Aufnahme passt ins Zeitfenster. Der erkannte Wortlaut weicht vom freigegebenen Text ab.\nJetzt aktiv: Contabo hat die Wortlautprüfung und gezielte Korrektur übernommen.\nAlternative: Contabo vergleicht den Wortlaut der Aufnahme mit einer zweiten Erkennung der betroffenen Passagen.\nNächster überprüfbarer Schritt: Abgleich von Zahlen und Wortlaut mit dem freigegebenen Sprechertext bis 30.11.2026 11:53\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 11:28\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+    "id": "5e681d69d4857010d5bac3a9a8730b24919700f34e8ca564a3e83090551a56b6",
+    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46399514562\nStand: 30.11.2026 11:24\nSicher erledigt: Die automatische Ausweichregel hat die vollständige Nachprüfung gewählt. Der Prüfnachweis ist gespeichert.\nProblem: Im freigegebenen Text steht 2027. Die erste Spracherkennung meldete 2020.\nJetzt aktiv: Contabo hat die zusätzliche Prüfung beendet. Für die offene Abweichung läuft kein Folgejob.\nAlternative: Contabo vergleicht den Wortlaut der Aufnahme mit einer zweiten Erkennung der betroffenen Passagen.\nNächster überprüfbarer Schritt: Bestätigter Wortlaut der offenen Passage\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 13:24\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
   }
 }
