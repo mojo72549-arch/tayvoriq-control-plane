@@ -50,7 +50,10 @@ def reserve(job, previous, *, run, attempt, now, historical, previous_finished):
                            attempts=[], segments=[], provider_calls=0, added_cost=0, quality_approved=False)
     require(row.get("schema") == "tayvoriq-offline-speech-ledger-v1" and row.get("route") == ROUTE
             and all(row.get(k) == v for k, v in binding.items()), "REVIEW_REQUEST_BUDGET_BOUND_TO_OTHER_AUDIO")
-    if row.get("status") in TERMINAL:
+    repaired_decoder = (row.get("status") == "BLOCKED" and row.get("reason") == "REVIEW_OFFLINE_RECOGNIZER_FAILED"
+                        and not row.get("segments") and row.get("attempts")
+                        and all("decoder" not in item for item in row["attempts"]))
+    if row.get("status") in TERMINAL and not repaired_decoder:
         return row, False
     if row["attempts"]:
         last = row["attempts"][-1]
@@ -62,6 +65,9 @@ def reserve(job, previous, *, run, attempt, now, historical, previous_finished):
                 "completed_at": now.isoformat()}, False
     claim = dict(run_id=run, run_attempt=attempt, started_at=now.isoformat(), reserved_seconds=seconds,
                  deadline_at=(now + timedelta(seconds=seconds)).isoformat())
+    claim["decoder"] = "ffmpeg-f32le-16khz-v1"
+    if repaired_decoder:
+        claim["previous_error"] = row["reason"]
     return {**row, "status": "RUNNING", "attempts": [*row["attempts"], claim],
             "worker_heartbeat_at": now.isoformat()}, True
 
@@ -109,10 +115,17 @@ def recognize_recording(audio_files, model_dir, output):
     """Child process entry point. Its inputs consist only of PCM files and a pinned offline model."""
     from importlib.metadata import version
     from faster_whisper import WhisperModel
+    import numpy as np
     require(version("faster-whisper") == "1.2.1", "REVIEW_OFFLINE_ENGINE_VERSION")
     model = WhisperModel(str(model_dir), device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True)
     for path in sorted(Path(audio_files).glob("*.wav")):
-        segments, _ = model.transcribe(str(path), language="de", beam_size=5,
+        # Feed verified samples directly. Opening a path through PyAV can fail before inference
+        # when its installed version and faster-whisper disagree on metadata_errors.
+        decoded = subprocess.run(["ffmpeg","-nostdin","-v","error","-i",str(path),"-ac","1","-ar","16000",
+                                  "-f","f32le","pipe:1"], capture_output=True, check=True, timeout=12)
+        samples = np.frombuffer(decoded.stdout, dtype="<f4")
+        require(samples.size > 0 and bool(np.isfinite(samples).all()), "REVIEW_PCM_DECODE_FAILED")
+        segments, _ = model.transcribe(samples, language="de", beam_size=5,
                                        condition_on_previous_text=False, vad_filter=False)
         items = [{"start": s.start, "end": s.end, "text": s.text, "no_speech": s.no_speech_prob,
                   "avg_logprob": s.avg_logprob} for s in segments]

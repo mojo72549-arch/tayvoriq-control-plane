@@ -177,8 +177,10 @@ def supervise(state, job, now):
     if stage == "EXTERNAL_BLOCKER" and reason in {"REVIEWER_ACCEPTANCE_REQUIRED", "INDEPENDENT_WORDING_UNRESOLVED",
             "REVIEW_OFFLINE_ENGINE_UNAVAILABLE","REVIEW_OFFLINE_RECOGNIZER_FAILED","REVIEW_OFFLINE_PROCESS_TIMEOUT",
             "REVIEW_OFFLINE_ENVIRONMENT_FAILED","REQUEST_OFFLINE_BUDGET_SPENT"}:
-        listener = accepted_listener(case["ticket_url"], now)
-        if listener:
+        listener = case.get("listener_receipt")
+        if (listener and listener.get("reviewer") and
+                str(listener.get("receipt") or "").startswith(case["ticket_url"] + "#issuecomment-") and
+                datetime.fromisoformat(listener["deadline_at"]) > now):
             outcome.update(listener)
             stage, reason = "LOCAL_REPAIR_PENDING", "NAMED_LISTENER_ACCEPTED"
             outcome["next_check_at"] = min(datetime.fromisoformat(outcome["next_check_at"]),

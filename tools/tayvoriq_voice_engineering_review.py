@@ -483,10 +483,13 @@ def worker():
     now = datetime.now(timezone.utc)
     process(state, now=now)
     if state.get("reason") == "VOICE_ENGINEERING_CASE_ACCEPTED":
-        from tayvoriq_voice_recovery_owner import execute
+        from tayvoriq_voice_recovery_owner import execute, accepted_listener
         case = document(STUDIO, ROOT + "/" + job["decision_key"] + "/case.json")
         require(case and all(case.get(k) == job[k] for k in IDENTITY), "REVIEW_CASE_UNCONFIRMED")
         execute(state, job, case)
+        # The private worker owns issue-read access. The public observer only needs repository contents.
+        listener = accepted_listener(state["voice_engineering"]["ticket_url"], datetime.now(timezone.utc))
+        state["voice_engineering"]["listener_receipt"] = listener
     require(active(job), "REVIEW_SUPERSEDED")
     report = {key: job[key] for key in IDENTITY}
     report.update(schema="tayvoriq-private-voice-engineering-observation-v1", state=state["state"], reason=state["reason"],
@@ -577,7 +580,7 @@ def main():
                          next_check_at=next_tick(now))
             path.write_bytes(json_bytes(state))
         code = str(error) if re.fullmatch(r"(?:REVIEW|GITHUB)_[A-Z0-9_]+", str(error)) else "UNCONFIRMED"
-        stage = error.stage if isinstance(error, RepositoryFailure) else type(error).__name__
+        stage = getattr(error, "stage", type(error).__name__)
         raise SystemExit("Voice engineering handoff: " + code + " (" + stage + ")") from None
     if state is not None:
         path.write_bytes(json_bytes(state))
