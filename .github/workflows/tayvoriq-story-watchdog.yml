@@ -9,6 +9,10 @@ on:
     workflows: [TAYVORIQ Contabo Controller]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      signal_run_id:
+        type: string
+        required: false
 permissions:
   contents: write
   actions: write
@@ -27,6 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STUDIO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          SIGNAL_RUN_ID: ${{ inputs.signal_run_id || '' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

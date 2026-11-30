@@ -12,7 +12,7 @@ on:
         required: true
         type: string
 permissions:
-  contents: read
+  contents: write
 jobs:
   produce:
     runs-on: [self-hosted, Linux, X64, tayvoriq-studio-contabo]
@@ -57,7 +57,11 @@ jobs:
         run: |
           python3 control/tools/tayvoriq_story_worker_binding.py --control control \
             --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"
-      - name: Verify production dependencies
+      - name: Initialize the existing Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check the reusable production environment
         run: |
           test -x /var/cache/tayvoriq/venv/bin/python
           test -x /var/cache/tayvoriq/native-asr-1.2.1/bin/python
@@ -66,7 +70,12 @@ jobs:
       - name: Produce and audit the approved story
         env:
           PYTHONPATH: ${{ github.workspace }}/implementation/tools:${{ github.workspace }}/control/tools
+          GH_TOKEN: ${{ github.token }}
         run: |
+          python3 control/tools/tayvoriq_story_progress_bridge.py \
+            --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID" &
+          bridge=$!
+          trap 'kill "$bridge" 2>/dev/null || true' EXIT
           /var/cache/tayvoriq/venv/bin/python implementation/tools/tayvoriq_story_runtime.py \
             --request "control/requests/$REQUEST_ID.json" --implementation implementation \
             --output story-result --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"
