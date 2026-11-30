@@ -110,8 +110,14 @@ def available_codefix(request):
     ref = config.get('verification_receipt_ref','')
     if not isinstance(ref,str) or not re.fullmatch('[a-f0-9]{40}',ref):
         return None
+    sha=config.get('implementation_sha','')
+    if not isinstance(sha,str) or not re.fullmatch('[a-f0-9]{40}',sha):
+        return None
+    path=config.get('verification_receipt_path','.automation/tayvoriq-quality-status.json')
+    if path not in {'.automation/tayvoriq-quality-status.json','.automation/story-verifications/'+sha+'.json'}:
+        return None
     try:
-        metadata = api('repos/mojo72549-arch/shorts-agent-studio/contents/.automation/tayvoriq-quality-status.json?ref='+ref,private=True)
+        metadata = api('repos/mojo72549-arch/shorts-agent-studio/contents/'+path+'?ref='+ref,private=True)
         receipt = json.loads(base64.b64decode(metadata['content']))
         sha = verified_codefix_version(request, config, receipt)
         return {'implementation_sha':sha,'verification_run_id':int(receipt['run_id']),

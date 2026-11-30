@@ -1,10 +1,13 @@
 import sys
+import base64
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from tayvoriq_story_dispatch import verified_codefix_version,next_watch_slot
+from tayvoriq_story_dispatch import verified_codefix_version,next_watch_slot,available_codefix
+import tayvoriq_story_dispatch as dispatch
 import tayvoriq_contabo_handoff as handoff
 
 
@@ -40,3 +43,15 @@ class VerifiedCodefixTests(unittest.TestCase):
             selected=handoff.production_pin(self.request)
             self.assertEqual(selected['implementation_sha'],'a'*40)
             self.assertEqual(self.config['implementation_sha'],'b'*40)
+
+    def test_a_source_revision_receipt_is_read_from_its_immutable_private_commit(self):
+        config={**self.config,'verification_receipt_ref':'c'*40,
+                'verification_receipt_path':'.automation/story-verifications/'+'b'*40+'.json'}
+        with patch.object(dispatch,'read',return_value=config),patch.object(dispatch,'api',return_value={
+                'content':base64.b64encode(json.dumps(self.receipt).encode()).decode()}) as api:
+            self.assertEqual(available_codefix(self.request)['implementation_sha'],'b'*40)
+            self.assertTrue(api.call_args.kwargs['private'])
+            self.assertTrue(api.call_args.args[0].endswith('?ref='+'c'*40))
+        config['verification_receipt_path']='../other-private-data'
+        with patch.object(dispatch,'read',return_value=config),patch.object(dispatch,'api') as api:
+            self.assertIsNone(available_codefix(self.request));api.assert_not_called()

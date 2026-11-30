@@ -34,6 +34,8 @@ Vor dem Rechnen prüft der private Worker eine frisch abgerufene Git-Version der
 
 Ein vollständig geprüfter Sprechertext darf innerhalb eines begrenzten Tempos von 0,92 bis 1,08 an den geplanten Zeitrahmen angepasst werden. Tonhöhe und Text bleiben erhalten. Vor der Änderung müssen alle Originalwörter bestanden sein; danach werden die tatsächlichen geänderten Aufnahmen unabhängig neu erkannt. Die bisherige Längengrenze von ±12 Prozent und die abschließende MP4-Sprachprüfung bleiben bestehen. Größere Abweichungen wechseln den Sprachweg.
 
+Die endgültige Tonmontage kopiert alle geprüften PCM-Samples in eine durchgehende Tonspur. Jede Szene erhält einen kurzen stillen Vor- und Nachlauf; ihre Videolänge liegt auf vollständigen Frames. Erst die fertige Tonspur wird einmal nach AAC mit 48 kHz kodiert. So werden wiederholte AAC-Anläufe und ungenaue Szenenübergänge vermieden. Die Untertitel verwenden denselben Vorlauf. Ein trotzdem fehlgeschlagener nativer MP4-Sprachbefund darf einmal zur vollständigen, konsistenten Ersatzstimme wechseln; beide Fassungen müssen dieselben abschließenden Sprachprüfungen bestehen.
+
 Der alternative Edge-Client wird in einer eigenen, versionierten Umgebung installiert. Er verändert weder die Chatterbox-Umgebung noch die unabhängigen Erkenner. Der zusätzlich gespeicherte Sprecherrouten-Test umfasst ausdrücklich nur die dort benannte Szene; jede echte Produktion muss weiterhin ihre vollständige Sprach- und Exportprüfung bestehen.
 
 Die aktuelle Szenenprüfung schützt insbesondere Zahlen, ausgeschriebene deutsche Jahreszahlen, Verneinungen, kritische Begriffe und die letzten vier Wörter. Zusätzlich gilt eine normalisierte Textähnlichkeit von mindestens 0,985. Diese Prüfung erfolgt zuerst an der Aufnahme und erneut an den aus der fertigen MP4-Datei entnommenen Szenen.
@@ -60,6 +62,7 @@ Auch Annahme und Abschluss der privaten Produktion laufen auf Contabo. Sie häng
 - Wiederanlaufentscheidung: `state/story-recovery/<request>.json`.
 - Private Abschlussbestätigung: `.automation/contabo-workers/<controller>.json` im Studio-Repository.
 - Fehlgeschlagene Story: gebundenes `story-failure.json` mit tatsächlicher Phase und ausgeführten Sprecherrouten; ein Fehler erzeugt keinen erfolgreichen Qualitätsbeleg.
+- Geprüfte technische Fortsetzung: `.automation/story-verifications/<implementation>.json` im privaten Studio, adressiert über einen unveränderlichen Commit in `verification_receipt_ref`.
 - Review: `job.json`, `story-evidence.json`, `publication_quality_gate.json`, `preapproval_ai_audit.json` und beide Plattformdateien.
 - Die Hashbindung des Review-Pakets und die tatsächliche Telegram-Bestätigung sind vor `REVIEW_READY` erforderlich.
 
