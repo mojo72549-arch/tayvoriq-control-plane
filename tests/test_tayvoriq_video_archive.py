@@ -9,6 +9,26 @@ from tayvoriq_video_archive import ARCHIVE, build, platform_receipts
 
 
 class ArchiveTest(unittest.TestCase):
+    def test_rejected_version_is_archived_without_becoming_a_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            request=dict(request_id='story-example',golden_path_run_id=123,source_context_sha256='a'*64,
+                production_completion=dict(state='REVIEW_READY',golden_path_run_id=123,telegram_message_id=10,quality_gates_weakened=False))
+            decision=dict(schema='tayvoriq-artifact-approval',state='REJECTED',review_id='123',request_id='story-example',
+                source_context_sha256='a'*64,telegram_message_id=10,rework=dict(previous_version=dict(
+                    state='ARCHIVED_REJECTED',archived_at='2026-11-30T18:00:00Z')))
+            for path,value in [('requests/example.json',request),('.automation/tayvoriq-artifact-decisions/123.json',decision)]:
+                target=root/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(value))
+            first=build(root);record=first['records'][0]
+            self.assertEqual(record['kind'],'rejected_version');self.assertFalse(record['fully_published'])
+            self.assertFalse(record['publication_offered']);self.assertIsNone(record['published_at'])
+            self.assertTrue(record['videos']['youtube'].endswith('/123/short_youtube.mp4'))
+            target=root/ARCHIVE;target.parent.mkdir(parents=True);target.write_text(json.dumps(first))
+            self.assertEqual(build(root),first)
+            target.unlink();decision['source_context_sha256']='b'*64
+            (root/'.automation/tayvoriq-artifact-decisions/123.json').write_text(json.dumps(decision))
+            self.assertEqual(build(root)['records'],[])
+
     def receipt(self):
         return {'review_id': '123', 'platform': 'youtube', 'privacy': 'public',
                 'video_id': '12345678901', 'url': 'https://www.youtube.com/shorts/12345678901',

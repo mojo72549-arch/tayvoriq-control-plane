@@ -134,3 +134,39 @@ def test_watchdog_hands_one_ready_revision_to_the_existing_dispatcher(tmp_path,m
     child=dispatch.read(Path('requests')/(calls[0]+'.json'))
     assert child['rework_feedback']==decision['rejection_reason']
     assert child['original_source_context_sha256']==request['source_context_sha256']
+
+
+def scene_only_inputs():
+    from tayvoriq_story_profile import digest
+    pointer,request,decision=quality_inputs()
+    plan=copy.deepcopy(request['source_context']['story_plan'])
+    for scene in plan['scenes']:scene['visual_requirements']=QUALITY
+    audio=dict(schema='tayvoriq-story-audio-reuse-v1',source_request_id=request['request_id'],source_run_id=10,
+        source_context_sha256=request['source_context_sha256'],source_video_sha256='c'*64,audio_stream_sha256='d'*64,
+        script_sha256=digest([s['spoken'] for s in plan['scenes']]),forbid_tts=True,preserve_timing=True,
+        source_video_url='https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/10/short_youtube.mp4')
+    decision['rework'].update(scope='scenes_only',audio_reuse=audio,replacement_plan=plan)
+    return pointer,request,decision
+
+
+def test_scene_rework_preserves_audio_and_never_uses_a_route_without_audio_reuse_support():
+    args=scene_only_inputs()
+    profile=dict(enabled=True,contract_tests_passed=True,rework_on_rejection=True,rework_capabilities=dict.fromkeys(QUALITY,True))
+    task,child=replacement(*args,profile)
+    assert child is None and task['state']=='IMPLEMENTATION_REQUIRED'
+    assert 'audio' in task['preserve'] and task['replace']==['visuals','scene_direction','final_export']
+    profile['rework_capabilities']['preserve_existing_audio']=True
+    task,child=replacement(*args,profile)
+    assert child['audio_reuse']==args[2]['rework']['audio_reuse'] and child['rework_scope']=='scenes_only'
+
+
+@pytest.mark.parametrize('change',['request','run','hash','tts','script'])
+def test_scene_rework_fails_closed_if_audio_or_the_spoken_text_changes(change):
+    pointer,request,decision=scene_only_inputs();audio=decision['rework']['audio_reuse']
+    if change=='request':audio['source_request_id']='another'
+    if change=='run':audio['source_run_id']=99
+    if change=='hash':audio['audio_stream_sha256']='invalid'
+    if change=='tts':audio['forbid_tts']=False
+    if change=='script':decision['rework']['replacement_plan']['scenes'][0]['spoken']+=' Anderer Text.'
+    with pytest.raises(ValueError,match='STORY_REWORK_AUDIO_'):
+        replacement(pointer,request,decision,{})

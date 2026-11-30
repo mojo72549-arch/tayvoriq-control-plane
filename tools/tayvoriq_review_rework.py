@@ -1,6 +1,7 @@
 """Keep an operator-requested story rebuild bound to the delivered, rejected version."""
 import hashlib
 import json
+import re
 from copy import deepcopy
 
 QUALITY = ['realistic_subjects', 'scene_subject_match', 'meaningful_motion',
@@ -61,7 +62,7 @@ def operator_event(result):
     event = {k:decision[k] for k in ('request_id','source_context_sha256','controller_run_id','worker_run_id')}
     event.update(schema='tayvoriq-contabo-operator-event-v1', diagnostic_operation='review_rework',
         state=rework['state'], owner=rework['owner'], happened_at=decision.get('followup_requested_at') or decision['decided_at'],
-        done='Deine Ablehnung und der Auftrag zur vollständigen Überarbeitung sind gespeichert.',
+        done='Deine Ablehnung und der Überarbeitungsauftrag sind gespeichert.',
         cause=decision['rejection_reason'], next=rework['next_action'],
         next_proof='Referenzvideo und daraus abgeleiteter Szenen- und Figurenplan.',
         decision_required='Link oder Dateiname des gemeinten Referenzvideos zuordnen.',
@@ -72,6 +73,8 @@ def operator_event(result):
             next_proof='Neue realitätsnahe Szenenfassung mit bestandener Inhalts-, Bewegungs-, Kontinuitäts-, Sprach- und Exportprüfung.',
             decision_required='TAYVORIQ muss den passenden Produktionsweg und den tatsächlichen Start der Ersatzfassung bestätigen.')
         execution=rework.get('execution') or {}
+        if rework.get('scope')=='scenes_only':
+            event['done']='Die abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.'
         if (execution.get('request_id')==decision['request_id']
                 and execution.get('source_context_sha256')==decision['source_context_sha256']
                 and execution.get('decision_id')==decision['decision_id']
@@ -98,8 +101,29 @@ def replacement(pointer, request, decision, profile):
         acceptance_criteria=QUALITY,preserve=['topic','sources','claims'],
         replace=['visuals','scene_direction','script_when_needed','voice_when_script_changed','captions_when_changed','final_export'],
         production_started=False,publish_allowed=False,owner='TAYVORIQ Story Watchdog')
+    audio=directive.get('audio_reuse')
+    if directive.get('scope')=='scenes_only':
+        original=request['source_context']['story_plan']
+        require(isinstance(audio,dict) and audio.get('schema')=='tayvoriq-story-audio-reuse-v1'
+            and audio.get('source_request_id')==request['request_id']
+            and audio.get('source_run_id')==pointer['golden_path_run_id']
+            and audio.get('source_context_sha256')==request['source_context_sha256']
+            and audio.get('script_sha256')==digest([s['spoken'] for s in original['scenes']])
+            and re.fullmatch('[a-f0-9]{64}',str(audio.get('audio_stream_sha256','')))
+            and re.fullmatch('[a-f0-9]{64}',str(audio.get('source_video_sha256','')))
+            and audio.get('source_video_url')==f"https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/{pointer['golden_path_run_id']}/short_youtube.mp4"
+            and audio.get('forbid_tts') is True and audio.get('preserve_timing') is True,
+            'STORY_REWORK_AUDIO_BINDING_REQUIRED')
+        plan=directive.get('replacement_plan') or {}
+        require([(s.get('id'),s.get('spoken'),s.get('caption')) for s in plan.get('scenes',[])]
+            ==[(s['id'],s['spoken'],s['caption']) for s in original['scenes']],
+            'STORY_REWORK_AUDIO_SCRIPT_CHANGED')
+        task.update(scope='scenes_only',audio_reuse=deepcopy(audio),
+            preserve=['topic','sources','claims','script','voice','audio','captions','timing'],
+            replace=['visuals','scene_direction','final_export'])
     capabilities=profile.get('rework_capabilities') or {}
     if (profile.get('rework_on_rejection') is not True or profile.get('enabled') is not True or profile.get('contract_tests_passed') is not True
+            or audio and capabilities.get('preserve_existing_audio') is not True
             or not all(capabilities.get(key) is True for key in QUALITY)):
         return {**task,'state':'IMPLEMENTATION_REQUIRED','next_action':'VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE'},None
     plan=directive.get('replacement_plan')
@@ -120,4 +144,7 @@ def replacement(pointer, request, decision, profile):
     child.update(rework_of_request_id=request['request_id'],rejected_review_id=pointer['golden_path_run_id'],
         rework_decision_id=decision['decision_id'],rework_feedback=decision['rejection_reason'],
         original_source_context_sha256=request['source_context_sha256'],visual_acceptance_criteria=QUALITY)
+    if task.get('scope')=='scenes_only':
+        child.update(rework_scope='scenes_only',audio_reuse=deepcopy(audio),
+                     rework_preserve=task['preserve'],rework_replace=task['replace'])
     return {**task,'state':'READY','replacement_request_id':child['request_id']},child
