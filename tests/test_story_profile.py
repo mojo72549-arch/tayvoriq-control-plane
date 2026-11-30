@@ -1,8 +1,10 @@
 import copy
+import base64
 import json
 from pathlib import Path
 import sys
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -64,6 +66,20 @@ class StoryProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ACK_REQUIRED"):
                 dispatch.bind_dispatch(request, Path("request.json"), {}, "2026-11-30T12:01:00Z")
             run.assert_not_called()
+
+    def test_receipt_route_requires_terminal_worker_with_the_exact_source_binding(self):
+        pointer = dict(request_id='old-request', golden_path_run_id=10, execution_run_id=11,
+                       source_context_sha256='a'*64)
+        receipt = dict(schema='tayvoriq-contabo-worker-v1', status='FAILED', request_id='old-request',
+                       controller_run_id=10, worker_run_id=11, source_context_sha256='a'*64)
+        for field, value in [(None, None), ('status', 'RUNNING'), ('worker_run_id', 12),
+                             ('source_context_sha256', 'b'*64)]:
+            row = dict(receipt)
+            if field: row[field] = value
+            responses = [subprocess.CalledProcessError(1, ['gh','api']),
+                         {'content':base64.b64encode(json.dumps(row).encode()).decode()}]
+            with self.subTest(field=field), patch.object(dispatch, 'api', side_effect=responses):
+                self.assertEqual(dispatch.worker_finished(pointer), field is None)
 
 
 if __name__ == "__main__":
