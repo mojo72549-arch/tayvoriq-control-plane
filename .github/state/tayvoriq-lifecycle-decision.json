@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "VOICE_REPAIR_RUNNING",
-  "reason": "VOICE_CANDIDATE_RUNNING",
+  "state": "DETERMINISTIC_STOP",
+  "reason": "VOICE_CANDIDATE_REJECTED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T11:32:04.355589+00:00",
+    "checked_at": "2026-11-30T11:44:17.330051+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -109,7 +109,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-30T11:35:00+00:00",
+  "next_check_at": "2026-11-30T11:45:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -237,10 +237,10 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T11:32:10.214332+00:00",
+    "last_polled_at": "2026-11-30T11:44:23.734826+00:00",
     "worker_heartbeat_at": null,
-    "last_progress_at": "2026-11-30T11:31:17.850856+00:00",
-    "next_check_at": "2026-11-30T11:35:00+00:00",
+    "last_progress_at": "2026-11-30T11:43:26.078510+00:00",
+    "next_check_at": "2026-11-30T11:45:00+00:00",
     "route": "contabo-retained-third-recognizer-v1",
     "provider_calls": 0,
     "expected_evidence": "Zeitmarkierter Volltext der gesicherten Aufnahme",
@@ -253,33 +253,53 @@
       "request_id": "telegram-3888-trend-2",
       "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
       "decision_key": "4aba1be96b9003f33497baea949be1bbecb8170ab4da0f25923fb9bf44d83ed0",
-      "status": "RUNNING",
+      "status": "CANDIDATE_REJECTED",
       "run_id": 46410026411,
       "started_at": "2026-11-30T11:31:17.850856+00:00",
       "deadline_at": "2026-11-30T12:01:17.850856+00:00",
       "quality_approved": false,
-      "synthesis_limit_seconds": 660
+      "synthesis_limit_seconds": 660,
+      "reason": "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
+      "error_type": "ValueError",
+      "completed_at": "2026-11-30T11:43:26.078510+00:00",
+      "variants": {
+        "youtube_shorts": {
+          "audio_sha256": "fec0ed08461890bf7a3b9a193158f0a5c18ed941eef5dcfcd135963e32355253",
+          "original_audio_sha256": "fec0ed08461890bf7a3b9a193158f0a5c18ed941eef5dcfcd135963e32355253",
+          "quiet_pcm_cuts": [],
+          "duration_seconds": 39.02975,
+          "input_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+          "resequenced_sentences": 0,
+          "blind_transcript_sha256": "f1e84b41e9d7e7ffd31445473363cffdc6abd5255e2ff9d7dc399b895a7f2851",
+          "independent_transcript_sha256": "b9837a6bcbbdc5f276abf830f9533a76294d4d078f1979887654884c6a86bee6"
+        }
+      },
+      "wording_repair": {
+        "recognizers": {
+          "Systran/faster-whisper-medium": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+          "dropbox-dash/faster-whisper-large-v3-turbo": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+        }
+      }
     },
     "candidate_decision_key": "4aba1be96b9003f33497baea949be1bbecb8170ab4da0f25923fb9bf44d83ed0",
     "executor_run_id": 46410026411,
-    "deadline_at": "2026-11-30T12:01:17.850856+00:00",
-    "state": "VOICE_REPAIR_RUNNING",
-    "reason": "VOICE_CANDIDATE_RUNNING"
+    "state": "DETERMINISTIC_STOP",
+    "reason": "VOICE_CANDIDATE_REJECTED"
   },
-  "checked_at": "2026-11-30T11:32:14.495840+00:00",
-  "orchestrator_run_id": 46410106228,
+  "checked_at": "2026-11-30T11:44:28.714124+00:00",
+  "orchestrator_run_id": 46411994704,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "VOICE_REPAIR_RUNNING",
+    "state": "DETERMINISTIC_STOP",
     "owner": "tayvoriq-agent-orchestrator-v2",
     "user_action_required": false,
-    "happened_at": "2026-11-30T11:31:17.850856+00:00",
-    "cause": "Ein Erkennungsmodell bestätigt den vollständigen Wortlaut. Das andere meldet noch Abweichungen.",
-    "done": "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.",
+    "happened_at": "2026-11-30T11:43:26.078510+00:00",
+    "cause": "Die neue Aufnahme liegt außerhalb des verbindlichen Zeitfensters.",
+    "done": "Der freigegebene Text und die erzeugten Audiodateien sind für den Auftrag gesichert.",
     "decision_required": "Keine. Der technische Folgeauftrag liegt beim Orchestrator.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
@@ -297,26 +317,26 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Contabo hat die dritte unabhängige Sprachprüfung übernommen.",
+    "next": "Die dritte Sprachprüfung hat ihren Abschluss gemeldet.",
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-30T11:35:00+00:00",
+    "next_check_at": "2026-11-30T11:45:00+00:00",
     "diagnostic_operation": "owned_voice_recovery",
     "executor_run_id": 46410026411,
     "automatic_diagnostic_budget_exhausted": true,
     "engineering_run_id": 46300032935,
     "case_url": "https://github.com/mojo72549-arch/shorts-agent-studio/tree/main/run-status/native-voice-engineering/0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804",
     "ticket_url": "https://github.com/mojo72549-arch/shorts-agent-studio/issues/478",
-    "reason": "VOICE_CANDIDATE_RUNNING",
-    "deadline_at": "2026-11-30T12:01:17.850856+00:00",
+    "reason": "VOICE_CANDIDATE_REJECTED",
+    "deadline_at": null,
     "worker_heartbeat_at": null,
-    "last_progress_at": "2026-11-30T11:31:17.850856+00:00",
-    "next_info_at": "2026-11-30T11:36:17.850856+00:00",
+    "last_progress_at": "2026-11-30T11:43:26.078510+00:00",
+    "next_info_at": "2026-11-30T13:43:26.078510+00:00",
     "alternative": "Ein drittes lokales Modell prüft dieselbe Aufnahme anhand des freigegebenen Sprechertexts.",
-    "next_proof": "Zwei vollständige Prüfungen pro Plattformfassung",
+    "next_proof": "Geprüfte Sprecherfassung für YouTube und TikTok",
     "review_forecast": "Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.",
-    "id": "e549216fb0c3816e020a92b2aabfe26fc4d59f8cd365a6a41c21ca3df0e92c54",
-    "text": "TAYVORIQ · Alternativroute\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46410026411\nStand: 30.11.2026 12:31\nSicher erledigt: Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.\nProblem: Ein Erkennungsmodell bestätigt den vollständigen Wortlaut. Das andere meldet noch Abweichungen.\nJetzt aktiv: Contabo hat die dritte unabhängige Sprachprüfung übernommen.\nAlternative: Ein drittes lokales Modell prüft dieselbe Aufnahme anhand des freigegebenen Sprechertexts.\nNächster überprüfbarer Schritt: Zwei vollständige Prüfungen pro Plattformfassung bis 30.11.2026 13:01\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 12:36\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+    "id": "f0dc055c955ac1735fe2f5344340a12d2fb3ca5b8c8acec7d32b67c9b36d2830",
+    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46410026411\nStand: 30.11.2026 12:43\nSicher erledigt: Der freigegebene Text und die erzeugten Audiodateien sind für den Auftrag gesichert.\nProblem: Die neue Aufnahme liegt außerhalb des verbindlichen Zeitfensters.\nJetzt aktiv: Die dritte Sprachprüfung hat ihren Abschluss gemeldet.\nAlternative: Ein drittes lokales Modell prüft dieselbe Aufnahme anhand des freigegebenen Sprechertexts.\nNächster überprüfbarer Schritt: Geprüfte Sprecherfassung für YouTube und TikTok\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 14:43\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
   }
 }
