@@ -10,7 +10,7 @@ In Telegram zeigen `/geschichte` und `/story` denselben Katalog. Eine Themenfrei
 
 Die Videofreigabe bleibt eine eigene Entscheidung nach der Produktion. Sie verwendet den vorhandenen unveränderlichen Review-Beleg für beide Plattformfassungen. YouTube wird erst nach dieser Freigabe veröffentlicht. Für TikTok wird weiterhin das geprüfte Video mit Caption für den bestehenden manuellen Upload bereitgestellt.
 
-Der neue Katalog enthält zunächst eine redaktionell geprüfte Episode. Die vorhandene Nachrichtenrecherche bleibt als eigener Weg erhalten. Beliebige neue Themen werden durch dieses Profil noch nicht automatisch recherchiert oder als geprüft ausgegeben.
+Der neue Katalog enthält zunächst zwei redaktionell geprüfte Episoden: die gemeinsame Uhrzeit und den Containerverkehr. Die vorhandene Nachrichtenrecherche bleibt als eigener Weg erhalten. Beliebige neue Themen werden durch dieses Profil noch nicht automatisch recherchiert oder als geprüft ausgegeben.
 
 ## Gemeinsamer Auftrag
 

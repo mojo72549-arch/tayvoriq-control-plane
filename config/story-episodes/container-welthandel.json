@@ -1,0 +1,270 @@
+{
+  "profile": "story_explainer_v1",
+  "episode_id": "container-welthandel",
+  "language": "de",
+  "title": "Wie eine Kiste den Welthandel veränderte",
+  "question": "Warum haben genormte Transportboxen unseren Alltag verändert?",
+  "target_duration": 120,
+  "verified_at": "2026-11-30T13:41:18.466600+00:00",
+  "sources": [
+    {
+      "publisher": "Port Authority of New York and New Jersey",
+      "url": "https://portfolio.panynj.gov/2015/06/23/the-world-in-a-box-a-quick-story-about-shipping/",
+      "reporting_origin": "PANYNJ, eigene Hafengeschichte und Beschreibung des Ladungsumschlags",
+      "supports": "Die Ideal X verließ Newark 1956 mit 58 Containern. Metallboxen gab es davor bereits. Die Umorganisation des Ladungsumschlags reduzierte die Ladezeit erheblich."
+    },
+    {
+      "publisher": "ISO, veröffentlichte Kurzbeschreibung von ISO 1496-1",
+      "url": "https://www.iso.org/standard/59672.html",
+      "reporting_origin": "ISO, eigener Herausgeber der Anforderungen an Frachtcontainer",
+      "supports": "Geeignete standardisierte Frachtcontainer sind für internationalen Austausch und den Wechsel zwischen Straße, Schiene und See vorgesehen."
+    },
+    {
+      "publisher": "Containerization and Intermodal Institute",
+      "url": "https://www.containerization.org/ideal-x-70th-anniversary",
+      "reporting_origin": "CII, eigene historische Darstellung des Containerverkehrs",
+      "supports": "Vor der Containerisierung wurde viel Stückgut einzeln verladen. Das Verpacken und Bewegen ganzer Ladeeinheiten erleichterte den weltweiten Warenaustausch."
+    }
+  ],
+  "claims": [
+    {
+      "id": "stueckgut",
+      "text": "Vor dem Containerverkehr mussten viele Güter einzeln umgeschlagen werden.",
+      "source_ids": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "umschlag",
+      "text": "Das Weitergeben einer Ladeeinheit verringerte die nötigen einzelnen Handgriffe beim Umschlag.",
+      "source_ids": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "ideal-x",
+      "text": "Die Ideal X verließ Newark 1956 mit 58 Containern; Transportboxen waren schon vorher bekannt.",
+      "source_ids": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "standards",
+      "text": "Normierte Anforderungen ermöglichen den Austausch geeigneter Container zwischen Straße, Schiene und See.",
+      "source_ids": [
+        1
+      ]
+    },
+    {
+      "id": "handel",
+      "text": "Der Containerverkehr erleichterte den weltweiten Warenaustausch und war ein Baustein der Globalisierung.",
+      "source_ids": [
+        0,
+        2
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "frage",
+      "beat": "hook",
+      "spoken": "Eine Kiste wechselt vom Schiff auf einen Zug und dann auf einen Lastwagen. Die Ware bleibt darin. Warum hat ausgerechnet diese einfache Idee den Welthandel verändert?",
+      "caption": "Eine Box. Viele Transportwege.",
+      "claim_ids": [],
+      "visual": "document",
+      "graphic": {
+        "heading": "Eine Idee",
+        "date": "Die Box reist",
+        "detail": "Schiff · Bahn · Lastwagen",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    },
+    {
+      "id": "stueckgut",
+      "beat": "setup",
+      "spoken": "Früher kamen viele Güter in Fässern, Säcken und einzelnen Kisten am Hafen an. Beim Umladen mussten Arbeiter diese Ladung Stück für Stück bewegen.",
+      "caption": "Viele einzelne Handgriffe",
+      "claim_ids": [
+        "stueckgut"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Früher am Hafen",
+        "date": "Stück für Stück",
+        "detail": "Fässer · Säcke · Kisten",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    },
+    {
+      "id": "arbeit",
+      "beat": "obstacle",
+      "spoken": "Das kostete Zeit. Die Ware wurde mehrfach angefasst, zwischengelagert und neu verladen. Jeder Wechsel zwischen Verkehrsmitteln bedeutete deshalb viel zusätzliche Arbeit.",
+      "caption": "Jeder Wechsel macht Arbeit",
+      "claim_ids": [
+        "stueckgut",
+        "umschlag"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Ladungsumschlag",
+        "date": "Immer wieder",
+        "detail": "Anfassen · Lagern · Verladen",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    },
+    {
+      "id": "ladeeinheit",
+      "beat": "turn",
+      "spoken": "Der entscheidende Gedanke war, eine größere Transportbox samt Inhalt weiterzugeben. Der Kran bewegt die Box. Die einzelnen Waren müssen dafür nicht erneut ausgepackt werden.",
+      "caption": "Die ganze Box wechselt weiter",
+      "claim_ids": [
+        "umschlag"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Eine Ladeeinheit",
+        "date": "Inhalt bleibt",
+        "detail": "Der Kran bewegt die Box",
+        "source_note": "Eigene erklärende Grafik"
+      },
+      "pexels_queries": [
+        "shipping container port crane",
+        "cargo containers harbor crane"
+      ],
+      "visual_subject": "Real freight containers at a cargo port or being transported on a ship or train.",
+      "stock_illustration": true
+    },
+    {
+      "id": "meilenstein",
+      "beat": "setup",
+      "spoken": "Ein bekannter Meilenstein folgte im Jahr neunzehnhundertsechsundfünfzig. Ein umgebautes Tankschiff verließ den Hafen von Newark mit achtundfünfzig Metallcontainern an Bord.",
+      "caption": "1956: Die Ideal X startet in Newark",
+      "claim_ids": [
+        "ideal-x"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Ein Meilenstein",
+        "date": "1956",
+        "detail": "Ideal X · 58 Container",
+        "source_note": "Eigene erklärende Grafik"
+      },
+      "critical": [
+        "neunzehnhundertsechsundfünfzig",
+        "achtundfünfzig",
+        "Newark"
+      ]
+    },
+    {
+      "id": "einordnung",
+      "beat": "answer",
+      "spoken": "Transportboxen gab es schon vorher. Neu war also nicht einfach die Kiste selbst. Der Durchbruch lag darin, den gesamten Transport anders zu organisieren.",
+      "caption": "Der Durchbruch liegt im System",
+      "claim_ids": [
+        "ideal-x",
+        "umschlag"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Die Kiste gab es",
+        "date": "Das System zählt",
+        "detail": "Mehr als eine Metallbox",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    },
+    {
+      "id": "normen",
+      "beat": "turn",
+      "spoken": "Damit dieses System über viele Häfen hinweg funktioniert, müssen die Behälter zu den Fahrzeugen und Anlagen passen. Internationale Normen regeln deshalb gemeinsame Anforderungen.",
+      "caption": "Gemeinsame Anforderungen verbinden",
+      "claim_ids": [
+        "standards"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Standards",
+        "date": "Passende Boxen",
+        "detail": "Fahrzeuge · Häfen · Anlagen",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    },
+    {
+      "id": "transportkette",
+      "beat": "answer",
+      "spoken": "So kann derselbe geeignete Container über Straße, Schiene und See transportiert werden. Der Behälter verbindet verschiedene Verkehrsmittel zu einer durchgehenden Transportkette.",
+      "caption": "Ein Behälter für die Transportkette",
+      "claim_ids": [
+        "standards"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Eine Verbindung",
+        "date": "Die Box bleibt",
+        "detail": "Straße · Schiene · See",
+        "source_note": "Eigene erklärende Grafik"
+      },
+      "pexels_queries": [
+        "freight shipping containers train",
+        "shipping containers port truck"
+      ],
+      "visual_subject": "Real freight containers at a cargo port or being transported on a ship or train.",
+      "stock_illustration": true
+    },
+    {
+      "id": "heute",
+      "beat": "present",
+      "spoken": "Wenn du heute Container auf einem Schiff oder einem Güterzug siehst, erkennst du dieses Prinzip. Die Boxen tragen ihre Ladung durch mehrere Abschnitte derselben Reise.",
+      "caption": "Geschichte im heutigen Warenverkehr",
+      "claim_ids": [
+        "standards",
+        "handel"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Bis heute",
+        "date": "Ein Prinzip",
+        "detail": "Ladung reist in der Box",
+        "source_note": "Eigene erklärende Grafik"
+      },
+      "pexels_queries": [
+        "container ship cargo port",
+        "freight shipping container train"
+      ],
+      "visual_subject": "Real freight containers at a cargo port or being transported on a ship or train.",
+      "stock_illustration": true
+    },
+    {
+      "id": "alltag",
+      "beat": "present",
+      "spoken": "Das machte den weltweiten Austausch vieler Waren wirtschaftlicher. Die Geschichte der Globalisierung hat weitere Ursachen. Doch diese unscheinbare Transportbox war ein wichtiger Baustein.",
+      "caption": "Ein Baustein des Welthandels",
+      "claim_ids": [
+        "handel"
+      ],
+      "visual": "document",
+      "graphic": {
+        "heading": "Globaler Handel",
+        "date": "Ein Baustein",
+        "detail": "Transport verbindet Märkte",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    },
+    {
+      "id": "schluss",
+      "beat": "closing",
+      "spoken": "Welche kleine Erfindung steckt hinter deinem Alltag? Folge dem Kanal für Geschichten, die Vergangenheit und Gegenwart miteinander verbinden.",
+      "caption": "Welche Geschichte interessiert dich?",
+      "claim_ids": [],
+      "visual": "document",
+      "graphic": {
+        "heading": "Geschichte",
+        "date": "Und Gegenwart",
+        "detail": "Was sollen wir erklären?",
+        "source_note": "Eigene erklärende Grafik"
+      }
+    }
+  ]
+}
