@@ -1,0 +1,16 @@
+name: TAYVORIQ Story Contract Checks
+on:
+  push:
+    paths: [tools/tayvoriq_story*.py, tools/tayvoriq_orchestration_contract.py, tests/test_story_profile.py, config/story-episodes/**, .github/workflows/tayvoriq-story*.yml]
+  pull_request:
+    paths: [tools/tayvoriq_story*.py, tools/tayvoriq_orchestration_contract.py, tests/test_story_profile.py, config/story-episodes/**, .github/workflows/tayvoriq-story*.yml]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_story_profile.py
+      - run: python3 tools/tayvoriq_orchestration_contract.py self-test
+      - run: node --test tests/telegram-story.test.mjs

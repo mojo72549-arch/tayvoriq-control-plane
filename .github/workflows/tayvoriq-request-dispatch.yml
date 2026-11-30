@@ -109,6 +109,8 @@ jobs:
           for path in Path('requests').glob('*.json'):
               try:
                   data=json.loads(path.read_text(encoding='utf-8'))
+                  if data.get('production_profile') == 'story_explainer_v1':
+                      continue
                   if str(data.get('status') or '').upper() not in contract.CLAIMABLE:
                       continue
                   contract.validate(data, require_claimable=True)

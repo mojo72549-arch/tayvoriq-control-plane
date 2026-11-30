@@ -157,7 +157,16 @@ def deliver(root,request,rid,worker,url,*,token,bot,chat,fetch=api,post=None,ver
     endpoint=f"https://api.telegram.org/bot{bot}/"
     if row["transport"]=="edit":
         media={"type":"video","media":url+MEDIA[0],"caption":caption,"supports_streaming":True}
-        response=post(endpoint+"editMessageMedia",json={"chat_id":chat,"message_id":row["target"],"media":media,"reply_markup":markup},timeout=40)
+        if request.get("production_profile")=="story_explainer_v1":
+            if (root/MEDIA[0]).stat().st_size > 45_000_000:
+                raise ValueError("STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED")
+            media["media"]="attach://video"
+            with (root/MEDIA[0]).open("rb") as video:
+                response=post(endpoint+"editMessageMedia",data={"chat_id":chat,"message_id":row["target"],
+                    "media":json.dumps(media),"reply_markup":json.dumps(markup)},
+                    files={"video":(MEDIA[0],video,"video/mp4")},timeout=90)
+        else:
+            response=post(endpoint+"editMessageMedia",json={"chat_id":chat,"message_id":row["target"],"media":media,"reply_markup":markup},timeout=40)
         payload=response.json()
         if response.status_code==400 and "message is not modified" in str(payload.get("description","")).lower():
             response=post(endpoint+"editMessageCaption",json={"chat_id":chat,"message_id":row["target"],

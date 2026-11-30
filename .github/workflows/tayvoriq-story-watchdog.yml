@@ -1,0 +1,30 @@
+name: TAYVORIQ Story Watchdog
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_run:
+    workflows: [TAYVORIQ Contabo Controller]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: tayvoriq-request-dispatch-main
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Reconcile the bound story and resume open checkpoints
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STUDIO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 tools/tayvoriq_story_dispatch.py watch

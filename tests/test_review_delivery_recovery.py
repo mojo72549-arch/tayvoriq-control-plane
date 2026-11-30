@@ -119,6 +119,23 @@ def test_uncertain_new_send_cannot_send_another_copy(tmp_path):
     assert calls==["sendVideo"]
 
 
+def test_long_story_edits_the_reserved_message_with_verified_uploaded_bytes(tmp_path):
+    setup_files(tmp_path)
+    request={**REQ,"production_profile":"story_explainer_v1"}
+    repo=fake_repo({**REQ,"controller_run_id":10,"telegram_message_id":14})
+    calls=[]
+    def post(url,**kwargs):
+        calls.append(url.rsplit("/",1)[1])
+        media=json.loads(kwargs["data"]["media"])
+        assert media["media"]=="attach://video"
+        assert kwargs["files"]["video"][1].read()==(tmp_path/MEDIA[0]).read_bytes()
+        result={"ok":True,"result":{"message_id":14,"video":{"file_id":"story-video"},"chat":{"id":99}}}
+        return type("Response",(),{"status_code":200,"json":lambda self:result})()
+    assert deliver(tmp_path,request,10,7,URL,token="t",bot="b",chat=99,fetch=repo,post=post,
+                   verify=lambda root,url:{})==14
+    assert calls==["editMessageMedia"]
+
+
 def test_decode_both_real_synthetic_exports_and_reject_missing_tiktok_caption(tmp_path):
     ffmpeg=shutil.which("ffmpeg")
     assert ffmpeg, "The real platform-decode regression needs ffmpeg"

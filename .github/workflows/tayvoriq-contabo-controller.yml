@@ -79,6 +79,21 @@ jobs:
           done
           echo 'The dispatcher did not bind the approved request to this run.'
           exit 1
+      - name: Wait for the story dispatch binding
+        if: startsWith(inputs.source_request_id, 'story-')
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          for attempt in range(40):
+              url='https://raw.githubusercontent.com/mojo72549-arch/tayvoriq-control-plane/main/.github/state/tayvoriq-active-production-request.json?fresh='+str(time.time_ns())
+              with urllib.request.urlopen(url,timeout=15) as response:pointer=json.load(response)
+              if pointer.get('request_id')==os.environ['REQUEST_ID'] and str(pointer.get('golden_path_run_id'))==os.environ['GITHUB_RUN_ID']:
+                  break
+              time.sleep(2)
+          else:raise SystemExit('STORY_DISPATCH_BINDING_UNCONFIRMED')
+          PY
+          git fetch origin main --quiet
+          git reset --hard origin/main --quiet
       - name: Verify the original Telegram approval and source binding
         id: request
         run: |

@@ -1,0 +1,94 @@
+name: TAYVORIQ Story Compute
+on:
+  workflow_call:
+    inputs:
+      source_request_id:
+        required: true
+        type: string
+      control_run_id:
+        required: true
+        type: string
+      control_revision:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: [self-hosted, Linux, X64, tayvoriq-studio-contabo]
+    timeout-minutes: 60
+    env:
+      REQUEST_ID: ${{ inputs.source_request_id }}
+      CONTROLLER_ID: ${{ inputs.control_run_id }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      HF_HOME: /var/cache/tayvoriq/huggingface
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - name: Checkout the shared story contracts
+        uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/tayvoriq-control-plane
+          ref: ${{ inputs.control_revision }}
+          path: control
+          persist-credentials: false
+      - name: Resolve the approved story implementation
+        id: profile
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,'control/tools')
+          from tayvoriq_story_profile import validate_request
+          request=json.loads((Path('control/requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
+          validate_request(request)
+          config=json.loads(Path('control/config/tayvoriq-story-profile.json').read_text())
+          assert config['profile']=='story_explainer_v1' and config['contract_tests_passed'] is True
+          assert re.fullmatch('[a-f0-9]{40}',config['implementation_sha'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('sha='+config['implementation_sha']+'\n')
+          PY
+      - name: Checkout the story implementation
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.profile.outputs.sha }}
+          path: implementation
+          persist-credentials: false
+      - name: Verify the bound private worker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json,os,sys,time,urllib.request
+          from pathlib import Path
+          sys.path.insert(0,'control/tools')
+          from tayvoriq_contabo_handoff import identity
+          request=json.loads((Path('control/requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
+          identity(request,json.loads(Path('control/.github/state/tayvoriq-active-production-request.json').read_text()))
+          for attempt in range(30):
+              with urllib.request.urlopen('https://raw.githubusercontent.com/mojo72549-arch/tayvoriq-control-plane/main/.github/state/tayvoriq-active-production-request.json?attempt='+str(time.time_ns()),timeout=15) as r:p=json.load(r)
+              if (p.get('request_id')==os.environ['REQUEST_ID'] and str(p.get('execution_run_id'))==os.environ['GITHUB_RUN_ID'] and str(p.get('golden_path_run_id'))==os.environ['CONTROLLER_ID']):break
+              time.sleep(2)
+          else:raise SystemExit('STORY_WORKER_BINDING_NOT_CONFIRMED')
+          PY
+      - name: Verify production dependencies
+        run: |
+          test -x /var/cache/tayvoriq/venv/bin/python
+          test -x /var/cache/tayvoriq/native-asr-1.2.1/bin/python
+          ffmpeg -version >/dev/null
+          /var/cache/tayvoriq/venv/bin/python -c 'import PIL,torch,transformers,requests,edge_tts'
+      - name: Produce and audit the approved story
+        env:
+          PYTHONPATH: ${{ github.workspace }}/implementation/tools:${{ github.workspace }}/control/tools
+        run: |
+          /var/cache/tayvoriq/venv/bin/python implementation/tools/tayvoriq_story_runtime.py \
+            --request "control/requests/$REQUEST_ID.json" --implementation implementation \
+            --output story-result --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"
+      - name: Return the verified platform package
+        uses: actions/upload-artifact@v4
+        with:
+          name: contabo-production-${{ inputs.source_request_id }}
+          path: |
+            story-result/site
+            story-result/out/control-plane
+          if-no-files-found: error
+          retention-days: 30
