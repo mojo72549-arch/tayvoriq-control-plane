@@ -113,3 +113,15 @@ test('the existing clock reconciles only a live due hearing case, including outs
     }}]:[]);
   }
 });
+
+test('a minute deadline wakes only the bound production monitor without creating a research slot', async () => {
+  const at=Date.parse('2026-11-30T04:36:00Z');
+  const path='.github/state/tayvoriq-lifecycle-decision.json';
+  const owner={state:'ACTIVE',execution_backend:'contabo_private_runner',request_id:'approved',golden_path_run_id:61,source_context_sha256:'a'.repeat(64)};
+  const health={decision_owner:'tayvoriq-agent-orchestrator-v2',request_id:'approved',run_id:'61',
+    production_watchdog:{state:'WAITING'},checked_at:'2026-11-30T04:35:30Z',next_check_at:'2026-11-30T04:35:59Z'};
+  const {fetcher,posts}=github(null,null,{[pointer]:owner,[path]:health});
+  assert.equal(await requestResearchTick(at,env,at,fetcher),true);
+  assert.deepEqual(posts.map(x=>x.event_type),['tayvoriq_production_health_due']);
+  assert.equal(posts[0].client_payload.request_id,owner.request_id);
+});

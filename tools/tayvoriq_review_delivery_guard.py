@@ -99,7 +99,11 @@ def verify_media(root, request, rid):
             and job.get("quality_report",{}).get("passed") is True and job.get("render_status")=="DONE"):
         raise ValueError("REVIEW_FINAL_GATE_UNCONFIRMED")
     contract=job.get("text_package",{}).get("retention_contract_v5",{})
-    if (str(job.get("github_run_id"))!=str(rid) or contract.get("request_id")!=request.get("request_id")
+    owners={str(rid),*(str(v) for v in request.get("previous_golden_path_run_ids",[]) if v)}
+    original_worker=(request.get("contabo_handoff") or {}).get("worker_run_id")
+    if original_worker:
+        owners.add(str(original_worker))
+    if (str(job.get("github_run_id")) not in owners or contract.get("request_id")!=request.get("request_id")
             or contract.get("source_context_sha256")!=request.get("source_context_sha256")
             or audit.get("visual_review",{}).get("passed") is not True):
         raise ValueError("REVIEW_FINAL_BINDING_UNCONFIRMED")
@@ -175,3 +179,36 @@ def deliver(root,request,rid,worker,url,*,token,bot,chat,fetch=api,post=None,ver
     write({**row,"status":"DELIVERED","message_id":mid,"file_id":msg["video"]["file_id"],
            "confirmed_at":datetime.now(timezone.utc).isoformat()})
     return mid
+
+def operator_event(result):
+    from datetime import datetime,timedelta,timezone
+    from zoneinfo import ZoneInfo
+    source=result["delivery_binding"]
+    now=datetime.fromisoformat(result.get("checked_at") or datetime.now(timezone.utc).isoformat())
+    original=datetime.fromisoformat((source.get("first_failed_at") or now.isoformat()).replace("Z","+00:00"))
+    anchor=original+timedelta(minutes=30*max(0,int((now-original).total_seconds()//1800)))
+    data={k:source[k] for k in ("request_id","source_context_sha256","controller_run_id","worker_run_id")}
+    state=result["state"]
+    if state=="RECOVERY_DISPATCHED":
+        active="GitHub hat den gebundenen Zustelljob angenommen. Die Bestätigung von Telegram steht aus."
+    elif state=="RECOVERING":
+        active="Der Zustelljob arbeitet an den geprüften Fassungen."
+    elif state in {"WAITING","RECOVERY_REQUIRED"}:
+        active="Die Annahme des gebundenen Zustelljobs ist offen."
+    else:
+        active="Die Zustellung ist blockiert. Der Orchestrator benötigt den ursprünglichen Zustellbeleg oder einen erreichbaren Transport."
+    data.update(schema="tayvoriq-contabo-operator-event-v1",diagnostic_operation="review_delivery_recovery",
+        state=state,reason=result["reason"],happened_at=anchor.isoformat(),owner="tayvoriq-agent-orchestrator-v2",
+        done="Das abgeschlossene Plattformpaket ist dem ursprünglichen Auftrag zugeordnet.",cause="Die Review-Zustellung ist ausgefallen.",
+        next=active,next_proof="Abspielbare Plattformfassungen und bestätigte Telegram-Nachricht",
+        review_forecast="Für die Zustellung fehlt ein bestätigter Abschluss des Transports.",
+        next_info_at=(anchor+timedelta(minutes=30)).isoformat(),decision_required="Die technische Zustellung liegt beim Orchestrator.",
+        user_action_required=False)
+    if result.get("executor_run_id"):
+        data["executor_run_id"]=result["executor_run_id"]
+    data["id"]=hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
+    data["next_check_at"]=result.get("next_check_at")
+    due=datetime.fromisoformat(data["next_info_at"]).astimezone(ZoneInfo("Europe/Berlin")).strftime("%d.%m. %H:%M")
+    data["text"]="\n".join(["TAYVORIQ · Review-Zustellung",result.get("topic",data["request_id"]),data["done"],data["cause"],active,
+                            data["next_proof"],data["review_forecast"],"Nächste Nachricht spätestens "+due+" Uhr."])
+    return data

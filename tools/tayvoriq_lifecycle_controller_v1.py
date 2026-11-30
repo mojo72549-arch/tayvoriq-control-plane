@@ -405,7 +405,9 @@ def main():
             jobs = api(base + str(run_id) + "/jobs?per_page=100").get("jobs", [])
             route = delivery_decision(pointer, request, run, worker, jobs)
             if route:
-                result.update(route, review_delivery_only=True)
+                result.update(route, review_delivery_only=True,delivery_binding={
+                    "controller_run_id":run_id,"worker_run_id":worker["worker_run_id"],"request_id":rid,
+                    "source_context_sha256":pointer["source_context_sha256"],"first_failed_at":run.get("updated_at")})
                 prior = previous.get("last_dispatch") or {}
                 if prior.get("dispatch_verified") and prior.get("decision_key") == route.get("decision_key"):
                     executor = api(base + str(int(prior["executor_run_id"])))
@@ -414,6 +416,13 @@ def main():
                             reason="EXACT_DELIVERY_EXECUTOR_CONFIRMED", executor_run_id=executor["id"])
                     else:
                         result.update(action="NONE",state="EXTERNAL_BLOCKER",reason="DELIVERY_RECEIPT_OR_TRANSPORT_REQUIRED")
+    if result["reason"] in {"VERIFIED_CONTABO_OWNER_ACTIVE","CONTABO_EXECUTOR_START_UNCONFIRMED"}:
+        from tayvoriq_production_watchdog import reconcile
+        reconcile(result,pointer,run,read(Path("run-status/contabo")/(str(run_id)+".json")),
+                  read(Path("run-status/live")/(str(run_id)+"-1.json")),previous=previous.get("production_watchdog"))
+    if result.get("review_delivery_only"):
+        from tayvoriq_native_voice_diagnostic_job import next_tick
+        result["next_check_at"]=next_tick(datetime.now(timezone.utc))
     result = research_lifecycle(result)
     if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key'] and not result.get('native_voice_diagnostic_job') and not result.get('review_delivery_only'):
         for workflow in EXECUTORS:

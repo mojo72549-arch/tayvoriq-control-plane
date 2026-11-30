@@ -86,7 +86,8 @@ export async function requestResearchTick(scheduledTime, env, timestamp = Date.n
     return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content), char => char.charCodeAt(0))));
   }
 
-  const retry = await read(`${ROOT}/research-retry.json`);
+  const healthOnly = Math.floor(scheduledTime / 60000) % 5 !== 0;
+  const retry = healthOnly ? null : await read(`${ROOT}/research-retry.json`);
   const epoch = timestamp / 1000;
   const sameDay = retry?.berlin_date === day;
   const retryDue = sameDay && retry.state === 'WAITING' && ['morning','evening'].includes(retry.slot)
@@ -95,14 +96,28 @@ export async function requestResearchTick(scheduledTime, env, timestamp = Date.n
     : minute >= 1145 && minute < 1175 ? 'evening' : '';
   const slot = retryDue ? retry.slot : catchup;
   let target = null;
-  if (slot && (retryDue || !sameDay || retry.slot !== slot)) {
+  if (!healthOnly && slot && (retryDue || !sameDay || retry.slot !== slot)) {
     const selection = `${day.replaceAll('-', '')}-${slot}-agentv2`;
     const receipt = await read(`${ROOT}/deliveries/${selection}.json`);
     if (!deliveryConfirmed(receipt, selection)) target = {slot, mode:retryDue?'retry':'catchup'};
   }
   if (!target) {
     const pointer = await read('.github/state/tayvoriq-active-production-request.json');
-    target = await replacementWakeup(read, timestamp, pointer);
+    target = healthOnly ? null : await replacementWakeup(read, timestamp, pointer);
+    if (!target && pointer?.state === 'ACTIVE' && pointer.execution_backend === 'contabo_private_runner') {
+      const state=await read('.github/state/tayvoriq-lifecycle-decision.json');
+      if ((state?.production_watchdog || state?.review_delivery_only) && state.decision_owner==='tayvoriq-agent-orchestrator-v2'
+          && state.request_id===pointer.request_id && String(pointer.golden_path_run_id)===state.run_id
+          && /^[a-f0-9]{64}$/.test(pointer.source_context_sha256) && Date.parse(state.next_check_at)<=scheduledTime
+          && Date.parse(state.checked_at)<scheduledTime) {
+        const client_payload={request_id:pointer.request_id,controller_run_id:pointer.golden_path_run_id,
+          source_context_sha256:pointer.source_context_sha256,scheduled_epoch:Math.floor(scheduledTime/1000)};
+        const response=await fetcher(api+'/dispatches',{method:'POST',headers:{...headers,'Content-Type':'application/json'},
+          body:JSON.stringify({event_type:'tayvoriq_production_health_due',client_payload})});
+        if(response.status!==204)throw Error('Production health wakeup failed '+response.status);
+        return true;
+      }
+    }
     const due = !target && await voiceCaseDue(read, pointer, scheduledTime);
     if (due) {
       const response = await fetcher(api + '/dispatches', {
