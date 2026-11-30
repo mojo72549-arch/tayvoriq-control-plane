@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Stop only the superseded verification of the known completion bug
         env:
-          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
         run: |
           python3 - <<'PY'
           import json,os
