@@ -1,0 +1,32 @@
+name: TAYVORIQ Superseded Check Cleanup
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/tayvoriq-superseded-check-cleanup.yml]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Stop only the superseded verification of the known completion bug
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from urllib.request import Request,urlopen
+          repo='mojo72549-arch/shorts-agent-studio'
+          run_id=46500554906
+          base='https://api.github.com/repos/'+repo+'/actions/runs/'+str(run_id)
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'TAYVORIQ-production-repair'}
+          with urlopen(Request(base,headers=headers),timeout=20) as response:run=json.load(response)
+          assert run['head_sha']=='8893db42ee066151e26278a95ee25a95033d6f7a'
+          assert run['path']=='.github/workflows/tayvoriq-quality-ci.yml'
+          if run['status']!='completed':
+              with urlopen(Request(base+'/cancel',headers=headers,data=b'{}',method='POST'),timeout=20) as response:
+                  assert response.status==202
+              print('SUPERSEDED_CHECK_CANCEL_REQUEST_ACCEPTED',run_id)
+          else:print('SUPERSEDED_CHECK_ALREADY_TERMINAL',run_id)
+          PY
