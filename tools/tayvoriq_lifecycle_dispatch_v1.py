@@ -10,6 +10,7 @@ import subprocess
 import time
 
 WORKFLOWS = {
+    'CONTABO_REVIEW_DELIVERY': 'tayvoriq-contabo-controller.yml',
     'DELIVERY_WATCH': 'tayvoriq-delivery-watch.yml',
     'CODEFIX_CONTINUITY': 'tayvoriq-deterministic-codefix-continuity.yml',
     'CONTABO_QUALITY_RECOVERY': 'tayvoriq-contabo-controller.yml',
@@ -59,12 +60,12 @@ def dispatch_verified(action, request_id, run_id, decision_key, *, list_runs,
     raise RuntimeError('LIFECYCLE_DISPATCH_NOT_ACKNOWLEDGED') from transport_error
 
 
-def reserve_contabo_dispatch(repo, request_id, run_id, key):
+def reserve_contabo_dispatch(repo, request_id, run_id, key, action='CONTABO_QUALITY_RECOVERY'):
     # The repository file is created without a SHA. A second process can read
     # the receipt, but only the process that created it may make the dispatch call.
     path = f'repos/{repo}/contents/run-status/contabo/dispatch-claims/{key}.json'
     decision = {'schema': 'tayvoriq-contabo-dispatch-claim-v1', 'request_id': request_id,
-                'controller_run_id': run_id, 'decision_key': key, 'action': 'CONTABO_QUALITY_RECOVERY'}
+                'controller_run_id': run_id, 'decision_key': key, 'action': action}
     command = ['gh', 'api', path]
     payload = {'branch': 'main', 'message': 'Reserve one approved Contabo repair dispatch',
                'content': base64.b64encode(json.dumps(decision).encode()).decode()}
@@ -95,6 +96,8 @@ def main():
                    '-f', 'orchestrator_decision_key=' + key]
         if action == 'DELIVERY_WATCH':
             command += ['-f', 'run_id=' + run_id]
+        elif action == 'CONTABO_REVIEW_DELIVERY':
+            command += ['-f', 'delivery_run_id=' + run_id, '-f', 'source_request_id=' + request_id]
         elif action == 'CONTABO_QUALITY_RECOVERY':
             command += ['-f', 'quality_parent_run_id=' + run_id, '-f', 'source_request_id=' + request_id]
         else:
@@ -103,8 +106,8 @@ def main():
         subprocess.run(command, check=True)
 
     reserve = None
-    if args.action == 'CONTABO_QUALITY_RECOVERY':
-        reserve = lambda request_id, run_id, key: reserve_contabo_dispatch(repo, request_id, run_id, key)
+    if args.action in {'CONTABO_QUALITY_RECOVERY','CONTABO_REVIEW_DELIVERY'}:
+        reserve = lambda request_id, run_id, key: reserve_contabo_dispatch(repo, request_id, run_id, key, args.action)
     executor = dispatch_verified(args.action, args.request_id, args.run_id,
                                  args.decision_key, list_runs=list_runs, dispatch=dispatch, reserve=reserve)
     with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
