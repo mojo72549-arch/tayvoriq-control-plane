@@ -234,8 +234,10 @@ def resume_rejected_story(pointer):
     profile=read(Path('config/tayvoriq-story-profile.json'))
     if (profile.get('media_cost_policy') or {}).get('additional_cost_budget_eur')==0:
         try:
-            metadata=api('repos/mojo72549-arch/shorts-agent-studio/contents/.automation/free-scene-search/'+str(run)+'.json?ref=main',private=True)
-            sourcing=json.loads(base64.b64decode(metadata['content']))
+            sourcing=read(Path('.automation/free-scene-search')/(str(run)+'.json'))
+            if not sourcing:
+                metadata=api('repos/mojo72549-arch/shorts-agent-studio/contents/.automation/free-scene-search/'+str(run)+'.json?ref=main',private=True)
+                sourcing=json.loads(base64.b64decode(metadata['content']))
             if (sourcing.get('schema')=='tayvoriq-free-scene-search-v1' and sourcing.get('request_id')==parent['request_id']
                     and sourcing.get('source_context_sha256')==parent['source_context_sha256'] and sourcing.get('source_run_id')==run
                     and sourcing.get('provider')=='pexels' and sourcing.get('additional_cost_budget_eur')==0):

@@ -1,0 +1,26 @@
+name: TAYVORIQ Free Scene Search
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/tayvoriq-free-scene-search.yml, .github/run-now/tayvoriq-free-scene-search.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tayvoriq-free-scene-search-46449442400
+  cancel-in-progress: false
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Fetch free stock metadata without occupying the video renderer
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REQUEST_PATH: requests/story-pilot-uhrzeit-20261130.json
+        run: python3 tools/tayvoriq_free_scene_search.py
