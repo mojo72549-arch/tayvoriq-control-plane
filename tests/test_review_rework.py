@@ -63,6 +63,8 @@ def test_new_story_rejections_derive_a_quality_rework_from_the_actual_reason():
     pointer,request,decision=quality_inputs();decision.pop('rework')
     result={};assert reconcile(result,pointer,request,decision)
     assert result['review_rework']['rework']['acceptance_criteria']==QUALITY
+    decision.pop('followup_action')
+    assert reconcile({},pointer,request,decision)
     decision['followup_action']='new_trends'
     assert reconcile({},pointer,request,decision) is False
 

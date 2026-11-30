@@ -10,7 +10,7 @@ QUALITY = ['realistic_subjects', 'scene_subject_match', 'meaningful_motion',
 def quality_rework(decision, request):
     value = deepcopy(decision.get('rework') or {})
     if (not value and request.get('production_profile') == 'story_explainer_v1'
-            and decision.get('followup_action') in {'auto', 'repair'}):
+            and decision.get('followup_action') in {None, 'auto', 'repair'}):
         value = dict(schema='tayvoriq-story-rework-v1', state='QUALITY_REWORK_REQUESTED',
             scope='full_story_rebuild', owner='TAYVORIQ', reference_required=False,
             production_started=False, publish_allowed=False)
@@ -113,7 +113,7 @@ def replacement(pointer, request, decision, profile):
             'STORY_REWORK_VISUAL_CONTRACT_REQUIRED')
     action='rework-'+str(pointer['golden_path_run_id'])+'-'+digest([decision['decision_id'],plan])[:12]
     actor={'user_chat':'chat_direct_user_authorization','control_center':'control_center',
-           'telegram_callback':'telegram_callback'}.get(decision.get('decided_via'))
+           'telegram_callback':'telegram_callback','telegram_legacy_review_rejection':'telegram_callback'}.get(decision.get('decided_via'))
     require(actor is not None,'STORY_REWORK_DECISION_ORIGIN_INVALID')
     child=make_request(plan,action_id=action,actor=actor,telegram_message_id=decision['telegram_message_id'],
                        approved_at=decision.get('followup_requested_at') or decision['decided_at'])
