@@ -305,6 +305,14 @@ def watch():
     request = read(path)
     validate_request(request)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    hold=request.get('story_export_repair_hold') or {}
+    if hold.get('implementation_sha')==request.get('active_story_implementation_sha') and hold.get('failure_code')=='STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED':
+        ledger=Path('state/story-recovery')/(rid+'.json')
+        write(ledger,dict(request_id=rid,state='VERIFIED_EXPORT_FIX_REQUIRED',checked_at=now,
+            source_context_sha256=request['source_context_sha256'],failed_controller_run_id=hold['controller_run_id'],
+            owner='TAYVORIQ production',next_action='VERIFY_EXPORT_ONLY_CODEFIX',next_scheduled_check_at=next_watch_slot(now)))
+        commit([ledger],'Retain the checked scenes while waiting for the targeted export fix')
+        return
     run_id = pointer.get("golden_path_run_id")
     if not run_id or request.get("story_dispatch_submitted_at"):
         if not request.get('story_dispatch_submitted_at'):

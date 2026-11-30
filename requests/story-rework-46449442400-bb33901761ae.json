@@ -1067,5 +1067,23 @@
     "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
     "contract_sha256": "fa9a512e7ea504f1c57dcdd1aba63e7aa6634eeebb58f0ec5140617fb741825c",
     "quality_gates_weakened": false
+  },
+  "story_export_repair_hold": {
+    "failure_code": "STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED",
+    "implementation_sha": "8ed5f146274ae4dd24ba0b7b468381ffc1ea848c",
+    "controller_run_id": 46497014928,
+    "worker_run_id": 46497102947,
+    "owner": "TAYVORIQ production",
+    "scope": "export_only",
+    "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
+    "bundle_sha256": "dbadfdd6e7e9d8649892543d8deacce26bfbc5a6dbdce80ced2017264abd49ee",
+    "preserve": [
+      "all_checked_scene_clips",
+      "source_audio",
+      "script",
+      "captions",
+      "timing"
+    ],
+    "recorded_at": "2026-11-30T19:47:35.436Z"
   }
 }
