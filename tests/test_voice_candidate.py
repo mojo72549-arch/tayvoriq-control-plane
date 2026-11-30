@@ -58,6 +58,27 @@ def test_queue_is_idempotent_and_reports_an_absent_worker():
     assert len(writes) == 1
 
 
+def test_only_a_completed_timeout_without_a_reusable_variant_admits_the_followup(monkeypatch):
+    job, request = approved_request()
+    plan = candidate.plan_for(job, CASE, request)
+    identity = {k: plan[k] for k in ("decision_key", "request_id", "source_context_sha256")}
+    claim = dict(identity, run_id=123)
+    failure = dict(claim, status="CANDIDATE_REJECTED", error_type="TimeoutExpired", quality_approved=False, variants={})
+    remote = dict(id=123, run_attempt=1, path=".github/workflows/" + candidate.WORKFLOW, status="in_progress")
+    monkeypatch.setattr(candidate.review, "document", lambda repo, path: failure if path.endswith("result.json") else claim)
+    monkeypatch.setattr(candidate.review, "api", lambda *args: remote)
+    assert candidate.select_plan(job, CASE, request) == plan
+    remote["status"] = "completed"
+    alternate = candidate.select_plan(job, CASE, request)
+    assert alternate["route"] == candidate.TIMEOUT_ROUTE
+    assert alternate["decision_key"] != plan["decision_key"]
+    assert alternate["timed_out_result_sha256"] == candidate.digest(failure)
+    failure["variants"] = {"youtube_shorts": {"audio_sha256": "a" * 64}}
+    assert candidate.select_plan(job, CASE, request) == plan
+    failure.update(variants={}, error_type="ValueError")
+    assert candidate.select_plan(job, CASE, request) == plan
+
+
 def test_candidate_keeps_all_words_and_original_length_window():
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as audio:
