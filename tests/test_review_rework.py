@@ -185,3 +185,16 @@ def test_an_observed_provider_auth_failure_is_actionable_without_fake_retry_or_r
     event=operator_event(result)
     assert event['user_action_required'] is True and event['decision_required']==external['required_action']
     assert event['next_check_at'] is None and event['state']=='PROVIDER_AUTH_REQUIRED'
+
+
+def test_zero_additional_budget_uses_existing_free_media_and_ignores_paid_provider_auth():
+    pointer,request,decision=scene_only_inputs()
+    decision['rework']['external_blocker']=dict(schema='tayvoriq-media-provider-blocker-v1',code='VIDEO_PROVIDER_AUTH_REQUIRED',
+        observed_at='2026-11-30T18:00:00Z',detail='Expired Runway login',required_action='Reconnect')
+    policy=dict(additional_cost_budget_eur=0,paid_generation_allowed=False,allowed_sources=['pexels','public_domain_archive'])
+    task,child=replacement(pointer,request,decision,{'media_cost_policy':policy})
+    assert child is None and task['state']=='FREE_MEDIA_SOURCING' and task['user_action_required'] is False
+    assert task['media_cost_policy']==policy and 'external_blocker' not in task
+    decision['rework']['execution']=task;result={};assert reconcile(result,pointer,request,decision)
+    event=operator_event(result);assert event['user_action_required'] is False
+    assert 'kostenlosen' in event['next'] and 'Anmeldung' in event['decision_required']

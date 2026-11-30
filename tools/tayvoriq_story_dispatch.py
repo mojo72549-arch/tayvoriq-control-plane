@@ -231,7 +231,21 @@ def resume_rejected_story(pointer):
     run=pointer.get('golden_path_run_id')
     parent=read(Path('requests')/(pointer['request_id']+'.json'))
     decision=read(Path('.automation/tayvoriq-artifact-decisions')/(str(run)+'.json'))
-    task,child=replacement(pointer,parent,decision,read(Path('config/tayvoriq-story-profile.json')))
+    profile=read(Path('config/tayvoriq-story-profile.json'))
+    if (profile.get('media_cost_policy') or {}).get('additional_cost_budget_eur')==0:
+        try:
+            metadata=api('repos/mojo72549-arch/shorts-agent-studio/contents/.automation/free-scene-search/'+str(run)+'.json?ref=main',private=True)
+            sourcing=json.loads(base64.b64decode(metadata['content']))
+            if (sourcing.get('schema')=='tayvoriq-free-scene-search-v1' and sourcing.get('request_id')==parent['request_id']
+                    and sourcing.get('source_context_sha256')==parent['source_context_sha256'] and sourcing.get('source_run_id')==run
+                    and sourcing.get('provider')=='pexels' and sourcing.get('additional_cost_budget_eur')==0):
+                compact={key:sourcing.get(key) for key in ('schema','request_id','source_context_sha256','source_run_id','search_run_id','state','started_at','completed_at','failure_code')}
+                compact['candidate_count']=sum(len(s.get('candidates',[])) for s in sourcing.get('scenes',[]))
+                compact['scenes_with_candidates']=sum(bool(s.get('candidates')) for s in sourcing.get('scenes',[]))
+                decision.setdefault('rework',{})['free_sourcing']=compact
+        except (subprocess.SubprocessError,OSError,ValueError,KeyError):
+            pass
+    task,child=replacement(pointer,parent,decision,profile)
     if not task:
         return False
     ledger=Path('state/story-rework')/(str(run)+'.json')
@@ -242,7 +256,8 @@ def resume_rejected_story(pointer):
             decision['rework']=quality_rework(decision,parent)
             decision['rework']['execution']=task
             decision['rework']['next_action']=(task['external_blocker']['required_action']
-                if task['state']=='PROVIDER_AUTH_REQUIRED' else 'TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.'
+                if task['state']=='PROVIDER_AUTH_REQUIRED' else 'Kostenlose passende Pexels-Bewegtbilder prüfen und mit dem vorhandenen Ton zusammensetzen.'
+                if task['state'] in {'FREE_MEDIA_SOURCING','FREE_MEDIA_REVIEW'} else 'TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.'
                 if task['state']=='IMPLEMENTATION_REQUIRED' else 'TAYVORIQ bereitet den an deine Kritikpunkte gebundenen Szenenplan vor.')
             decision_path=Path('.automation/tayvoriq-artifact-decisions')/(str(run)+'.json')
             write(decision_path,decision)

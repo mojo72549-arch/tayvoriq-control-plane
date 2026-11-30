@@ -87,6 +87,14 @@ def operator_event(result):
             event.update(state='PROVIDER_AUTH_REQUIRED',owner='TAYVORIQ · Videogenerator',
                 next=external['detail'],decision_required=external['required_action'],user_action_required=True,
                 next_proof='Bestätigte Verbindung zum Videogenerator, danach erzeugte und unabhängig geprüfte Szenenclips. Die vorhandene Tonspur bleibt unverändert.')
+        if (execution.get('media_cost_policy') or {}).get('additional_cost_budget_eur')==0:
+            sourcing=execution.get('free_sourcing') or {}
+            event.update(state=execution['state'],owner='TAYVORIQ · Contabo/Pexels',user_action_required=False,
+                next='Passende vorhandene Bewegtbilder aus kostenlosen Quellen auswählen, prüfen und mit der gesicherten Tonspur zusammensetzen.',
+                decision_required='Keine Anmeldung bei einem kostenpflichtigen Videogenerator erforderlich.',
+                next_proof='Geprüfte kostenlose Szenenclips, unveränderte Tonspur und neuer Export zur Videofreigabe.')
+            if sourcing.get('state')=='CANDIDATES_READY':
+                event['next']='Die gefundenen kostenlosen Pexels-Clips auf Szenenbezug und Bildqualität prüfen.'
     event['text']='\n'.join(('TAYVORIQ · Video abgelehnt · Überarbeitung',result.get('topic',decision['request_id']),
         event['done'],event['cause'],event['next'],event['review_forecast'],
         'Aktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app'))
@@ -127,9 +135,21 @@ def replacement(pointer, request, decision, profile):
         task.update(scope='scenes_only',audio_reuse=deepcopy(audio),
             preserve=['topic','sources','claims','script','voice','audio','captions','timing'],
             replace=['visuals','scene_direction','final_export'])
+    policy=profile.get('media_cost_policy') or directive.get('media_cost_policy') or {}
+    if policy.get('additional_cost_budget_eur')==0:
+        task['media_cost_policy']=deepcopy(policy)
+        sourcing=directive.get('free_sourcing') or {}
+        if (sourcing.get('request_id')==request['request_id']
+                and sourcing.get('source_context_sha256')==request['source_context_sha256']
+                and sourcing.get('source_run_id')==pointer['golden_path_run_id']):
+            task['free_sourcing']=deepcopy(sourcing)
+        if not directive.get('visual_rework_bundle'):
+            state='FREE_MEDIA_REVIEW' if task.get('free_sourcing',{}).get('state')=='CANDIDATES_READY' else 'FREE_MEDIA_SOURCING'
+            return {**task,'state':state,'next_action':'VERIFY_FREE_STOCK_SCENES','user_action_required':False},None
     external=directive.get('external_blocker') or {}
     if (external.get('schema')=='tayvoriq-media-provider-blocker-v1'
             and external.get('code')=='VIDEO_PROVIDER_AUTH_REQUIRED'
+            and policy.get('additional_cost_budget_eur')!=0
             and external.get('detail') and external.get('required_action') and external.get('observed_at')):
         return {**task,'state':'PROVIDER_AUTH_REQUIRED','external_blocker':deepcopy(external),
             'next_action':'RECONNECT_VIDEO_PROVIDER','user_action_required':True},None

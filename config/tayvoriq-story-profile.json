@@ -16,5 +16,18 @@
   "verification_receipt_ref": "04b530d0a9f931b4dc749855d87cf79482990d07",
   "verification_receipt_path": ".automation/story-verifications/cefed0e839ff10039aa005aabfc1445c696a50fd.json",
   "verification_run_id": 46448137338,
-  "alternative_speech_client_version": "7.4.2"
+  "alternative_speech_client_version": "7.4.2",
+  "media_cost_policy": {
+    "schema": "tayvoriq-media-cost-policy-v1",
+    "additional_cost_budget_eur": 0,
+    "paid_generation_allowed": false,
+    "allowed_sources": [
+      "pexels",
+      "public_domain_archive"
+    ],
+    "allowed_compute": [
+      "existing_contabo"
+    ],
+    "cost_increases_require_new_user_authorization": true
+  }
 }
