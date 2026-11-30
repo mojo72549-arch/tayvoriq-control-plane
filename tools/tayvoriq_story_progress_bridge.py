@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 from tayvoriq_story_profile import digest, validate_request
 
 PHASES = {'PREFLIGHT':'preflight', 'VOICE_RUNNING':'voice', 'VOICE_REPAIR_RUNNING':'repair',
+          'VOICE_TIMING_RUNNING':'repair',
           'VOICE_ROUTE_CHANGED':'voice', 'VISUAL_RUNNING':'visuals', 'RENDER_RUNNING':'render',
           'FINAL_AUDIO_AUDIT':'quality', 'QUALITY_PASSED':'quality'}
 
@@ -25,7 +26,7 @@ def envelope(request, row, controller, worker, now, events):
     current = {'phase':phase, 'at':row['at'], 'status':'completed' if row['stage']=='QUALITY_PASSED' else 'started'}
     if scene:
         current.update(scene=scene,total=len(plan['scenes']))
-    if row['stage']=='VOICE_REPAIR_RUNNING':
+    if row['stage'] in {'VOICE_REPAIR_RUNNING','VOICE_TIMING_RUNNING'}:
         current['target']='voice'
     completed = ['script','scenes']
     if row['stage'] in {'VISUAL_RUNNING','RENDER_RUNNING','FINAL_AUDIO_AUDIT','QUALITY_PASSED'}:
