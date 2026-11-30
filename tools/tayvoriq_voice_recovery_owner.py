@@ -1,0 +1,187 @@
+"""Private execution and public supervision of a retained-audio fallback."""
+from __future__ import annotations
+
+import base64
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import os
+import re
+
+import tayvoriq_segmented_voice as segment
+from tayvoriq_native_voice_diagnostic_job import client, digest, next_tick, require
+import tayvoriq_voice_engineering_review as review
+
+WORKFLOW = "tayvoriq-voice-engineering-review.yml"
+ALLOWED = {"AUDIT_REPAIR_RUNNING", "EXTERNAL_BLOCKER", "DETERMINISTIC_STOP", "LOCAL_REPAIR_PENDING"}
+CREW = "tayvoriq-agent-orchestrator-v2"
+
+
+def clock():
+    return datetime.now(timezone.utc)
+
+
+def finished(claim):
+    path = f"actions/runs/{claim['run_id']}/attempts/{claim['run_attempt']}"
+    run = review.api(review.STUDIO, path)
+    require(run.get("id") == claim["run_id"] and run.get("run_attempt") == claim["run_attempt"]
+            and run.get("path") == ".github/workflows/" + WORKFLOW, "REVIEW_EXECUTOR_BINDING_CHANGED")
+    return run["status"] == "completed"
+
+
+def material(blob, expected):
+    row = review.api(review.STUDIO, "git/blobs/" + blob)
+    require(row.get("sha") == blob and row.get("encoding") == "base64", "REVIEW_MEDIA_CHANGED")
+    data = base64.b64decode(row["content"])
+    require(review.sha(data) == expected, "REVIEW_MEDIA_CHANGED")
+    return data
+
+
+def execute(state, job, case):
+    path = segment.ledger_path(job["request_id"])
+    stored = review.api(review.STUDIO, "contents/" + path, optional=True)
+    old = json.loads(base64.b64decode(stored["content"])) if stored else None
+    expected = stored["sha"] if stored else None
+    row, acquired = segment.reserve(job, old, run=int(os.environ["GITHUB_RUN_ID"]),
+        attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), now=clock(),
+        historical=state.get("native_voice_diagnostic") or {}, previous_finished=finished)
+
+    def save(value):
+        nonlocal expected
+        require(review.active(job), "REVIEW_SUPERSEDED")
+        body = dict(branch="main", message="Record bound offline speech evidence",
+                    content=base64.b64encode(review.json_bytes(value)).decode())
+        if expected:
+            body["sha"] = expected
+        # A failed compare-and-swap ends this worker. Only the current owner can write its result.
+        result = review.api(review.STUDIO, "contents/" + path, method="PUT", body=body)
+        expected = result["content"]["sha"]
+        require(review.git_blob(review.json_bytes(value)) == expected, "REVIEW_WRITE_UNCONFIRMED")
+
+    if not acquired:
+        if row != old:
+            save(row)
+        return
+    save(row)
+    try:
+        audio = material(case["audio_git_blob"], job["raw_audio_sha256"])
+        script = material(case["input_git_blob"], job["input_sha256"]).decode()
+        other = review.document(review.STUDIO, "run-status/native-voice-corroborations/" +
+                                job["parent_corroboration_key"] + ".json")
+        require(other and digest(other) == job["parent_corroboration_result_sha256"]
+                and other["raw_audio_sha256"] == job["raw_audio_sha256"], "REVIEW_PARENT_EVIDENCE_CHANGED")
+        deadline = datetime.fromisoformat(row["attempts"][-1]["deadline_at"])
+
+        def checkpoint(value):
+            value["worker_heartbeat_at"] = clock().isoformat()
+            save(value)
+
+        result = segment.run_segments(audio, script, other["transcript_evidence"]["transcript"], row,
+                                      deadline=deadline, clock=clock, checkpoint=checkpoint)
+    except (KeyError, ValueError, OSError, RuntimeError) as exc:
+        if isinstance(exc, review.RepositoryFailure):
+            raise
+        reason = str(exc) if re.fullmatch(r"REVIEW_[A-Z_]+", str(exc)) else "REVIEW_OFFLINE_ENVIRONMENT_FAILED"
+        result = dict(status="BLOCKED", reason=reason)
+    row.update(**result, completed_at=clock().isoformat())
+    save(row)
+
+
+def accepted_listener(ticket, now):
+    number = ticket.rsplit("/", 1)[-1]
+    require(number.isdecimal(), "REVIEW_ISSUE_UNCONFIRMED")
+    issue = review.api(review.STUDIO, "issues/" + number)
+    users = {u["login"] for u in issue.get("assignees", []) if u.get("type") == "User"}
+    if users and issue.get("state") == "open":
+        comments = review.api(review.STUDIO, "issues/" + number + "/comments?per_page=100")
+        for c in reversed(comments):
+            m = re.fullmatch(r"TAYVORIQ Hörprüfung übernommen bis (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\s*", c.get("body") or "")
+            if not m or c["user"]["login"] not in users:
+                continue
+            until = datetime.fromisoformat(m[1].replace("Z","+00:00"))
+            accepted = datetime.fromisoformat(c["created_at"].replace("Z","+00:00"))
+            if accepted <= now < until <= accepted + timedelta(hours=24):
+                return dict(reviewer=c["user"]["login"], deadline_at=until.isoformat(), receipt=c["html_url"])
+    return None
+
+
+def wake(job, generation):
+    key = digest([segment.ROUTE, job["request_id"], generation])
+    path = ".automation/voice-recovery/" + key + ".json"
+    packet = {k:job[k] for k in review.IDENTITY}
+    packet.update(route=segment.ROUTE, takeover=generation)
+    read, create = client(os.environ.get("VOICE_ENGINEERING_WAKE_TOKEN", ""))
+    previous = read(path)
+    if not previous:
+        try:
+            create(path, packet)
+        except OSError:
+            if not read(path):
+                raise
+        previous = read(path)
+    require(previous and previous["document"] == packet and previous["committed_at"], "REVIEW_WAKEUP_UNCONFIRMED")
+    return datetime.fromisoformat(previous["committed_at"])
+
+
+def supervise(state, job, now):
+    case = state["voice_engineering"]
+    ledger = review.document(review.STUDIO, segment.ledger_path(job["request_id"]))
+    outcome = dict(owner=CREW, last_polled_at=now.isoformat(), worker_heartbeat_at=None,
+                   last_progress_at=case["opened_at"], next_check_at=next_tick(now),
+                   route=segment.ROUTE, provider_calls=0, expected_evidence="Zeitmarkierter Volltext der gesicherten Aufnahme")
+    stage, reason = "EXTERNAL_BLOCKER", "REVIEWER_ACCEPTANCE_REQUIRED"
+    if ledger and (ledger.get("route") != segment.ROUTE or
+            any(ledger.get(k) != job[k] for k in ("request_id","source_context_sha256","decision_key","raw_audio_sha256","input_sha256"))):
+        reason = "REQUEST_OFFLINE_BUDGET_BOUND"
+    elif case.get("followup_kind"):
+        reason = ("DURATION_WORKER_REQUIRED" if case["followup_kind"] == "NATIVE_DURATION_ENGINEERING"
+                  else "SCOPED_VOICE_WORKER_REQUIRED")
+    elif ledger:
+        claims = ledger["attempts"]
+        claim = claims[-1]
+        outcome.update(attempts_used=len(claims), executor_run_id=claim["run_id"], deadline_at=claim["deadline_at"],
+                       worker_heartbeat_at=ledger.get("worker_heartbeat_at"), segments_verified=len(ledger["segments"]),
+                       last_progress_at=ledger.get("completed_at") or ledger.get("last_progress_at") or case["opened_at"],
+                       seconds_reserved=sum(c["reserved_seconds"] for c in claims))
+        status = ledger.get("status")
+        if status != "RUNNING":
+            outcome.pop("deadline_at", None)
+        if status == "RUNNING":
+            if finished(claim):
+                if len(claims) < segment.MAX_STARTS and segment.remaining(ledger) > 0:
+                    at = wake(job, len(claims))
+                    stage, reason = "LOCAL_REPAIR_PENDING", "CHECKPOINT_TAKEOVER_REQUESTED"
+                    outcome["queue_at"] = at.isoformat()
+                    if now > at + timedelta(minutes=5):
+                        stage, reason = "EXTERNAL_BLOCKER", "RECOVERY_CONSUMER_UNAVAILABLE"
+                else:
+                    reason = "REQUEST_OFFLINE_BUDGET_SPENT"
+            elif now < datetime.fromisoformat(claim["deadline_at"]):
+                stage, reason = "AUDIT_REPAIR_RUNNING", "SEGMENTED_ASR_ACCEPTED"
+                outcome["next_check_at"] = min(datetime.fromisoformat(outcome["next_check_at"]),
+                                               datetime.fromisoformat(claim["deadline_at"])).isoformat()
+            else:
+                reason = "OFFLINE_EXECUTOR_OVERDUE"
+        elif status == "EVIDENCE_MATCH":
+            reason = ("DURATION_WORKER_REQUIRED" if not case["minimum_seconds"] <= case["duration_seconds"] <= case["maximum_seconds"]
+                      else "CHECKPOINT_IMPORT_REQUIRED")
+        else:
+            reason = ledger["reason"]
+    else:
+        at = wake(job, 0)
+        stage, reason = "LOCAL_REPAIR_PENDING", "OFFLINE_WORKER_REQUESTED"
+        outcome["queue_at"] = at.isoformat()
+        outcome["deadline_at"] = (at + timedelta(minutes=5)).isoformat()
+        if now >= at + timedelta(minutes=5):
+            stage, reason = "EXTERNAL_BLOCKER", "RECOVERY_CONSUMER_UNAVAILABLE"
+    if stage == "EXTERNAL_BLOCKER" and reason in {"REVIEWER_ACCEPTANCE_REQUIRED", "INDEPENDENT_WORDING_UNRESOLVED",
+            "REVIEW_OFFLINE_ENGINE_UNAVAILABLE","REVIEW_OFFLINE_RECOGNIZER_FAILED","REVIEW_OFFLINE_PROCESS_TIMEOUT",
+            "REVIEW_OFFLINE_ENVIRONMENT_FAILED","REQUEST_OFFLINE_BUDGET_SPENT"}:
+        listener = accepted_listener(case["ticket_url"], now)
+        if listener:
+            outcome.update(listener)
+            stage, reason = "LOCAL_REPAIR_PENDING", "NAMED_LISTENER_ACCEPTED"
+            outcome["next_check_at"] = min(datetime.fromisoformat(outcome["next_check_at"]),
+                                           datetime.fromisoformat(listener["deadline_at"])).isoformat()
+    outcome.update(state=stage, reason=reason)
+    state.update(state=stage, reason=reason, owned_recovery=outcome, next_check_at=outcome["next_check_at"])

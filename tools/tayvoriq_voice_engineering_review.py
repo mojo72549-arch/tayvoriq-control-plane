@@ -140,7 +140,8 @@ def matches_pointer(job, p):
 def due_wakeup(payload, pointer, state, now):
     allowed = {"VOICE_ENGINEERING_AWAITING_RECEIPT", "VOICE_ENGINEERING_HANDOFF_FAILED",
                "AWAITING_SPEECH_REVIEW", "VOICE_ENGINEERING_FOLLOWUP_READY"}
-    if state.get("state") not in allowed or state.get("decision_owner") != "tayvoriq-agent-orchestrator-v2":
+    from tayvoriq_voice_recovery_owner import ALLOWED
+    if state.get("state") not in allowed | ALLOWED or state.get("decision_owner") != "tayvoriq-agent-orchestrator-v2":
         return False
     epoch = payload.get("scheduled_epoch")
     if type(epoch) is not int or not 0 <= now.timestamp() - epoch < 20 * 60:
@@ -481,6 +482,11 @@ def worker():
         return
     now = datetime.now(timezone.utc)
     process(state, now=now)
+    if state.get("reason") == "VOICE_ENGINEERING_CASE_ACCEPTED":
+        from tayvoriq_voice_recovery_owner import execute
+        case = document(STUDIO, ROOT + "/" + job["decision_key"] + "/case.json")
+        require(case and all(case.get(k) == job[k] for k in IDENTITY), "REVIEW_CASE_UNCONFIRMED")
+        execute(state, job, case)
     require(active(job), "REVIEW_SUPERSEDED")
     report = {key: job[key] for key in IDENTITY}
     report.update(schema="tayvoriq-private-voice-engineering-observation-v1", state=state["state"], reason=state["reason"],
@@ -558,6 +564,13 @@ def main():
             worker()
         else:
             observe(state, now)
+            job = bound_job(state)
+            if job and state.get("voice_engineering"):
+                from tayvoriq_voice_recovery_owner import supervise
+                case = document(STUDIO, ROOT + "/" + job["decision_key"] + "/case.json")
+                require(case and all(case.get(k) == job[k] for k in IDENTITY), "REVIEW_CASE_UNCONFIRMED")
+                state["voice_engineering"].update(minimum_seconds=case["minimum_seconds"], maximum_seconds=case["maximum_seconds"])
+                supervise(state, job, now)
     except (KeyError, ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile, wave.Error) as error:
         if state is not None:
             state.update(action="NONE", state="VOICE_ENGINEERING_HANDOFF_FAILED", reason="VOICE_ENGINEERING_HANDOFF_UNCONFIRMED",

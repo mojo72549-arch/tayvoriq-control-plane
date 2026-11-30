@@ -247,10 +247,14 @@ def build_event(result, dispatch_outcome=None):
                      decision_required="Der Orchestrator muss die Annahme des Hörprüfauftrags bestätigen.",
                      next="Der Orchestrator wiederholt die technische Übergabe beim regulären Fünf-Minuten-Abgleich.")
         closing = "Der Produktionslauf ist angehalten."
+    text = None
+    if result.get("owned_recovery"):
+        from tayvoriq_owned_recovery_notice import project
+        text = project(event, result)
     # A new polling deadline is not a new operator event or Telegram transition.
     identity = json.dumps({key: value for key, value in event.items() if key != "next_check_at"}, sort_keys=True, ensure_ascii=False).encode()
     event["id"] = hashlib.sha256(identity).hexdigest()
-    event["text"] = "\n".join((event["cause"], event["done"], event["next"], closing))
+    event["text"] = text or "\n".join((event["cause"], event["done"], event["next"], closing))
     return event
 
 

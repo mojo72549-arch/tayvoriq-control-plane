@@ -1,0 +1,93 @@
+"""One factual operator projection for the lifecycle, Telegram and the live Control Center."""
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
+def berlin(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(BERLIN).strftime("%d.%m.%Y %H:%M")
+
+
+def project(event, result):
+    row = result["owned_recovery"]
+    case = result["voice_engineering"]
+    state, reason = row["state"], row["reason"]
+    review_at = "Die Prognose hängt vom geprüften Wortlaut, der Dauer und den beiden Plattformfassungen ab."
+    action = "Der Orchestrator überwacht die ausstehende Annahme."
+    cause = "Der letzte externe Prüfversuch lieferte keinen verwertbaren Nachweis für den gesamten Wortlaut."
+    detail = "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert."
+    alternative = "Abschnittsweise Erkennung der vollständigen Originalaufnahme auf Contabo."
+    milestone = "Bestätigung des privaten Workers"
+    if state == "AUDIT_REPAIR_RUNNING":
+        active = "Der private Worker prüft die Aufnahme abschnittsweise mit dem lokalen Sprachmodell."
+        milestone = "Volltext und Vergleich mit dem unabhängigen Transkript"
+        action = "Keine. Der Worker hat den Prüfauftrag angenommen."
+    elif reason == "NAMED_LISTENER_ACCEPTED":
+        active = row["reviewer"] + " hat die vollständige Hörprüfung mit Frist übernommen."
+        milestone = "Zeitmarkierter Hörbefund"
+        action = "Keine. Der Orchestrator überwacht die zugesagte Frist."
+    elif state == "LOCAL_REPAIR_PENDING":
+        active = "Der Folgeauftrag steht in der privaten Warteschlange. Die Übernahme ist offen."
+        if reason == "CHECKPOINT_TAKEOVER_REQUESTED":
+            cause = "Der vorherige Worker endete vor dem Ergebnis."
+            active = "Die Fortsetzung ab dem letzten geprüften Audioabschnitt wurde angefordert."
+    else:
+        active = "Kein bestätigter Reparaturworker arbeitet an diesem Schritt."
+        action = "Einen erreichbaren Prüfer für die vollständige Originalaufnahme im Hörprüfauftrag benennen."
+        milestone = "Annahme durch einen Prüfer mit verbindlicher Frist"
+        alternative = "Der Hörprüfauftrag enthält Originalaufnahme und strittige Zeitmarken."
+        if reason == "INDEPENDENT_WORDING_UNRESOLVED":
+            detail = f"Die lokale Ersatzprüfung hat {row['segments_verified']} Abschnitte verarbeitet."
+            cause = "Die tatsächlichen Lesarten stimmen im vollständigen Wortlaut weiterhin nicht sicher überein."
+        elif reason in {"DURATION_WORKER_REQUIRED", "CHECKPOINT_IMPORT_REQUIRED", "SCOPED_VOICE_WORKER_REQUIRED"}:
+            detail = "Der Hör- oder Sprachnachweis für die gesicherte Aufnahme liegt vor."
+            cause = {"DURATION_WORKER_REQUIRED":"Die Aufnahme liegt außerhalb des verbindlichen Zeitfensters.",
+                     "CHECKPOINT_IMPORT_REQUIRED":"Für den geprüften Audiostand ist die Fortsetzung der Produktion noch offen.",
+                     "SCOPED_VOICE_WORKER_REQUIRED":"Der Hörbefund erfordert eine gezielte Korrektur der markierten Stellen."}[reason]
+            action = "Die technische Fortsetzung liegt beim Orchestrator. Es fehlt ein angenommener Produktionsjob."
+            milestone = "Bestätigte Annahme der gebundenen Folgearbeit"
+            alternative = "Nur die im Befund bezeichnete Folgearbeit ist zulässig."
+        elif reason in {"RECOVERY_CONSUMER_UNAVAILABLE","OFFLINE_EXECUTOR_OVERDUE"}:
+            cause = "Die Annahme- oder Ausführungsfrist des privaten Workers ist überschritten."
+            action = "Den privaten Contabo-Runner für diesen Auftrag wieder erreichbar machen."
+            milestone = "Bestätigte Runner-Aktivität und übernommener Folgeauftrag"
+        elif reason.startswith("REQUEST_"):
+            cause = "Das dauerhafte Ausführungsbudget für diese lokale Ersatzprüfung ist gebunden oder ausgeschöpft."
+        else:
+            cause = "Die lokale Ersatzprüfung konnte den erforderlichen Nachweis nicht liefern (" + reason + ")."
+    anchor = row.get("last_progress_at") or case["opened_at"]
+    if state == "AUDIT_REPAIR_RUNNING":
+        anchor = row["worker_heartbeat_at"]
+    if row.get("queue_at") and state == "LOCAL_REPAIR_PENDING":
+        anchor = row["queue_at"]
+    if reason in {"RECOVERY_CONSUMER_UNAVAILABLE","OFFLINE_EXECUTOR_OVERDUE"}:
+        anchor = row["deadline_at"]
+    # Each unresolved missed information deadline produces one new notification, regardless of polling frequency.
+    checked = datetime.fromisoformat(row["last_polled_at"])
+    start = datetime.fromisoformat(anchor.replace("Z", "+00:00"))
+    interval = timedelta(hours=2) if state == "EXTERNAL_BLOCKER" else timedelta(minutes=5)
+    slot = max(0, int((checked - start) // interval))
+    next_info = start + (slot + 1) * interval
+    due = row.get("deadline_at")
+    if due and datetime.fromisoformat(due) > checked:
+        next_info = min(next_info, datetime.fromisoformat(due))
+    decision = reason in {"INDEPENDENT_WORDING_UNRESOLVED","REVIEWER_ACCEPTANCE_REQUIRED",
+        "REVIEW_OFFLINE_ENGINE_UNAVAILABLE","REVIEW_OFFLINE_RECOGNIZER_FAILED","REVIEW_OFFLINE_PROCESS_TIMEOUT",
+        "REVIEW_OFFLINE_ENVIRONMENT_FAILED","REQUEST_OFFLINE_BUDGET_SPENT","REQUEST_OFFLINE_BUDGET_BOUND"}
+    event.update(state=state, owner=row["owner"], reason=reason, diagnostic_operation="owned_voice_recovery",
+        happened_at=(start + slot * interval).isoformat(), deadline_at=due, next_check_at=row["next_check_at"],
+        worker_heartbeat_at=row.get("worker_heartbeat_at"), last_progress_at=row.get("last_progress_at"),
+        next_info_at=next_info.isoformat(), cause=cause, done=detail, next=active, alternative=alternative,
+        decision_required=action, user_action_required=state=="EXTERNAL_BLOCKER" and decision,
+        next_proof=milestone, review_forecast=review_at)
+    if row.get("executor_run_id"):
+        event["executor_run_id"] = row["executor_run_id"]
+    else:
+        event.pop("executor_run_id",None)
+    title = "Blocker" if state == "EXTERNAL_BLOCKER" else "Alternativroute"
+    deadline_text = " bis " + berlin(due) if due and datetime.fromisoformat(due) > checked else ""
+    return "\n".join(["TAYVORIQ · " + title, "Thema: " + result.get("topic", result["request_id"]),
+        "Stand: " + berlin(event["happened_at"]), "Sicher erledigt: " + detail, "Problem: " + cause,
+        "Jetzt aktiv: " + active, "Alternative: " + alternative, "Nächster überprüfbarer Schritt: " + milestone + deadline_text,
+        "Review-Prognose: " + review_at, "Nächste Nachricht spätestens: " + berlin(next_info.isoformat()), "Deine Aktion: " + action])
