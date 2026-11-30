@@ -20,7 +20,7 @@
     "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
     "reference_verified": false,
     "production_started": false,
-    "next_action": "TAYVORIQ muss den an deine Kritikpunkte gebundenen realitätsnahen Szenenplan umsetzen und den Start der Ersatzfassung bestätigen.",
+    "next_action": "TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.",
     "requirements": [
       "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
       "Passende bewegte Szenen mit tatsächlicher Handlung",
@@ -467,6 +467,40 @@
           "appearance": "Derselbe erwachsene Mann mit identischen Gesichtszügen, dunkler historischer Eisenbahneruniform, gleicher Mütze und Taschenuhr in allen historischen Figurenszenen."
         }
       ]
+    },
+    "execution": {
+      "schema": "tayvoriq-story-rework-task-v1",
+      "request_id": "story-pilot-uhrzeit-20261130",
+      "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+      "rejected_run_id": 46449442400,
+      "decision_id": "user-chat-story-rework-46449442400",
+      "feedback": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+      "acceptance_criteria": [
+        "realistic_subjects",
+        "scene_subject_match",
+        "meaningful_motion",
+        "character_continuity",
+        "narrative_causality",
+        "no_schematic_fallback"
+      ],
+      "preserve": [
+        "topic",
+        "sources",
+        "claims"
+      ],
+      "replace": [
+        "visuals",
+        "scene_direction",
+        "script_when_needed",
+        "voice_when_script_changed",
+        "captions_when_changed",
+        "final_export"
+      ],
+      "production_started": false,
+      "publish_allowed": false,
+      "owner": "TAYVORIQ Story Watchdog",
+      "state": "IMPLEMENTATION_REQUIRED",
+      "next_action": "VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE"
     }
   },
   "feedback_updates": [
