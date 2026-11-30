@@ -158,6 +158,14 @@ def verify(request, pointer, controller, worker, manifest=None):
         assert manifest['lightweight_preflight_passed'] is True
         assert manifest['quality_gates_weakened'] is False
 
+def delivery_worker_receipt(request, controller, worker, receipt):
+    expected = dict(schema='tayvoriq-contabo-worker-v1', status='SUCCEEDED',
+        request_id=request['request_id'], source_context_sha256=request['source_context_sha256'],
+        controller_run_id=controller, worker_run_id=worker, result_release=f'contabo-result-{controller}')
+    assert all(receipt.get(key) == value for key, value in expected.items()), 'REVIEW_WORKER_RECEIPT_MISMATCH'
+    return expected
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('operation', choices=['prepare','bind','verify','finalize'])
@@ -168,6 +176,7 @@ def main():
     p.add_argument('--manifest')
     p.add_argument('--message', type=int)
     p.add_argument('--delivery-run', type=int)
+    p.add_argument('--worker-receipt')
     a=p.parse_args(); request=read(a.request); pointer=read(POINTER)
     if a.operation=='prepare':
         prepare(request,pointer,a.controller)
@@ -177,6 +186,9 @@ def main():
         verify(request,pointer,a.controller,a.worker,read(a.manifest) if a.manifest else None)
         if a.operation=='finalize':
             assert a.message and a.message>0, 'TELEGRAM_RECEIPT_REQUIRED'
+            assert a.worker_receipt, 'REVIEW_WORKER_RECEIPT_REQUIRED'
+            worker_receipt = delivery_worker_receipt(request, a.controller, a.worker, read(a.worker_receipt))
+            write(Path('run-status/contabo') / f'{a.controller}.json', worker_receipt)
             now=datetime.now(timezone.utc).isoformat()
             request['production_completion']=dict(state='REVIEW_READY',golden_path_run_id=a.controller,
                 telegram_message_id=a.message, completed_at=now, quality_gates_weakened=False)

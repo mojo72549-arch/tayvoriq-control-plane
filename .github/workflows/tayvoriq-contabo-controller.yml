@@ -584,8 +584,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git pull --rebase origin main
-          python3 tools/tayvoriq_contabo_handoff.py finalize --request "requests/$REQUEST_ID.json" --controller "$REVIEW_RUN_ID" --worker "$WORKER" --message "$MESSAGE" --delivery-run "$GITHUB_RUN_ID"
-          git add "requests/$REQUEST_ID.json" .github/state/tayvoriq-active-production-request.json
+          base64 --decode /tmp/contabo-delivery-receipt > /tmp/contabo-verified-worker.json
+          python3 tools/tayvoriq_contabo_handoff.py finalize --request "requests/$REQUEST_ID.json" --controller "$REVIEW_RUN_ID" --worker "$WORKER" --message "$MESSAGE" --delivery-run "$GITHUB_RUN_ID" --worker-receipt /tmp/contabo-verified-worker.json
+          git add "requests/$REQUEST_ID.json" .github/state/tayvoriq-active-production-request.json "run-status/contabo/$REVIEW_RUN_ID.json"
           git commit -m "Verify Contabo review delivered for $REQUEST_ID"
           git push origin HEAD:main
 

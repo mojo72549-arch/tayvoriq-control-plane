@@ -1,6 +1,6 @@
 import copy,json
 import pytest
-from tools.tayvoriq_contabo_handoff import bind,verify,identity
+from tools.tayvoriq_contabo_handoff import bind,verify,identity,delivery_worker_receipt
 
 @pytest.fixture
 def context(tmp_path,monkeypatch):
@@ -44,6 +44,20 @@ def test_already_delivered_request_cannot_start_a_second_compute_run(context):
     request,pointer=context
     request['production_completion']={'telegram_message_id':1234}
     with pytest.raises(AssertionError):bind(request,pointer,90001,90002,'private-checkpoint')
+
+
+def test_review_only_finalization_projects_the_successful_original_worker(context):
+    request, pointer = context
+    bind(request, pointer, 90001, 90002, 'private-checkpoint')
+    expected = {
+        'schema': 'tayvoriq-contabo-worker-v1', 'status': 'SUCCEEDED',
+        'request_id': request['request_id'], 'source_context_sha256': request['source_context_sha256'],
+        'controller_run_id': 90001, 'worker_run_id': 90002, 'result_release': 'contabo-result-90001',
+    }
+    assert delivery_worker_receipt(request, 90001, 90002, {**expected, 'internal_detail': 'private'}) == expected
+    for changed in [{'status': 'FAILED'}, {'worker_run_id': 90003}, {'source_context_sha256': 'other'}]:
+        with pytest.raises(AssertionError, match='REVIEW_WORKER_RECEIPT_MISMATCH'):
+            delivery_worker_receipt(request, 90001, 90002, {**expected, **changed})
 
 def test_intermediate_checkpoint_implementation_is_preserved_before_next_bind(context):
     request,pointer=context
