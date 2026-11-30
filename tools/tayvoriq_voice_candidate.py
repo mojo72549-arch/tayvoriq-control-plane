@@ -20,6 +20,7 @@ import tayvoriq_voice_engineering_review as review
 ROUTE = "contabo-native-two-block-voice-v1"
 TIMEOUT_ROUTE = "contabo-native-two-block-voice-after-cpu-timeout-v1"
 PAUSE_ROUTE = "contabo-native-reuse-audio-remove-proven-silence-v1"
+WHOLE_AUDIO_ROUTE = "contabo-retained-contiguous-blind-speech-check-v1"
 WORKFLOW = "tayvoriq-voice-candidate.yml"
 PLATFORMS = ("youtube_shorts", "tiktok")
 SYNTHESIS_SECONDS = 480
@@ -99,7 +100,15 @@ def select_plan(job, case, request, *, verify_worker=True):
             or any(long_take.get(k) != alternate[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
         return alternate
     pause = plan_for(job, case, request, route=PAUSE_ROUTE)
-    return {**pause, "retained_run_id": long_take["run_id"], "retained_result_sha256": digest(long_take)}
+    pause.update(retained_run_id=long_take["run_id"], retained_result_sha256=digest(long_take))
+    split_result = review.document(review.STUDIO, path(pause, "result")) or {}
+    if (split_result.get("reason") != "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT"
+            or split_result.get("status") != "CANDIDATE_REJECTED" or split_result.get("quality_approved") is not False
+            or split_result.get("variants") != {} or type(split_result.get("run_id")) is not int
+            or any(split_result.get(k) != pause[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
+        return pause
+    whole = plan_for(job, case, request, route=WHOLE_AUDIO_ROUTE)
+    return {**whole, "retained_run_id": split_result["run_id"], "retained_result_sha256": digest(split_result)}
 
 
 def request_for(job):
@@ -233,6 +242,12 @@ def retained_audio(plan):
         require(all(archive.namelist().count(name) == 1 and archive.getinfo(name).file_size <= 8_000_000 for name in names),
                 "VOICE_CANDIDATE_RETAINED_ARTIFACT_INVALID")
         raw, report, source = (archive.read(name) for name in names)
+        if plan["route"] == WHOLE_AUDIO_ROUTE:
+            original = "youtube_shorts/retained.wav"
+            require(archive.namelist().count(original) == 1 and archive.getinfo(original).file_size <= 8_000_000,
+                    "VOICE_CANDIDATE_RETAINED_ORIGINAL_INVALID")
+            recomputed, _ = trim_quiet_pauses(archive.read(original), plan["maximum_seconds"])
+            require(recomputed == raw, "VOICE_CANDIDATE_EDITED_WAVEFORM_CHANGED")
     require(review.sha(source) == plan["platforms"]["youtube_shorts"]["input_sha256"], "VOICE_CANDIDATE_RETAINED_INPUT_CHANGED")
     return raw, json.loads(report)
 
@@ -253,7 +268,12 @@ def synthesize(command, env, timeout):
             raise RuntimeError(failure[-1].decode() if failure else "VOICE_CANDIDATE_SYNTHESIS_FAILED")
 
 
-def run_variant(folder, implementation, source, profile, bounds, timeout, *, retained=None, allow_trim=False):
+def whole_recording(raw):
+    with wave.open(io.BytesIO(raw)) as recording:
+        yield 0, recording.getnframes(), recording.getframerate(), raw
+
+
+def run_variant(folder, implementation, source, profile, bounds, timeout, *, retained=None, allow_trim=False, whole=False):
     folder.mkdir()
     text = folder / "input.txt"
     text.write_bytes(source.encode())
@@ -283,7 +303,9 @@ def run_variant(folder, implementation, source, profile, bounds, timeout, *, ret
     duration = candidate_audio(raw, report, source, bounds)
     result = segments.run_segments(raw, source, "", {"segments": []},
         deadline=datetime.now(timezone.utc) + timedelta(seconds=ASR_SECONDS), clock=lambda: datetime.now(timezone.utc),
-        checkpoint=lambda _: None)
+        checkpoint=lambda _: None, partition=whole_recording if whole else segments.pcm_parts)
+    (folder / "blind-transcript.json").write_bytes(review.json_bytes({"transcript": result["transcript"],
+        "audio_sha256": review.sha(raw), "input_sha256": review.sha(source.encode()), "whole_recording": whole}))
     require(segments.surface(source) == segments.surface(result["transcript"]), "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT")
     return dict(audio_sha256=review.sha(raw), original_audio_sha256=original_sha, quiet_pcm_cuts=cuts,
                 duration_seconds=duration, input_sha256=review.sha(source.encode()),
@@ -297,7 +319,8 @@ def run(job, request, plan, implementation, folder):
     require(verified == plan["implementation"], "VOICE_CANDIDATE_IMPLEMENTATION_CHANGED")
     now = datetime.now(timezone.utc)
     continuation = plan["route"] != ROUTE
-    with_pauses = plan["route"] == PAUSE_ROUTE
+    whole = plan["route"] == WHOLE_AUDIO_ROUTE
+    with_pauses = plan["route"] in {PAUSE_ROUTE, WHOLE_AUDIO_ROUTE}
     seconds = TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS
     minutes = TIMEOUT_CONTINUATION_MINUTES if continuation else RUN_MINUTES
     claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
@@ -316,7 +339,7 @@ def run(job, request, plan, implementation, folder):
             text = request["native_speech_completeness_repair"]["block_plan_by_platform"][platform]["input_text"]
             evidence[platform] = run_variant(folder / platform, implementation, text, profile,
                 (plan["minimum_seconds"], plan["maximum_seconds"]), seconds,
-                retained=retained if platform == "youtube_shorts" else None, allow_trim=with_pauses)
+                retained=retained if platform == "youtube_shorts" else None, allow_trim=with_pauses, whole=whole)
         result = dict(status="CANDIDATE_READY", reason="REQUIRES_FINAL_PRODUCTION_GATES")
     except subprocess.TimeoutExpired as error:
         result = dict(status="CANDIDATE_REJECTED", reason="VOICE_CANDIDATE_SYNTHESIS_TIMEOUT", error_type=type(error).__name__)

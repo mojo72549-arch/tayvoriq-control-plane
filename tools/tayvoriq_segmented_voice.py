@@ -144,7 +144,8 @@ def recognize_recording(audio_files, model_dir, output):
             os.fsync(stream.fileno())
 
 
-def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, cache=Path("/var/cache/tayvoriq")):
+def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, cache=Path("/var/cache/tayvoriq"),
+                 partition=pcm_parts):
     from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES
     python = cache / "native-asr-1.2.1/bin/python"
     model = cache / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION
@@ -155,7 +156,7 @@ def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, 
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 actual.update(chunk)
         require(actual.hexdigest() == expected, "REVIEW_OFFLINE_MODEL_CHANGED")
-    parts = list(pcm_parts(raw))
+    parts = list(partition(raw))
     with tempfile.TemporaryDirectory(prefix="voice-audit-") as tmp:
         folder = Path(tmp)
         metadata = []
