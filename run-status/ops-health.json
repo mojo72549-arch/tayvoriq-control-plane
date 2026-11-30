@@ -1,12 +1,12 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-11-30T20:12:10.830055Z",
+  "generated_at": "2026-11-30T20:37:55.371596Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
-    "telegram_notify_allowed": false,
-    "reason": "INTERNAL_RESEARCH_STATE_NO_USER_ACTION"
+    "telegram_notify_allowed": true,
+    "reason": "VERIFIED_STATE_TRANSITION"
   },
   "api_error": null,
   "research": {
@@ -33,16 +33,16 @@
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "story-rework-46449442400-bb33901761ae",
-    "golden_path_run_id": 46500034914,
-    "pointer_updated_at": "2026-11-30T19:53:33.270319+00:00",
-    "current_scope": "research"
+    "golden_path_run_id": 46506312454,
+    "pointer_updated_at": "2026-11-30T20:27:57.348910+00:00",
+    "current_scope": "production"
   },
   "request": {
     "request_id": "story-rework-46449442400-bb33901761ae",
     "topic": "Wie die Eisenbahn unsere Uhrzeit veränderte",
     "trend_id": "1",
     "slot": null,
-    "state": "CHECKPOINT_PROVENANCE_RECORDED",
+    "state": "DISPATCHED",
     "recovery_generation": 0,
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
@@ -59,19 +59,19 @@
     "path": "requests/story-rework-46449442400-bb33901761ae.json"
   },
   "run": {
-    "id": 46500034914,
-    "historical": true,
-    "status": "completed",
-    "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46500034914",
-    "created_at": "2026-11-30T19:52:48Z",
-    "updated_at": "2026-11-30T20:11:28Z",
+    "id": 46506312454,
+    "historical": false,
+    "status": "in_progress",
+    "conclusion": null,
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46506312454",
+    "created_at": "2026-11-30T20:27:27Z",
+    "updated_at": "2026-11-30T20:27:32Z",
     "attempt": 1,
     "progress": 0,
-    "current_step": null,
-    "last_successful_step": "Complete job",
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
+    "current_step": "Monitor the private worker receipt",
+    "last_successful_step": "Bind controller and private worker to the canonical request",
+    "failed_step": null,
+    "failed_step_number": null,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -129,13 +129,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "skipped",
+        "status": "pending",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "skipped",
+        "status": "pending",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -145,7 +145,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Monitor the private worker receipt"
     },
     {
       "name": "Production Green",
@@ -155,32 +155,32 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "Recovery-Replay läuft"
     },
     {
       "name": "Telegram",
       "status": "yellow",
-      "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot"
+      "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run"
     },
     {
       "name": "Quality Gates",
       "status": "yellow",
-      "detail": "Historischer Qualitätslauf · aktueller Recherche-Slot ohne Produktion"
+      "detail": "Noch nicht erreicht"
     }
   ],
   "incident": null,
   "telegram": {
     "status": "yellow",
-    "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
+    "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
     "last_step": "Send Telegram review",
     "message_id": null
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "REPLAY_RUNNING",
+    "source_status": "REPLAY_RUNNING",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46500034914,
+    "replay_run_id": 46506312454,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -191,9 +191,19 @@
   },
   "events": [
     {
-      "at": "2026-11-30T20:11:28Z",
-      "title": "Workflow-Fehler",
-      "detail": "Monitor the private worker receipt"
+      "at": "2026-11-30T20:27:20Z",
+      "title": "DISPATCHED",
+      "detail": "story-dispatcher"
+    },
+    {
+      "at": "2026-11-30T20:13:00.753619+00:00",
+      "title": "CHECKPOINT_PROVENANCE_RECORDED",
+      "detail": "contabo-controller"
+    },
+    {
+      "at": "2026-11-30T20:12:19Z",
+      "title": "DISPATCHED",
+      "detail": "story-dispatcher"
     },
     {
       "at": "2026-11-30T19:53:33.270298+00:00",
