@@ -120,7 +120,7 @@ def surface(text):
     return re.sub(r"[\s.,!?;:\"„“”]+", "", text.casefold())
 
 
-def recognize_recording(audio_files, model_dir, output, timestamps="false"):
+def recognize_recording(audio_files, model_dir, output, timestamps="false", recheck="false"):
     """Child process entry point. Its inputs consist only of PCM files and a pinned offline model."""
     from importlib.metadata import version
     from faster_whisper import WhisperModel
@@ -135,7 +135,7 @@ def recognize_recording(audio_files, model_dir, output, timestamps="false"):
         samples = np.frombuffer(decoded.stdout, dtype="<f4")
         require(samples.size > 0 and bool(np.isfinite(samples).all()), "REVIEW_PCM_DECODE_FAILED")
         timed = timestamps == "true"
-        segments, _ = model.transcribe(samples, language="de", beam_size=5,
+        segments, _ = model.transcribe(samples, language="de", beam_size=8 if recheck == "true" else 5,
                                        condition_on_previous_text=False, vad_filter=False, word_timestamps=timed)
         items = []
         for s in segments:
@@ -151,7 +151,7 @@ def recognize_recording(audio_files, model_dir, output, timestamps="false"):
 
 
 def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, cache=Path("/var/cache/tayvoriq"),
-                 partition=pcm_parts, word_times=False):
+                 partition=pcm_parts, word_times=False, recheck=False):
     from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES
     python = cache / "native-asr-1.2.1/bin/python"
     model = cache / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION
@@ -180,7 +180,7 @@ def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, 
             env = {k: os.environ[k] for k in ("PATH","LANG","LD_LIBRARY_PATH") if k in os.environ}
             env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
             proc = subprocess.Popen([str(python), str(Path(__file__).resolve()), str(folder), str(model), str(output),
-                                     "true" if word_times else "false"],
+                                     "true" if word_times else "false", "true" if recheck else "false"],
                                     env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
                 while True:

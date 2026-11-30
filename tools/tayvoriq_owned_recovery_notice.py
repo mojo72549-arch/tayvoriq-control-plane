@@ -1,5 +1,6 @@
 """One factual operator projection for the lifecycle, Telegram and the live Control Center."""
 from datetime import datetime, timedelta
+import re
 from zoneinfo import ZoneInfo
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -27,6 +28,7 @@ def project(event, result):
         whole_audio = row.get("route") == "contabo-retained-contiguous-blind-speech-check-v1"
         sentence_repair = row.get("route") == "contabo-retained-scoped-sentence-repair-v1"
         duration_repair = row.get("route") == "contabo-retained-sentence-repair-pause-fit-v1"
+        wording_repair = row.get("route") == "contabo-retained-verified-wording-repair-v1"
         if whole_audio:
             alternative = "Contabo prüft die gespeicherte Aufnahme vollständig und ohne Abschnittsgrenzen."
         if sentence_repair:
@@ -34,6 +36,9 @@ def project(event, result):
         if duration_repair:
             cause = "Die neu eingesprochenen Sätze haben die Aufnahme über das verbindliche Zeitfenster verlängert."
             alternative = "Contabo nutzt den gespeicherten Audiostand, kürzt belegte leise Pausen und prüft den vollständigen Wortlaut."
+        if wording_repair:
+            cause = "Die Aufnahme passt ins Zeitfenster. Der erkannte Wortlaut weicht vom freigegebenen Text ab."
+            alternative = "Contabo vergleicht den Wortlaut der Aufnahme mit einer zweiten Erkennung der betroffenen Passagen."
         info = {
             "VOICE_CANDIDATE_QUEUED": ("Der Ersatzauftrag steht in der Warteschlange.", "Bestätigte Übernahme durch Contabo"),
             "VOICE_CANDIDATE_RUNNING": ("Contabo erstellt und prüft eine neue Sprecheraufnahme je Plattform.", "Geprüfte Aufnahme für beide Plattformen"),
@@ -51,6 +56,9 @@ def project(event, result):
         if duration_repair and reason == "VOICE_CANDIDATE_RUNNING":
             active = "Contabo hat die Korrektur der Sprecherdauer übernommen."
             milestone = "Nachweis der Dauer und des vollständigen Wortlauts"
+        if wording_repair and reason == "VOICE_CANDIDATE_RUNNING":
+            active = "Contabo hat die Wortlautprüfung und gezielte Korrektur übernommen."
+            milestone = "Abgleich von Zahlen und Wortlaut mit dem freigegebenen Sprechertext"
         if reason == "VOICE_CANDIDATE_REJECTED" and candidate.get("reason"):
             failure = candidate["reason"]
             if failure in {"VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT", "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"}:
@@ -71,6 +79,22 @@ def project(event, result):
                     alternative = "Die kürzeren Neufassungen der betroffenen Sätze können am gesicherten Audiostand geprüft werden."
             else:
                 detail = "Gespeicherter Grund: " + failure
+        if wording_repair and reason == "VOICE_CANDIDATE_REJECTED":
+            active = "Contabo hat die zusätzliche Prüfung beendet. Für die offene Abweichung läuft kein Folgejob."
+            milestone = "Bestätigter Wortlaut der offenen Passage"
+        receipt = candidate.get("wording_repair") or {}
+        year = receipt.get("prior_year_check") or {}
+        expected, recognized = year.get("expected_year"), year.get("recognized_year")
+        if (expected != recognized and all(isinstance(value, str) and re.fullmatch(r"\d{4}", value)
+                                           for value in (expected, recognized))):
+            cause = f"Im freigegebenen Text steht {expected}. Die erste Spracherkennung meldete {recognized}."
+        if receipt.get("action") in {"RECHECK_FULL_RECORDING", "RETAKE_CONFIRMED_SENTENCES"}:
+            actor = "Die interne KI" if receipt.get("decided_by") == "OLLAMA" else "Die automatische Ausweichregel"
+            verb = "hat die vollständige Nachprüfung gewählt." if receipt["action"] == "RECHECK_FULL_RECORDING" else (
+                "hat die gezielte Neuaufnahme bestätigter Abweichungen gewählt.")
+            detail = actor + " " + verb + " Der Prüfnachweis ist gespeichert."
+            if receipt.get("applied_fallback") == "RETAKE_CONFIRMED_SENTENCES":
+                detail += " Die Nachprüfung führte zur gezielten Neuaufnahme."
     elif state == "AUDIT_REPAIR_RUNNING":
         active = "Der private Worker prüft die Aufnahme abschnittsweise mit dem lokalen Sprachmodell."
         milestone = "Volltext und Vergleich mit dem unabhängigen Transkript"
