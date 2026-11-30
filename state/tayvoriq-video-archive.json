@@ -2,6 +2,86 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "46449442400",
+      "run_id": 46449442400,
+      "request_id": "story-pilot-uhrzeit-20261130",
+      "topic": "Wie die Eisenbahn unsere Uhrzeit veränderte",
+      "kind": "rejected_version",
+      "state": "REJECTED",
+      "fully_published": false,
+      "publication_offered": false,
+      "production_date": "2026-11-30T15:48:13.188730+00:00",
+      "published_at": null,
+      "archived_at": "2026-11-30T18:14:59.079881+00:00",
+      "rejection_reason": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
+      "slot": null,
+      "review_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/",
+      "videos": {
+        "youtube": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
+        "tiktok": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_tiktok.mp4"
+      },
+      "platforms": {
+        "youtube": {
+          "status": "REJECTED",
+          "url": null,
+          "published_at": null
+        },
+        "tiktok": {
+          "status": "REJECTED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Deutsches Uhrenmuseum",
+          "url": "https://www.deutsches-uhrenmuseum.de/fileadmin/user_upload/125_Jahre_Mitteleuropaeische_Zeit.pdf",
+          "reporting_origin": "Deutsches Uhrenmuseum, eigene historische Darstellung",
+          "supports": "Ortszeiten folgten dem Sonnenstand. Bahngesellschaften führten gemeinsame Bahnzeiten ein. Am Bodensee trafen verschiedene Hauptstadtzeiten mit Minutenunterschieden aufeinander. Die Mitteleuropäische Zeit wurde am 1. April 1893 eingeführt."
+        },
+        {
+          "publisher": "Deutsches Reichsgesetzblatt, 1893, Seite 93",
+          "url": "https://de.wikisource.org/wiki/Gesetz,_betreffend_die_Einf%C3%BChrung_einer_einheitlichen_Zeitbestimmung",
+          "reporting_origin": "Reichsgesetzblatt 1893, Originalgesetz als Transkription und Scan",
+          "supports": "Das Gesetz vom 12. März 1893 legt als gesetzliche Zeit die mittlere Sonnenzeit des fünfzehnten Längengrades östlich von Greenwich fest. Es tritt am 1. April 1893 in Kraft."
+        },
+        {
+          "publisher": "Deutsches Historisches Museum",
+          "url": "https://www.dhm.de/journal/beitrag/die-geschichte-der-uhrzeit",
+          "reporting_origin": "Deutsches Historisches Museum, eigene historische Einordnung",
+          "supports": "Überregionale Eisenbahnfahrpläne machten eine einheitliche Zeit notwendig. Eine landesweit verbindliche einheitliche Zeit gilt in Deutschland seit 1893."
+        }
+      ],
+      "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+      "history": [
+        {
+          "state": "REJECTED",
+          "at": "2026-11-30T16:06:57.292Z"
+        }
+      ],
+      "audio_reuse": {
+        "schema": "tayvoriq-story-audio-reuse-v1",
+        "source_request_id": "story-pilot-uhrzeit-20261130",
+        "source_run_id": 46449442400,
+        "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+        "script_sha256": "0cbee3079bc04ac21cb7bc8df85e1c7f2777af9faf72c097deb2572b395fe426",
+        "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
+        "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
+        "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
+        "duration_seconds": 112,
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 1,
+        "forbid_tts": true,
+        "preserve_timing": true,
+        "verified_at": "2026-11-30T18:14:59.079881+00:00"
+      },
+      "evidence": {
+        "decision": ".automation/tayvoriq-artifact-decisions/46449442400.json",
+        "request": "requests/story-pilot-uhrzeit-20261130.json"
+      }
+    },
+    {
       "review_id": "46015106689",
       "request_id": "telegram-3821-trend-1-content-repair-v1",
       "run_id": 46015106689,

@@ -4,7 +4,7 @@
   "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
   "rejected_run_id": 46449442400,
   "decision_id": "user-chat-story-rework-46449442400",
-  "feedback": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+  "feedback": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
   "acceptance_criteria": [
     "realistic_subjects",
     "scene_subject_match",
@@ -16,19 +16,39 @@
   "preserve": [
     "topic",
     "sources",
-    "claims"
+    "claims",
+    "script",
+    "voice",
+    "audio",
+    "captions",
+    "timing"
   ],
   "replace": [
     "visuals",
     "scene_direction",
-    "script_when_needed",
-    "voice_when_script_changed",
-    "captions_when_changed",
     "final_export"
   ],
   "production_started": false,
   "publish_allowed": false,
   "owner": "TAYVORIQ Story Watchdog",
+  "scope": "scenes_only",
+  "audio_reuse": {
+    "schema": "tayvoriq-story-audio-reuse-v1",
+    "source_request_id": "story-pilot-uhrzeit-20261130",
+    "source_run_id": 46449442400,
+    "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+    "script_sha256": "0cbee3079bc04ac21cb7bc8df85e1c7f2777af9faf72c097deb2572b395fe426",
+    "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
+    "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
+    "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
+    "duration_seconds": 112.0,
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 1,
+    "forbid_tts": true,
+    "preserve_timing": true,
+    "verified_at": "2026-11-30T18:14:59.079881+00:00"
+  },
   "state": "IMPLEMENTATION_REQUIRED",
   "next_action": "VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE"
 }
