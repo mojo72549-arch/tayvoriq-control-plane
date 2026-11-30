@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T08:52:59.876902+00:00",
+    "checked_at": "2026-11-30T08:54:48.030342+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -237,7 +237,7 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T08:53:05.760988+00:00",
+    "last_polled_at": "2026-11-30T08:54:57.648355+00:00",
     "worker_heartbeat_at": "2026-11-30T06:43:40.028042+00:00",
     "last_progress_at": "2026-11-30T06:55:08.006225+00:00",
     "next_check_at": "2026-11-30T08:55:00+00:00",
@@ -250,11 +250,13 @@
     "seconds_reserved": 240,
     "alternate_evidence_sha256": "57cb036f1406ecb93e68ab3a152dfe5ed67cfe3d95d56094f3044d2d3cce4895",
     "required_route": "REGENERATE_AND_VERIFY_NARRATION",
+    "handoff_error": "GITHUB_403",
+    "handoff_stage": "GET_ACTIONS",
     "state": "DETERMINISTIC_STOP",
     "reason": "VOICE_CANDIDATE_HANDOFF_UNCONFIRMED"
   },
-  "checked_at": "2026-11-30T08:53:07.120669+00:00",
-  "orchestrator_run_id": 46385462769,
+  "checked_at": "2026-11-30T08:55:00.104106+00:00",
+  "orchestrator_run_id": 46385696522,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
