@@ -1,41 +1,41 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-11-30T15:35:01.655067Z",
+  "generated_at": "2026-11-30T18:14:08.246906Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
-    "telegram_notify_allowed": true,
-    "reason": "VERIFIED_STATE_TRANSITION"
+    "telegram_notify_allowed": false,
+    "reason": "INTERNAL_RESEARCH_STATE_NO_USER_ACTION"
   },
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
-    "berlin_date": "2026-11-28",
-    "first_deferred_at_epoch": 1795840568.0,
-    "attempts": 1,
-    "retry_at_epoch": 1795841037.2231922,
+    "state": "WAITING",
+    "slot": "evening",
+    "berlin_date": "2026-11-30",
+    "first_deferred_at_epoch": 1796061919.0,
+    "attempts": 2,
+    "retry_at_epoch": 1796062432.1741607,
     "retry_phase": "NORMAL",
-    "last_deferred_at_epoch": 1795840947.2232044,
-    "provider_retry_at_epoch": 1795841037.2231922,
+    "last_deferred_at_epoch": 1796062432.174178,
+    "provider_retry_at_epoch": 1796062432.1741607,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1795841168.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1796062519.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "46108296958.1",
-    "last_issue": "RESEARCH_PROVIDER_UNAVAILABLE",
-    "status_detail": "Die Rechercheanbieter konnten die Anfrage nicht abschließen."
+    "last_research_attempt": "46481638371.1",
+    "last_issue": "WORKER_START_TIMEOUT",
+    "status_detail": "Contabo hat den Rechercheauftrag innerhalb des Zeitlimits nicht übernommen."
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "story-pilot-uhrzeit-20261130",
     "golden_path_run_id": 46449442400,
-    "pointer_updated_at": "2026-11-30T15:22:25.702532+00:00",
-    "current_scope": "production"
+    "pointer_updated_at": "2026-11-30T15:48:13.188730+00:00",
+    "current_scope": "research"
   },
   "request": {
     "request_id": "story-pilot-uhrzeit-20261130",
@@ -60,18 +60,18 @@
   },
   "run": {
     "id": 46449442400,
-    "historical": false,
-    "status": "in_progress",
-    "conclusion": null,
+    "historical": true,
+    "status": "completed",
+    "conclusion": "failure",
     "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46449442400",
     "created_at": "2026-11-30T15:21:52Z",
-    "updated_at": "2026-11-30T15:21:58Z",
+    "updated_at": "2026-11-30T15:35:39Z",
     "attempt": 1,
     "progress": 0,
-    "current_step": "Send Telegram review",
-    "last_successful_step": "Publish review page",
-    "failed_step": null,
-    "failed_step_number": null,
+    "current_step": null,
+    "last_successful_step": "Complete job",
+    "failed_step": "Send Telegram review",
+    "failed_step_number": 19,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -135,7 +135,7 @@
       },
       {
         "label": "Telegram Review",
-        "status": "running",
+        "status": "error",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -145,7 +145,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Send Telegram review"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -155,29 +155,29 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "Recovery-Replay läuft"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
       "status": "yellow",
-      "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run"
+      "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot"
     },
     {
       "name": "Quality Gates",
       "status": "yellow",
-      "detail": "Noch nicht erreicht"
+      "detail": "Historischer Qualitätslauf · aktueller Recherche-Slot ohne Produktion"
     }
   ],
   "incident": null,
   "telegram": {
     "status": "yellow",
-    "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
+    "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
     "message_id": null
   },
   "recovery": {
-    "status": "REPLAY_RUNNING",
-    "source_status": "REPLAY_RUNNING",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 46449442400,
@@ -190,6 +190,11 @@
     "needs_codefix": false
   },
   "events": [
+    {
+      "at": "2026-11-30T15:35:39Z",
+      "title": "Workflow-Fehler",
+      "detail": "Send Telegram review"
+    },
     {
       "at": "2026-11-30T15:22:25.702516+00:00",
       "title": "CHECKPOINT_PROVENANCE_RECORDED",
