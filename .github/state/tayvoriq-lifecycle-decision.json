@@ -24,7 +24,7 @@
     "rejection_reason": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
     "rejection_reason_code": "full_story_rework",
     "followup_action": "repair",
-    "followup_requested_at": "2026-11-30T18:37:47.566Z",
+    "followup_requested_at": "2026-11-30T19:10:38.130Z",
     "rework": {
       "schema": "tayvoriq-story-rework-v1",
       "state": "QUALITY_REWORK_REQUESTED",
@@ -33,7 +33,7 @@
       "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
       "reference_verified": false,
       "production_started": false,
-      "next_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
+      "next_action": "Kostenlose passende Pexels-Bewegtbilder prüfen und mit dem vorhandenen Ton auf Contabo zusammensetzen.",
       "requirements": [
         "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
         "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
@@ -464,14 +464,15 @@
         ],
         "visual_style": {
           "contract": "realistic_scene_narrative_v1",
-          "media_strategy": "generated_coherent_scenes",
+          "media_strategy": "free_stock_scene_sequence",
           "aspect_ratio": "9:16",
           "schematic_fallback_allowed": false,
           "still_image_pan_counts_as_motion": false,
           "dramatization_label": "Szenische Rekonstruktion",
           "historical_authenticity_required": true,
           "character_identity_locked": true,
-          "reference_video_optional": true
+          "reference_video_optional": true,
+          "paid_generation_allowed": false
         },
         "characters": [
           {
@@ -533,25 +534,32 @@
           "preserve_timing": true,
           "verified_at": "2026-11-30T18:14:59.079881+00:00"
         },
-        "state": "PROVIDER_AUTH_REQUIRED",
-        "next_action": "RECONNECT_VIDEO_PROVIDER",
-        "external_blocker": {
-          "schema": "tayvoriq-media-provider-blocker-v1",
-          "code": "VIDEO_PROVIDER_AUTH_REQUIRED",
-          "provider": "runway",
-          "observed_at": "2026-11-30T18:37:47.566Z",
-          "detail": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
-          "required_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
-          "authentication_requested": true,
-          "production_started": false,
-          "paid_generation_started": false,
-          "resume_requires": [
-            "authenticated_video_provider",
-            "audited_scene_bundle",
-            "verified_scene_rework_implementation"
-          ]
+        "media_cost_policy": {
+          "schema": "tayvoriq-media-cost-policy-v1",
+          "additional_cost_budget_eur": 0,
+          "paid_generation_allowed": false,
+          "allowed_sources": [
+            "pexels",
+            "public_domain_archive"
+          ],
+          "allowed_compute": [
+            "existing_contabo"
+          ],
+          "cost_increases_require_new_user_authorization": true
         },
-        "user_action_required": true
+        "state": "FREE_MEDIA_SOURCING",
+        "next_action": "VERIFY_FREE_STOCK_SCENES",
+        "user_action_required": false,
+        "free_sourcing": {
+          "schema": "tayvoriq-free-scene-search-v1",
+          "request_id": "story-pilot-uhrzeit-20261130",
+          "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+          "source_run_id": 46449442400,
+          "search_run_id": 46491600229,
+          "state": "QUEUED",
+          "candidate_count": 0,
+          "scenes_with_candidates": 0
+        }
       },
       "previous_version": {
         "state": "ARCHIVED_REJECTED",
@@ -574,22 +582,6 @@
         "preserve_timing": true,
         "verified_at": "2026-11-30T18:14:59.079881+00:00"
       },
-      "external_blocker": {
-        "schema": "tayvoriq-media-provider-blocker-v1",
-        "code": "VIDEO_PROVIDER_AUTH_REQUIRED",
-        "provider": "runway",
-        "observed_at": "2026-11-30T18:37:47.566Z",
-        "detail": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
-        "required_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
-        "authentication_requested": true,
-        "production_started": false,
-        "paid_generation_started": false,
-        "resume_requires": [
-          "authenticated_video_provider",
-          "audited_scene_bundle",
-          "verified_scene_rework_implementation"
-        ]
-      },
       "assembly_route": {
         "implementation_sha": "3a644ecbcfdb0c55cfb2a2c2e30337ed1542041b",
         "verification_run_id": 46489891982,
@@ -611,6 +603,29 @@
             "failed_at": "2026-11-30T18:43:11.091513Z"
           }
         ]
+      },
+      "media_cost_policy": {
+        "schema": "tayvoriq-media-cost-policy-v1",
+        "additional_cost_budget_eur": 0,
+        "paid_generation_allowed": false,
+        "allowed_sources": [
+          "pexels",
+          "public_domain_archive"
+        ],
+        "allowed_compute": [
+          "existing_contabo"
+        ],
+        "cost_increases_require_new_user_authorization": true
+      },
+      "free_sourcing": {
+        "schema": "tayvoriq-free-scene-search-v1",
+        "request_id": "story-pilot-uhrzeit-20261130",
+        "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+        "source_run_id": 46449442400,
+        "search_run_id": 46491600229,
+        "state": "QUEUED",
+        "candidate_count": 0,
+        "scenes_with_candidates": 0
       }
     },
     "feedback_updates": [
@@ -623,6 +638,11 @@
         "received_at": "2026-11-30T18:14:59.079881+00:00",
         "source": "user_chat",
         "text": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen."
+      },
+      {
+        "received_at": "2026-11-30T19:10:38.130Z",
+        "source": "user_chat",
+        "text": "Keine zusätzlichen kostenpflichtigen Dienste. Bestehenden Contabo-Server sowie Pexels und vorhandene kostenlose Quellen nutzen. Ton beibehalten."
       }
     ],
     "initial_rejection_reason": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
@@ -640,8 +660,8 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-30T18:59:06.053796+00:00",
-  "orchestrator_run_id": 46490170613,
+  "checked_at": "2026-11-30T19:10:58.690651+00:00",
+  "orchestrator_run_id": 46492359179,
   "operator_event": {
     "request_id": "story-pilot-uhrzeit-20261130",
     "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
@@ -649,18 +669,18 @@
     "worker_run_id": 46449524530,
     "schema": "tayvoriq-contabo-operator-event-v1",
     "diagnostic_operation": "review_rework",
-    "state": "PROVIDER_AUTH_REQUIRED",
-    "owner": "TAYVORIQ · Videogenerator",
-    "happened_at": "2026-11-30T18:37:47.566Z",
+    "state": "FREE_MEDIA_SOURCING",
+    "owner": "TAYVORIQ · Contabo/Pexels",
+    "happened_at": "2026-11-30T19:10:38.130Z",
     "done": "Die abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.",
     "cause": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
-    "next": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
-    "next_proof": "Bestätigte Verbindung zum Videogenerator, danach erzeugte und unabhängig geprüfte Szenenclips. Die vorhandene Tonspur bleibt unverändert.",
-    "decision_required": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
-    "user_action_required": true,
+    "next": "Passende vorhandene Bewegtbilder aus kostenlosen Quellen auswählen, prüfen und mit der gesicherten Tonspur zusammensetzen.",
+    "next_proof": "Geprüfte kostenlose Szenenclips, unveränderte Tonspur und neuer Export zur Videofreigabe.",
+    "decision_required": "Keine Anmeldung bei einem kostenpflichtigen Videogenerator erforderlich.",
+    "user_action_required": false,
     "next_check_at": null,
     "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
-    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nWie die Eisenbahn unsere Uhrzeit veränderte\nDie abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.\nDie abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.\nDer für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
-    "id": "62f2f1d4105c6cf1d5a8794218e3c4e234a6b1141c59edc25eb17386b5434ec5"
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nWie die Eisenbahn unsere Uhrzeit veränderte\nDie abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.\nDie abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.\nPassende vorhandene Bewegtbilder aus kostenlosen Quellen auswählen, prüfen und mit der gesicherten Tonspur zusammensetzen.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "7096d655914a7ab46d8b9d43b3cf882b3b7c5bbd57625f899fd4b55b31899c72"
   }
 }
