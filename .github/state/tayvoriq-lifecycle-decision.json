@@ -1,15 +1,50 @@
 {
   "action": "NONE",
-  "state": "STORY_WATCHDOG_OWNED",
-  "reason": "STORY_PROFILE_RECOVERY_OWNER",
+  "state": "REJECTED",
+  "reason": "STORY_STYLE_REFERENCE_REQUIRED",
   "request_id": "story-pilot-uhrzeit-20261130",
   "run_id": "46449442400",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "",
+  "decision_key": "ee0c7049b5c920dfc0586b2d6ecf94c9d0c3b9daffefcf902de582485cb2d28a",
   "dispatch_verified": false,
   "topic": "Wie die Eisenbahn unsere Uhrzeit veränderte",
+  "next_check_at": null,
+  "review_rework": {
+    "schema": "tayvoriq-artifact-approval",
+    "review_id": "46449442400",
+    "request_id": "story-pilot-uhrzeit-20261130",
+    "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+    "telegram_message_id": 3995,
+    "state": "REJECTED",
+    "decided_via": "user_chat",
+    "decision_id": "user-chat-story-rework-46449442400",
+    "decided_at": "2026-11-30T16:06:57.292Z",
+    "rejection_reason": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+    "rejection_reason_code": "full_story_rework",
+    "followup_action": "repair",
+    "followup_requested_at": "2026-11-30T16:06:57.292Z",
+    "rework": {
+      "schema": "tayvoriq-story-rework-v1",
+      "state": "REFERENCE_REQUIRED",
+      "scope": "full_story_rebuild",
+      "owner": "TAYVORIQ",
+      "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
+      "reference_verified": false,
+      "production_started": false,
+      "next_action": "Konkretes Referenzvideo zuordnen und Figur, Bewegung, Erzählweise sowie Szenenfolge analysieren.",
+      "requirements": [
+        "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
+        "Passende bewegte Szenen mit tatsächlicher Handlung",
+        "Keine beliebigen Bildfolgen als Ersatz für passende Bewegtbilder",
+        "Gleicher Versions-, Zustell- und Freigabestatus in Control Center und Telegram"
+      ],
+      "publish_allowed": false
+    },
+    "controller_run_id": 46449442400,
+    "worker_run_id": 46449524530
+  },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "a6d61d08726810300a012afab03c7d2002a3f4d3ffcef93070bbe85f1e13d78e",
@@ -21,6 +56,27 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-30T15:57:57.680007+00:00",
-  "orchestrator_run_id": 46456260601
+  "checked_at": "2026-11-30T16:13:40.467544+00:00",
+  "orchestrator_run_id": 46459339646,
+  "operator_event": {
+    "request_id": "story-pilot-uhrzeit-20261130",
+    "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+    "controller_run_id": 46449442400,
+    "worker_run_id": 46449524530,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "diagnostic_operation": "review_rework",
+    "state": "REFERENCE_REQUIRED",
+    "owner": "TAYVORIQ",
+    "happened_at": "2026-11-30T16:06:57.292Z",
+    "done": "Deine Ablehnung und der Auftrag zur vollständigen Überarbeitung sind gespeichert.",
+    "cause": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+    "next": "Konkretes Referenzvideo zuordnen und Figur, Bewegung, Erzählweise sowie Szenenfolge analysieren.",
+    "next_proof": "Referenzvideo und daraus abgeleiteter Szenen- und Figurenplan.",
+    "decision_required": "Link oder Dateiname des gemeinten Referenzvideos zuordnen.",
+    "user_action_required": true,
+    "next_check_at": null,
+    "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nWie die Eisenbahn unsere Uhrzeit veränderte\nDeine Ablehnung und der Auftrag zur vollständigen Überarbeitung sind gespeichert.\nDie Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.\nKonkretes Referenzvideo zuordnen und Figur, Bewegung, Erzählweise sowie Szenenfolge analysieren.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "1a5034e1241b569c3ad3e8a9a1dccd7b383ca36a40b1159a07deb2db963655fe"
+  }
 }
