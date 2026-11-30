@@ -121,6 +121,16 @@ def test_wording_repair_is_one_bound_followup_to_the_failed_duration_fit(monkeyp
     restore = candidate.select_plan(job, CASE, request, verify_worker=False)
     assert restore["route"] == candidate.RESTORE_YEAR_ROUTE and restore["restore_year"] == "2027"
     assert restore["retake_run_id"] == 127 and restore["retained_run_id"] == 131
+    from tayvoriq_independent_asr import REPOSITORY, REVISION
+    validated = dict(conflicting, decision_key=restore["decision_key"], run_id=132, wording_repair={
+        "input_sha256": restore["platforms"]["youtube_shorts"]["input_sha256"], "independent_asr": REPOSITORY,
+        "independent_asr_revision": REVISION, "remaining_issues": [], "audio_sha256": "f" * 64,
+        "protected_year_restoration": {"previous_audio_sha256": restore["retained_audio_sha256"], "audio_sha256": "f" * 64}})
+    results[candidate.path(restore, "result")] = validated
+    third = candidate.select_plan(job, CASE, request, verify_worker=False)
+    assert third["route"] == candidate.THIRD_RECOGNIZER_ROUTE and third["retained_run_id"] == 132
+    validated["wording_repair"]["remaining_issues"] = ["full_utterance_mismatch"]
+    assert candidate.select_plan(job, CASE, request, verify_worker=False) == restore
     rejected["wording_repair"]["input_sha256"] = "0" * 64
     assert candidate.select_plan(job, CASE, request, verify_worker=False) == plan
     result["source_context_sha256"] = "0" * 64
@@ -231,6 +241,23 @@ def test_finalize_records_an_owned_worker_that_ended_without_a_result(tmp_path, 
     claim["run_id"] = 134
     candidate.finalize(plan, tmp_path, "")
     assert not records
+
+
+def test_third_recognizer_runs_two_distinct_complete_voice_checks(tmp_path, monkeypatch):
+    import tayvoriq_native_completeness_repair_v1 as gate
+
+    package = {"platform": "youtube_shorts"}
+    source = "Der geprüfte Text. Die bestätigte Aussage."
+    called = []
+    monkeypatch.setattr(candidate, "candidate_audio", lambda *args: 34.0)
+    monkeypatch.setattr(candidate, "audit_recording", lambda _, text, **kwargs:
+                        called.append(kwargs["independent_model"]) or {"transcript": text})
+    monkeypatch.setattr(gate, "evaluate_completeness_transcript", lambda p, text: {"passed": p == package and text == source})
+    result = candidate.run_variant(tmp_path / "youtube", tmp_path, source, tmp_path, (30.8, 39.2), 120,
+        retained=(b"audio", {}), whole=True, fit_package=package, primary_model=Path("medium"),
+        independent_model=Path("turbo"))
+    assert called == [Path("medium"), Path("turbo")]
+    assert result["independent_transcript_sha256"] == result["blind_transcript_sha256"]
 
 
 def test_quiet_repair_removes_only_near_silent_samples_and_caps_the_edit():

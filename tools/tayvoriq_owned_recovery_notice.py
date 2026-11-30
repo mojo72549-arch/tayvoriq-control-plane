@@ -32,6 +32,7 @@ def project(event, result):
         independent_wording = row.get("route") == "contabo-retained-independent-wording-check-v1"
         restore_year = row.get("route") in {"contabo-retained-restore-conflicting-year-v1",
                                            "contabo-retained-restore-conflicting-year-v2"}
+        third_recognizer = row.get("route") == "contabo-retained-third-recognizer-v1"
         if whole_audio:
             alternative = "Contabo prüft die gespeicherte Aufnahme vollständig und ohne Abschnittsgrenzen."
         if sentence_repair:
@@ -48,6 +49,9 @@ def project(event, result):
         if restore_year:
             cause = "Die beiden Erkennungsmodelle haben die Jahreszahl unterschiedlich verstanden."
             alternative = "Contabo übernimmt den früheren Audiostand des Jahressatzes und prüft die vollständige Aufnahme erneut."
+        if third_recognizer:
+            cause = "Ein Erkennungsmodell bestätigt den vollständigen Wortlaut. Das andere meldet noch Abweichungen."
+            alternative = "Ein drittes lokales Modell prüft dieselbe Aufnahme anhand des freigegebenen Sprechertexts."
         info = {
             "VOICE_CANDIDATE_QUEUED": ("Der Ersatzauftrag steht in der Warteschlange.", "Bestätigte Übernahme durch Contabo"),
             "VOICE_CANDIDATE_RUNNING": ("Contabo erstellt und prüft eine neue Sprecheraufnahme je Plattform.", "Geprüfte Aufnahme für beide Plattformen"),
@@ -74,6 +78,9 @@ def project(event, result):
         if restore_year and reason == "VOICE_CANDIDATE_RUNNING":
             active = "Contabo hat die gezielte Wiederherstellung des Jahressatzes übernommen."
             milestone = "Bestätigte Jahreszahl und erneute Prüfung des vollständigen Sprechertexts"
+        if third_recognizer and reason == "VOICE_CANDIDATE_RUNNING":
+            active = "Contabo hat die dritte unabhängige Sprachprüfung übernommen."
+            milestone = "Zwei vollständige Prüfungen pro Plattformfassung"
         if reason == "VOICE_CANDIDATE_REJECTED" and candidate.get("reason"):
             failure = candidate["reason"]
             if failure in {"VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT", "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"}:
@@ -110,6 +117,9 @@ def project(event, result):
         if restore_year and reason == "VOICE_CANDIDATE_REJECTED":
             active = "Der Orchestrator hat das Prüfergebnis der gezielten Wiederherstellung übernommen."
             milestone = "Wortlaut und Länge nach der Wiederherstellung bestätigt"
+        if third_recognizer and reason == "VOICE_CANDIDATE_REJECTED":
+            active = "Die dritte Sprachprüfung hat ihren Abschluss gemeldet."
+            milestone = "Geprüfte Sprecherfassung für YouTube und TikTok"
         receipt = candidate.get("wording_repair") or {}
         year = receipt.get("prior_year_check") or {}
         expected, recognized = year.get("expected_year"), year.get("recognized_year")
