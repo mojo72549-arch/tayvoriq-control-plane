@@ -1,9 +1,9 @@
 {
   "profile": "story_explainer_v1",
   "enabled": true,
-  "implementation_sha": "f626684efd10326dfa1e2359869147bba2f3b9c2",
+  "implementation_sha": "c50d4397d5943e12cdbd61117e03967ecd665e64",
   "contract_tests_passed": true,
-  "contract_verification": "python unittest test_story_quality.py, 5 passed; FFmpeg animation/caption render, passed",
+  "contract_verification": "Eight protected-speech/timing regressions passed; wrong years and large tempo changes remain blocked. Source audio remains preserved; corrected audio is independently recognized again.",
   "episodes": [
     "eisenbahn-uhrzeit",
     "container-welthandel"
