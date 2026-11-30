@@ -20,7 +20,7 @@
     "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
     "reference_verified": false,
     "production_started": false,
-    "next_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
+    "next_action": "Kostenlose passende Pexels-Bewegtbilder prüfen und mit dem vorhandenen Ton zusammensetzen.",
     "requirements": [
       "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
       "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
@@ -520,25 +520,22 @@
         "preserve_timing": true,
         "verified_at": "2026-11-30T18:14:59.079881+00:00"
       },
-      "state": "PROVIDER_AUTH_REQUIRED",
-      "next_action": "RECONNECT_VIDEO_PROVIDER",
-      "external_blocker": {
-        "schema": "tayvoriq-media-provider-blocker-v1",
-        "code": "VIDEO_PROVIDER_AUTH_REQUIRED",
-        "provider": "runway",
-        "observed_at": "2026-11-30T18:37:47.566Z",
-        "detail": "Der für diese Szenenroute geprüfte Videogenerator Runway meldet eine abgelaufene Anmeldung. Eine bestätigte Verbindung und neue Szenenclips liegen noch nicht vor.",
-        "required_action": "Runway über die Verbindungsanfrage in dieser Unterhaltung erneut verbinden.",
-        "authentication_requested": true,
-        "production_started": false,
-        "paid_generation_started": false,
-        "resume_requires": [
-          "authenticated_video_provider",
-          "audited_scene_bundle",
-          "verified_scene_rework_implementation"
-        ]
+      "media_cost_policy": {
+        "schema": "tayvoriq-media-cost-policy-v1",
+        "additional_cost_budget_eur": 0,
+        "paid_generation_allowed": false,
+        "allowed_sources": [
+          "pexels",
+          "public_domain_archive"
+        ],
+        "allowed_compute": [
+          "existing_contabo"
+        ],
+        "cost_increases_require_new_user_authorization": true
       },
-      "user_action_required": true
+      "state": "FREE_MEDIA_SOURCING",
+      "next_action": "VERIFY_FREE_STOCK_SCENES",
+      "user_action_required": false
     },
     "previous_version": {
       "state": "ARCHIVED_REJECTED",
