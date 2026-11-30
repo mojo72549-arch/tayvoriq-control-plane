@@ -73,6 +73,40 @@ def test_process_limit_and_deterministic_errors_do_not_start_same_path_again():
     assert reserve(row,run=3,completed=True)==(row,False)
 
 
+def test_reported_timeout_resumes_only_after_worker_exit_and_from_saved_segments(monkeypatch):
+    row, _ = reserve()
+    row["segments"].append({"index": 0})
+    row.update(status="BLOCKED", reason="REVIEW_OFFLINE_PROCESS_TIMEOUT", completed_at=NOW.isoformat())
+    assert reserve(row, run=2)[1] is False
+
+    monkeypatch.setattr(owner.review, "document", lambda *args: row)
+    monkeypatch.setattr(owner, "finished", lambda claim: True)
+    wake_calls = []
+
+    def wake(job, generation):
+        wake_calls.append((job["request_id"], generation))
+        return NOW
+
+    monkeypatch.setattr(owner, "wake", wake)
+    state = dict(request_id=JOB["request_id"], voice_engineering=dict(opened_at=NOW.isoformat()))
+    owner.supervise(state, JOB, NOW)
+    assert state["state"] == "LOCAL_REPAIR_PENDING"
+    assert state["reason"] == "CHECKPOINT_TAKEOVER_REQUESTED"
+    assert state["owned_recovery"]["deadline_at"] == (NOW + timedelta(minutes=5)).isoformat()
+    assert wake_calls == [(JOB["request_id"], 1)]
+    owner.supervise(state, JOB, NOW + timedelta(minutes=5))
+    assert state["reason"] == "RECOVERY_CONSUMER_UNAVAILABLE"
+    assert "überschritten" in project({}, state)
+
+    resumed, acquired = reserve(row, run=2, completed=True)
+    assert acquired and resumed["segments"] == row["segments"]
+    assert "completed_at" not in resumed
+    assert resumed["attempts"][-1]["previous_error"] == row["reason"]
+    resumed.update(status="BLOCKED", reason=row["reason"])
+    stopped, acquired = reserve(resumed, run=3, completed=True)
+    assert not acquired and stopped["reason"] == "REQUEST_OFFLINE_BUDGET_SPENT"
+
+
 def test_two_watchdogs_cannot_both_start_recognition(monkeypatch):
     lock=Lock(); barrier=Barrier(2); data={}; calls=[]
     monkeypatch.setenv("GITHUB_RUN_ID","5");monkeypatch.setenv("GITHUB_RUN_ATTEMPT","1")
@@ -127,7 +161,9 @@ def test_poll_does_not_refresh_heartbeat_or_mark_conflicting_result_repaired(mon
         owner.supervise(state,JOB,NOW+timedelta(minutes=minutes))
         event={}
         text=project(event,state)
-        assert state["state"]=="EXTERNAL_BLOCKER" and event["user_action_required"]
+        assert state["state"] == "DETERMINISTIC_STOP" and not event["user_action_required"]
+        assert state["owned_recovery"]["required_route"] == "REGENERATE_AND_VERIFY_NARRATION"
+        assert "Deine Aktion: Keine." in text
         assert "Kein bestätigter Reparaturworker" in text
         assert event["worker_heartbeat_at"]==NOW.isoformat() and event["last_progress_at"]==NOW.isoformat()
         summaries.append((event["happened_at"],event["next_info_at"]))

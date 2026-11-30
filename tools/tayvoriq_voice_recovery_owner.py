@@ -15,6 +15,10 @@ import tayvoriq_voice_engineering_review as review
 WORKFLOW = "tayvoriq-voice-engineering-review.yml"
 ALLOWED = {"AUDIT_REPAIR_RUNNING", "EXTERNAL_BLOCKER", "DETERMINISTIC_STOP", "LOCAL_REPAIR_PENDING"}
 CREW = "tayvoriq-agent-orchestrator-v2"
+PRODUCTION_FOLLOWUP = {"INDEPENDENT_WORDING_UNRESOLVED": "REGENERATE_AND_VERIFY_NARRATION",
+                       "DURATION_WORKER_REQUIRED": "REPAIR_AND_VERIFY_NARRATION_DURATION",
+                       "SCOPED_VOICE_WORKER_REQUIRED": "REPAIR_AND_VERIFY_NARRATION",
+                       "CHECKPOINT_IMPORT_REQUIRED": "IMPORT_VERIFIED_NARRATION_CHECKPOINT"}
 
 
 def clock():
@@ -146,13 +150,14 @@ def supervise(state, job, now):
         status = ledger.get("status")
         if status != "RUNNING":
             outcome.pop("deadline_at", None)
-        if status == "RUNNING":
+        if status == "RUNNING" or segment.checkpoint_timeout(ledger):
             if finished(claim):
                 if len(claims) < segment.MAX_STARTS and segment.remaining(ledger) > 0:
                     at = wake(job, len(claims))
+                    acceptance_deadline = at + timedelta(minutes=5)
                     stage, reason = "LOCAL_REPAIR_PENDING", "CHECKPOINT_TAKEOVER_REQUESTED"
-                    outcome["queue_at"] = at.isoformat()
-                    if now > at + timedelta(minutes=5):
+                    outcome.update(queue_at=at.isoformat(), deadline_at=acceptance_deadline.isoformat())
+                    if now >= acceptance_deadline:
                         stage, reason = "EXTERNAL_BLOCKER", "RECOVERY_CONSUMER_UNAVAILABLE"
                 else:
                     reason = "REQUEST_OFFLINE_BUDGET_SPENT"
@@ -191,6 +196,9 @@ def supervise(state, job, now):
             stage, reason = "LOCAL_REPAIR_PENDING", "NAMED_LISTENER_ACCEPTED"
             outcome["next_check_at"] = min(datetime.fromisoformat(outcome["next_check_at"]),
                                            datetime.fromisoformat(listener["deadline_at"])).isoformat()
+    if stage == "EXTERNAL_BLOCKER" and reason in PRODUCTION_FOLLOWUP:
+        stage = "DETERMINISTIC_STOP"
+        outcome["required_route"] = PRODUCTION_FOLLOWUP[reason]
     outcome.update(state=stage, reason=reason)
     state.update(state=stage, reason=reason, owned_recovery=outcome, next_check_at=outcome["next_check_at"])
 
