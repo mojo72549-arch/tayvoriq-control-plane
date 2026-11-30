@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -32,6 +33,24 @@ def api(path, *, private=False):
         env["GH_TOKEN"] = os.environ["STUDIO_READ_TOKEN"]
     response = subprocess.run(["gh", "api", path], check=True, text=True, capture_output=True, env=env, timeout=25)
     return json.loads(response.stdout)
+
+
+def worker_finished(pointer):
+    worker = int(pointer['execution_run_id'])
+    controller = int(pointer['golden_path_run_id'])
+    try:
+        return api(f'repos/mojo72549-arch/shorts-agent-studio/actions/runs/{worker}', private=True)['status'] == 'completed'
+    except subprocess.CalledProcessError:
+        # The existing private token can read terminal worker receipts even when
+        # its scope does not include the separate Actions run endpoint.
+        metadata = api(f'repos/mojo72549-arch/shorts-agent-studio/contents/.automation/contabo-workers/{controller}.json', private=True)
+        receipt = json.loads(base64.b64decode(metadata['content']))
+        return (receipt.get('schema') == 'tayvoriq-contabo-worker-v1'
+                and receipt.get('status') in {'FAILED', 'SUCCEEDED'}
+                and receipt.get('worker_run_id') == worker
+                and receipt.get('controller_run_id') == controller
+                and receipt.get('request_id') == pointer['request_id']
+                and receipt.get('source_context_sha256') == pointer['source_context_sha256'])
 
 
 def commit(paths, message):
@@ -105,8 +124,7 @@ def start(payload):
         require(run["status"] == "completed", "STORY_EXISTING_PRODUCTION_ACTIVE")
         worker = pointer.get("execution_run_id")
         if worker:
-            execution = api(f"repos/mojo72549-arch/shorts-agent-studio/actions/runs/{int(worker)}", private=True)
-            require(execution["status"] == "completed", "STORY_EXISTING_WORKER_ACTIVE")
+            require(worker_finished(pointer), "STORY_EXISTING_WORKER_ACTIVE")
         archive = Path("run-status/suspended-requests") / (pointer["request_id"] + "-" + str(prior) + ".json")
         write(archive, {"pointer": pointer, "state": "SUSPENDED_FOR_EXPLICIT_STORY_START", "at": now,
                         "replacement_request_id": request["request_id"], "approval_key": request["approval_key"]})
@@ -169,7 +187,7 @@ def watch():
     if run["status"] != "completed" or run.get("conclusion") == "success":
         return
     worker = pointer.get("execution_run_id")
-    if worker and api(f"repos/mojo72549-arch/shorts-agent-studio/actions/runs/{worker}", private=True)["status"] != "completed":
+    if worker and not worker_finished(pointer):
         return
     history = request.get("story_dispatches", [])
     ledger = Path("state/story-recovery") / (rid + ".json")
