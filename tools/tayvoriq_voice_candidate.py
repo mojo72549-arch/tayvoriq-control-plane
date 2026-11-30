@@ -36,6 +36,7 @@ PLATFORMS = ("youtube_shorts", "tiktok")
 SYNTHESIS_SECONDS = 480
 ASR_SECONDS = 180
 WORDING_ASR_SECONDS = 110
+RESTORED_SENTENCE_SYNTHESIS_SECONDS = 420
 RUN_MINUTES = 25
 TIMEOUT_CONTINUATION_SECONDS = 660
 TIMEOUT_CONTINUATION_MINUTES = 30
@@ -652,7 +653,8 @@ def run(job, request, plan, implementation, folder):
     fit = plan["route"] == DURATION_ROUTE or verified_repair
     whole = plan["route"] in {WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE} or fit
     with_pauses = whole or plan["route"] == PAUSE_ROUTE
-    seconds = 240 if independent_repair else (TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS)
+    seconds = 240 if plan["route"] == INDEPENDENT_ROUTE else (
+        TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS)
     minutes = TIMEOUT_CONTINUATION_MINUTES if continuation else RUN_MINUTES
     claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
     claim.update(status="RUNNING", run_id=int(os.environ["GITHUB_RUN_ID"]), started_at=now.isoformat(),
@@ -678,9 +680,11 @@ def run(job, request, plan, implementation, folder):
                 (folder / "protected-year-restoration.json").write_bytes(review.json_bytes(proof))
                 decision_receipt["protected_year_restoration"] = proof
                 retained = (restored, retained[1], retained[2])
+            platform_seconds = seconds
+            if verified_repair and platform == "youtube_shorts":
+                platform_seconds = min(seconds, RESTORED_SENTENCE_SYNTHESIS_SECONDS if restore_year else 300)
             evidence[platform] = run_variant(folder / platform, implementation, text, profile,
-                (plan["minimum_seconds"], plan["maximum_seconds"]),
-                min(seconds, 300) if verified_repair and platform == "youtube_shorts" else seconds,
+                (plan["minimum_seconds"], plan["maximum_seconds"]), platform_seconds,
                 retained=retained if platform == "youtube_shorts" else None, allow_trim=with_pauses, whole=whole,
                 retake_package=package if retake and platform == "youtube_shorts" else None,
                 fit_package=package if fit else None,
