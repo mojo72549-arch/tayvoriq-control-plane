@@ -1,10 +1,9 @@
 {
   "request_id": "story-pilot-uhrzeit-20261130",
-  "state": "RECOVERY_REQUESTED",
-  "checked_at": "2026-11-30T14:07:23Z",
-  "failed_controller_run_id": 46426907146,
-  "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT",
-  "checkpoint_score": 10,
-  "additional_attempt_requires_new_checkpoint": true,
-  "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4"
+  "state": "BLOCKED",
+  "checked_at": "2026-11-30T15:00:36Z",
+  "owner": "TAYVORIQ production",
+  "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
+  "failed_controller_run_id": 46438222773,
+  "attempts": 5
 }
