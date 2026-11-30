@@ -230,3 +230,17 @@ def test_scoped_free_scene_bundle_uses_verified_assembly_without_enabling_the_ol
     with pytest.raises(ValueError,match='UNVERIFIED'):verified_free_rework_route(changed)
     changed=copy.deepcopy(child);changed['active_story_implementation_sha']='a'*40
     with pytest.raises(AssertionError,match='PIN_CHANGED'):production_pin(changed)
+
+
+def test_oversized_checked_export_waits_for_a_verified_fix_instead_of_replaying_the_renderer(tmp_path,monkeypatch):
+    import tayvoriq_story_dispatch as dispatch
+    rid='story-exportfix';pointer=dict(state='ACTIVE',request_id=rid,production_profile='story_explainer_v1',golden_path_run_id=99)
+    request=dict(request_id=rid,source_context_sha256='a'*64,active_story_implementation_sha='f'*40,
+        story_export_repair_hold=dict(implementation_sha='f'*40,failure_code='STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED',controller_run_id=99))
+    monkeypatch.chdir(tmp_path);dispatch.write(dispatch.POINTER,pointer);dispatch.write(Path('requests')/(rid+'.json'),request)
+    monkeypatch.setattr(dispatch,'validate_request',lambda value:None)
+    monkeypatch.setattr(dispatch,'commit',lambda *args:None)
+    def never_replay(*args,**kwargs):raise AssertionError('The oversized renderer must not run again')
+    monkeypatch.setattr(dispatch,'api',never_replay);dispatch.watch()
+    saved=dispatch.read(Path('state/story-recovery')/(rid+'.json'))
+    assert saved['state']=='VERIFIED_EXPORT_FIX_REQUIRED' and saved['next_scheduled_check_at']
