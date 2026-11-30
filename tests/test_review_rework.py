@@ -1,9 +1,10 @@
 import copy
 import sys
+import json
 from pathlib import Path
 import pytest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from tayvoriq_review_rework import reconcile, operator_event
+from tayvoriq_review_rework import reconcile, operator_event, replacement, QUALITY
 
 
 def inputs():
@@ -38,3 +39,96 @@ def test_foreign_or_approved_decisions_cannot_request_a_rework(field,value):
     result={'action':'NONE','state':'REVIEW_READY'}
     assert not reconcile(result,pointer,request,decision)
     assert 'review_rework' not in result
+
+
+def quality_inputs():
+    pointer,request,decision=inputs()
+    plan=json.loads((Path(__file__).resolve().parents[1]/'config/story-episodes/eisenbahn-uhrzeit.json').read_text())
+    request.update(production_profile='story_explainer_v1',source_context={'story_plan':plan})
+    decision.update(followup_action='repair',decided_via='control_center')
+    decision['rework'].update(reference_required=False)
+    return pointer,request,decision
+
+
+def test_feedback_is_sufficient_and_its_notification_requires_no_reference_upload():
+    result={};assert reconcile(result,*quality_inputs())
+    assert result['reason']=='STORY_QUALITY_REWORK_REQUESTED'
+    event=operator_event(result)
+    assert event['user_action_required'] is False
+    assert event['state']=='QUALITY_REWORK_REQUESTED'
+    assert 'realitätsnahe' in event['next'] and 'noch nicht produziert' in event['text']
+
+
+def test_new_story_rejections_derive_a_quality_rework_from_the_actual_reason():
+    pointer,request,decision=quality_inputs();decision.pop('rework')
+    result={};assert reconcile(result,pointer,request,decision)
+    assert result['review_rework']['rework']['acceptance_criteria']==QUALITY
+    decision['followup_action']='new_trends'
+    assert reconcile({},pointer,request,decision) is False
+
+
+def test_an_incapable_old_drawing_profile_cannot_restart_the_rejected_version():
+    task,child=replacement(*quality_inputs(),{'enabled':True,'contract_tests_passed':True})
+    assert child is None and task['state']=='IMPLEMENTATION_REQUIRED'
+    assert task['production_started'] is False and task['publish_allowed'] is False
+
+
+def test_ready_revision_preserves_topic_evidence_and_feedback_and_is_idempotent():
+    pointer,request,decision=quality_inputs()
+    plan=copy.deepcopy(request['source_context']['story_plan'])
+    for scene in plan['scenes']:scene['visual_requirements']=QUALITY
+    decision['rework']['replacement_plan']=plan
+    profile={'enabled':True,'contract_tests_passed':True,'rework_on_rejection':True,
+             'rework_capabilities':dict.fromkeys(QUALITY,True)}
+    task,child=replacement(pointer,request,decision,profile)
+    assert task['state']=='READY' and child['rework_of_request_id']==request['request_id']
+    assert child['topic']==plan['title'] and child['rework_feedback']==decision['rejection_reason']
+    assert child['approved_via']=='control_center'
+    assert replacement(pointer,request,decision,profile)[1]['request_id']==child['request_id']
+    plan['sources'][0]['url']='https://wrong.test/'
+    with pytest.raises(ValueError,match='SOURCE_OR_TOPIC_CHANGED'):
+        replacement(pointer,request,decision,profile)
+
+
+def test_watchdog_records_the_actual_capability_blocker_without_requiring_a_reference(tmp_path,monkeypatch):
+    import tayvoriq_story_dispatch as dispatch
+    pointer,request,decision=quality_inputs();pointer['production_profile']='story_explainer_v1'
+    monkeypatch.chdir(tmp_path)
+    for path,data in [('requests/story-example.json',request),
+        ('.automation/tayvoriq-artifact-decisions/10.json',decision),
+        ('config/tayvoriq-story-profile.json',{'enabled':False})]:dispatch.write(Path(path),data)
+    commits=[];monkeypatch.setattr(dispatch,'commit',lambda paths,message:commits.append(paths))
+    assert dispatch.resume_rejected_story(pointer)
+    assert dispatch.resume_rejected_story(pointer)
+    assert len(commits)==1
+    saved=dispatch.read(Path('.automation/tayvoriq-artifact-decisions/10.json'))
+    assert saved['rework']['execution']['state']=='IMPLEMENTATION_REQUIRED'
+    assert saved['rework']['reference_required'] is False
+    assert saved['rejection_reason']==decision['rejection_reason']
+
+
+def test_watchdog_hands_one_ready_revision_to_the_existing_dispatcher(tmp_path,monkeypatch):
+    import tayvoriq_story_dispatch as dispatch
+    pointer,request,decision=quality_inputs();pointer['production_profile']='story_explainer_v1'
+    plan=copy.deepcopy(request['source_context']['story_plan'])
+    for scene in plan['scenes']:scene['visual_requirements']=QUALITY
+    decision['rework']['replacement_plan']=plan
+    profile={'enabled':True,'contract_tests_passed':True,'rework_on_rejection':True,'rework_capabilities':dict.fromkeys(QUALITY,True)}
+    monkeypatch.chdir(tmp_path)
+    for path,data in [('requests/story-example.json',request),
+        ('.automation/tayvoriq-artifact-decisions/10.json',decision),
+        ('config/tayvoriq-story-profile.json',profile)]:dispatch.write(Path(path),data)
+    monkeypatch.setattr(dispatch,'commit',lambda *args:None)
+    monkeypatch.setattr(dispatch,'worker_finished',lambda value:True)
+    calls=[]
+    def bind(child,path,pointer,now):
+        calls.append(child['request_id']);child['golden_path_run_id']=999;pointer['golden_path_run_id']=999
+        dispatch.write(path,child);dispatch.write(dispatch.POINTER,pointer)
+    monkeypatch.setattr(dispatch,'bind_dispatch',bind)
+    monkeypatch.setattr(dispatch,'api',lambda path:{'status':'in_progress'})
+    assert dispatch.resume_rejected_story(pointer)
+    dispatch.watch()
+    assert len(calls)==1
+    child=dispatch.read(Path('requests')/(calls[0]+'.json'))
+    assert child['rework_feedback']==decision['rejection_reason']
+    assert child['original_source_context_sha256']==request['source_context_sha256']

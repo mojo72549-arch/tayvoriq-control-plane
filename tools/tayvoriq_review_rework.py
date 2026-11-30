@@ -1,11 +1,32 @@
 """Keep an operator-requested story rebuild bound to the delivered, rejected version."""
 import hashlib
 import json
+from copy import deepcopy
+
+QUALITY = ['realistic_subjects', 'scene_subject_match', 'meaningful_motion',
+           'character_continuity', 'narrative_causality', 'no_schematic_fallback']
+
+
+def quality_rework(decision, request):
+    value = deepcopy(decision.get('rework') or {})
+    if (not value and request.get('production_profile') == 'story_explainer_v1'
+            and decision.get('followup_action') in {'auto', 'repair'}):
+        value = dict(schema='tayvoriq-story-rework-v1', state='QUALITY_REWORK_REQUESTED',
+            scope='full_story_rebuild', owner='TAYVORIQ', reference_required=False,
+            production_started=False, publish_allowed=False)
+    if value.get('reference_required') is False:
+        if value.get('state')=='REFERENCE_REQUIRED':
+            value.pop('next_action',None)
+        value.update(state='QUALITY_REWORK_REQUESTED', acceptance_criteria=QUALITY)
+        value.setdefault('next_action','Die beanstandete Fassung anhand deiner Kritikpunkte überarbeiten; passende realitätsnahe Szenen und bewegte Handlung erneut prüfen.')
+    return value
 
 
 def reconcile(result, pointer, request, decision):
+    if decision.get('followup_action')=='new_trends':
+        return False
     completion = request.get('production_completion') or {}
-    rework = decision.get('rework') or {}
+    rework = quality_rework(decision, request)
     run = pointer.get('golden_path_run_id')
     if not (pointer.get('schema') == 'tayvoriq-active-production-request-v1'
             and pointer.get('state') == 'COMPLETED' and type(run) is int and run > 0
@@ -21,13 +42,14 @@ def reconcile(result, pointer, request, decision):
             and type(completion.get('telegram_message_id')) is int and completion['telegram_message_id'] > 0
             and decision.get('telegram_message_id') == completion['telegram_message_id']
             and rework.get('schema') == 'tayvoriq-story-rework-v1'
-            and rework.get('state') == 'REFERENCE_REQUIRED' and rework.get('reference_verified') is False
+            and (rework.get('state') == 'REFERENCE_REQUIRED' and rework.get('reference_verified') is False
+                 or rework.get('state') == 'QUALITY_REWORK_REQUESTED' and rework.get('reference_required') is False)
             and rework.get('production_started') is False and rework.get('publish_allowed') is False
             and decision.get('decision_id') and decision.get('decided_at') and decision.get('rejection_reason')):
         return False
-    result.update(action='NONE', state='REJECTED', reason='STORY_STYLE_REFERENCE_REQUIRED',
+    result.update(action='NONE', state='REJECTED', reason='STORY_QUALITY_REWORK_REQUESTED' if rework['state']=='QUALITY_REWORK_REQUESTED' else 'STORY_STYLE_REFERENCE_REQUIRED',
                   dispatch_verified=False, next_check_at=None,
-                  review_rework={**decision, 'controller_run_id':run,
+                  review_rework={**decision, 'rework':rework, 'controller_run_id':run,
                                  'worker_run_id':pointer.get('execution_run_id')})
     result['decision_key'] = hashlib.sha256(decision['decision_id'].encode()).hexdigest()
     return True
@@ -38,15 +60,64 @@ def operator_event(result):
     rework = decision['rework']
     event = {k:decision[k] for k in ('request_id','source_context_sha256','controller_run_id','worker_run_id')}
     event.update(schema='tayvoriq-contabo-operator-event-v1', diagnostic_operation='review_rework',
-        state='REFERENCE_REQUIRED', owner=rework['owner'], happened_at=decision['decided_at'],
+        state=rework['state'], owner=rework['owner'], happened_at=decision.get('followup_requested_at') or decision['decided_at'],
         done='Deine Ablehnung und der Auftrag zur vollständigen Überarbeitung sind gespeichert.',
         cause=decision['rejection_reason'], next=rework['next_action'],
         next_proof='Referenzvideo und daraus abgeleiteter Szenen- und Figurenplan.',
         decision_required='Link oder Dateiname des gemeinten Referenzvideos zuordnen.',
         user_action_required=True, next_check_at=None,
         review_forecast='Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.')
+    if rework['state']=='QUALITY_REWORK_REQUESTED':
+        event.update(user_action_required=False,
+            next_proof='Neue realitätsnahe Szenenfassung mit bestandener Inhalts-, Bewegungs-, Kontinuitäts-, Sprach- und Exportprüfung.',
+            decision_required='TAYVORIQ muss den passenden Produktionsweg und den tatsächlichen Start der Ersatzfassung bestätigen.')
+        execution=rework.get('execution') or {}
+        if (execution.get('request_id')==decision['request_id']
+                and execution.get('source_context_sha256')==decision['source_context_sha256']
+                and execution.get('decision_id')==decision['decision_id']
+                and execution.get('state')=='IMPLEMENTATION_REQUIRED'):
+            event.update(owner='TAYVORIQ-Produktionstechnik',
+                next='Der Überarbeitungsauftrag ist gespeichert. Ein verifizierter Produktionsweg für die verlangten realitätsnahen, bewegten Szenen ist noch nicht bereit.')
     event['text']='\n'.join(('TAYVORIQ · Video abgelehnt · Überarbeitung',result.get('topic',decision['request_id']),
         event['done'],event['cause'],event['next'],event['review_forecast'],
         'Aktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app'))
     event['id']=hashlib.sha256(json.dumps(event,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     return event
+
+
+def replacement(pointer, request, decision, profile):
+    """Prepare one authorized revision; the existing story dispatcher owns execution."""
+    result={}
+    if not reconcile(result,pointer,request,decision) or result['review_rework']['rework']['state']!='QUALITY_REWORK_REQUESTED':
+        return None, None
+    from tayvoriq_story_profile import digest, make_request, validate_plan, require
+    directive=result['review_rework']['rework']
+    task=dict(schema='tayvoriq-story-rework-task-v1',request_id=request['request_id'],
+        source_context_sha256=request['source_context_sha256'],rejected_run_id=pointer['golden_path_run_id'],
+        decision_id=decision['decision_id'],feedback=decision['rejection_reason'],
+        acceptance_criteria=QUALITY,preserve=['topic','sources','claims'],
+        replace=['visuals','scene_direction','script_when_needed','voice_when_script_changed','captions_when_changed','final_export'],
+        production_started=False,publish_allowed=False,owner='TAYVORIQ Story Watchdog')
+    capabilities=profile.get('rework_capabilities') or {}
+    if (profile.get('rework_on_rejection') is not True or profile.get('enabled') is not True or profile.get('contract_tests_passed') is not True
+            or not all(capabilities.get(key) is True for key in QUALITY)):
+        return {**task,'state':'IMPLEMENTATION_REQUIRED','next_action':'VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE'},None
+    plan=directive.get('replacement_plan')
+    if not isinstance(plan,dict):
+        return {**task,'state':'SCENE_PLAN_REQUIRED','next_action':'PREPARE_FEEDBACK_BOUND_SCENES'},None
+    original=request['source_context']['story_plan']
+    require(all(plan.get(key)==original.get(key) for key in ('title','question','episode_id','sources','claims')),
+            'STORY_REWORK_SOURCE_OR_TOPIC_CHANGED')
+    validate_plan(plan)
+    require(all(scene.get('visual_requirements')==QUALITY for scene in plan['scenes']),
+            'STORY_REWORK_VISUAL_CONTRACT_REQUIRED')
+    action='rework-'+str(pointer['golden_path_run_id'])+'-'+digest([decision['decision_id'],plan])[:12]
+    actor={'user_chat':'chat_direct_user_authorization','control_center':'control_center',
+           'telegram_callback':'telegram_callback'}.get(decision.get('decided_via'))
+    require(actor is not None,'STORY_REWORK_DECISION_ORIGIN_INVALID')
+    child=make_request(plan,action_id=action,actor=actor,telegram_message_id=decision['telegram_message_id'],
+                       approved_at=decision.get('followup_requested_at') or decision['decided_at'])
+    child.update(rework_of_request_id=request['request_id'],rejected_review_id=pointer['golden_path_run_id'],
+        rework_decision_id=decision['decision_id'],rework_feedback=decision['rejection_reason'],
+        original_source_context_sha256=request['source_context_sha256'],visual_acceptance_criteria=QUALITY)
+    return {**task,'state':'READY','replacement_request_id':child['request_id']},child

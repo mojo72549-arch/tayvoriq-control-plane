@@ -224,8 +224,48 @@ def start(payload):
     bind_dispatch(request, path, pointer, now)
 
 
+def resume_rejected_story(pointer):
+    from tayvoriq_review_rework import replacement
+    if pointer.get('state')!='COMPLETED' or pointer.get('production_profile')!=PROFILE:
+        return False
+    run=pointer.get('golden_path_run_id')
+    parent=read(Path('requests')/(pointer['request_id']+'.json'))
+    decision=read(Path('.automation/tayvoriq-artifact-decisions')/(str(run)+'.json'))
+    task,child=replacement(pointer,parent,decision,read(Path('config/tayvoriq-story-profile.json')))
+    if not task:
+        return False
+    ledger=Path('state/story-rework')/(str(run)+'.json')
+    if child is None:
+        if read(ledger)!=task:
+            write(ledger,task)
+            from tayvoriq_review_rework import quality_rework
+            decision['rework']=quality_rework(decision,parent)
+            decision['rework']['execution']=task
+            decision['rework']['next_action']=('TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.'
+                if task['state']=='IMPLEMENTATION_REQUIRED' else 'TAYVORIQ bereitet den an deine Kritikpunkte gebundenen Szenenplan vor.')
+            decision_path=Path('.automation/tayvoriq-artifact-decisions')/(str(run)+'.json')
+            write(decision_path,decision)
+            commit([ledger,decision_path],'Record the feedback-bound story rework requirement')
+        return True
+    path=Path('requests')/(child['request_id']+'.json')
+    require(not path.exists(),'STORY_REWORK_ALREADY_RESERVED')
+    require(worker_finished(pointer),'STORY_REWORK_ORIGINAL_WORKER_ACTIVE')
+    now=datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
+    child['story_pending_at']=now
+    new_pointer={**pointer,**{key:child[key] for key in ('request_id','selection_id','approval_key',
+        'approved_at','contract_sha256','source_context_sha256')},'state':'ACTIVE','golden_path_run_id':0,
+        'execution_run_id':None,'recovery_generation':0,'reason':'feedback-bound-story-rework','updated_at':now}
+    for key in ('completed_at',):new_pointer.pop(key,None)
+    write(path,child);write(POINTER,new_pointer);write(ledger,task)
+    commit([path,POINTER,ledger],'Reserve one feedback-bound story replacement')
+    bind_dispatch(child,path,new_pointer,now)
+    return True
+
+
 def watch():
     pointer = read(POINTER)
+    if resume_rejected_story(pointer):
+        return
     rid = str(pointer.get("request_id", ""))
     if pointer.get("production_profile") != PROFILE or pointer.get("state") != "ACTIVE":
         # Durable UI/Telegram approvals survive an interrupted start workflow.
