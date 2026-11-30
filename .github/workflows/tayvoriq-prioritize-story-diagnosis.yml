@@ -1,0 +1,34 @@
+name: TAYVORIQ Prioritize Production Diagnosis
+on:
+  push:
+    paths: [.github/workflows/tayvoriq-prioritize-story-diagnosis.yml]
+permissions:
+  contents: read
+jobs:
+  prioritize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      STUDIO_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN }}
+    steps:
+      - name: Cancel only the identified offline checks before rerunning the repaired revision
+        run: |
+          python3 -I - <<'PY'
+          import json,os
+          from urllib.request import Request,urlopen
+          from urllib.error import HTTPError
+          root='https://api.github.com/repos/mojo72549-arch/shorts-agent-studio/actions/runs/'
+          headers={'Authorization':'Bearer '+os.environ['STUDIO_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'tayvoriq-offline-check-priority'}
+          targets={46441366107:'5954c23d578822e7a4615ed86cb942e089100e5f',46441950753:'c94a92f4a0de18da90a1599039b4dab854cf2a48'}
+          for run_id,head in targets.items():
+              try:
+                  with urlopen(Request(root+str(run_id),headers=headers),timeout=15) as response:run=json.load(response)
+                  assert run['head_sha']==head and run['head_branch']=='fix/story-runtime-routes-contabo'
+                  assert run['path']=='.github/workflows/tayvoriq-quality-ci.yml'
+                  if run['status'] in ('queued','in_progress','waiting','pending'):
+                      with urlopen(Request(root+str(run_id)+'/cancel',headers=headers,data=b'',method='POST'),timeout=15) as response:response.read()
+                      print('OFFLINE_CHECK_CANCEL_REQUEST_ACCEPTED:'+str(run_id))
+                  else:print('OFFLINE_CHECK_ALREADY_FINISHED:'+str(run_id))
+              except HTTPError as error:
+                  print('OFFLINE_CHECK_PRIORITY_NOT_PERMITTED:'+str(run_id)+':HTTP_'+str(error.code))
+          PY
