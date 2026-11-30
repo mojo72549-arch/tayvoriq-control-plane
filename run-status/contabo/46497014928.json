@@ -1,8 +1,23 @@
 {
   "schema": "tayvoriq-contabo-worker-v1",
-  "status": "RUNNING",
+  "status": "FAILED",
   "request_id": "story-rework-46449442400-bb33901761ae",
   "controller_run_id": 46497014928,
   "worker_run_id": 46497102947,
-  "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95"
+  "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
+  "result_release": null,
+  "failed_step": "Produce and audit the approved story",
+  "failure_reason": "Der geprüfte Film überschreitet die erlaubte Größe für die Zustellung.",
+  "failure_code": "STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED",
+  "failure_detail": {
+    "code": "STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED",
+    "last_observed_phase": {
+      "profile": "story_explainer_v1",
+      "stage": "VISUAL_RUNNING",
+      "at": "2026-11-30T19:43:57.354084+00:00",
+      "scene_id": "schluss"
+    },
+    "voice_routes": [],
+    "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95"
+  }
 }
