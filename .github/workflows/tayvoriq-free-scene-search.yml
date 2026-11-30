@@ -2,7 +2,7 @@ name: TAYVORIQ Free Scene Search
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/tayvoriq-free-scene-search.yml, .github/run-now/tayvoriq-free-scene-search.json]
+    paths: [.github/workflows/tayvoriq-free-scene-search.yml, .github/run-now/tayvoriq-free-scene-search.json, config/free-stock/*.json]
   workflow_dispatch:
 permissions:
   contents: write
