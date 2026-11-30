@@ -1,7 +1,5 @@
-trigger=reconcile-completed-retained-speech-2026-11-29T06:13Z
+trigger=verify-owned-voice-timeout-continuation-6bc0c00405275f51e1494f5370a505aaed49c2ec
 request_id=telegram-3888-trend-2
 controller_run_id=46196121446
 worker_run_id=46196164830
-corroboration_decision_key=16d084c01cc79198f155f22f8947e41d354b04f0a00c9f4d3066c6161c715c95
-completed_diagnostic_executor_run_id=46231974572
-reason=Refresh the canonical lifecycle from the completed private full-recording corroboration. The actual result remains UNVERIFIED and grants no production, duration revision, quality approval, provider retry or publication authority. Preserve the original audio, all prior claims and all quality gates. The central orchestrator alone owns the reconciliation.
+reason=Reconcile the current lifecycle after activating the tested Contabo timeout continuation and internal recovery ownership.
