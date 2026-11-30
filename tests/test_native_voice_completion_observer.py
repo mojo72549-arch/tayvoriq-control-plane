@@ -42,6 +42,38 @@ def test_candidate_observer_reconciles_only_the_bound_claim_or_result(status, ph
     assert public[observer.RECEIPTS + key + "-" + phase + ".json"]["document"]["kind"] == phase
 
 
+def test_one_observer_reconciles_both_claim_and_completed_job_without_another_schedule():
+    from tayvoriq_voice_candidate import path
+
+    key = "f" * 64
+    facts = dict(request_id="approved", source_context_sha256="b"*64, controller_run_id=71, worker_run_id=72)
+    plan = dict(facts, decision_key=key)
+    pointer = dict(facts, state="ACTIVE", golden_path_run_id=71, execution_run_id=72)
+    deadline = "2099-01-01T00:00:00+00:00"
+    state = dict(state="LOCAL_REPAIR_PENDING", action="NONE", run_id="71", request_id="approved",
+                 owned_recovery=dict(candidate_decision_key=key, candidate=dict(status="QUEUED", deadline_at=deadline)))
+    public = {observer.LIFECYCLE:{"document":state}, observer.POINTER:{"document":pointer}}
+    row = dict(plan, run_id=80, quality_approved=False)
+    private = {path(plan, "queue"):{"document":plan}, path(plan, "claim"):{"document":dict(row,status="RUNNING")},
+               path(plan,"result"):{"document":dict(row,status="CANDIDATE_REJECTED")}}
+    sent=[]
+
+    def save(key, receipt):
+        public[key]={"document":receipt}
+
+    def dispatch(payload):
+        sent.append(payload)
+        if len(sent)==1:
+            state["state"]="VOICE_REPAIR_RUNNING"
+            state["owned_recovery"]["candidate"]=dict(status="RUNNING",run_id=80,deadline_at=deadline)
+
+    target=observer.candidate_target(public.get)
+    assert observer.follow_candidate(public.get,private.get,save,dispatch,target,observer_run_id=81,
+                                      deadline=time.monotonic()+5)=="DISPATCHED"
+    assert sent==[observer.DISPATCH,observer.DISPATCH]
+    assert public[observer.RECEIPTS+key+"-result.json"]["document"]["kind"]=="result"
+
+
 def job(kind):
     identity = dict(request_id='request-123', source_context_sha256='a' * 64, controller_run_id=71,
         worker_run_id=72, worker_run_attempt=1, artifact_id=73, artifact_digest='sha256:' + 'b' * 64,
