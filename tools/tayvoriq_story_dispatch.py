@@ -166,7 +166,9 @@ def bind_dispatch(request, path, pointer, now):
             time.sleep(2)
     require(len(matches) == 1, "STORY_DISPATCH_ACK_REQUIRED")
     run_id = matches[0]["id"]
-    implementation = read(Path('config/tayvoriq-story-profile.json'))['implementation_sha']
+    from tayvoriq_review_rework import verified_free_rework_route
+    scoped=verified_free_rework_route(request)
+    implementation=(scoped or read(Path('config/tayvoriq-story-profile.json')))['implementation_sha']
     request.update(status="DISPATCHED", golden_path_run_id=run_id, story_pending_at=None, story_dispatch_submitted_at=None,
                    active_story_implementation_sha=implementation,
                    story_dispatches=history + [{"run_id": run_id, "accepted_at": now,"implementation_sha":implementation}])

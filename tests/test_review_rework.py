@@ -198,3 +198,35 @@ def test_zero_additional_budget_uses_existing_free_media_and_ignores_paid_provid
     decision['rework']['execution']=task;result={};assert reconcile(result,pointer,request,decision)
     event=operator_event(result);assert event['user_action_required'] is False
     assert 'kostenlosen' in event['next'] and 'Anmeldung' in event['decision_required']
+
+
+def test_scoped_free_scene_bundle_uses_verified_assembly_without_enabling_the_old_profile(tmp_path,monkeypatch):
+    from tayvoriq_story_profile import digest
+    from tayvoriq_review_rework import verified_free_rework_route
+    from tayvoriq_contabo_handoff import production_pin
+    pointer,parent,decision=scene_only_inputs();directive=decision['rework'];plan=directive['replacement_plan']
+    rows=[]
+    for i,scene in enumerate(plan['scenes']):
+        sha=digest([scene['id'],i]);rows.append(dict(scene_id=scene['id'],sha256=sha,media_source='pexels',additional_cost_eur=0,
+            url='https://videos.pexels.com/video-files/1/test.mp4',source_url='https://www.pexels.com/video/example-1/',
+            independent_audit=dict(asset_sha256=sha,scene_id=scene['id'],origin='independent_visual_review',
+                frame_sha256=[digest([i,j]) for j in range(3)],criteria=dict.fromkeys(QUALITY,True))))
+    bundle=dict(schema='tayvoriq-visual-rework-bundle-v1',source_run_id=10,plan_sha256=digest(plan),scenes=rows)
+    receipt=dict(schema='tayvoriq-scene-rework-verification-v1',state='SCENE_REWORK_ASSEMBLY_VERIFIED',tested_sha='f'*40,
+        run_id=99,tests_passed=True,ffmpeg_audio_preservation_passed=True)
+    route=dict(schema='tayvoriq-free-scene-route-v1',source_run_id=10,original_source_context_sha256=parent['source_context_sha256'],
+        bundle_sha256=digest(bundle),verification_receipt=receipt)
+    directive.update(visual_rework_bundle=bundle,scene_rework_route=route)
+    policy={'additional_cost_budget_eur':0};profile={'enabled':False,'rework_on_rejection':True,'media_cost_policy':policy}
+    task,child=replacement(pointer,parent,decision,profile)
+    assert task['state']=='READY' and child['media_cost_policy']==policy
+    assert child['active_story_implementation_sha']=='f'*40
+    assert profile['enabled'] is False
+    monkeypatch.chdir(tmp_path);Path('config').mkdir();Path('config/tayvoriq-story-profile.json').write_text(json.dumps(profile))
+    assert production_pin(child)['implementation_sha']=='f'*40 and production_pin(child)['enabled'] is True
+    changed=copy.deepcopy(child);changed['visual_rework_bundle']['scenes'][0]['additional_cost_eur']=1
+    with pytest.raises(ValueError,match='BUNDLE|ROUTE'):verified_free_rework_route(changed)
+    changed=copy.deepcopy(child);changed['scene_rework_route']['verification_receipt']['tests_passed']=False
+    with pytest.raises(ValueError,match='UNVERIFIED'):verified_free_rework_route(changed)
+    changed=copy.deepcopy(child);changed['active_story_implementation_sha']='a'*40
+    with pytest.raises(AssertionError,match='PIN_CHANGED'):production_pin(changed)

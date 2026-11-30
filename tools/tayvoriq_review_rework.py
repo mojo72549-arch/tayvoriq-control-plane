@@ -102,6 +102,46 @@ def operator_event(result):
     return event
 
 
+
+def verified_free_rework_route(request):
+    """Enable only the audited scene revision; the unapproved drawing profile stays paused."""
+    from tayvoriq_story_profile import digest, require
+    route=request.get('scene_rework_route') or {};bundle=request.get('visual_rework_bundle') or {}
+    audio=request.get('audio_reuse') or {};receipt=route.get('verification_receipt') or {}
+    if not route:return None
+    require(request.get('rework_scope')=='scenes_only'
+        and (request.get('media_cost_policy') or {}).get('additional_cost_budget_eur')==0
+        and audio.get('forbid_tts') is True and audio.get('preserve_timing') is True
+        and route.get('schema')=='tayvoriq-free-scene-route-v1'
+        and route.get('source_run_id')==audio.get('source_run_id')
+        and route.get('original_source_context_sha256')==request.get('original_source_context_sha256')
+        and route.get('bundle_sha256')==digest(bundle)
+        and receipt.get('schema')=='tayvoriq-scene-rework-verification-v1'
+        and receipt.get('state')=='SCENE_REWORK_ASSEMBLY_VERIFIED'
+        and receipt.get('tests_passed') is True and receipt.get('ffmpeg_audio_preservation_passed') is True
+        and re.fullmatch('[a-f0-9]{40}',str(receipt.get('tested_sha','')))
+        and type(receipt.get('run_id')) is int and receipt['run_id']>0,
+        'STORY_FREE_SCENE_ROUTE_UNVERIFIED')
+    plan=request['source_context']['story_plan']
+    require(bundle.get('schema')=='tayvoriq-visual-rework-bundle-v1'
+        and bundle.get('source_run_id')==audio['source_run_id']
+        and bundle.get('plan_sha256')==request['story_plan_sha256']
+        and [row.get('scene_id') for row in bundle.get('scenes',[])]==[scene['id'] for scene in plan['scenes']],
+        'STORY_FREE_SCENE_BUNDLE_CHANGED')
+    for row in bundle['scenes']:
+        audit=row.get('independent_audit') or {}
+        require(row.get('media_source')=='pexels' and row.get('additional_cost_eur')==0
+            and str(row.get('url','')).startswith('https://videos.pexels.com/')
+            and str(row.get('source_url','')).startswith('https://www.pexels.com/video/')
+            and re.fullmatch('[a-f0-9]{64}',str(row.get('sha256','')))
+            and audit.get('asset_sha256')==row['sha256'] and audit.get('scene_id')==row['scene_id']
+            and audit.get('origin')=='independent_visual_review'
+            and len(set(audit.get('frame_sha256',[])))>=3
+            and all((audit.get('criteria') or {}).get(key) is True for key in QUALITY),
+            'STORY_FREE_SCENE_AUDIT_REQUIRED')
+    return dict(enabled=True,contract_tests_passed=True,implementation_sha=receipt['tested_sha'])
+
+
 def replacement(pointer, request, decision, profile):
     """Prepare one authorized revision; the existing story dispatcher owns execution."""
     result={}
@@ -153,7 +193,16 @@ def replacement(pointer, request, decision, profile):
             and external.get('detail') and external.get('required_action') and external.get('observed_at')):
         return {**task,'state':'PROVIDER_AUTH_REQUIRED','external_blocker':deepcopy(external),
             'next_action':'RECONNECT_VIDEO_PROVIDER','user_action_required':True},None
+    scoped=dict(rework_scope=task.get('scope'),media_cost_policy=policy,audio_reuse=audio,
+        visual_rework_bundle=directive.get('visual_rework_bundle'),scene_rework_route=directive.get('scene_rework_route'),
+        original_source_context_sha256=request['source_context_sha256'],
+        source_context={'story_plan':directive.get('replacement_plan')},
+        story_plan_sha256=digest(directive.get('replacement_plan')))
+    free_route=verified_free_rework_route(scoped)
     capabilities=profile.get('rework_capabilities') or {}
+    if free_route:
+        profile={**profile,**free_route,'rework_on_rejection':True}
+        capabilities={**dict.fromkeys(QUALITY,True),'preserve_existing_audio':True}
     if (profile.get('rework_on_rejection') is not True or profile.get('enabled') is not True or profile.get('contract_tests_passed') is not True
             or audio and capabilities.get('preserve_existing_audio') is not True
             or not all(capabilities.get(key) is True for key in QUALITY)):
@@ -179,4 +228,7 @@ def replacement(pointer, request, decision, profile):
     if task.get('scope')=='scenes_only':
         child.update(rework_scope='scenes_only',audio_reuse=deepcopy(audio),
                      rework_preserve=task['preserve'],rework_replace=task['replace'])
+    if free_route:
+        child.update(media_cost_policy=deepcopy(policy),visual_rework_bundle=deepcopy(directive['visual_rework_bundle']),
+            scene_rework_route=deepcopy(directive['scene_rework_route']),active_story_implementation_sha=free_route['implementation_sha'])
     return {**task,'state':'READY','replacement_request_id':child['request_id']},child
