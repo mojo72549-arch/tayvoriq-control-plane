@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-11-30T15:31:42.379146Z",
+  "generated_at": "2026-11-30T15:35:01.655067Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -68,8 +68,8 @@
     "updated_at": "2026-11-30T15:21:58Z",
     "attempt": 1,
     "progress": 0,
-    "current_step": "Verify both final platform masters locally",
-    "last_successful_step": "Assert immutable result and final quality proof",
+    "current_step": "Send Telegram review",
+    "last_successful_step": "Publish review page",
     "failed_step": null,
     "failed_step_number": null,
     "stages": [
@@ -129,13 +129,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "pending",
+        "status": "success",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "pending",
+        "status": "running",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -145,12 +145,12 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Verify both final platform masters locally"
+      "detail": "Send Telegram review"
     },
     {
       "name": "Production Green",
       "status": "green",
-      "detail": "aef32d35dbba…"
+      "detail": "cefed0e839ff…"
     },
     {
       "name": "Self-Heal",
