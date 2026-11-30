@@ -82,6 +82,56 @@ def advanced_checkpoint(request, pointer):
         return 0
 
 
+def verified_codefix_version(request, config, receipt):
+    """A changed pin receives a bounded resume only after the real offline quality run."""
+    sha = config.get('implementation_sha')
+    used = {row.get('implementation_sha') for row in request.get('story_dispatches', [])}
+    used.add(request.get('active_story_implementation_sha'))
+    used.add(request.get('codefix_recovery',{}).get('replay_implementation_sha'))
+    used.update(row.get('implementation_sha') for row in request.get('technical_repairs', []))
+    known = {value for value in used if isinstance(value,str) and re.fullmatch('[a-f0-9]{40}',value)}
+    if (config.get('profile') != PROFILE or config.get('enabled') is not True
+            or config.get('contract_tests_passed') is not True
+            or not isinstance(sha,str) or not re.fullmatch('[a-f0-9]{40}',sha)
+            or not known or sha in used or len(request.get('story_codefix_resumes', [])) >= 2
+            or receipt.get('state') != 'TAYVORIQ_QUALITY_GATES_PASSED'
+            or receipt.get('tested_sha') != sha
+            or not str(receipt.get('run_id','')).isdigit()
+            or int(receipt.get('run_id',0)) <= 0):
+        return None
+    for key in ('compile_passed','editorial_selftests_passed','all_tayvoriq_tests_passed','diff_gate_passed'):
+        if receipt.get(key) is not True:
+            return None
+    return sha
+
+
+def available_codefix(request):
+    config = read(Path('config/tayvoriq-story-profile.json'))
+    ref = config.get('verification_receipt_ref','')
+    if not isinstance(ref,str) or not re.fullmatch('[a-f0-9]{40}',ref):
+        return None
+    sha=config.get('implementation_sha','')
+    if not isinstance(sha,str) or not re.fullmatch('[a-f0-9]{40}',sha):
+        return None
+    path=config.get('verification_receipt_path','.automation/tayvoriq-quality-status.json')
+    if path not in {'.automation/tayvoriq-quality-status.json','.automation/story-verifications/'+sha+'.json'}:
+        return None
+    try:
+        metadata = api('repos/mojo72549-arch/shorts-agent-studio/contents/'+path+'?ref='+ref,private=True)
+        receipt = json.loads(base64.b64decode(metadata['content']))
+        sha = verified_codefix_version(request, config, receipt)
+        return {'implementation_sha':sha,'verification_run_id':int(receipt['run_id']),
+                'verification_receipt_ref':ref} if sha else None
+    except (subprocess.SubprocessError,OSError,ValueError,KeyError):
+        return None
+
+
+def next_watch_slot(now):
+    current = datetime.fromisoformat(now.replace('Z','+00:00'))
+    following = current.replace(second=0,microsecond=0) + timedelta(minutes=5-current.minute%5)
+    return following.isoformat(timespec='seconds').replace('+00:00','Z')
+
+
 def commit(paths, message):
     subprocess.run(["git", "add", *map(str, paths)], check=True)
     if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
@@ -116,8 +166,10 @@ def bind_dispatch(request, path, pointer, now):
             time.sleep(2)
     require(len(matches) == 1, "STORY_DISPATCH_ACK_REQUIRED")
     run_id = matches[0]["id"]
+    implementation = read(Path('config/tayvoriq-story-profile.json'))['implementation_sha']
     request.update(status="DISPATCHED", golden_path_run_id=run_id, story_pending_at=None, story_dispatch_submitted_at=None,
-                   story_dispatches=history + [{"run_id": run_id, "accepted_at": now}])
+                   active_story_implementation_sha=implementation,
+                   story_dispatches=history + [{"run_id": run_id, "accepted_at": now,"implementation_sha":implementation}])
     request.setdefault("state_history", []).append({"state": "DISPATCHED", "at": now, "actor": "story-dispatcher"})
     pointer.update(state="ACTIVE", golden_path_run_id=run_id, execution_run_id=None)
     write(path, request)
@@ -231,19 +283,29 @@ def watch():
     ledger = Path("state/story-recovery") / (rid + ".json")
     score = advanced_checkpoint(request, pointer) if len(history) >= 3 else 0
     checkpoint_resume = (len(history) < 5 and score > request.get('story_last_resume_checkpoint_score', 0))
-    if len(history) >= 3 and not checkpoint_resume:
+    codefix = available_codefix(request) if len(history) >= 3 and not checkpoint_resume else None
+    if len(history) >= 3 and not checkpoint_resume and not codefix:
         write(ledger, {"request_id": rid, "state": "BLOCKED", "checked_at": now,
-                       "owner": "TAYVORIQ production", "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
+                       "owner": "TAYVORIQ Story Watchdog", "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
+                       "next_action":"OBSERVE_VERIFIED_CODEFIX_OR_PROVIDER_RECOVERY",
+                       "next_scheduled_check_at":next_watch_slot(now),
+                       "schedule_workflow":".github/workflows/tayvoriq-story-watchdog.yml",
+                       "schedule_is_execution_ack":False,
+                       "source_context_sha256":request['source_context_sha256'],
                        "failed_controller_run_id": run_id, "attempts": len(history)})
         commit([ledger], "Record exhausted story routes with the last verified run")
         return
     request["story_pending_at"] = now
     if checkpoint_resume:
         request['story_last_resume_checkpoint_score'] = score
+    if codefix:
+        request.setdefault('story_codefix_resumes',[]).append({**codefix,'requested_at':now,
+            'failed_controller_run_id':run_id,'source_context_sha256':request['source_context_sha256']})
     write(path, request)
     write(ledger, {"request_id": rid, "state": "RECOVERY_REQUESTED", "checked_at": now,
                    "failed_controller_run_id": run_id, "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT",
-                   "checkpoint_score": score, "additional_attempt_requires_new_checkpoint": len(history) >= 3,
+                   "checkpoint_score": score, "additional_attempt_requires_new_checkpoint": len(history) >= 3 and not codefix,
+                   "verified_codefix":codefix,
                    "source_context_sha256": request['source_context_sha256']})
     commit([path, ledger], "Persist the bounded story continuation decision")
     bind_dispatch(request, path, pointer, now)

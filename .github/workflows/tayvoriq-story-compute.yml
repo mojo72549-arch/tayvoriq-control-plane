@@ -44,8 +44,9 @@ jobs:
           validate_request(request)
           config=json.loads(Path('control/config/tayvoriq-story-profile.json').read_text())
           assert config['profile']=='story_explainer_v1' and config['contract_tests_passed'] is True
-          assert re.fullmatch('[a-f0-9]{40}',config['implementation_sha'])
-          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('sha='+config['implementation_sha']+'\n')
+          selected=request.get('active_story_implementation_sha') or config['implementation_sha']
+          assert re.fullmatch('[a-f0-9]{40}',selected)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('sha='+selected+'\n')
           PY
       - name: Checkout the story implementation
         uses: actions/checkout@v4
@@ -76,9 +77,21 @@ jobs:
             --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID" &
           bridge=$!
           trap 'kill "$bridge" 2>/dev/null || true' EXIT
-          /var/cache/tayvoriq/venv/bin/python implementation/tools/tayvoriq_story_runtime.py \
-            --request "control/requests/$REQUEST_ID.json" --implementation implementation \
-            --output story-result --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"
+          if /var/cache/tayvoriq/venv/bin/python implementation/tools/tayvoriq_story_runtime.py \
+              --request "control/requests/$REQUEST_ID.json" --implementation implementation \
+              --output story-result --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"; then
+            outcome=0
+          else
+            outcome=$?
+          fi
+          kill "$bridge" 2>/dev/null || true
+          wait "$bridge" 2>/dev/null || true
+          if [ "$outcome" -ne 0 ] && [ -f story-result/out/control-plane/story-failure.json ]; then
+            python3 control/tools/tayvoriq_story_progress_bridge.py \
+              --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID" \
+              --failure-report story-result/out/control-plane/story-failure.json || true
+          fi
+          exit "$outcome"
       - name: Return the verified platform package
         uses: actions/upload-artifact@v4
         with:
@@ -87,4 +100,12 @@ jobs:
             story-result/site
             story-result/out/control-plane
           if-no-files-found: error
+          retention-days: 30
+      - name: Retain source-bound failure evidence for targeted recovery
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tayvoriq-x-diagnostics-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: story-result/out/control-plane/story-failure.json
+          if-no-files-found: warn
           retention-days: 30

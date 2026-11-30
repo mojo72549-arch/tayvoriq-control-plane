@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +21,15 @@ def read(path):
 
 def write(path, data):
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n')
+
+def production_pin(request):
+    story = approved_story(request)
+    green = read('config/tayvoriq-story-profile.json' if story else '.github/state/tayvoriq-production-green.json')
+    if story and request.get('active_story_implementation_sha'):
+        selected = request['active_story_implementation_sha']
+        assert isinstance(selected,str) and re.fullmatch('[a-f0-9]{40}',selected), 'STORY_IMPLEMENTATION_PIN_INVALID'
+        green = {**green,'implementation_sha':selected}
+    return green
 
 def identity(request, pointer):
     assert request['request_id'] == pointer['request_id'], 'REQUEST_MISMATCH'
@@ -59,8 +69,7 @@ def bind(request, pointer, controller, worker, release):
         meta=read(checkpoint)
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
-    green=read('config/tayvoriq-story-profile.json' if approved_story(request)
-               else '.github/state/tayvoriq-production-green.json')
+    green=production_pin(request)
     completeness = request.get('native_speech_completeness_repair') or {}
     if completeness.get('controller_run_id') == controller:
         from tayvoriq_native_completeness_repair_v1 import PRESERVED_FIELDS, verify_runtime_completeness, digest
@@ -132,7 +141,7 @@ def verify(request, pointer, controller, worker, manifest=None):
     assert handoff['quality_gates_weakened'] is False
     if manifest is not None:
         story = approved_story(request)
-        green = read('config/tayvoriq-story-profile.json' if story else '.github/state/tayvoriq-production-green.json')
+        green = production_pin(request)
         assert manifest['implementation_sha'] == green['implementation_sha']
         if story:
             assert green['enabled'] is True and green['contract_tests_passed'] is True

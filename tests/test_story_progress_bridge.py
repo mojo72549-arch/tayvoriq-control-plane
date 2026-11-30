@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from tayvoriq_story_profile import make_request
-from tayvoriq_story_progress_bridge import envelope
+from tayvoriq_story_progress_bridge import envelope,failure_envelope
 
 
 class ProgressTests(unittest.TestCase):
@@ -23,3 +23,17 @@ class ProgressTests(unittest.TestCase):
         self.assertIn('render',progress['completed_phases'])
         self.assertNotIn('quality',progress['completed_phases'])
         self.assertEqual(progress['current']['phase'],'quality')
+
+    def test_a_real_export_failure_is_published_before_the_finish_job_can_start(self):
+        plan=json.loads((Path(__file__).resolve().parents[1]/'config/story-episodes/eisenbahn-uhrzeit.json').read_text())
+        request=make_request(plan,action_id='failure-progress-test',actor='control_center',approved_at='2026-11-30T13:00:00Z')
+        report={'schema':'tayvoriq-story-failure-v1','request_id':request['request_id'],
+                'source_context_sha256':request['source_context_sha256'],'controller_run_id':10,'worker_run_id':11,
+                'quality_passed':False,'quality_gates_weakened':False,'failure_code':'STORY_SPEECH_REQUIRES_REPAIR',
+                'checked_at':'2026-11-30T13:01:00Z','last_observed_phase':{'stage':'FINAL_AUDIO_AUDIT','at':'2026-11-30T13:00:20Z'}}
+        observed=failure_envelope(request,report,10,11,'2026-11-30T13:01:01Z')
+        self.assertEqual(observed['current']['status'],'failed')
+        self.assertEqual(observed['current']['phase'],'quality')
+        self.assertNotIn('quality',observed['completed_phases'])
+        with self.assertRaisesRegex(AssertionError,'OWNER'):
+            failure_envelope(request,report,10,12,'2026-11-30T13:01:01Z')
