@@ -643,5 +643,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if python3 -c 'import json,os; from pathlib import Path; r=json.loads((Path("requests")/(os.environ["REQUEST_ID"]+".json")).read_text()); raise SystemExit(0 if r.get("production_profile")=="story_explainer_v1" else 1)'; then
+            gh workflow run tayvoriq-story-watchdog.yml --ref main -f "signal_run_id=$GITHUB_RUN_ID"
+            exit 0
+          fi
           gh workflow run tayvoriq-agent-orchestrator-v2.yml --ref main -f reconcile_only=true \
             -f "signal_run_id=$GITHUB_RUN_ID" -f "signal_run_attempt=$GITHUB_RUN_ATTEMPT"

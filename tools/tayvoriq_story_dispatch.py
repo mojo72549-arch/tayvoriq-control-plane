@@ -187,6 +187,12 @@ def watch():
         commit([path, POINTER], "Recover the accepted story dispatch receipt")
         return
     run = api(f"repos/{REPO}/actions/runs/{run_id}")
+    if os.environ.get('SIGNAL_RUN_ID') == str(run_id):
+        for poll in range(10):
+            if run['status'] == 'completed':
+                break
+            time.sleep(3)
+            run = api(f"repos/{REPO}/actions/runs/{run_id}")
     if run["status"] != "completed" or run.get("conclusion") == "success":
         return
     worker = pointer.get("execution_run_id")
