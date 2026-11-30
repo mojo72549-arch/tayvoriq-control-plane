@@ -241,7 +241,8 @@ def resume_rejected_story(pointer):
             from tayvoriq_review_rework import quality_rework
             decision['rework']=quality_rework(decision,parent)
             decision['rework']['execution']=task
-            decision['rework']['next_action']=('TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.'
+            decision['rework']['next_action']=(task['external_blocker']['required_action']
+                if task['state']=='PROVIDER_AUTH_REQUIRED' else 'TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.'
                 if task['state']=='IMPLEMENTATION_REQUIRED' else 'TAYVORIQ bereitet den an deine Kritikpunkte gebundenen Szenenplan vor.')
             decision_path=Path('.automation/tayvoriq-artifact-decisions')/(str(run)+'.json')
             write(decision_path,decision)

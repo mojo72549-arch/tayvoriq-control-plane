@@ -170,3 +170,18 @@ def test_scene_rework_fails_closed_if_audio_or_the_spoken_text_changes(change):
     if change=='script':decision['rework']['replacement_plan']['scenes'][0]['spoken']+=' Anderer Text.'
     with pytest.raises(ValueError,match='STORY_REWORK_AUDIO_'):
         replacement(pointer,request,decision,{})
+
+
+def test_an_observed_provider_auth_failure_is_actionable_without_fake_retry_or_render():
+    pointer,request,decision=scene_only_inputs()
+    external=dict(schema='tayvoriq-media-provider-blocker-v1',code='VIDEO_PROVIDER_AUTH_REQUIRED',
+        provider='runway',observed_at='2026-11-30T18:30:00Z',detail='Die Verbindung zum Videogenerator ist abgelaufen.',
+        required_action='Den Videogenerator in dieser Unterhaltung erneut verbinden.')
+    decision['rework']['external_blocker']=external
+    task,child=replacement(pointer,request,decision,{})
+    assert child is None and task['production_started'] is False
+    assert task['state']=='PROVIDER_AUTH_REQUIRED' and task['user_action_required'] is True
+    decision['rework']['execution']=task;result={};assert reconcile(result,pointer,request,decision)
+    event=operator_event(result)
+    assert event['user_action_required'] is True and event['decision_required']==external['required_action']
+    assert event['next_check_at'] is None and event['state']=='PROVIDER_AUTH_REQUIRED'
