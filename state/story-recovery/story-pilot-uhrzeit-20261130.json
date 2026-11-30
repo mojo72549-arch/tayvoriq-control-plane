@@ -1,15 +1,14 @@
 {
   "request_id": "story-pilot-uhrzeit-20261130",
-  "state": "RECOVERY_REQUESTED",
-  "checked_at": "2026-11-30T15:21:45Z",
-  "failed_controller_run_id": 46438222773,
-  "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT",
-  "checkpoint_score": 22,
-  "additional_attempt_requires_new_checkpoint": false,
-  "verified_codefix": {
-    "implementation_sha": "cefed0e839ff10039aa005aabfc1445c696a50fd",
-    "verification_run_id": 46448137338,
-    "verification_receipt_ref": "04b530d0a9f931b4dc749855d87cf79482990d07"
-  },
-  "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4"
+  "state": "BLOCKED",
+  "checked_at": "2026-11-30T15:35:42Z",
+  "owner": "TAYVORIQ Story Watchdog",
+  "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
+  "next_action": "OBSERVE_VERIFIED_CODEFIX_OR_PROVIDER_RECOVERY",
+  "next_scheduled_check_at": "2026-11-30T15:40:00Z",
+  "schedule_workflow": ".github/workflows/tayvoriq-story-watchdog.yml",
+  "schedule_is_execution_ack": false,
+  "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+  "failed_controller_run_id": 46449442400,
+  "attempts": 6
 }
