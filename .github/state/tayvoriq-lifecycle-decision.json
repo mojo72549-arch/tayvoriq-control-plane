@@ -591,11 +591,26 @@
         ]
       },
       "assembly_route": {
-        "implementation_sha": "d3aaceb0942e1b7cbea11bdb6f7b6e17d03ecaa7",
-        "verification_run_id": 46485755904,
-        "verification_state": "QUEUED",
-        "local_story_tests_passed": 17,
-        "scope": "technical_audio_preservation_and_assembly_only"
+        "implementation_sha": "3a644ecbcfdb0c55cfb2a2c2e30337ed1542041b",
+        "verification_run_id": 46489891982,
+        "verification_state": "SUCCESS",
+        "server_story_tests_passed": 17,
+        "server_runner": "tayvoriq-studio-contabo",
+        "ffmpeg_audio_preservation_passed": true,
+        "realistic_scene_generation_verified": false,
+        "verification_receipt_repository": "mojo72549-arch/shorts-agent-studio",
+        "verification_receipt_path": ".automation/scene-rework-verifications/3a644ecbcfdb0c55cfb2a2c2e30337ed1542041b.json",
+        "scope": "assembly_and_contract_tests_only_no_new_user_video",
+        "observed_at": "2026-11-30T18:58:44.568Z",
+        "previous_checks": [
+          {
+            "implementation_sha": "d3aaceb0942e1b7cbea11bdb6f7b6e17d03ecaa7",
+            "verification_run_id": 46485755904,
+            "state": "FAILED",
+            "failure_code": "PYTHON_RUNTIME_NOT_INITIALIZED",
+            "failed_at": "2026-11-30T18:43:11.091513Z"
+          }
+        ]
       }
     },
     "feedback_updates": [
@@ -625,8 +640,8 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-30T18:38:12.102259+00:00",
-  "orchestrator_run_id": 46486403259,
+  "checked_at": "2026-11-30T18:59:06.053796+00:00",
+  "orchestrator_run_id": 46490170613,
   "operator_event": {
     "request_id": "story-pilot-uhrzeit-20261130",
     "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
