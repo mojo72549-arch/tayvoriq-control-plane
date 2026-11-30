@@ -53,6 +53,35 @@ def worker_finished(pointer):
                 and receipt.get('source_context_sha256') == pointer['source_context_sha256'])
 
 
+def checkpoint_score(request, pointer, progress):
+    """Count only completed scene transitions from this exact private worker."""
+    if (progress.get('schema') != 'tayvoriq-production-progress-v1'
+            or progress.get('production_profile') != PROFILE
+            or progress.get('request_id') != request['request_id']
+            or progress.get('source_context_sha256') != request['source_context_sha256']
+            or progress.get('run_id') != pointer['golden_path_run_id']
+            or progress.get('worker_run_id') != pointer.get('execution_run_id')):
+        return 0
+    scene_count = len(validate_request(request)['scenes'])
+    current = progress.get('current') or {}
+    phase, scene = current.get('phase'), current.get('scene')
+    if phase in {'voice', 'repair'} and type(scene) is int and 1 <= scene <= scene_count:
+        return scene - 1
+    completed = set(progress.get('completed_phases') or [])
+    if 'voice' in completed and phase in {'visuals', 'render', 'quality'}:
+        return scene_count * (2 if phase == 'quality' and 'render' in completed else 1)
+    return 0
+
+
+def advanced_checkpoint(request, pointer):
+    try:
+        run = pointer['golden_path_run_id']
+        metadata = api(f'repos/mojo72549-arch/shorts-agent-studio/contents/run-status/live/{run}-1.json', private=True)
+        return checkpoint_score(request, pointer, json.loads(base64.b64decode(metadata['content'])))
+    except (subprocess.CalledProcessError, KeyError, ValueError):
+        return 0
+
+
 def commit(paths, message):
     subprocess.run(["git", "add", *map(str, paths)], check=True)
     if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
@@ -200,16 +229,22 @@ def watch():
         return
     history = request.get("story_dispatches", [])
     ledger = Path("state/story-recovery") / (rid + ".json")
-    if len(history) >= 3:
+    score = advanced_checkpoint(request, pointer) if len(history) >= 3 else 0
+    checkpoint_resume = (len(history) < 5 and score > request.get('story_last_resume_checkpoint_score', 0))
+    if len(history) >= 3 and not checkpoint_resume:
         write(ledger, {"request_id": rid, "state": "BLOCKED", "checked_at": now,
                        "owner": "TAYVORIQ production", "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
                        "failed_controller_run_id": run_id, "attempts": len(history)})
         commit([ledger], "Record exhausted story routes with the last verified run")
         return
     request["story_pending_at"] = now
+    if checkpoint_resume:
+        request['story_last_resume_checkpoint_score'] = score
     write(path, request)
     write(ledger, {"request_id": rid, "state": "RECOVERY_REQUESTED", "checked_at": now,
-                   "failed_controller_run_id": run_id, "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT"})
+                   "failed_controller_run_id": run_id, "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT",
+                   "checkpoint_score": score, "additional_attempt_requires_new_checkpoint": len(history) >= 3,
+                   "source_context_sha256": request['source_context_sha256']})
     commit([path, ledger], "Persist the bounded story continuation decision")
     bind_dispatch(request, path, pointer, now)
 
