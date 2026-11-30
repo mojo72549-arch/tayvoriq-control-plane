@@ -1,0 +1,73 @@
+from datetime import datetime, timedelta, timezone
+import hashlib
+import io
+from pathlib import Path
+import sys
+import wave
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import tayvoriq_voice_candidate as candidate
+
+NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+SOURCE = {"facts": ["Belegter Fakt."]}
+SOURCES = candidate.digest(SOURCE)
+CONTRACT = "a" * 64
+JOB = dict(decision_key="b" * 64, request_id="approved-example", source_context_sha256=SOURCES,
+           controller_run_id=10, worker_run_id=11, raw_audio_sha256="c" * 64)
+CASE = dict(minimum_seconds=30.8, maximum_seconds=39.2)
+
+
+def approved_request():
+    package = dict(editorial_duration_contract=dict(minimum_duration_seconds=30.8, maximum_duration_seconds=39.2))
+    text = "Der geprüfte Text. Die bestätigte Aussage.\n"
+    plan = dict(package_content_sha256=candidate.digest(package), input_text=text,
+                input_file_sha256=hashlib.sha256(text.encode()).hexdigest())
+    job = dict(JOB, input_sha256=plan["input_file_sha256"])
+    claim = dict(job, repair_kind="NATIVE_SPEECH_COMPLETENESS_REPAIR", state="DISPATCHED", contract_sha256=CONTRACT,
+                 next_implementation_sha="d" * 40, quality_gates_weakened=False,
+                 block_plan_by_platform={p: dict(plan) for p in candidate.PLATFORMS})
+    delivery = dict(calibrated_compiled_plan=dict(variants={p: dict(text_package=package) for p in candidate.PLATFORMS}))
+    return job, dict(source="telegram_trend_approval", telegram_message_id=12, status="DISPATCHED",
+                     golden_path_run_id=10, contract_sha256=CONTRACT, source_context=SOURCE,
+                     calibrated_native_delivery=delivery, native_speech_completeness_repair=claim)
+
+
+def test_plan_uses_both_original_scripts_and_rejects_edited_audio_input():
+    job, request = approved_request()
+    plan = candidate.plan_for(job, CASE, request)
+    assert set(plan["platforms"]) == set(candidate.PLATFORMS)
+    assert candidate.plan_for(dict(job, worker_run_id=12), CASE, request) is None
+    request["native_speech_completeness_repair"]["block_plan_by_platform"]["tiktok"]["input_text"] += "Geändert."
+    with pytest.raises(ValueError, match="PACKAGE_CHANGED"):
+        candidate.plan_for(job, CASE, request)
+
+
+def test_queue_is_idempotent_and_reports_an_absent_worker():
+    job, request = approved_request()
+    plan = candidate.plan_for(job, CASE, request)
+    queue, writes = {}, []
+
+    def create(path, document):
+        writes.append(path)
+        queue[path] = dict(document=document, committed_at=NOW.isoformat())
+
+    assert candidate.dispatch(plan, NOW, queue.get, create)["status"] == "QUEUED"
+    assert candidate.dispatch(plan, NOW + timedelta(minutes=5), queue.get, create)["status"] == "WORKER_ACCEPTANCE_OVERDUE"
+    assert len(writes) == 1
+
+
+def test_candidate_keeps_all_words_and_original_length_window():
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as audio:
+        audio.setparams((1, 2, 8000, 0, "NONE", ""))
+        audio.writeframes(b"\x00\x10" * (35 * 8000))
+    words = "Erster Satz. Zweiter Satz."
+    report = dict(passed=True, model_version="v3", model_version_fallback=False, reference_audio_used=True,
+                  chunks=["Erster Satz.", "Zweiter Satz."])
+    assert candidate.candidate_audio(buffer.getvalue(), report, words, (30.8, 39.2)) == 35
+    with pytest.raises(ValueError, match="DURATION_OUTSIDE_TARGET"):
+        candidate.candidate_audio(buffer.getvalue(), report, words, (30.8, 34.9))
+    with pytest.raises(ValueError, match="GENERATOR_UNVERIFIED"):
+        candidate.candidate_audio(buffer.getvalue(), report, "Erster Satz. Anderer Satz.", (30.8, 39.2))

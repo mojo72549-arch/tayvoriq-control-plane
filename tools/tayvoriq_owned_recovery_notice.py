@@ -19,7 +19,22 @@ def project(event, result):
     detail = "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert."
     alternative = "Abschnittsweise Erkennung der vollständigen Originalaufnahme auf Contabo."
     milestone = "Bestätigung des privaten Workers"
-    if state == "AUDIT_REPAIR_RUNNING":
+    if reason.startswith("VOICE_CANDIDATE_"):
+        candidate = row.get("candidate", {})
+        cause = "Die Aufnahme aus dem vorigen Lauf hat die Sprach- oder Längenprüfung nicht bestanden."
+        alternative = "Contabo erzeugt die Sprecherfassung aus demselben Text mit einer anderen Satzaufteilung."
+        action = "Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+        info = {
+            "VOICE_CANDIDATE_QUEUED": ("Der Ersatzauftrag steht in der Warteschlange.", "Bestätigte Übernahme durch Contabo"),
+            "VOICE_CANDIDATE_RUNNING": ("Contabo erstellt und prüft eine neue Sprecheraufnahme je Plattform.", "Geprüfte Aufnahme für beide Plattformen"),
+            "VOICE_CANDIDATE_READY": ("Die neuen Aufnahmen haben die lokale Sprach- und Längenprüfung bestanden.", "Übernahme in die finale Produktion und Prüfung"),
+            "VOICE_CANDIDATE_REJECTED": ("Die neue Aufnahme konnte die Ersatzprüfung nicht abschließen.", "Verifizierte nächste technische Reparatur"),
+        }
+        active, milestone = info.get(reason, ("Für den Ersatzauftrag fehlt eine bestätigte Ausführung oder Zustellung des Ergebnisses.",
+                                              "Bestätigter Ausführungsnachweis"))
+        if reason == "VOICE_CANDIDATE_REJECTED" and candidate.get("reason"):
+            detail = "Gespeicherter Grund: " + candidate["reason"]
+    elif state == "AUDIT_REPAIR_RUNNING":
         active = "Der private Worker prüft die Aufnahme abschnittsweise mit dem lokalen Sprachmodell."
         milestone = "Volltext und Vergleich mit dem unabhängigen Transkript"
         action = "Keine. Der Worker hat den Prüfauftrag angenommen."

@@ -84,8 +84,9 @@ def document(repo, path, ref="main"):
     if repo == CONTROL:
         # Use the public Git head and immutable raw file. Contabo does not need an anonymous REST quota
         # or a cross-repository token to verify the current production owner before writing.
-        require(path in {".github/state/tayvoriq-active-production-request.json",
-                         ".github/state/tayvoriq-lifecycle-decision.json"} and ref == "main", "REVIEW_PUBLIC_PATH_INVALID")
+        state_paths = {".github/state/tayvoriq-active-production-request.json", ".github/state/tayvoriq-lifecycle-decision.json"}
+        require(ref == "main" and (path in state_paths or re.fullmatch(r"requests/[A-Za-z0-9_-]{4,80}\.json", path)),
+                "REVIEW_PUBLIC_PATH_INVALID")
         head = subprocess.run(["git", "ls-remote", "--exit-code", "https://github.com/" + CONTROL + ".git", "refs/heads/main"],
                               capture_output=True, timeout=20)
         match = re.fullmatch(rb"([0-9a-f]{40})\s+refs/heads/main\s*", head.stdout)
