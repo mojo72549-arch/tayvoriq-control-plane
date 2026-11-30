@@ -13,7 +13,7 @@ from tayvoriq_native_voice_diagnostic_job import client, digest, next_tick, requ
 import tayvoriq_voice_engineering_review as review
 
 WORKFLOW = "tayvoriq-voice-engineering-review.yml"
-ALLOWED = {"AUDIT_REPAIR_RUNNING", "EXTERNAL_BLOCKER", "DETERMINISTIC_STOP", "LOCAL_REPAIR_PENDING"}
+ALLOWED = {"AUDIT_REPAIR_RUNNING", "EXTERNAL_BLOCKER", "DETERMINISTIC_STOP", "LOCAL_REPAIR_PENDING", "VOICE_REPAIR_RUNNING"}
 CREW = "tayvoriq-agent-orchestrator-v2"
 PRODUCTION_FOLLOWUP = {"INDEPENDENT_WORDING_UNRESOLVED": "REGENERATE_AND_VERIFY_NARRATION",
                        "DURATION_WORKER_REQUIRED": "REPAIR_AND_VERIFY_NARRATION_DURATION",
@@ -199,6 +199,24 @@ def supervise(state, job, now):
     if stage == "EXTERNAL_BLOCKER" and reason in PRODUCTION_FOLLOWUP:
         stage = "DETERMINISTIC_STOP"
         outcome["required_route"] = PRODUCTION_FOLLOWUP[reason]
+        if reason != "CHECKPOINT_IMPORT_REQUIRED" and state.get("contabo_repair", {}).get("diagnostic_state") == "VERIFIED":
+            import tayvoriq_voice_candidate as candidate
+            try:
+                plan = candidate.plan_for(job, case, candidate.request_for(job))
+                if plan and review.active(job):
+                    receipt = candidate.dispatch(plan, now)
+                    normalized = {"QUEUED": "LOCAL_REPAIR_PENDING", "RUNNING": "VOICE_REPAIR_RUNNING"}
+                    stage = normalized.get(receipt["status"], "DETERMINISTIC_STOP")
+                    reason = "VOICE_CANDIDATE_" + receipt["status"].removeprefix("CANDIDATE_")
+                    outcome.update(candidate=receipt, candidate_decision_key=plan["decision_key"], route=candidate.ROUTE)
+                    outcome.pop("deadline_at", None)
+                    if receipt.get("run_id"):
+                        outcome["executor_run_id"] = receipt["run_id"]
+                    if stage in normalized.values():
+                        outcome["deadline_at"] = receipt["deadline_at"]
+                    outcome["last_progress_at"] = receipt.get("completed_at") or receipt.get("started_at") or outcome["last_progress_at"]
+            except (OSError, KeyError, ValueError, TypeError):
+                reason = "VOICE_CANDIDATE_HANDOFF_UNCONFIRMED"
     outcome.update(state=stage, reason=reason)
     state.update(state=stage, reason=reason, owned_recovery=outcome, next_check_at=outcome["next_check_at"])
 

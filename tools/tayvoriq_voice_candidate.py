@@ -1,0 +1,218 @@
+"""One request-bound local synthesis alternative after retained speech evidence fails."""
+from datetime import datetime, timedelta, timezone
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import wave
+
+from tayvoriq_native_voice_diagnostic_job import client, digest, require
+import tayvoriq_calibrated_native_delivery_v1 as native
+import tayvoriq_segmented_voice as segments
+import tayvoriq_voice_engineering_review as review
+
+ROUTE = "contabo-native-two-block-voice-v1"
+WORKFLOW = "tayvoriq-voice-candidate.yml"
+PLATFORMS = ("youtube_shorts", "tiktok")
+SYNTHESIS_SECONDS = 480
+ASR_SECONDS = 180
+RUN_MINUTES = 25
+
+
+def path(plan, leaf):
+    return f".automation/voice-candidates/{plan['decision_key']}.json" if leaf == "queue" else (
+        f"run-status/voice-candidates/{plan['decision_key']}/{leaf}.json")
+
+
+def plan_for(job, case, request):
+    claim = request.get("native_speech_completeness_repair") or {}
+    if (claim.get("repair_kind") != "NATIVE_SPEECH_COMPLETENESS_REPAIR" or claim.get("state") != "DISPATCHED"
+            or any(job[k] != claim.get(k) for k in ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id"))):
+        return None
+    original = request["calibrated_native_delivery"]
+    implementation = claim["next_implementation_sha"]
+    require(request.get("source") == "telegram_trend_approval" and request.get("telegram_message_id")
+            and request.get("status") == "DISPATCHED" and not request.get("production_completion")
+            and request["golden_path_run_id"] == job["controller_run_id"]
+            and request["contract_sha256"] == claim["contract_sha256"]
+            and digest(request["source_context"]) == job["source_context_sha256"]
+            and claim.get("quality_gates_weakened") is False and re.fullmatch(r"[0-9a-f]{40}", implementation),
+            "VOICE_CANDIDATE_APPROVAL_CHANGED")
+    plans = claim["block_plan_by_platform"]
+    require(set(plans) == set(PLATFORMS) and job["input_sha256"] in {p["input_file_sha256"] for p in plans.values()},
+            "VOICE_CANDIDATE_ORIGINAL_INPUT_UNBOUND")
+    slots = {}
+    for platform in PLATFORMS:
+        package = original["calibrated_compiled_plan"]["variants"][platform]["text_package"]
+        source = plans[platform]
+        timing = package["editorial_duration_contract"]
+        require(digest(package) == source["package_content_sha256"]
+                and review.sha(source["input_text"].encode()) == source["input_file_sha256"]
+                and timing["minimum_duration_seconds"] == case["minimum_seconds"]
+                and timing["maximum_duration_seconds"] == case["maximum_seconds"], "VOICE_CANDIDATE_PACKAGE_CHANGED")
+        slots[platform] = {"input_sha256": source["input_file_sha256"],
+                           "package_sha256": source["package_content_sha256"]}
+    fields = {k: job[k] for k in review.IDENTITY if k != "decision_key"}
+    fields.update(route=ROUTE, parent_decision_key=job["decision_key"], implementation=implementation,
+                  contract_sha256=claim["contract_sha256"], platforms=slots, quality_gates_weakened=False,
+                  minimum_seconds=case["minimum_seconds"], maximum_seconds=case["maximum_seconds"])
+    return {**fields, "decision_key": digest([ROUTE, job["request_id"], job["source_context_sha256"], fields["contract_sha256"]])}
+
+
+def request_for(job):
+    return review.document(review.CONTROL, "requests/" + job["request_id"] + ".json") or {}
+
+
+def dispatch(plan, now, read=None, create=None):
+    if read is None:
+        read, create = client(os.environ.get("VOICE_ENGINEERING_WAKE_TOKEN", ""))
+    queue = path(plan, "queue")
+    if not read(queue):
+        try:
+            create(queue, plan)
+        except OSError:
+            if not read(queue):
+                raise
+    saved = read(queue)
+    require(saved and saved["document"] == plan and saved["committed_at"], "VOICE_CANDIDATE_QUEUE_UNCONFIRMED")
+    queued = datetime.fromisoformat(saved["committed_at"])
+    claim = read(path(plan, "claim"))
+    result = read(path(plan, "result"))
+    if result or claim:
+        evidence = (result or claim)["document"]
+        require(claim and all(evidence.get(k) == plan[k] for k in ("decision_key", "request_id", "source_context_sha256"))
+                and evidence["run_id"] == claim["document"]["run_id"]
+                and evidence["quality_approved"] is False, "VOICE_CANDIDATE_RECEIPT_CHANGED")
+        if result:
+            require(evidence["status"] in {"CANDIDATE_READY", "CANDIDATE_REJECTED"}, "VOICE_CANDIDATE_RESULT_INVALID")
+            return evidence
+        if now >= datetime.fromisoformat(evidence["deadline_at"]):
+            return {**evidence, "status": "WORKER_RECEIPT_OVERDUE"}
+        return evidence
+    return dict(status="QUEUED" if now < queued + timedelta(minutes=5) else "WORKER_ACCEPTANCE_OVERDUE",
+                queue_at=queued.isoformat(), deadline_at=(queued + timedelta(minutes=5)).isoformat())
+
+
+def write_once(target, payload):
+    import base64
+    try:
+        review.api(review.STUDIO, "contents/" + target, method="PUT", body={"branch": "main",
+            "message": "Record bound local voice candidate state", "content": base64.b64encode(review.json_bytes(payload)).decode()})
+    except review.RepositoryFailure as error:
+        if error.status in (409, 422) and review.document(review.STUDIO, target):
+            return False
+        raise
+    require(review.document(review.STUDIO, target) == payload, "VOICE_CANDIDATE_WRITE_UNCONFIRMED")
+    return True
+
+
+def worker_plan():
+    state = review.document(review.CONTROL, ".github/state/tayvoriq-lifecycle-decision.json") or {}
+    job = review.bound_job(state)
+    if not job or not review.active(job):
+        return None
+    case = review.document(review.STUDIO, review.ROOT + "/" + job["decision_key"] + "/case.json")
+    if not case:
+        return None
+    request = request_for(job)
+    plan = plan_for(job, case, request)
+    if not plan or review.document(review.STUDIO, path(plan, "queue")) != plan:
+        return None
+    return job, request, plan
+
+
+def candidate_audio(raw, report, expected, bounds):
+    chunks = report.get("chunks") or []
+    require(report.get("passed") is True and report.get("model_version") == "v3"
+            and report.get("model_version_fallback") is False and report.get("reference_audio_used") is True
+            and len(chunks) == 2 and " ".join(chunks) == " ".join(expected.split()), "VOICE_CANDIDATE_GENERATOR_UNVERIFIED")
+    with wave.open(io.BytesIO(raw)) as audio:
+        duration = audio.getnframes() / audio.getframerate()
+    require(bounds[0] <= duration <= bounds[1], "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET")
+    return duration
+
+
+def run_variant(folder, implementation, source, profile, bounds):
+    folder.mkdir()
+    text = folder / "input.txt"
+    text.write_bytes(source.encode())
+    audio, record = folder / "candidate.wav", folder / "generator.json"
+    env = {k: os.environ[k] for k in ("PATH", "LANG", "RUNNER_TEMP", "LD_LIBRARY_PATH") if k in os.environ}
+    env.update(HF_HOME="/var/cache/tayvoriq/huggingface", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+               TAYVORIQ_CHATTERBOX_MAX_CHUNKS="2", TAYVORIQ_CHATTERBOX_MAX_CHARS="430", PYTHONNOUSERSITE="1")
+    driver = Path(__file__).with_name("tayvoriq_voice_candidate_driver.py").resolve()
+    subprocess.run(["/var/cache/tayvoriq/venv/bin/python", str(driver), str(implementation),
+        str(text), str(audio), str(record), str(profile)], env=env, timeout=SYNTHESIS_SECONDS, check=True, capture_output=True)
+    raw = audio.read_bytes()
+    duration = candidate_audio(raw, json.loads(record.read_text()), source, bounds)
+    result = segments.run_segments(raw, source, "", {"segments": []},
+        deadline=datetime.now(timezone.utc) + timedelta(seconds=ASR_SECONDS), clock=lambda: datetime.now(timezone.utc),
+        checkpoint=lambda _: None)
+    require(segments.surface(source) == segments.surface(result["transcript"]), "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT")
+    return dict(audio_sha256=review.sha(raw), duration_seconds=duration, input_sha256=review.sha(source.encode()),
+                blind_transcript_sha256=review.sha(result["transcript"].encode()))
+
+
+def run(job, request, plan, implementation, folder):
+    require(os.environ.get("GITHUB_REPOSITORY") == review.STUDIO and os.environ.get("GITHUB_RUN_ATTEMPT") == "1"
+            and review.active(job), "VOICE_CANDIDATE_EXECUTOR_UNBOUND")
+    verified = subprocess.check_output(["git", "-C", str(implementation), "rev-parse", "HEAD"], text=True).strip()
+    require(verified == plan["implementation"], "VOICE_CANDIDATE_IMPLEMENTATION_CHANGED")
+    now = datetime.now(timezone.utc)
+    claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
+    claim.update(status="RUNNING", run_id=int(os.environ["GITHUB_RUN_ID"]), started_at=now.isoformat(),
+                 deadline_at=(now + timedelta(minutes=RUN_MINUTES)).isoformat(), quality_approved=False)
+    if not write_once(path(plan, "claim"), claim):
+        return
+    evidence = {}
+    try:
+        delivery = request["calibrated_native_delivery"]
+        profile = folder / "profile.json"
+        profile.write_bytes(review.json_bytes(dict(model=native.verified_model_identity(delivery), profile=native.VOICE_PROFILE)))
+        for platform in PLATFORMS:
+            require(review.active(job), "VOICE_CANDIDATE_SUPERSEDED")
+            text = request["native_speech_completeness_repair"]["block_plan_by_platform"][platform]["input_text"]
+            evidence[platform] = run_variant(folder / platform, implementation, text, profile,
+                                               (plan["minimum_seconds"], plan["maximum_seconds"]))
+        result = dict(status="CANDIDATE_READY", reason="REQUIRES_FINAL_PRODUCTION_GATES")
+    except (KeyError, ValueError, OSError, RuntimeError, subprocess.SubprocessError, wave.Error) as error:
+        code = str(error)
+        result = dict(status="CANDIDATE_REJECTED", reason=code if re.fullmatch(r"(?:VOICE_CANDIDATE|REVIEW)_[A-Z_]+", code)
+                      else "VOICE_CANDIDATE_RUNTIME_FAILED", error_type=type(error).__name__)
+    (folder / "pending-result.json").write_bytes(review.json_bytes({**claim, **result,
+        "completed_at": datetime.now(timezone.utc).isoformat(), "variants": evidence}))
+
+
+def finalize(plan, folder, artifact_id):
+    pending = folder / "pending-result.json"
+    if not pending.is_file():
+        return
+    result = json.loads(pending.read_bytes())
+    require(result["decision_key"] == plan["decision_key"] and result["run_id"] == int(os.environ["GITHUB_RUN_ID"]),
+            "VOICE_CANDIDATE_ARTIFACT_OWNER_CHANGED")
+    if result["status"] == "CANDIDATE_READY":
+        artifacts = review.api(review.STUDIO, f"actions/runs/{result['run_id']}/artifacts")["artifacts"]
+        matches = [a for a in artifacts if str(a["id"]) == artifact_id and not a["expired"]
+                   and a["name"] == "tayvoriq-voice-candidate-" + str(result["run_id"])
+                   and re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or "")]
+        if not matches:
+            result.update(status="CANDIDATE_REJECTED", reason="VOICE_CANDIDATE_ARTIFACT_UNCONFIRMED")
+        else:
+            result.update(artifact_id=matches[0]["id"], artifact_digest=matches[0]["digest"])
+    write_once(path(plan, "result"), result)
+
+
+if __name__ == "__main__":
+    target = worker_plan()
+    if target:
+        if sys.argv[1] == "resolve" and not review.document(review.STUDIO, path(target[2], "claim")):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                output.write("implementation=" + target[2]["implementation"] + "\n")
+        elif sys.argv[1] == "run":
+            run(*target, Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve())
+        elif sys.argv[1] == "finalize":
+            finalize(target[2], Path(sys.argv[2]).resolve(), sys.argv[3])
