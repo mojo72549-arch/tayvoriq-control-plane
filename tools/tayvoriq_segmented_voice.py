@@ -120,7 +120,7 @@ def surface(text):
     return re.sub(r"[\s.,!?;:\"„“”]+", "", text.casefold())
 
 
-def recognize_recording(audio_files, model_dir, output):
+def recognize_recording(audio_files, model_dir, output, timestamps="false"):
     """Child process entry point. Its inputs consist only of PCM files and a pinned offline model."""
     from importlib.metadata import version
     from faster_whisper import WhisperModel
@@ -134,10 +134,16 @@ def recognize_recording(audio_files, model_dir, output):
                                   "-f","f32le","pipe:1"], capture_output=True, check=True, timeout=12)
         samples = np.frombuffer(decoded.stdout, dtype="<f4")
         require(samples.size > 0 and bool(np.isfinite(samples).all()), "REVIEW_PCM_DECODE_FAILED")
+        timed = timestamps == "true"
         segments, _ = model.transcribe(samples, language="de", beam_size=5,
-                                       condition_on_previous_text=False, vad_filter=False)
-        items = [{"start": s.start, "end": s.end, "text": s.text, "no_speech": s.no_speech_prob,
-                  "avg_logprob": s.avg_logprob} for s in segments]
+                                       condition_on_previous_text=False, vad_filter=False, word_timestamps=timed)
+        items = []
+        for s in segments:
+            row = {"start": s.start, "end": s.end, "text": s.text, "no_speech": s.no_speech_prob,
+                   "avg_logprob": s.avg_logprob}
+            if timed:
+                row["words"] = [[w.word, w.start, w.end] for w in s.words or []]
+            items.append(row)
         with Path(output).open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"index": int(path.stem), "items": items}, allow_nan=False) + "\n")
             stream.flush()
@@ -145,7 +151,7 @@ def recognize_recording(audio_files, model_dir, output):
 
 
 def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, cache=Path("/var/cache/tayvoriq"),
-                 partition=pcm_parts):
+                 partition=pcm_parts, word_times=False):
     from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES
     python = cache / "native-asr-1.2.1/bin/python"
     model = cache / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION
@@ -173,7 +179,8 @@ def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, 
             # Keep ambient production credentials outside the recognizer process.
             env = {k: os.environ[k] for k in ("PATH","LANG","LD_LIBRARY_PATH") if k in os.environ}
             env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
-            proc = subprocess.Popen([str(python), str(Path(__file__).resolve()), str(folder), str(model), str(output)],
+            proc = subprocess.Popen([str(python), str(Path(__file__).resolve()), str(folder), str(model), str(output),
+                                     "true" if word_times else "false"],
                                     env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
                 while True:
@@ -212,7 +219,8 @@ def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, 
              surface(script) == surface(transcript) == surface(independent))
     return dict(status="EVIDENCE_MATCH" if exact else "EVIDENCE_CONFLICT",
                 reason="ORDERED_RECORDING_MATCH" if exact else "INDEPENDENT_WORDING_UNRESOLVED",
-                transcript=transcript, complete_frames=parts[-1][1], quality_approved=False)
+                transcript=transcript, complete_frames=parts[-1][1], quality_approved=False,
+                **({"words": [word for item in items for word in item["words"]]} if word_times else {}))
 
 
 if __name__ == "__main__":
