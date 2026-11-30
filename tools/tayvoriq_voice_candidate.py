@@ -77,6 +77,12 @@ def plan_for(job, case, request, *, route=ROUTE):
     return {**fields, "decision_key": digest([route, job["request_id"], job["source_context_sha256"], fields["contract_sha256"]])}
 
 
+def bound_rejection(parent, result):
+    return (result.get("status") == "CANDIDATE_REJECTED" and result.get("quality_approved") is False
+            and result.get("variants") == {} and type(result.get("run_id")) is int
+            and all(result.get(key) == parent[key] for key in ("decision_key", "request_id", "source_context_sha256")))
+
+
 def select_plan(job, case, request, *, verify_worker=True):
     initial = plan_for(job, case, request)
     if not initial:
@@ -124,23 +130,16 @@ def select_plan(job, case, request, *, verify_worker=True):
         return whole
     retake = plan_for(job, case, request, route=SENTENCE_ROUTE)
     retake.update(retained_run_id=open_words["run_id"], retained_result_sha256=digest(open_words))
+    parent = retake
     result = review.document(review.STUDIO, path(retake, "result")) or {}
-    if (result.get("status") != "CANDIDATE_REJECTED" or result.get("reason") not in DURATION_FAILURES
-            or result.get("quality_approved") is not False or result.get("variants") != {}
-            or type(result.get("run_id")) is not int
-            or any(result.get(k) != retake[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
-        return retake
-    fit = plan_for(job, case, request, route=DURATION_ROUTE)
-    fit.update(retained_run_id=result["run_id"], retained_result_sha256=digest(result))
-    conflict = review.document(review.STUDIO, path(fit, "result")) or {}
-    if (conflict.get("status") != "CANDIDATE_REJECTED"
-            or conflict.get("reason") != "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"
-            or conflict.get("quality_approved") is not False or conflict.get("variants") != {}
-            or type(conflict.get("run_id")) is not int
-            or any(conflict.get(k) != fit[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
-        return fit
+    if bound_rejection(parent, result) and result.get("reason") in DURATION_FAILURES:
+        parent = plan_for(job, case, request, route=DURATION_ROUTE)
+        parent.update(retained_run_id=result["run_id"], retained_result_sha256=digest(result))
+        result = review.document(review.STUDIO, path(parent, "result")) or {}
+    if not bound_rejection(parent, result) or result.get("reason") != "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT":
+        return parent
     verified = plan_for(job, case, request, route=VERIFIED_REPAIR_ROUTE)
-    return {**verified, "retained_run_id": conflict["run_id"], "retained_result_sha256": digest(conflict)}
+    return {**verified, "retained_run_id": result["run_id"], "retained_result_sha256": digest(result)}
 
 
 def request_for(job):

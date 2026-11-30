@@ -107,6 +107,11 @@ def test_wording_repair_is_one_bound_followup_to_the_failed_duration_fit(monkeyp
     assert plan["retained_result_sha256"] == candidate.digest(result)
     result["source_context_sha256"] = "0" * 64
     assert candidate.select_plan(job, CASE, request, verify_worker=False)["route"] == candidate.DURATION_ROUTE
+    scoped = candidate.plan_for(job, CASE, request, route=candidate.SENTENCE_ROUTE)
+    earlier = results[candidate.path(scoped, "result")]
+    earlier["reason"] = "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"
+    plan = candidate.select_plan(job, CASE, request, verify_worker=False)
+    assert plan["route"] == candidate.VERIFIED_REPAIR_ROUTE and plan["retained_run_id"] == earlier["run_id"]
 
 
 def test_local_model_cannot_order_an_unverified_retake_or_supply_a_new_year(monkeypatch):
