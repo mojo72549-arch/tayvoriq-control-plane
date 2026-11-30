@@ -81,6 +81,19 @@ class StoryProfileTests(unittest.TestCase):
             with self.subTest(field=field), patch.object(dispatch, 'api', side_effect=responses):
                 self.assertEqual(dispatch.worker_finished(pointer), field is None)
 
+    def test_additional_continuation_requires_progress_from_the_exact_worker(self):
+        request = self.request()
+        pointer = dict(golden_path_run_id=10, execution_run_id=11)
+        progress = dict(schema='tayvoriq-production-progress-v1', production_profile=story.PROFILE,
+                        request_id=request['request_id'], source_context_sha256=request['source_context_sha256'],
+                        run_id=10, worker_run_id=11, current={'phase':'voice','scene':3}, completed_phases=['script','scenes'])
+        self.assertEqual(dispatch.checkpoint_score(request,pointer,progress),2)
+        self.assertEqual(dispatch.checkpoint_score(request,pointer,{**progress,'worker_run_id':12}),0)
+        self.assertEqual(dispatch.checkpoint_score(request,pointer,{**progress,'source_context_sha256':'0'*64}),0)
+        self.assertEqual(dispatch.checkpoint_score(request,pointer,{**progress,'current':{'phase':'voice','scene':1}}),0)
+        progress.update(current={'phase':'quality'},completed_phases=['voice','render'])
+        self.assertEqual(dispatch.checkpoint_score(request,pointer,progress),2*len(self.plan['scenes']))
+
 
 if __name__ == "__main__":
     unittest.main()
