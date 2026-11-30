@@ -121,8 +121,7 @@ def test_uncertain_new_send_cannot_send_another_copy(tmp_path):
 
 def test_decode_both_real_synthetic_exports_and_reject_missing_tiktok_caption(tmp_path):
     ffmpeg=shutil.which("ffmpeg")
-    if not ffmpeg:
-        pytest.skip("ffmpeg unavailable")
+    assert ffmpeg, "The real platform-decode regression needs ffmpeg"
     subprocess.run([ffmpeg,"-nostdin","-v","error","-f","lavfi","-i","color=blue:s=64x96:d=0.4",
         "-f","lavfi","-i","sine=frequency=220:duration=0.4","-c:v","mpeg4","-c:a","aac","-shortest",str(tmp_path/MEDIA[0])],check=True)
     shutil.copy(tmp_path/MEDIA[0],tmp_path/MEDIA[1])

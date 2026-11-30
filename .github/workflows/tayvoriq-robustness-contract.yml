@@ -76,6 +76,10 @@ jobs:
 
       - name: Run control-plane unit contracts
         run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends ffmpeg
+          fi
           python -m pip install pytest requests pillow pyyaml numpy google-api-python-client google-auth google-auth-httplib2 -q
           python -m pytest -q tests
           node --test tests/telegram-stale-selection-guard-v3.test.mjs
