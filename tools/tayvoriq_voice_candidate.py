@@ -25,6 +25,7 @@ WHOLE_AUDIO_ROUTE = "contabo-retained-contiguous-blind-speech-check-v1"
 SENTENCE_ROUTE = "contabo-retained-scoped-sentence-repair-v1"
 DURATION_ROUTE = "contabo-retained-sentence-repair-pause-fit-v1"
 VERIFIED_REPAIR_ROUTE = "contabo-retained-verified-wording-repair-v1"
+INDEPENDENT_ROUTE = "contabo-retained-independent-wording-check-v1"
 DURATION_FAILURES = {"VOICE_CANDIDATE_QUIET_TRIM_LIMIT", "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
                      "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"}
 WORKFLOW = "tayvoriq-voice-candidate.yml"
@@ -139,7 +140,17 @@ def select_plan(job, case, request, *, verify_worker=True):
     if not bound_rejection(parent, result) or result.get("reason") != "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT":
         return parent
     verified = plan_for(job, case, request, route=VERIFIED_REPAIR_ROUTE)
-    return {**verified, "retained_run_id": result["run_id"], "retained_result_sha256": digest(result)}
+    verified.update(retained_run_id=result["run_id"], retained_result_sha256=digest(result))
+    conflict = review.document(review.STUDIO, path(verified, "result")) or {}
+    proof = conflict.get("wording_repair") or {}
+    if (not bound_rejection(verified, conflict)
+            or conflict.get("reason") != "VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION"
+            or proof.get("input_sha256") != verified["platforms"]["youtube_shorts"]["input_sha256"]
+            or not re.fullmatch(r"[0-9a-f]{64}", str(proof.get("audio_sha256") or ""))):
+        return verified
+    independent = plan_for(job, case, request, route=INDEPENDENT_ROUTE)
+    return {**independent, "retained_run_id": conflict["run_id"], "retained_result_sha256": digest(conflict),
+            "retained_audio_sha256": proof["audio_sha256"]}
 
 
 def request_for(job):
@@ -295,11 +306,27 @@ def retained_audio(plan):
             require(archive.namelist().count(result) == 1 and archive.getinfo(result).file_size <= 80_000
                     and digest(json.loads(archive.read(result))) == plan["retained_result_sha256"],
                     "VOICE_CANDIDATE_REPAIR_RESULT_CHANGED")
+        if plan["route"] == INDEPENDENT_ROUTE:
+            def read_json(member):
+                require(archive.namelist().count(member) == 1 and archive.getinfo(member).file_size <= 100_000,
+                        "VOICE_CANDIDATE_REPAIR_SOURCE_PROOF_INVALID")
+                return json.loads(archive.read(member))
+
+            record = read_json("pending-result.json")
+            evidence = read_json("youtube_shorts/wording-repair-decision.json")
+            require(digest(record) == plan["retained_result_sha256"]
+                    and record["run_id"] == run and record["status"] == "CANDIDATE_REJECTED"
+                    and review.sha(raw) == plan["retained_audio_sha256"] == evidence["audio_sha256"]
+                    and review.sha(source) == evidence["input_sha256"]
+                    and all(evidence.get(k) == v for k, v in record["wording_repair"].items()),
+                    "VOICE_CANDIDATE_REPAIR_RESULT_CHANGED")
         if plan["route"] == DURATION_ROUTE:
             verify_retained_sentence_repair(archive, plan, raw)
     require(review.sha(source) == plan["platforms"]["youtube_shorts"]["input_sha256"], "VOICE_CANDIDATE_RETAINED_INPUT_CHANGED")
     if plan["route"] == VERIFIED_REPAIR_ROUTE:
         return raw, json.loads(report), evidence["transcript"]
+    if plan["route"] == INDEPENDENT_ROUTE:
+        return raw, json.loads(report), evidence["rechecked_transcript"]
     return raw, json.loads(report)
 
 
@@ -344,11 +371,11 @@ def whole_recording(raw):
         yield 0, recording.getnframes(), recording.getframerate(), raw
 
 
-def audit_recording(raw, source, *, whole, timings=False, recheck=False, seconds=ASR_SECONDS):
+def audit_recording(raw, source, *, whole, timings=False, recheck=False, seconds=ASR_SECONDS, independent_model=None):
     return segments.run_segments(raw, source, "", {"segments": []},
         deadline=datetime.now(timezone.utc) + timedelta(seconds=seconds), clock=lambda: datetime.now(timezone.utc),
         checkpoint=lambda _: None, partition=whole_recording if whole else segments.pcm_parts,
-        word_times=timings, recheck=recheck)
+        word_times=timings, recheck=recheck, independent_model=independent_model)
 
 
 def repair_sentences(raw, source, folder, driver, implementation, profile, env, timeout, *, scoped=None):
@@ -410,12 +437,14 @@ def audit_clips(clips):
     return [" ".join(item["text"].strip() for item in segment["items"]) for segment in row["segments"]]
 
 
-def select_wording_repair(raw, source, package, observed, folder, decision_receipt):
+def select_wording_repair(raw, source, package, observed, folder, decision_receipt, *, independent_model=None):
     from tayvoriq_native_completeness_repair_v1 import evaluate_completeness_transcript
     from tayvoriq_voice_sentence_repair import replacement_ranges
     from tayvoriq_voice_repair_decision import RETAKE, choose_action, year_check
 
-    timing = audit_recording(raw, source, whole=True, timings=True, recheck=True, seconds=WORDING_ASR_SECONDS)
+    timing = audit_recording(raw, source, whole=True, timings=True, recheck=True,
+                             seconds=ASR_SECONDS if independent_model else WORDING_ASR_SECONDS,
+                             independent_model=independent_model)
     strict = evaluate_completeness_transcript(package, timing["transcript"])
     year = year_check(package, observed)
     usable_edits, cropped = [], []
@@ -434,6 +463,9 @@ def select_wording_repair(raw, source, package, observed, folder, decision_recei
     evidence = {"audio_sha256": review.sha(raw), "input_sha256": review.sha(source.encode()),
                 "prior_year_check": year, "rechecked_year": year_check(package, timing["transcript"]),
                 "remaining_issues": strict["issues"], "confirmed_sentences": len(usable_edits)}
+    if independent_model:
+        from tayvoriq_independent_asr import REPOSITORY, REVISION
+        evidence.update(independent_asr=REPOSITORY, independent_asr_revision=REVISION)
     decision = choose_action(evidence, can_retake=bool(usable_edits))
     decision_receipt.update(decision, **evidence)
     primary, primary_ok = None, False
@@ -447,12 +479,14 @@ def select_wording_repair(raw, source, package, observed, folder, decision_recei
         "additional_full_transcript": primary["transcript"] if primary else None}))
     if decision["action"] == RETAKE or decision_receipt.get("applied_fallback") == RETAKE:
         return (timing, usable_edits), None
-    require(strict["passed"] is True and primary_ok is True, "VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION")
+    require(strict["passed"] is True and primary_ok is True,
+            "VOICE_CANDIDATE_INDEPENDENT_WORDING_UNRESOLVED" if independent_model else
+            "VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION")
     return None, primary
 
 
 def run_variant(folder, implementation, source, profile, bounds, timeout, *, retained=None, allow_trim=False, whole=False,
-                retake_package=None, fit_package=None, decision_receipt=None):
+                retake_package=None, fit_package=None, decision_receipt=None, independent_model=None):
     folder.mkdir()
     text = folder / "input.txt"
     text.write_bytes(source.encode())
@@ -475,7 +509,8 @@ def run_variant(folder, implementation, source, profile, bounds, timeout, *, ret
     scoped, verified_transcript = None, None
     if decision_receipt is not None:
         generator_proven(report, source)
-        scoped, verified_transcript = select_wording_repair(raw, source, fit_package, retained[2], folder, decision_receipt)
+        scoped, verified_transcript = select_wording_repair(raw, source, fit_package, retained[2], folder, decision_receipt,
+                                                            independent_model=independent_model)
     if retake_package is not None or scoped is not None:
         generator_proven(report, source)
         (folder / "original-before-sentences.wav").write_bytes(raw)
@@ -499,11 +534,13 @@ def run_variant(folder, implementation, source, profile, bounds, timeout, *, ret
         strict = evaluate_completeness_transcript(retake_package or fit_package, result["transcript"])
         (folder / "canonical-wording-gate.json").write_bytes(review.json_bytes(strict))
         require(strict["passed"] is True, "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT")
-        if scoped is not None:
-            rechecked = audit_recording(raw, source, whole=True, recheck=True, seconds=WORDING_ASR_SECONDS)
+        if scoped is not None or (independent_model and verified_transcript is None):
+            rechecked = audit_recording(raw, source, whole=True, recheck=True,
+                seconds=ASR_SECONDS if independent_model else WORDING_ASR_SECONDS, independent_model=independent_model)
             checked = evaluate_completeness_transcript(fit_package, rechecked["transcript"])
             (folder / "rechecked-wording-gate.json").write_bytes(review.json_bytes(checked))
-            require(checked["passed"] is True, "VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION")
+            require(checked["passed"] is True, "VOICE_CANDIDATE_INDEPENDENT_WORDING_UNRESOLVED" if independent_model else
+                    "VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION")
     else:
         require(segments.surface(source) == segments.surface(result["transcript"]), "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT")
     return dict(audio_sha256=review.sha(raw), original_audio_sha256=original_sha, quiet_pcm_cuts=cuts,
@@ -519,11 +556,12 @@ def run(job, request, plan, implementation, folder):
     now = datetime.now(timezone.utc)
     continuation = plan["route"] != ROUTE
     retake = plan["route"] == SENTENCE_ROUTE
-    verified_repair = plan["route"] == VERIFIED_REPAIR_ROUTE
-    fit = plan["route"] in {DURATION_ROUTE, VERIFIED_REPAIR_ROUTE}
+    independent_repair = plan["route"] == INDEPENDENT_ROUTE
+    verified_repair = plan["route"] in {VERIFIED_REPAIR_ROUTE, INDEPENDENT_ROUTE}
+    fit = plan["route"] == DURATION_ROUTE or verified_repair
     whole = plan["route"] in {WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE} or fit
     with_pauses = whole or plan["route"] == PAUSE_ROUTE
-    seconds = TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS
+    seconds = 240 if independent_repair else (TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS)
     minutes = TIMEOUT_CONTINUATION_MINUTES if continuation else RUN_MINUTES
     claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
     claim.update(status="RUNNING", run_id=int(os.environ["GITHUB_RUN_ID"]), started_at=now.isoformat(),
@@ -536,6 +574,10 @@ def run(job, request, plan, implementation, folder):
         profile = folder / "profile.json"
         profile.write_bytes(review.json_bytes(dict(model=native.verified_model_identity(delivery), profile=native.VOICE_PROFILE)))
         retained = retained_audio(plan) if with_pauses else None
+        independent_model = None
+        if independent_repair:
+            from tayvoriq_independent_asr import prepare
+            independent_model = prepare()
         for platform in PLATFORMS:
             require(review.active(job), "VOICE_CANDIDATE_SUPERSEDED")
             text = request["native_speech_completeness_repair"]["block_plan_by_platform"][platform]["input_text"]
@@ -546,7 +588,8 @@ def run(job, request, plan, implementation, folder):
                 retained=retained if platform == "youtube_shorts" else None, allow_trim=with_pauses, whole=whole,
                 retake_package=package if retake and platform == "youtube_shorts" else None,
                 fit_package=package if fit else None,
-                decision_receipt=decision_receipt if verified_repair and platform == "youtube_shorts" else None)
+                decision_receipt=decision_receipt if verified_repair and platform == "youtube_shorts" else None,
+                independent_model=independent_model)
         result = dict(status="CANDIDATE_READY", reason="REQUIRES_FINAL_PRODUCTION_GATES")
     except subprocess.TimeoutExpired as error:
         result = dict(status="CANDIDATE_REJECTED", reason="VOICE_CANDIDATE_SYNTHESIS_TIMEOUT", error_type=type(error).__name__)

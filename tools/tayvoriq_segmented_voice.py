@@ -151,17 +151,16 @@ def recognize_recording(audio_files, model_dir, output, timestamps="false", rech
 
 
 def run_segments(raw, script, independent, row, *, deadline, clock, checkpoint, cache=Path("/var/cache/tayvoriq"),
-                 partition=pcm_parts, word_times=False, recheck=False):
+                 partition=pcm_parts, word_times=False, recheck=False, independent_model=None):
     from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_REVISION, LOCAL_CTA_MODEL_HASHES
     python = cache / "native-asr-1.2.1/bin/python"
-    model = cache / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION
+    model = independent_model or (cache / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION)
     require(python.is_file() and model.is_dir(), "REVIEW_OFFLINE_ENGINE_UNAVAILABLE")
-    for name, expected in LOCAL_CTA_MODEL_HASHES.items():
-        with (model / name).open("rb") as stream:
-            actual = hashlib.sha256()
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                actual.update(chunk)
-        require(actual.hexdigest() == expected, "REVIEW_OFFLINE_MODEL_CHANGED")
+    if independent_model is None:
+        for name, expected in LOCAL_CTA_MODEL_HASHES.items():
+            with (model / name).open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            require(actual == expected, "REVIEW_OFFLINE_MODEL_CHANGED")
     parts = list(partition(raw))
     with tempfile.TemporaryDirectory(prefix="voice-audit-") as tmp:
         folder = Path(tmp)
