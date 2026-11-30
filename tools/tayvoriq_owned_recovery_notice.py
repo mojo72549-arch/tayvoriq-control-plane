@@ -30,7 +30,8 @@ def project(event, result):
         duration_repair = row.get("route") == "contabo-retained-sentence-repair-pause-fit-v1"
         wording_repair = row.get("route") == "contabo-retained-verified-wording-repair-v1"
         independent_wording = row.get("route") == "contabo-retained-independent-wording-check-v1"
-        restore_year = row.get("route") == "contabo-retained-restore-conflicting-year-v1"
+        restore_year = row.get("route") in {"contabo-retained-restore-conflicting-year-v1",
+                                           "contabo-retained-restore-conflicting-year-v2"}
         if whole_audio:
             alternative = "Contabo prüft die gespeicherte Aufnahme vollständig und ohne Abschnittsgrenzen."
         if sentence_repair:

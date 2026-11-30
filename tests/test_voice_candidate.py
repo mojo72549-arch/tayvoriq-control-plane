@@ -179,6 +179,60 @@ def test_repair_evidence_aligns_the_same_missing_word_without_identical_transcri
                                                  approved.replace("veröffentlicht", "geprüft"))
 
 
+def test_worker_loads_the_checkpoint_before_restoring_and_audits_both_platforms(tmp_path, monkeypatch):
+    import tayvoriq_independent_asr
+
+    job, request = approved_request()
+    plan = candidate.plan_for(job, CASE, request, route=candidate.RESTORE_YEAR_ROUTE)
+    monkeypatch.setenv("GITHUB_REPOSITORY", candidate.review.STUDIO)
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setenv("GITHUB_RUN_ID", "132")
+    monkeypatch.setattr(candidate.review, "active", lambda _: True)
+    monkeypatch.setattr(candidate.subprocess, "check_output", lambda *args, **kwargs: plan["implementation"])
+    monkeypatch.setattr(candidate.native, "verified_model_identity", lambda _: {})
+    monkeypatch.setattr(candidate, "write_once", lambda *args: True)
+    monkeypatch.setattr(candidate, "retained_audio", lambda _: (b"original", {}, "prior"))
+    monkeypatch.setattr(tayvoriq_independent_asr, "prepare", lambda: tmp_path / "medium")
+
+    def restore(raw, package, scope):
+        assert raw == b"original" and scope == plan
+        return b"restored", {"year": "2027"}
+
+    calls = []
+
+    def audit(folder, *args, **kwargs):
+        calls.append(folder.name)
+        assert kwargs["whole"] is True and kwargs["allow_trim"] is True
+        assert kwargs["independent_model"] == tmp_path / "medium" and kwargs["fit_package"]
+        assert kwargs["retained"] == ((b"restored", {}, "prior") if folder.name == "youtube_shorts" else None)
+        return {"checked": True}
+
+    monkeypatch.setattr(candidate, "restore_previous_year", restore)
+    monkeypatch.setattr(candidate, "run_variant", audit)
+    candidate.run(job, request, plan, tmp_path, tmp_path)
+    result = json.loads((tmp_path / "pending-result.json").read_text())
+    assert calls == list(candidate.PLATFORMS)
+    assert result["status"] == "CANDIDATE_READY" and result["quality_approved"] is False
+
+
+def test_finalize_records_an_owned_worker_that_ended_without_a_result(tmp_path, monkeypatch):
+    job, request = approved_request()
+    plan = candidate.plan_for(job, CASE, request, route=candidate.RESTORE_YEAR_ROUTE)
+    claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
+    claim.update(run_id=133, status="RUNNING", quality_approved=False)
+    records = []
+    monkeypatch.setenv("GITHUB_RUN_ID", "133")
+    monkeypatch.setattr(candidate.review, "document", lambda *args: claim)
+    monkeypatch.setattr(candidate, "write_once", lambda path, payload: records.append((path, payload)))
+    candidate.finalize(plan, tmp_path, "")
+    assert records[0][0] == candidate.path(plan, "result")
+    assert records[0][1]["reason"] == "VOICE_CANDIDATE_WORKER_ENDED_WITHOUT_RESULT"
+    records.clear()
+    claim["run_id"] = 134
+    candidate.finalize(plan, tmp_path, "")
+    assert not records
+
+
 def test_quiet_repair_removes_only_near_silent_samples_and_caps_the_edit():
     speech = b"\x00\x10" * (7 * 24000)
     quiet = b"\x10\x00" * (24000 // 2)

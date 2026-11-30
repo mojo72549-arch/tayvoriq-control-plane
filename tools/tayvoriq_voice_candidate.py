@@ -28,7 +28,7 @@ SENTENCE_ROUTE = "contabo-retained-scoped-sentence-repair-v1"
 DURATION_ROUTE = "contabo-retained-sentence-repair-pause-fit-v1"
 VERIFIED_REPAIR_ROUTE = "contabo-retained-verified-wording-repair-v1"
 INDEPENDENT_ROUTE = "contabo-retained-independent-wording-check-v1"
-RESTORE_YEAR_ROUTE = "contabo-retained-restore-conflicting-year-v1"
+RESTORE_YEAR_ROUTE = "contabo-retained-restore-conflicting-year-v2"
 DURATION_FAILURES = {"VOICE_CANDIDATE_QUIET_TRIM_LIMIT", "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
                      "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"}
 WORKFLOW = "tayvoriq-voice-candidate.yml"
@@ -649,7 +649,7 @@ def run(job, request, plan, implementation, folder):
     retake = plan["route"] == SENTENCE_ROUTE
     restore_year = plan["route"] == RESTORE_YEAR_ROUTE
     independent_repair = plan["route"] == INDEPENDENT_ROUTE or restore_year
-    verified_repair = plan["route"] in {VERIFIED_REPAIR_ROUTE, INDEPENDENT_ROUTE}
+    verified_repair = plan["route"] == VERIFIED_REPAIR_ROUTE or independent_repair
     fit = plan["route"] == DURATION_ROUTE or verified_repair
     whole = plan["route"] in {WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE} or fit
     with_pauses = whole or plan["route"] == PAUSE_ROUTE
@@ -693,7 +693,7 @@ def run(job, request, plan, implementation, folder):
         result = dict(status="CANDIDATE_READY", reason="REQUIRES_FINAL_PRODUCTION_GATES")
     except subprocess.TimeoutExpired as error:
         result = dict(status="CANDIDATE_REJECTED", reason="VOICE_CANDIDATE_SYNTHESIS_TIMEOUT", error_type=type(error).__name__)
-    except (KeyError, ValueError, OSError, RuntimeError, subprocess.SubprocessError, wave.Error, zipfile.BadZipFile) as error:
+    except (KeyError, ValueError, TypeError, OSError, RuntimeError, subprocess.SubprocessError, wave.Error, zipfile.BadZipFile) as error:
         code = str(error)
         result = dict(status="CANDIDATE_REJECTED", reason=code if re.fullmatch(r"(?:VOICE_CANDIDATE|REVIEW)_[A-Z_]+", code)
                       else "VOICE_CANDIDATE_RUNTIME_FAILED", error_type=type(error).__name__)
@@ -704,10 +704,18 @@ def run(job, request, plan, implementation, folder):
 
 def finalize(plan, folder, artifact_id):
     pending = folder / "pending-result.json"
-    if not pending.is_file():
-        return
-    result = json.loads(pending.read_bytes())
-    require(result["decision_key"] == plan["decision_key"] and result["run_id"] == int(os.environ["GITHUB_RUN_ID"]),
+    run_id = int(os.environ["GITHUB_RUN_ID"])
+    if pending.is_file():
+        result = json.loads(pending.read_bytes())
+    else:
+        claim = review.document(review.STUDIO, path(plan, "claim")) or {}
+        if (claim.get("run_id") != run_id or claim.get("status") != "RUNNING"
+                or claim.get("quality_approved") is not False
+                or any(claim.get(k) != plan[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
+            return
+        result = {**claim, "status": "CANDIDATE_REJECTED", "reason": "VOICE_CANDIDATE_WORKER_ENDED_WITHOUT_RESULT",
+                  "completed_at": datetime.now(timezone.utc).isoformat(), "variants": {}}
+    require(result["decision_key"] == plan["decision_key"] and result["run_id"] == run_id,
             "VOICE_CANDIDATE_ARTIFACT_OWNER_CHANGED")
     if result["status"] == "CANDIDATE_READY":
         artifacts = review.api(review.STUDIO, f"actions/runs/{result['run_id']}/artifacts")["artifacts"]
