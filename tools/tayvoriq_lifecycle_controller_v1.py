@@ -407,6 +407,9 @@ def main():
                     approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic,
                     native_corroboration_job=corroboration_job, native_corroboration=native_corroboration,
                     native_adjudication_job=adjudication_job, native_adjudication=native_adjudication)
+    from tayvoriq_review_rework import reconcile as reconcile_review_rework
+    reconcile_review_rework(result, pointer, request,
+        read(Path('.automation/tayvoriq-artifact-decisions') / (str(run_id) + '.json')))
     if result["reason"] in {"CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED","STORY_PROFILE_RECOVERY_OWNER"} and run.get("conclusion") == "failure":
         worker = read(Path("run-status/contabo") / (str(run_id) + ".json"))
         if worker.get("status") == "SUCCEEDED":

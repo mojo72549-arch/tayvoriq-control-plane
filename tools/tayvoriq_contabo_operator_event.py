@@ -13,6 +13,9 @@ OWNER = "TAYVORIQ-Produktionstechnik"
 
 
 def build_event(result, dispatch_outcome=None):
+    if result.get('review_rework'):
+        from tayvoriq_review_rework import operator_event
+        return operator_event(result)
     if result.get("review_delivery_only") and result.get("delivery_binding"):
         from tayvoriq_review_delivery_guard import operator_event
         return operator_event(result)
@@ -271,13 +274,13 @@ def notify(event, token, bot, chat, *, fetch=api, save=mirror, open_response=url
     try:
         current = json.loads(base64.b64decode(fetch(CONTROL, path, token)["content"]))
     except HTTPError as error:
-        if error.code == 404 and event.get("diagnostic_operation") in {"owned_voice_recovery","production_watchdog","review_delivery_recovery"}:
+        if error.code == 404 and event.get("diagnostic_operation") in {"owned_voice_recovery","production_watchdog","review_delivery_recovery","review_rework"}:
             current = {}
         elif error.code == 404:
             return False
         else:
             raise
-    if event.get("diagnostic_operation") in {"owned_voice_recovery","production_watchdog","review_delivery_recovery"}:
+    if event.get("diagnostic_operation") in {"owned_voice_recovery","production_watchdog","review_delivery_recovery","review_rework"}:
         from tayvoriq_notification_outbox import deliver
         matched = all(current.get(k)==event[k] for k in ("request_id","source_context_sha256","controller_run_id"))
         parent = current.get("telegram_message_id") if matched else None
