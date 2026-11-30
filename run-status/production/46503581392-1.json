@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "46503581392",
+  "run_attempt": "1",
+  "source_request_id": "story-rework-46449442400-bb33901761ae",
+  "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
+  "studio_sha": "0dcaaf5641a9de6bb14ee3f02f526945d99253f8",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "cc5bbe40351374ec62f5a47e5f2ec910f0fe0384a0a427cebd0662d4631637d6",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "cc5bbe40351374ec62f5a47e5f2ec910f0fe0384a0a427cebd0662d4631637d6",
+      "outputs": {
+        "execution_run_id": 46503639557,
+        "implementation_sha": "0dcaaf5641a9de6bb14ee3f02f526945d99253f8"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "cc5bbe40351374ec62f5a47e5f2ec910f0fe0384a0a427cebd0662d4631637d6",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "cc5bbe40351374ec62f5a47e5f2ec910f0fe0384a0a427cebd0662d4631637d6",
+      "outputs": {
+        "youtube_shorts": 11,
+        "tiktok": 11
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "c36fe1cd4c03d04719a5db1f3b9af306ac9d14797e6645ea3548f91b6b6d6a30",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "c36fe1cd4c03d04719a5db1f3b9af306ac9d14797e6645ea3548f91b6b6d6a30",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "cc5bbe40351374ec62f5a47e5f2ec910f0fe0384a0a427cebd0662d4631637d6",
+      "outputs": {
+        "subtitle_scenes": 22
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "cc5bbe40351374ec62f5a47e5f2ec910f0fe0384a0a427cebd0662d4631637d6",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "c36fe1cd4c03d04719a5db1f3b9af306ac9d14797e6645ea3548f91b6b6d6a30",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Stell dir vor, du kommst pünktlich zum Bahnhof. Deine Uhr stimmt. Die Uhr am Gleis stimmt auch. Trotzdem zeigen beide unterschiedliche Zeiten. Wie soll da ein Fahrplan funktionieren? Lange orientierte sich die Zeit eines Ortes am Sonnenstand. Weil die Sonne nicht überall gleichzeitig ihren höchsten Stand erreicht, unterschieden sich die Ortszeiten. Wer langsam von einer Stadt zur nächsten reiste, konnte sich darauf einstellen. Mit der Eisenbahn wurden entfernte Orte viel schneller miteinander verbunden. Jetzt mussten Abfahrten, Ankünfte und Anschlüsse zusammenpassen. Doch eine Uhrzeit auf dem Fahrplan war ohne die passende Bezugszeit nicht überall eindeutig. Die Bahngesellschaften nutzten deshalb gemeinsame Zeiten entlang ihrer Strecken. Häufig orientierten sie sich an der Ortszeit einer Hauptstadt. Das erleichterte den Betrieb. An Grenzen trafen trotzdem unterschiedliche Systeme aufeinander. Am Bodensee galten etwa die Zeiten von Stuttgart, München und weiteren Hauptstädten. Die Unterschiede betrugen wenige Minuten. Die Lösung für Deutschland wurde gesetzlich festgelegt. Am ersten April achtzehnhundertdreiundneunzig trat die einheitliche Zeitbestimmung in Kraft. Als Bezug bestimmte das Gesetz die mittlere Sonnenzeit am fünfzehnten Längengrad östlich von Greenwich. Damit gab es eine gemeinsame gesetzliche Uhrzeit im ganzen Land. Die Eisenbahn hat also die Zeit nicht erfunden. Ihr überregionales Netz machte aber besonders deutlich, warum viele unterschiedliche Ortszeiten für gemeinsame Abläufe zum Problem werden. Diesen Gedanken kennst du bis heute. Bei einem Anschluss zählt, dass alle dieselbe Uhrzeit meinen. Hinter einer alltäglichen Selbstverständlichkeit steckt die Geschichte vernetzter Orte. Welche Alltagsregel sollten wir als Nächstes erklären? Folge dem Kanal für Geschichten, die unsere Welt verständlicher machen.",
+    "tiktok": "Stell dir vor, du kommst pünktlich zum Bahnhof. Deine Uhr stimmt. Die Uhr am Gleis stimmt auch. Trotzdem zeigen beide unterschiedliche Zeiten. Wie soll da ein Fahrplan funktionieren? Lange orientierte sich die Zeit eines Ortes am Sonnenstand. Weil die Sonne nicht überall gleichzeitig ihren höchsten Stand erreicht, unterschieden sich die Ortszeiten. Wer langsam von einer Stadt zur nächsten reiste, konnte sich darauf einstellen. Mit der Eisenbahn wurden entfernte Orte viel schneller miteinander verbunden. Jetzt mussten Abfahrten, Ankünfte und Anschlüsse zusammenpassen. Doch eine Uhrzeit auf dem Fahrplan war ohne die passende Bezugszeit nicht überall eindeutig. Die Bahngesellschaften nutzten deshalb gemeinsame Zeiten entlang ihrer Strecken. Häufig orientierten sie sich an der Ortszeit einer Hauptstadt. Das erleichterte den Betrieb. An Grenzen trafen trotzdem unterschiedliche Systeme aufeinander. Am Bodensee galten etwa die Zeiten von Stuttgart, München und weiteren Hauptstädten. Die Unterschiede betrugen wenige Minuten. Die Lösung für Deutschland wurde gesetzlich festgelegt. Am ersten April achtzehnhundertdreiundneunzig trat die einheitliche Zeitbestimmung in Kraft. Als Bezug bestimmte das Gesetz die mittlere Sonnenzeit am fünfzehnten Längengrad östlich von Greenwich. Damit gab es eine gemeinsame gesetzliche Uhrzeit im ganzen Land. Die Eisenbahn hat also die Zeit nicht erfunden. Ihr überregionales Netz machte aber besonders deutlich, warum viele unterschiedliche Ortszeiten für gemeinsame Abläufe zum Problem werden. Diesen Gedanken kennst du bis heute. Bei einem Anschluss zählt, dass alle dieselbe Uhrzeit meinen. Hinter einer alltäglichen Selbstverständlichkeit steckt die Geschichte vernetzter Orte. Welche Alltagsregel sollten wir als Nächstes erklären? Folge dem Kanal für Geschichten, die unsere Welt verständlicher machen."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 46510535346,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 46503639557,
+    "observation_attempt": 1,
+    "telegram_message_id": 4012
+  }
+}
