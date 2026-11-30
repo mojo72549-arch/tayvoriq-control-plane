@@ -170,6 +170,25 @@ def test_poll_does_not_refresh_heartbeat_or_mark_conflicting_result_repaired(mon
     assert summaries[0]==summaries[1]
 
 
+def test_queued_repair_does_not_inherit_previous_run_or_heartbeat(monkeypatch):
+    import tayvoriq_voice_candidate as candidate
+
+    row,_=reserve()
+    row.update(status="EVIDENCE_CONFLICT",reason="INDEPENDENT_WORDING_UNRESOLVED",completed_at=NOW.isoformat())
+    monkeypatch.setattr(owner.review,"document",lambda *args:row)
+    monkeypatch.setattr(owner.review,"active",lambda job: True)
+    monkeypatch.setattr(candidate,"request_for",lambda job: {})
+    monkeypatch.setattr(candidate,"select_plan",lambda *args, **kwargs: {"decision_key":"d"*64,"route":candidate.ROUTE})
+    monkeypatch.setattr(candidate,"dispatch",lambda *args: {"status":"QUEUED","queue_at":NOW.isoformat(),
+        "deadline_at":(NOW+timedelta(minutes=5)).isoformat()})
+    state={"request_id":JOB["request_id"],"voice_engineering":{"opened_at":NOW.isoformat()},
+           "contabo_repair":{"diagnostic_state":"VERIFIED"}}
+    owner.supervise(state,JOB,NOW)
+    assert state["state"]=="LOCAL_REPAIR_PENDING"
+    assert "executor_run_id" not in state["owned_recovery"] and state["owned_recovery"]["worker_heartbeat_at"] is None
+    assert "Übernahme noch nicht bestätigt" in project({},state)
+
+
 def test_fixed_pcm_decoder_can_use_only_the_remaining_request_reservation():
     old,_=reserve()
     del old["attempts"][0]["decoder"]

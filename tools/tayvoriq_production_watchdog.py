@@ -16,6 +16,7 @@ PHASES = {"preflight", "script", "scenes", "voice", "visuals", "captions", "rend
 NAMES = {"preflight":"Vorbereitung","script":"Sprechertext","scenes":"Szenenplan","voice":"Sprecheraufnahme",
          "visuals":"Bilder","captions":"Untertitel","render":"Render","quality":"Qualitätsprüfung",
          "repair":"Reparatur","dispatch":"Worker-Übernahme"}
+STEP_INCIDENTS = {"PHASE_FAILURE_REPORTED", "PHASE_STATUS_CONTRADICTION", "PHASE_HANDOFF_STALLED", "JOURNAL_BINDING_MISMATCH"}
 
 
 def moment(stamp):
@@ -52,6 +53,27 @@ def limits_from_history(files):
             for phase,values in samples.items() if len(values)>=3}
 
 
+def phase_incident(current, events, now):
+    started_at = moment(current.get("at"))
+    if current.get("status") == "failed" and started_at and started_at <= now:
+        return "PHASE_FAILURE_REPORTED", started_at, current.get("phase")
+    if current.get("status") == "started" and started_at and current.get("call_id"):
+        conflicts = [event for event in events if event.get("call_id") == current["call_id"]
+                     and event.get("phase") == current.get("phase") and event.get("platform") == current.get("platform")
+                     and event.get("status") in {"completed", "failed"}
+                     and (at := moment(event.get("at"))) and started_at <= at <= now]
+        if conflicts:
+            return "PHASE_STATUS_CONTRADICTION", started_at, current.get("phase")
+    if not current:
+        finished = [(at, event.get("phase")) for event in events if event.get("status") == "completed"
+                    and (at := moment(event.get("at"))) and at <= now]
+        if finished:
+            latest, phase = max(finished,key=lambda item:item[0])
+            if now - latest >= timedelta(minutes=5):
+                return "PHASE_HANDOFF_STALLED", latest, phase
+    return None
+
+
 def assess(pointer, run, receipt, journal, history, now):
     ctrl=pointer["golden_path_run_id"]
     worker=pointer.get("execution_run_id")
@@ -68,7 +90,8 @@ def assess(pointer, run, receipt, journal, history, now):
     phase=current.get("phase") if current.get("phase") in PHASES else "dispatch"
     slot=moment(current.get("at")) or moment(run.get("run_started_at") or run.get("created_at")) or now
     heartbeat=moment(journal.get("observed_at")) if bound else None
-    completions=[(moment(event.get("at")),event.get("phase")) for event in (journal.get("events",[]) if bound else [])
+    events=(journal.get("events") or []) if bound else []
+    completions=[(moment(event.get("at")),event.get("phase")) for event in events
                  if event.get("status")=="completed"]
     valid=sorted(at for at,_ in completions if at and at<=now)
     stats=history.get(phase,{})
@@ -88,6 +111,14 @@ def assess(pointer, run, receipt, journal, history, now):
         state,reason="BLOCKED","PRODUCER_HEARTBEAT_MISSING"
     elif deadline and now>=deadline and current.get("status")=="started":
         state,reason="BLOCKED" if declared else "RUNNING","PHASE_PROCESS_LIMIT" if declared else "PHASE_SLOW_WITH_HEARTBEAT"
+    incident = phase_incident(current,events,now)
+    if accepted and journal.get("schema")=="tayvoriq-production-progress-v1" and not bound:
+        incident = "JOURNAL_BINDING_MISMATCH", slot, "dispatch"
+    if incident:
+        reason, slot, reported_phase = incident
+        phase = reported_phase if reported_phase in PHASES else "dispatch"
+        state = "BLOCKED"
+        deadline = None
     next_at=min([datetime.fromisoformat(next_tick(now))]+[d for d in (deadline,beat_due) if d and d>now])
     return {**binding,"controller_run_id":ctrl,"worker_run_id":worker,"owner":"tayvoriq-agent-orchestrator-v2",
             "phase":phase,"state":state,"reason":reason,"last_polled_at":now.isoformat(),
@@ -182,7 +213,7 @@ def reconcile(result,pointer,run,receipt,journal,now=None,inspect=private_facts,
             except (OSError,ValueError,KeyError,subprocess.TimeoutExpired):
                 report["recovery_action"]="FINALIZER_RETRY_UNCONFIRMED"
         origin=moment(report["worker_heartbeat_at"] or report["phase_started_at"])
-        if report["state"]=="BLOCKED" and now-origin>=timedelta(minutes=10) and report.get("recovery_action") not in {
+        if report["state"]=="BLOCKED" and report["reason"] not in STEP_INCIDENTS and now-origin>=timedelta(minutes=10) and report.get("recovery_action") not in {
                 "TERMINAL_RECEIPT_MIRRORED","FINALIZER_RETRY_REQUESTED"}:
             report.update(state="EXTERNAL_BLOCKER",reason="BOUND_WORKER_OR_CHECKPOINT_REQUIRED")
     if (previous and previous.get("state") in {"BLOCKED","EXTERNAL_BLOCKER"} and report["state"]=="RUNNING"
@@ -215,9 +246,14 @@ def operator_event(result):
          "PRODUCER_HEARTBEAT_MISSING":"Die bestätigte Worker-Aktivität ist überfällig.",
          "PHASE_PROCESS_LIMIT":"Die für diesen Prozess gemeldete Ausführungsfrist ist überschritten.",
          "PHASE_SLOW_WITH_HEARTBEAT":"Der Schritt dauert länger als die bisherigen Vergleichsläufe. Der Worker meldet Aktivität.",
+         "PHASE_FAILURE_REPORTED":"Der Worker hat einen fehlgeschlagenen Schritt gemeldet. Eine erfolgreiche Fortsetzung ist noch offen.",
+         "PHASE_STATUS_CONTRADICTION":"Der Arbeitsschritt steht noch auf laufend, obwohl dafür ein Abschluss gemeldet wurde.",
+         "PHASE_HANDOFF_STALLED":"Der letzte Schritt ist abgeschlossen. Seit mindestens fünf Minuten fehlt die bestätigte Übernahme des Folgeschritts.",
+         "JOURNAL_BINDING_MISMATCH":"Der Fortschrittsnachweis passt nicht zum freigegebenen Auftrag und gebundenen Lauf.",
          "BOUND_WORKER_OR_CHECKPOINT_REQUIRED":"Die Übergabefrist ist überschritten. Es fehlt ein erreichbarer Worker oder ein verifizierter fortsetzbarer Zwischenstand.",
          "TERMINAL_WORKER_AWAITING_CONTROLLER":"Der private Lauf ist beendet. Der Controller hat seinen Abschluss noch nicht bestätigt."}[row["reason"]]
-    at=row["phase_deadline_at"] if row["reason"] in {"PHASE_PROCESS_LIMIT","PHASE_SLOW_WITH_HEARTBEAT"} else row["worker_heartbeat_at"] or row["phase_started_at"]
+    at=row["phase_deadline_at"] if row["reason"] in {"PHASE_PROCESS_LIMIT","PHASE_SLOW_WITH_HEARTBEAT"} else (
+        row["phase_started_at"] if row["reason"] in STEP_INCIDENTS else row["worker_heartbeat_at"] or row["phase_started_at"])
     now=moment(row["last_polled_at"]); anchor=moment(row["last_progress_at"] if row["reason"]=="PRODUCER_PROGRESS_RESUMED" else at)
     repeat=max(0,int((now-anchor).total_seconds()//1800))
     start=anchor+timedelta(minutes=30*repeat)
