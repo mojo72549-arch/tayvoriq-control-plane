@@ -298,6 +298,14 @@ def read(path):
         return {}
 
 
+def review_transport_route(result, pointer, request, controller, worker, jobs):
+    if (result.get('reason') not in {'CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED','STORY_PROFILE_RECOVERY_OWNER'}
+            or controller.get('conclusion')!='failure' or worker.get('status')!='SUCCEEDED'):
+        return None
+    from tayvoriq_review_delivery_guard import delivery_decision
+    return delivery_decision(pointer,request,controller,worker,jobs)
+
+
 def main():
     signal_id = int(os.environ.get('SIGNAL_RUN_ID') or 0)
     signal_attempt = int(os.environ.get('SIGNAL_RUN_ATTEMPT') or 0)
@@ -399,13 +407,12 @@ def main():
                     approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic,
                     native_corroboration_job=corroboration_job, native_corroboration=native_corroboration,
                     native_adjudication_job=adjudication_job, native_adjudication=native_adjudication)
-    if result["reason"] == "CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED" and run.get("conclusion") == "failure":
+    if result["reason"] in {"CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED","STORY_PROFILE_RECOVERY_OWNER"} and run.get("conclusion") == "failure":
         worker = read(Path("run-status/contabo") / (str(run_id) + ".json"))
         if worker.get("status") == "SUCCEEDED":
-            from tayvoriq_review_delivery_guard import delivery_decision
             base = f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/'
             jobs = api(base + str(run_id) + "/jobs?per_page=100").get("jobs", [])
-            route = delivery_decision(pointer, request, run, worker, jobs)
+            route = review_transport_route(result,pointer,request,run,worker,jobs)
             if route:
                 result.update(route, review_delivery_only=True,delivery_binding={
                     "controller_run_id":run_id,"worker_run_id":worker["worker_run_id"],"request_id":rid,

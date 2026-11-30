@@ -80,7 +80,7 @@ jobs:
           echo 'The dispatcher did not bind the approved request to this run.'
           exit 1
       - name: Wait for the story dispatch binding
-        if: startsWith(inputs.source_request_id, 'story-')
+        if: startsWith(inputs.source_request_id, 'story-') && env.DELIVERY_RUN_ID == ''
         run: |
           python3 - <<'PY'
           import json, os, sys, time
