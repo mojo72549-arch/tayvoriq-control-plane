@@ -48,6 +48,13 @@ def pending(root,request,review_id,artifact_run_id,studio_sha):
         telegram_message_id=receipt['telegram_message_id'],studio_sha=studio_sha,
         artifact_run_id=int(artifact_run_id),files_sha256=hashes)
 
+def approval_markup_confirmed(status, payload):
+    if status == 200:
+        return payload.get('ok') is True
+    return (status == 400 and payload.get('ok') is False
+        and str(payload.get('description', '')).casefold().startswith('bad request: message is not modified'))
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('operation',choices=['resolve','prepare','activate','evidence'])
     p.add_argument('--review',required=True);a=p.parse_args()
@@ -133,6 +140,6 @@ def main():
             [{'text':'Control Center öffnen','url':'https://tayvoriq-control-center.vercel.app'}]]}
         response=requests.post('https://api.telegram.org/bot'+os.environ['TELEGRAM_BOT_TOKEN']+'/editMessageReplyMarkup',
             json={'chat_id':os.environ['TELEGRAM_CHAT_ID'],'message_id':decision['telegram_message_id'],'reply_markup':markup},timeout=30)
-        assert response.status_code==200 and response.json().get('ok') is True, 'TELEGRAM_REVIEW_BUTTON_BINDING_FAILED'
+        assert approval_markup_confirmed(response.status_code, response.json()), 'TELEGRAM_REVIEW_BUTTON_BINDING_FAILED'
 
 if __name__=='__main__':main()

@@ -10,7 +10,8 @@ import pytest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from tayvoriq_artifact_approval import FILES,verify_package,validate_decision
-from tayvoriq_contabo_review_binding import evidence_attempt, pending
+from tayvoriq_contabo_review_binding import approval_markup_confirmed, evidence_attempt, pending
+from tayvoriq_contabo_review_evidence import collect
 
 WORKFLOW = Path(__file__).resolve().parents[1] / '.github/workflows/tayvoriq-contabo-review-binding.yml'
 
@@ -49,6 +50,40 @@ def test_delivery_receipt_is_mandatory(package):
     root,request=package
     request['production_completion']['telegram_message_id']=0
     with pytest.raises(AssertionError):pending(root,request,100,200,'a'*40)
+
+
+def test_review_controls_accept_an_identical_edit_but_reject_a_missing_message():
+    assert approval_markup_confirmed(200, {'ok': True})
+    assert approval_markup_confirmed(400, {
+        'ok': False, 'description': 'Bad Request: message is not modified: reply markup is the same',
+    })
+    assert not approval_markup_confirmed(400, {'ok': False, 'description': 'Bad Request: message to edit not found'})
+
+
+def test_story_evidence_uses_the_bound_scene_plan_without_numeric_scores(package):
+    root, request = package
+    profile = 'story_explainer_v1'
+    request['production_profile'] = profile
+    platforms = ('youtube_shorts', 'tiktok')
+    text = {'script': 'Ein geprüfter deutscher Sprechertext.'}
+    variant = {'text_package': text, 'audio': {'postmux_transcript_validation': {'passed': True}},
+               'render': {'asset_report': [{'subtitle_present': True}]}}
+    job = {'github_run_id': 100, 'production_profile': profile, 'render_status': 'DONE',
+           'quality_report': {'passed': True}, 'variants': dict.fromkeys(platforms, variant),
+           'text_package': {'retention_contract_v5': {key: request[key] for key in ('request_id', 'source_context_sha256')}},
+           'story_plan': {'language': 'de', 'scenes': [{'id': 'hook', 'spoken': text['script']}]}}
+    audit = {'passed': True, 'visual_review': {'passed': True},
+             'audio_reports': dict.fromkeys(platforms, {'passed': True})}
+    gate = {'passed': True, 'quality_gates_weakened': False, 'targets': platforms, 'gate_version': profile}
+    for name, value in [('job.json', job), ('preapproval_ai_audit.json', audit), ('publication_quality_gate.json', gate)]:
+        (root / name).write_text(json.dumps(value))
+    for name in ('short_youtube.mp4', 'short_tiktok.mp4'):
+        (root / name).write_bytes(b'x' * 500001)
+    decision = pending(root, request, 100, 200, 'a' * 40)
+    report = collect(root, request, decision, 1)
+    assert report['scores'] == []
+    assert {'script', 'scenes', 'voice', 'visuals', 'captions', 'render', 'quality'} <= {
+        row['id'] for row in report['stations']}
 
 
 @pytest.mark.parametrize(('delivery_id', 'event', 'trigger_id', 'expected'), [
