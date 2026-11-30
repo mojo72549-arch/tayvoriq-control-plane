@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T10:02:31.168549+00:00",
+    "checked_at": "2026-11-30T10:05:26.189222+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -109,7 +109,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-30T10:05:00+00:00",
+  "next_check_at": "2026-11-30T10:10:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -237,10 +237,10 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T10:02:41.706021+00:00",
+    "last_polled_at": "2026-11-30T10:05:33.982573+00:00",
     "worker_heartbeat_at": null,
     "last_progress_at": "2026-11-30T09:56:31.771261+00:00",
-    "next_check_at": "2026-11-30T10:05:00+00:00",
+    "next_check_at": "2026-11-30T10:10:00+00:00",
     "route": "contabo-retained-sentence-repair-pause-fit-v1",
     "provider_calls": 0,
     "expected_evidence": "Zeitmarkierter Volltext der gesicherten Aufnahme",
@@ -269,8 +269,8 @@
     "state": "DETERMINISTIC_STOP",
     "reason": "VOICE_CANDIDATE_REJECTED"
   },
-  "checked_at": "2026-11-30T10:02:48.583095+00:00",
-  "orchestrator_run_id": 46396166791,
+  "checked_at": "2026-11-30T10:05:39.219194+00:00",
+  "orchestrator_run_id": 46396629823,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -300,11 +300,11 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Der geprüfte Zwischenstand wartet auf die gezielte Sprecherkorrektur.",
+    "next": "Die Sprachprüfung ist beendet. Für die verbleibenden Wortlautabweichungen läuft kein Folgejob.",
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-30T10:05:00+00:00",
+    "next_check_at": "2026-11-30T10:10:00+00:00",
     "diagnostic_operation": "owned_voice_recovery",
     "executor_run_id": 46395158111,
     "automatic_diagnostic_budget_exhausted": true,
@@ -316,10 +316,10 @@
     "worker_heartbeat_at": null,
     "last_progress_at": "2026-11-30T09:56:31.771261+00:00",
     "next_info_at": "2026-11-30T11:56:31.771261+00:00",
-    "alternative": "Contabo nutzt den gespeicherten Audiostand, kürzt belegte leise Pausen und prüft den vollständigen Wortlaut.",
+    "alternative": "Der Orchestrator benötigt eine verifizierte Aussprachereparatur für die noch beanstandeten Stellen.",
     "next_proof": "Geprüfte Korrektur der abweichenden Passagen",
     "review_forecast": "Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.",
-    "id": "5fbb67091adeece22f43420b7ba610e3b0bf71f5fa54de0b0ad702f152c33d1e",
-    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46395158111\nStand: 30.11.2026 10:56\nSicher erledigt: Aufnahme, freigegebener Text und Prüfergebnis sind gespeichert.\nProblem: Die Aufnahme passt ins Zeitfenster. Die Sprachprüfung hat Abweichungen im Wortlaut gefunden.\nJetzt aktiv: Der geprüfte Zwischenstand wartet auf die gezielte Sprecherkorrektur.\nAlternative: Contabo nutzt den gespeicherten Audiostand, kürzt belegte leise Pausen und prüft den vollständigen Wortlaut.\nNächster überprüfbarer Schritt: Geprüfte Korrektur der abweichenden Passagen\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 12:56\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+    "id": "0fa169f9ffc1e1e30b5077dece3cdb5bbcb6fbf6fcf4b201f4f5907ab61eb362",
+    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46395158111\nStand: 30.11.2026 10:56\nSicher erledigt: Aufnahme, freigegebener Text und Prüfergebnis sind gespeichert.\nProblem: Die Aufnahme passt ins Zeitfenster. Die Sprachprüfung hat Abweichungen im Wortlaut gefunden.\nJetzt aktiv: Die Sprachprüfung ist beendet. Für die verbleibenden Wortlautabweichungen läuft kein Folgejob.\nAlternative: Der Orchestrator benötigt eine verifizierte Aussprachereparatur für die noch beanstandeten Stellen.\nNächster überprüfbarer Schritt: Geprüfte Korrektur der abweichenden Passagen\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 12:56\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
   }
 }
