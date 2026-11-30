@@ -58,6 +58,9 @@ def project(event, result):
                 detail = "Aufnahme, freigegebener Text und Prüfergebnis sind gespeichert."
                 active = "Der geprüfte Zwischenstand wartet auf die gezielte Sprecherkorrektur."
                 milestone = "Geprüfte Korrektur der abweichenden Passagen"
+                if duration_repair:
+                    active = "Die Sprachprüfung ist beendet. Für die verbleibenden Wortlautabweichungen läuft kein Folgejob."
+                    alternative = "Der Orchestrator benötigt eine verifizierte Aussprachereparatur für die noch beanstandeten Stellen."
             elif failure in {"VOICE_CANDIDATE_QUIET_TRIM_LIMIT", "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
                              "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"}:
                 cause = "Die neue Aufnahme liegt außerhalb des verbindlichen Zeitfensters."

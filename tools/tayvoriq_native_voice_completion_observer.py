@@ -78,6 +78,26 @@ def observe_candidate(read_public, read_private, save_receipt, dispatch, target,
     return "TIMED_OUT" if candidate_target(read_public) == target else "SUPERSEDED"
 
 
+def follow_candidate(read_public, read_private, save_receipt, dispatch, target, *, observer_run_id, deadline,
+                     clock=time.monotonic, pause=time.sleep):
+    """Keep observing the result when a claim has already woken the orchestrator."""
+    def observe_step(expected):
+        return observe_candidate(read_public, read_private, save_receipt, dispatch, expected,
+                                 observer_run_id=observer_run_id, deadline=deadline, clock=clock, pause=pause)
+
+    state = observe_step(target)
+    if target["phase"] != "claim" or state not in {"DISPATCHED", "ALREADY_DISPATCHED"}:
+        return state
+    while clock() < deadline:
+        current = candidate_target(read_public)
+        if current is None or current["key"] != target["key"]:
+            return "SUPERSEDED"
+        if current["phase"] == "result":
+            return observe_step(current)
+        pause(min(5, max(0, deadline - clock())))
+    return "TIMED_OUT"
+
+
 def accepted_target(read_public):
     row = read_public(LIFECYCLE)
     decision = row["document"] if row else {}
@@ -216,9 +236,10 @@ def main():
         run = int(os.environ["GITHUB_RUN_ID"]); require(run > 0, "COMPLETION_OBSERVER_RUN_INVALID")
         target = candidate_target(public.file)
         if target:
-            state = observe_candidate(public.file, private.file, public.save_receipt, public.dispatch, target,
+            state = follow_candidate(public.file, private.file, public.save_receipt, public.dispatch, target,
                                       observer_run_id=run, deadline=deadline - 30)
-            if state == "TIMED_OUT" and candidate_target(public.file) == target:
+            current = candidate_target(public.file)
+            if state == "TIMED_OUT" and current and current["key"] == target["key"]:
                 public.rearm_candidate_observer()
                 state = "CANDIDATE_OBSERVATION_REARMED"
         else:
