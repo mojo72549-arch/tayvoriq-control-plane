@@ -99,7 +99,11 @@ def verify_media(root, request, rid):
             and job.get("quality_report",{}).get("passed") is True and job.get("render_status")=="DONE"):
         raise ValueError("REVIEW_FINAL_GATE_UNCONFIRMED")
     contract=job.get("text_package",{}).get("retention_contract_v5",{})
-    if (str(job.get("github_run_id"))!=str(rid) or contract.get("request_id")!=request.get("request_id")
+    owners={str(rid),*(str(v) for v in request.get("previous_golden_path_run_ids",[]) if v)}
+    original_worker=(request.get("contabo_handoff") or {}).get("worker_run_id")
+    if original_worker:
+        owners.add(str(original_worker))
+    if (str(job.get("github_run_id")) not in owners or contract.get("request_id")!=request.get("request_id")
             or contract.get("source_context_sha256")!=request.get("source_context_sha256")
             or audit.get("visual_review",{}).get("passed") is not True):
         raise ValueError("REVIEW_FINAL_BINDING_UNCONFIRMED")

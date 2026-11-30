@@ -510,11 +510,14 @@ jobs:
           fi
           ffmpeg -version | head -n 1
           python3 - <<'PYMEDIA'
-          import json, os
+          import base64, json, os
           from pathlib import Path
+          from tayvoriq_review_bundle_seal import verify_seal
           from tayvoriq_review_delivery_guard import verify_media
           rid=os.environ['REVIEW_RUN_ID']
           request=json.loads((Path('requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
+          receipt=json.loads(base64.b64decode(Path('/tmp/contabo-delivery-receipt').read_bytes()))
+          verify_seal(Path('returned'),request['request_id'],rid,receipt['worker_run_id'],receipt.get('media_seal_sha256'))
           verify_media(Path('returned/site/tayvoriq/runs')/rid,request,rid)
           PYMEDIA
       - name: Checkout review pages

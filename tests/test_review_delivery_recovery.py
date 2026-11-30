@@ -133,7 +133,37 @@ def test_decode_both_real_synthetic_exports_and_reject_missing_tiktok_caption(tm
     for name,obj in [("job.json",job),("preapproval_ai_audit.json",audit),("publication_quality_gate.json",gate)]:
         (tmp_path/name).write_text(json.dumps(obj))
     verify_media(tmp_path,REQ,10)
+    job["github_run_id"]="7"
+    (tmp_path/"job.json").write_text(json.dumps(job))
+    verify_media(tmp_path,{**REQ,"contabo_handoff":{"worker_run_id":7}},10)
+    job["github_run_id"]="10"
     job["variants"]["tiktok"]["render"]["asset_report"][0]["subtitle_present"]=False
     (tmp_path/"job.json").write_text(json.dumps(job))
     with pytest.raises(ValueError,match="CAPTIONS_UNCONFIRMED:tiktok"):
         verify_media(tmp_path,REQ,10)
+
+def test_changed_final_audio_or_caption_invalidates_sealed_audits_for_both_masters(tmp_path):
+    from tayvoriq_review_bundle_seal import FILES, file_digest, make_seal, verify_seal
+    review=tmp_path/"site/tayvoriq/runs/10"
+    review.mkdir(parents=True)
+    for name in FILES:
+        (review/name).write_bytes(("audited "+name).encode())
+    control=tmp_path/"out/control-plane"
+    control.mkdir(parents=True)
+    manifest={"run_id":"10","execution_run_id":"7","source_request_id":REQ["request_id"],
+        "source_context_sha256":REQ["source_context_sha256"],"quality_gates_weakened":False}
+    (control/"production-manifest.json").write_text(json.dumps(manifest))
+    (control/"contabo-result.json").write_text(json.dumps({**REQ,"schema":"tayvoriq-contabo-result-v1",
+        "run_id":10,"quality_passed":True,"quality_gates_weakened":False}))
+    seal=control/"review-media-seal.json"
+    doc=make_seal(tmp_path,REQ["request_id"],10,7)
+    seal.write_text(json.dumps(doc,sort_keys=True))
+    fingerprint=file_digest(seal)
+    assert verify_seal(tmp_path,REQ["request_id"],10,7,fingerprint)
+    for name in (MEDIA[1],"tiktok_caption.txt","preapproval_ai_audit.json"):
+        path=review/name
+        original=path.read_bytes()
+        path.write_bytes(b"new audio, captions or downstream audit without revalidation")
+        with pytest.raises(ValueError,match="CHANGED_MASTER_REQUIRES_CAPTIONS_POSTMUX"):
+            verify_seal(tmp_path,REQ["request_id"],10,7,fingerprint)
+        path.write_bytes(original)
