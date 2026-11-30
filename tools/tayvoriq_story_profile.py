@@ -49,6 +49,11 @@ def validate_plan(plan):
         require(scene.get("claim_ids") or scene.get("beat") in {"hook", "closing"},
                 "STORY_SCENE_UNSOURCED")
         require(len(scene["caption"]) <= 65, "STORY_CALLOUT_TOO_LONG")
+        if scene['visual'] in {'document','timeline'}:
+            graphic=scene.get('graphic') or {}
+            require(all(isinstance(graphic.get(key),str) and 0<len(graphic[key])<=limit
+                        for key,limit in [('heading',26),('date',22),('detail',40)]),
+                    'STORY_GRAPHIC_CONTENT_INVALID')
         if scene.get("pexels_queries"):
             require(scene.get("stock_illustration") is True and scene.get("visual_subject"),
                     "STORY_STOCK_CONTEXT_REQUIRED")
@@ -70,9 +75,11 @@ def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=Non
               "independent_news_count": len(plan["sources"]), "verified_at": plan["verified_at"],
               "quality_gates_weakened": False}
     first = plan["scenes"][0]["spoken"]
+    present = " ".join(scene['spoken'] for scene in plan['scenes'] if scene['beat']=='present')
     answers = dict(zip(("what_happened", "why_happening", "who_is_affected", "personal_impact", "action_now"),
-                      [plan["title"], plan["claims"][0]["text"], "Menschen, die Fahrpläne und Uhrzeiten nutzen.",
-                       "Eine gemeinsame Zeit macht überregionale Absprachen möglich.", plan["scenes"][-1]["spoken"]]))
+                      [plan["title"], plan["claims"][0]["text"],
+                       "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+                       present, plan["scenes"][-1]["spoken"]]))
     source["fallback_editorial_answers"] = answers
     from tayvoriq_orchestration_contract import contract_hash, validate
     request = {"request_id": "story-" + action_id, "status": "APPROVED", "source": "story_topic_approval",

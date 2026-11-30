@@ -94,6 +94,20 @@ class StoryProfileTests(unittest.TestCase):
         progress.update(current={'phase':'quality'},completed_phases=['voice','render'])
         self.assertEqual(dispatch.checkpoint_score(request,pointer,progress),2*len(self.plan['scenes']))
 
+    def test_catalogue_episodes_keep_their_own_present_day_context(self):
+        plans=story.catalog(Path(__file__).resolve().parents[1]/'config/story-episodes')
+        self.assertGreaterEqual(len(plans),2)
+        for plan in plans:
+            request=story.make_request(plan,action_id='catalogue-'+plan['episode_id'],actor='control_center',
+                                       approved_at='2026-11-30T13:00:00Z')
+            contract.validate(request,require_claimable=True)
+            expected=' '.join(scene['spoken'] for scene in plan['scenes'] if scene['beat']=='present')
+            self.assertEqual(request['source_context']['fallback_editorial_answers']['personal_impact'],expected)
+        broken=copy.deepcopy(self.plan)
+        broken['scenes'][6].pop('graphic')
+        with self.assertRaisesRegex(ValueError,'GRAPHIC'):
+            story.validate_plan(broken)
+
 
 if __name__ == "__main__":
     unittest.main()
