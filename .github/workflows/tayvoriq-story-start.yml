@@ -1,0 +1,41 @@
+name: TAYVORIQ Story Start
+on:
+  repository_dispatch:
+    types: [tayvoriq_story_requested]
+  push:
+    branches: [main]
+    paths: [.github/run-now/tayvoriq-story-start.json, state/story-intents/*.json]
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        required: true
+        type: string
+      action_id:
+        required: true
+        type: string
+      requested_via:
+        required: true
+        type: choice
+        options: [control_center, chat_direct_user_authorization]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: tayvoriq-request-dispatch-main
+  cancel-in-progress: false
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Save the approved story and bind one controller
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STUDIO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 tools/tayvoriq_story_dispatch.py start

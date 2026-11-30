@@ -1,0 +1,207 @@
+{
+  "profile": "story_explainer_v1",
+  "episode_id": "eisenbahn-uhrzeit",
+  "language": "de",
+  "title": "Wie die Eisenbahn unsere Uhrzeit veränderte",
+  "question": "Warum brauchte Deutschland eine gemeinsame Uhrzeit?",
+  "target_duration": 120,
+  "verified_at": "2026-11-30T13:00:00+01:00",
+  "sources": [
+    {
+      "publisher": "Deutsches Uhrenmuseum",
+      "url": "https://www.deutsches-uhrenmuseum.de/fileadmin/user_upload/125_Jahre_Mitteleuropaeische_Zeit.pdf",
+      "reporting_origin": "Deutsches Uhrenmuseum, eigene historische Darstellung",
+      "supports": "Ortszeiten folgten dem Sonnenstand. Bahngesellschaften führten gemeinsame Bahnzeiten ein. Am Bodensee trafen verschiedene Hauptstadtzeiten mit Minutenunterschieden aufeinander. Die Mitteleuropäische Zeit wurde am 1. April 1893 eingeführt."
+    },
+    {
+      "publisher": "Deutsches Reichsgesetzblatt, 1893, Seite 93",
+      "url": "https://de.wikisource.org/wiki/Gesetz,_betreffend_die_Einf%C3%BChrung_einer_einheitlichen_Zeitbestimmung",
+      "reporting_origin": "Reichsgesetzblatt 1893, Originalgesetz als Transkription und Scan",
+      "supports": "Das Gesetz vom 12. März 1893 legt als gesetzliche Zeit die mittlere Sonnenzeit des fünfzehnten Längengrades östlich von Greenwich fest. Es tritt am 1. April 1893 in Kraft."
+    },
+    {
+      "publisher": "Deutsches Historisches Museum",
+      "url": "https://www.dhm.de/journal/beitrag/die-geschichte-der-uhrzeit",
+      "reporting_origin": "Deutsches Historisches Museum, eigene historische Einordnung",
+      "supports": "Überregionale Eisenbahnfahrpläne machten eine einheitliche Zeit notwendig. Eine landesweit verbindliche einheitliche Zeit gilt in Deutschland seit 1893."
+    }
+  ],
+  "claims": [
+    {
+      "id": "ortszeit",
+      "text": "Ortszeiten richteten sich nach dem lokalen Sonnenstand.",
+      "source_ids": [
+        0
+      ]
+    },
+    {
+      "id": "bahn",
+      "text": "Das Eisenbahnnetz und seine Fahrpläne förderten die Vereinheitlichung der Zeit.",
+      "source_ids": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "bahnzeiten",
+      "text": "Bahnzeiten orientierten sich häufig an der Ortszeit von Hauptstädten.",
+      "source_ids": [
+        0
+      ]
+    },
+    {
+      "id": "bodensee",
+      "text": "Am Bodensee trafen unter anderem Stuttgarter und Münchner Zeit mit Minutenunterschieden aufeinander.",
+      "source_ids": [
+        0
+      ]
+    },
+    {
+      "id": "gesetz",
+      "text": "Das Gesetz führte zum 1. April 1893 eine gemeinsame gesetzliche Zeit auf Basis des fünfzehnten östlichen Längengrades ein.",
+      "source_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "frage",
+      "beat": "hook",
+      "visual": "clocks",
+      "spoken": "Stell dir vor, du kommst pünktlich zum Bahnhof. Deine Uhr stimmt. Die Uhr am Gleis stimmt auch. Trotzdem zeigen beide unterschiedliche Zeiten. Wie soll da ein Fahrplan funktionieren?",
+      "caption": "Zwei richtige Uhren. Zwei Zeiten.",
+      "claim_ids": []
+    },
+    {
+      "id": "sonne",
+      "beat": "setup",
+      "visual": "sun",
+      "spoken": "Lange orientierte sich die Zeit eines Ortes am Sonnenstand. Weil die Sonne nicht überall gleichzeitig ihren höchsten Stand erreicht, unterschieden sich die Ortszeiten.",
+      "caption": "Ortszeit folgt dem Sonnenstand",
+      "claim_ids": [
+        "ortszeit"
+      ]
+    },
+    {
+      "id": "reisen",
+      "beat": "setup",
+      "visual": "route",
+      "spoken": "Wer langsam von einer Stadt zur nächsten reiste, konnte sich darauf einstellen. Mit der Eisenbahn wurden entfernte Orte viel schneller miteinander verbunden.",
+      "caption": "Schnellere Reisen verbinden Orte",
+      "claim_ids": [
+        "bahn"
+      ]
+    },
+    {
+      "id": "fahrplan",
+      "beat": "obstacle",
+      "visual": "railway",
+      "spoken": "Jetzt mussten Abfahrten, Ankünfte und Anschlüsse zusammenpassen. Doch eine Uhrzeit auf dem Fahrplan war ohne die passende Bezugszeit nicht überall eindeutig.",
+      "caption": "Ein Fahrplan braucht eine gemeinsame Zeit",
+      "claim_ids": [
+        "bahn"
+      ],
+      "pexels_queries": [
+        "railway station train platform",
+        "train railway station clock"
+      ],
+      "visual_subject": "A real railway station with tracks or a passenger train.",
+      "stock_illustration": true
+    },
+    {
+      "id": "bahnzeit",
+      "beat": "turn",
+      "visual": "route",
+      "spoken": "Die Bahngesellschaften nutzten deshalb gemeinsame Zeiten entlang ihrer Strecken. Häufig orientierten sie sich an der Ortszeit einer Hauptstadt. Das erleichterte den Betrieb.",
+      "caption": "Eine gemeinsame Zeit für die Strecke",
+      "claim_ids": [
+        "bahnzeiten"
+      ]
+    },
+    {
+      "id": "grenzen",
+      "beat": "obstacle",
+      "visual": "clocks",
+      "spoken": "An Grenzen trafen trotzdem unterschiedliche Systeme aufeinander. Am Bodensee galten etwa die Zeiten von Stuttgart, München und weiteren Hauptstädten. Die Unterschiede betrugen wenige Minuten.",
+      "caption": "Verschiedene Bahnzeiten treffen aufeinander",
+      "claim_ids": [
+        "bodensee"
+      ]
+    },
+    {
+      "id": "gesetz",
+      "beat": "turn",
+      "visual": "document",
+      "spoken": "Die Lösung für Deutschland wurde gesetzlich festgelegt. Am ersten April achtzehnhundertdreiundneunzig trat die einheitliche Zeitbestimmung in Kraft.",
+      "caption": "1. April 1893",
+      "claim_ids": [
+        "gesetz"
+      ],
+      "graphic": {
+        "heading": "Einheitliche Zeit",
+        "date": "1. April 1893",
+        "detail": "15° östlich von Greenwich",
+        "source_note": "Eigene erklärende Grafik"
+      },
+      "critical": [
+        "ersten April achtzehnhundertdreiundneunzig"
+      ]
+    },
+    {
+      "id": "meridian",
+      "beat": "answer",
+      "visual": "timeline",
+      "spoken": "Als Bezug bestimmte das Gesetz die mittlere Sonnenzeit am fünfzehnten Längengrad östlich von Greenwich. Damit gab es eine gemeinsame gesetzliche Uhrzeit im ganzen Land.",
+      "caption": "Ein gemeinsamer Bezug für Deutschland",
+      "claim_ids": [
+        "gesetz"
+      ],
+      "graphic": {
+        "heading": "Einheitliche Zeit",
+        "date": "1. April 1893",
+        "detail": "15° östlich von Greenwich",
+        "source_note": "Eigene erklärende Grafik"
+      },
+      "critical": [
+        "fünfzehnten Längengrad",
+        "Greenwich"
+      ]
+    },
+    {
+      "id": "erklaerung",
+      "beat": "answer",
+      "visual": "clocks",
+      "spoken": "Die Eisenbahn hat also die Zeit nicht erfunden. Ihr überregionales Netz machte aber besonders deutlich, warum viele unterschiedliche Ortszeiten für gemeinsame Abläufe zum Problem werden.",
+      "caption": "Das Netz braucht Abstimmung",
+      "claim_ids": [
+        "bahn"
+      ]
+    },
+    {
+      "id": "heute",
+      "beat": "present",
+      "visual": "railway",
+      "spoken": "Diesen Gedanken kennst du bis heute. Bei einem Anschluss zählt, dass alle dieselbe Uhrzeit meinen. Hinter einer alltäglichen Selbstverständlichkeit steckt die Geschichte vernetzter Orte.",
+      "caption": "Vergangenheit prägt unseren Alltag",
+      "claim_ids": [
+        "bahn"
+      ],
+      "pexels_queries": [
+        "train station platform clock",
+        "railway passenger train station"
+      ],
+      "visual_subject": "A real railway station with tracks or a passenger train.",
+      "stock_illustration": true
+    },
+    {
+      "id": "schluss",
+      "beat": "closing",
+      "visual": "clocks",
+      "spoken": "Welche Alltagsregel sollten wir als Nächstes erklären? Folge dem Kanal für Geschichten, die unsere Welt verständlicher machen.",
+      "caption": "Welche Geschichte interessiert dich?",
+      "claim_ids": []
+    }
+  ]
+}

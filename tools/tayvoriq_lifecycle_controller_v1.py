@@ -69,6 +69,8 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
     for field in ('approval_key', 'source_context_sha256', 'contract_sha256'):
         if not pointer.get(field) or pointer[field] != request.get(field):
             return finish('BLOCKED', 'IMMUTABLE_REQUEST_MISMATCH:' + field)
+    if request.get('production_profile') == 'story_explainer_v1':
+        return finish('STORY_WATCHDOG_OWNED', 'STORY_PROFILE_RECOVERY_OWNER')
     inherited = (approved_parent and approved_parent.get('source') == 'telegram_trend_approval'
                  and is_verified_cta_content_repair(request, approved_parent, approved_parent.get('request_id')))
     if request.get('source') != 'telegram_trend_approval' and not authorized_for_review(request) and not scheduled_authority(request) and not inherited:

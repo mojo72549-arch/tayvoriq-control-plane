@@ -1,0 +1,70 @@
+import copy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import tayvoriq_story_profile as story
+import tayvoriq_orchestration_contract as contract
+import tayvoriq_story_dispatch as dispatch
+
+
+class StoryProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = json.loads((Path(__file__).resolve().parents[1] /
+                               "config/story-episodes/eisenbahn-uhrzeit.json").read_text())
+
+    def request(self):
+        return story.make_request(self.plan, action_id="test-story-approval", actor="control_center",
+                                  approved_at="2026-11-30T12:00:00Z")
+
+    def test_all_supported_story_durations_are_part_of_the_bound_contract(self):
+        for seconds in (90, 150):
+            with self.subTest(seconds=seconds):
+                request = self.request()
+                request["target_duration"] = seconds
+                with self.assertRaises(SystemExit):
+                    contract.validate(request)
+        contract.validate(self.request(), require_claimable=True)
+
+    def test_wrong_sources_profile_or_script_cannot_reuse_the_approval(self):
+        original = self.request()
+        for mutate in (lambda r: r.update(production_profile="unknown"),
+                       lambda r: r["source_context"]["story_plan"]["scenes"][6].update(spoken="Im Jahr 2020."),
+                       lambda r: r["source_context"]["sources"].pop(),
+                       lambda r: r.update(story_plan_sha256="0" * 64)):
+            request = copy.deepcopy(original)
+            mutate(request)
+            with self.assertRaises(SystemExit):
+                contract.validate(request)
+
+    def test_story_narrative_and_source_origin_are_required(self):
+        plan = copy.deepcopy(self.plan)
+        plan["scenes"][0]["beat"] = "setup"
+        with self.assertRaisesRegex(ValueError, "NARRATIVE"):
+            story.validate_plan(plan)
+        plan = copy.deepcopy(self.plan)
+        for source in plan["sources"]:
+            source["reporting_origin"] = "same press release"
+        with self.assertRaisesRegex(ValueError, "INDEPENDENT"):
+            story.validate_plan(plan)
+
+    def test_telegram_requires_a_real_callback_message(self):
+        with self.assertRaisesRegex(ValueError, "TELEGRAM"):
+            story.make_request(self.plan, action_id="telegram-test-approval", actor="telegram_callback",
+                               approved_at="2026-11-30T12:00:00Z")
+
+    def test_uncertain_dispatch_is_observed_without_sending_again(self):
+        request = {"request_id": "story-test-approval", "story_pending_at": "2026-11-30T12:00:00Z",
+                   "story_dispatch_submitted_at": "2026-11-30T12:00:00Z"}
+        with patch.object(dispatch, "api", return_value={"workflow_runs": []}), patch.object(dispatch.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "ACK_REQUIRED"):
+                dispatch.bind_dispatch(request, Path("request.json"), {}, "2026-11-30T12:01:00Z")
+            run.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

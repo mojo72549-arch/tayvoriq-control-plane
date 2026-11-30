@@ -1,0 +1,204 @@
+"""Serialize explicit story starts and resume the same bound request after worker failure."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+from tayvoriq_story_profile import PROFILE, make_request, require, validate_request
+
+REPO = "mojo72549-arch/tayvoriq-control-plane"
+POINTER = Path(".github/state/tayvoriq-active-production-request.json")
+WORKFLOW = "tayvoriq-contabo-controller.yml"
+
+
+def read(path):
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def api(path, *, private=False):
+    env = dict(os.environ)
+    if private:
+        env["GH_TOKEN"] = os.environ["STUDIO_READ_TOKEN"]
+    response = subprocess.run(["gh", "api", path], check=True, text=True, capture_output=True, env=env, timeout=25)
+    return json.loads(response.stdout)
+
+
+def commit(paths, message):
+    subprocess.run(["git", "add", *map(str, paths)], check=True)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
+        return
+    subprocess.run(["git", "commit", "-m", message], check=True, stdout=subprocess.DEVNULL)
+    # Fast-forward push is the compare-and-swap for the entire request and pointer.
+    subprocess.run(["git", "push", "origin", "HEAD:main"], check=True, stdout=subprocess.DEVNULL)
+
+
+def bind_dispatch(request, path, pointer, now):
+    existing = api(f"repos/{REPO}/actions/runs?per_page=50")
+    expected = "TAYVORIQ Contabo " + request["request_id"]
+    history = request.get("story_dispatches", [])
+    admitted = {r["run_id"] for r in history}
+    pending_at = request.get("story_pending_at", now)
+    matches = [r for r in existing["workflow_runs"] if r["display_title"] == expected
+               and r["path"] == ".github/workflows/" + WORKFLOW
+               and r["id"] not in admitted and r["created_at"] >= pending_at]
+    if not matches:
+        require(not request.get("story_dispatch_submitted_at"), "STORY_DISPATCH_ACK_REQUIRED")
+        request["story_dispatch_submitted_at"] = now
+        write(path, request)
+        commit([path], "Reserve one story controller submission")
+        subprocess.run(["gh", "workflow", "run", WORKFLOW, "--repo", REPO,
+                        "--ref", "main", "-f", "source_request_id=" + request["request_id"]], check=True)
+        for _ in range(18):
+            rows = api(f"repos/{REPO}/actions/runs?per_page=30")["workflow_runs"]
+            matches = [r for r in rows if r["display_title"] == expected and r["id"] not in admitted
+                       and r["created_at"] >= pending_at]
+            if matches:
+                break
+            time.sleep(2)
+    require(len(matches) == 1, "STORY_DISPATCH_ACK_REQUIRED")
+    run_id = matches[0]["id"]
+    request.update(status="DISPATCHED", golden_path_run_id=run_id, story_pending_at=None, story_dispatch_submitted_at=None,
+                   story_dispatches=history + [{"run_id": run_id, "accepted_at": now}])
+    request.setdefault("state_history", []).append({"state": "DISPATCHED", "at": now, "actor": "story-dispatcher"})
+    pointer.update(state="ACTIVE", golden_path_run_id=run_id, execution_run_id=None)
+    write(path, request)
+    write(POINTER, pointer)
+    commit([path, POINTER], "Bind the accepted story controller " + str(run_id))
+
+
+def start(payload):
+    action = payload.get("action_id", "")
+    episode = payload.get("episode_id", "")
+    require(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", action) and re.fullmatch(r"[a-z0-9-]{3,60}", episode),
+            "STORY_START_INPUT_INVALID")
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    path = Path("requests/story-" + action + ".json")
+    request = read(path)
+    pointer = read(POINTER)
+    if request:
+        validate_request(request)
+        if request.get("story_dispatches") or request.get("production_completion"):
+            print("STORY_REQUEST_ALREADY_ACCEPTED")
+            return
+        require(pointer.get("request_id") == request["request_id"], "STORY_PENDING_OWNER_CHANGED")
+        # An ambiguous dispatch is reconciled by the watchdog using the saved intent.
+        print("STORY_DISPATCH_CONFIRMATION_PENDING")
+        return
+    plan = read(Path("config/story-episodes") / (episode + ".json"))
+    request = make_request(plan, action_id=action, actor=payload.get("requested_via"),
+                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"))
+    prior = pointer.get("golden_path_run_id")
+    suspended = []
+    if pointer.get("state") == "ACTIVE" and prior:
+        run = api(f"repos/{REPO}/actions/runs/{int(prior)}")
+        require(run["status"] == "completed", "STORY_EXISTING_PRODUCTION_ACTIVE")
+        worker = pointer.get("execution_run_id")
+        if worker:
+            execution = api(f"repos/mojo72549-arch/shorts-agent-studio/actions/runs/{int(worker)}", private=True)
+            require(execution["status"] == "completed", "STORY_EXISTING_WORKER_ACTIVE")
+        archive = Path("run-status/suspended-requests") / (pointer["request_id"] + "-" + str(prior) + ".json")
+        write(archive, {"pointer": pointer, "state": "SUSPENDED_FOR_EXPLICIT_STORY_START", "at": now,
+                        "replacement_request_id": request["request_id"], "approval_key": request["approval_key"]})
+        suspended.append(archive)
+    request["story_pending_at"] = now
+    pointer = {"schema": "tayvoriq-active-production-request-v1", "state": "ACTIVE",
+               **{k: request[k] for k in ("request_id", "selection_id", "approval_key", "approved_at",
+                                           "contract_sha256", "source_context_sha256")},
+               "golden_path_run_id": 0, "recovery_generation": 0, "production_profile": PROFILE,
+               "execution_backend": "contabo_private_runner", "execution_repository": "mojo72549-arch/shorts-agent-studio",
+               "allow_recovery": False, "allow_publish": False, "allow_notifications": True,
+               "reason": "story-controller-dispatch-pending", "updated_at": now}
+    write(path, request)
+    write(POINTER, pointer)
+    commit([path, POINTER, *suspended], "Save the explicit story approval and dispatch intent")
+    bind_dispatch(request, path, pointer, now)
+
+
+def watch():
+    pointer = read(POINTER)
+    rid = str(pointer.get("request_id", ""))
+    if pointer.get("production_profile") != PROFILE or pointer.get("state") != "ACTIVE":
+        # Durable UI/Telegram approvals survive an interrupted start workflow.
+        for intent in sorted(Path('state/story-intents').glob('*.json')):
+            payload = read(intent)
+            action = str(payload.get('action_id', ''))
+            if re.fullmatch(r'[A-Za-z0-9_-]{8,64}', action) and not Path('requests/story-'+action+'.json').is_file():
+                if pointer.get('state') == 'ACTIVE' and pointer.get('golden_path_run_id'):
+                    active = api(f"repos/{REPO}/actions/runs/{int(pointer['golden_path_run_id'])}")
+                    if active['status'] != 'completed':
+                        return
+                start(payload)
+                return
+        return
+    require(re.fullmatch(r"story-[A-Za-z0-9_-]{8,64}", rid), "STORY_WATCH_ID_INVALID")
+    path = Path("requests") / (rid + ".json")
+    request = read(path)
+    validate_request(request)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    run_id = pointer.get("golden_path_run_id")
+    if not run_id or request.get("story_dispatch_submitted_at"):
+        # A prior submit might have reached GitHub. Observe before another dispatch.
+        rows = api(f"repos/{REPO}/actions/runs?per_page=50")["workflow_runs"]
+        matches = [r for r in rows if r["display_title"] == "TAYVORIQ Contabo " + rid
+                   and r["created_at"] >= request["story_pending_at"]
+                   and r["id"] not in {row["run_id"] for row in request.get("story_dispatches", [])}]
+        if len(matches) != 1:
+            write(Path("state/story-recovery") / (rid + ".json"), {"state": "DISPATCH_UNCONFIRMED",
+                  "request_id": rid, "owner": "TAYVORIQ production", "checked_at": now,
+                  "decision_required": "VERIFY_STORY_DISPATCH_RECEIPT"})
+            commit([Path("state/story-recovery") / (rid + ".json")], "Record the unresolved story dispatch")
+            return
+        request["story_dispatches"] = request.get("story_dispatches", []) + [{"run_id": matches[0]["id"], "accepted_at": now}]
+        request.update(story_pending_at=None, story_dispatch_submitted_at=None)
+        request["golden_path_run_id"] = pointer["golden_path_run_id"] = matches[0]["id"]
+        write(path, request);write(POINTER, pointer)
+        commit([path, POINTER], "Recover the accepted story dispatch receipt")
+        return
+    run = api(f"repos/{REPO}/actions/runs/{run_id}")
+    if run["status"] != "completed" or run.get("conclusion") == "success":
+        return
+    worker = pointer.get("execution_run_id")
+    if worker and api(f"repos/mojo72549-arch/shorts-agent-studio/actions/runs/{worker}", private=True)["status"] != "completed":
+        return
+    history = request.get("story_dispatches", [])
+    ledger = Path("state/story-recovery") / (rid + ".json")
+    if len(history) >= 3:
+        write(ledger, {"request_id": rid, "state": "BLOCKED", "checked_at": now,
+                       "owner": "TAYVORIQ production", "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
+                       "failed_controller_run_id": run_id, "attempts": len(history)})
+        commit([ledger], "Record exhausted story routes with the last verified run")
+        return
+    request["story_pending_at"] = now
+    write(path, request)
+    write(ledger, {"request_id": rid, "state": "RECOVERY_REQUESTED", "checked_at": now,
+                   "failed_controller_run_id": run_id, "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT"})
+    commit([path, ledger], "Persist the bounded story continuation decision")
+    bind_dispatch(request, path, pointer, now)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("operation", choices=("start", "watch"))
+    args = parser.parse_args()
+    if args.operation == "watch":
+        watch()
+    else:
+        event = read(Path(os.environ["GITHUB_EVENT_PATH"]))
+        payload = event.get("client_payload") or event.get("inputs")
+        if not payload:
+            changed = subprocess.check_output(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]], text=True).splitlines()
+            intents = [Path(p) for p in changed if re.fullmatch(r"state/story-intents/[-a-zA-Z0-9]{8,64}\.json", p)]
+            require(len(intents) <= 1, "STORY_ONE_APPROVAL_PER_CHANGE_REQUIRED")
+            payload = read(intents[0] if intents else Path(".github/run-now/tayvoriq-story-start.json"))
+        start(payload)

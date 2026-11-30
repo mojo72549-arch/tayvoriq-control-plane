@@ -95,6 +95,8 @@ def contract_hash(data: dict) -> str:
         fields = fields + ('source', 'selection_id', 'slot', 'tiktok_delivery', 'telegram_message_id')
     if data.get("source") == SOURCE:
         fields += ("source", "approved_via", "approved_at", "selection_id", "slot", "scheduled_research", "tiktok_delivery", "telegram_message_id")
+    if data.get("production_profile"):
+        fields += ("production_profile", "story_plan_sha256", "source", "approved_via", "approved_at")
     payload = {k: data.get(k) for k in fields}
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -134,10 +136,18 @@ def validate(data: dict, *, require_claimable: bool = False) -> None:
         errors.append("youtube approval gate must be true")
     try:
         duration = int(data.get("target_duration"))
-        if duration < 35 or duration > 60:
+        story = data.get("production_profile") == "story_explainer_v1"
+        lower, upper = (90, 150) if story else (35, 60)
+        if duration < lower or duration > upper:
             errors.append(f"target_duration out of range: {duration}")
     except Exception:
         errors.append("target_duration must be an integer")
+    if data.get("production_profile"):
+        from tayvoriq_story_profile import validate_request
+        try:
+            validate_request(data)
+        except ValueError as error:
+            errors.append(str(error))
     if not approval_key:
         errors.append("missing approval_key")
     if data.get('source') == SOURCE and not scheduled_authority(data):
