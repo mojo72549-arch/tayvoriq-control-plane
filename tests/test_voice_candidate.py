@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import io
+import json
 from pathlib import Path
 import sys
 from struct import iter_unpack
@@ -10,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import tayvoriq_voice_candidate as candidate
+import tayvoriq_voice_repair_decision as decision
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 SOURCE = {"facts": ["Belegter Fakt."]}
@@ -78,6 +80,61 @@ def test_only_a_completed_timeout_without_a_reusable_variant_admits_the_followup
     assert candidate.select_plan(job, CASE, request) == plan
     failure.update(variants={}, error_type="ValueError")
     assert candidate.select_plan(job, CASE, request) == plan
+
+
+def test_wording_repair_is_one_bound_followup_to_the_failed_duration_fit(monkeypatch):
+    job, request = approved_request()
+    results = {}
+    routes = [(candidate.ROUTE, "VOICE_CANDIDATE_SYNTHESIS_TIMEOUT"),
+              (candidate.TIMEOUT_ROUTE, "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"),
+              (candidate.PAUSE_ROUTE, "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT"),
+              (candidate.WHOLE_AUDIO_ROUTE, "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT"),
+              (candidate.SENTENCE_ROUTE, "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"),
+              (candidate.DURATION_ROUTE, "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT")]
+    for run, (route, reason) in enumerate(routes, 123):
+        parent = candidate.plan_for(job, CASE, request, route=route)
+        key = {k: parent[k] for k in ("decision_key", "request_id", "source_context_sha256")}
+        claim = dict(key, run_id=run, status="RUNNING", quality_approved=False)
+        result = dict(claim, status="CANDIDATE_REJECTED", reason=reason, variants={})
+        if route == candidate.ROUTE:
+            result["error_type"] = "TimeoutExpired"
+        results[candidate.path(parent, "claim")] = claim
+        results[candidate.path(parent, "result")] = result
+    monkeypatch.setattr(candidate.review, "document", lambda repo, path: results.get(path))
+    plan = candidate.select_plan(job, CASE, request, verify_worker=False)
+    assert plan["route"] == candidate.VERIFIED_REPAIR_ROUTE
+    assert plan["retained_run_id"] == result["run_id"]
+    assert plan["retained_result_sha256"] == candidate.digest(result)
+    result["source_context_sha256"] = "0" * 64
+    assert candidate.select_plan(job, CASE, request, verify_worker=False)["route"] == candidate.DURATION_ROUTE
+    scoped = candidate.plan_for(job, CASE, request, route=candidate.SENTENCE_ROUTE)
+    earlier = results[candidate.path(scoped, "result")]
+    earlier["reason"] = "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"
+    plan = candidate.select_plan(job, CASE, request, verify_worker=False)
+    assert plan["route"] == candidate.VERIFIED_REPAIR_ROUTE and plan["retained_run_id"] == earlier["run_id"]
+
+
+def test_local_model_cannot_order_an_unverified_retake_or_supply_a_new_year(monkeypatch):
+    claim = {"effective_month": "januar", "effective_year": "2027"}
+    monkeypatch.setattr(decision, "derive_contract", lambda *_: {"claims": [claim], "issues": []})
+    compare = decision.year_check({"source_context": {}}, "Ab Januar 2020 liegt die Vergleichsmiete bei 11,83 Euro.")
+    assert compare == {"expected_year": "2027", "recognized_year": "2020"}
+    spoken = decision.year_check({"source_context": {}}, "Ab Januar zweitausendsiebenundzwanzig gilt der Mietspiegel.")
+    assert spoken["recognized_year"] == "2027"
+
+    def reply(request, *, timeout):
+        assert request.full_url == "http://127.0.0.1:11434/api/chat" and timeout == 12
+        return io.BytesIO(json.dumps({"message": {"content": json.dumps({"action": decision.RETAKE})}}).encode())
+
+    assert decision.choose_action(compare, can_retake=False, open_request=reply)["action"] == decision.RECHECK
+    admitted = decision.choose_action(compare, can_retake=True, open_request=reply)
+    assert admitted["action"] == decision.RETAKE and admitted["decided_by"] == "OLLAMA"
+
+    def unavailable(*_, **kwargs):
+        raise TimeoutError
+
+    fallback = decision.choose_action(compare, can_retake=True, open_request=unavailable)
+    assert fallback["action"] == decision.RETAKE and fallback["decided_by"] == "RULES"
 
 
 def test_candidate_keeps_all_words_and_original_length_window():
