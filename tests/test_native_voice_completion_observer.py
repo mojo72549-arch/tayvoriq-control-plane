@@ -10,6 +10,38 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import tayvoriq_native_voice_completion_observer as observer
 
 
+@pytest.mark.parametrize("status,phase,result_status", [("QUEUED", "claim", "RUNNING"), ("RUNNING", "result", "CANDIDATE_REJECTED")])
+def test_candidate_observer_reconciles_only_the_bound_claim_or_result(status, phase, result_status):
+    key = "a" * 64
+    pointer = dict(state="ACTIVE", request_id="approved-topic", source_context_sha256="b" * 64,
+                   golden_path_run_id=71, execution_run_id=72)
+    identity = {k: pointer[k] for k in ("request_id", "source_context_sha256")}
+    candidate = dict(status=status, deadline_at="2099-01-01T00:00:00+00:00")
+    if status == "RUNNING":
+        candidate["run_id"] = 80
+    state = dict(state="LOCAL_REPAIR_PENDING" if phase == "claim" else "VOICE_REPAIR_RUNNING", action="NONE", run_id="71",
+                 request_id=pointer["request_id"], owned_recovery=dict(candidate_decision_key=key, candidate=candidate))
+    public = {observer.LIFECYCLE: {"document": state}, observer.POINTER: {"document": pointer}}
+    from tayvoriq_voice_candidate import path
+    plan = dict(identity, decision_key=key, controller_run_id=71, worker_run_id=72)
+    private = {path(plan, "queue"): {"document": plan}, path(plan, phase): {"document": dict(identity, decision_key=key,
+               run_id=80, status=result_status, quality_approved=False)}}
+    target = observer.candidate_target(public.get)
+    dispatches = []
+
+    def save_receipt(name, value):
+        public[name] = {"document": value}
+
+    def run():
+        return observer.observe_candidate(public.get, private.get, save_receipt, dispatches.append, target,
+                                          observer_run_id=81, deadline=time.monotonic() + 5)
+
+    assert run() == "DISPATCHED"
+    assert run() == "ALREADY_DISPATCHED"
+    assert dispatches == [observer.DISPATCH]
+    assert public[observer.RECEIPTS + key + "-" + phase + ".json"]["document"]["kind"] == phase
+
+
 def job(kind):
     identity = dict(request_id='request-123', source_context_sha256='a' * 64, controller_run_id=71,
         worker_run_id=72, worker_run_attempt=1, artifact_id=73, artifact_digest='sha256:' + 'b' * 64,
