@@ -77,9 +77,21 @@ jobs:
             --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID" &
           bridge=$!
           trap 'kill "$bridge" 2>/dev/null || true' EXIT
-          /var/cache/tayvoriq/venv/bin/python implementation/tools/tayvoriq_story_runtime.py \
-            --request "control/requests/$REQUEST_ID.json" --implementation implementation \
-            --output story-result --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"
+          if /var/cache/tayvoriq/venv/bin/python implementation/tools/tayvoriq_story_runtime.py \
+              --request "control/requests/$REQUEST_ID.json" --implementation implementation \
+              --output story-result --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"; then
+            outcome=0
+          else
+            outcome=$?
+          fi
+          kill "$bridge" 2>/dev/null || true
+          wait "$bridge" 2>/dev/null || true
+          if [ "$outcome" -ne 0 ] && [ -f story-result/out/control-plane/story-failure.json ]; then
+            python3 control/tools/tayvoriq_story_progress_bridge.py \
+              --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID" \
+              --failure-report story-result/out/control-plane/story-failure.json || true
+          fi
+          exit "$outcome"
       - name: Return the verified platform package
         uses: actions/upload-artifact@v4
         with:

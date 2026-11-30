@@ -64,14 +64,34 @@ def publish(path, data):
         json.load(response)
 
 
+def failure_envelope(request, report, controller, worker, now):
+    assert report.get('schema')=='tayvoriq-story-failure-v1'
+    for key,value in {'request_id':request['request_id'],'source_context_sha256':request['source_context_sha256'],
+                      'controller_run_id':controller,'worker_run_id':worker}.items():
+        assert report.get(key)==value, 'STORY_FAILURE_OWNER_CHANGED'
+    assert report.get('quality_passed') is False and report.get('quality_gates_weakened') is False
+    row=report.get('last_observed_phase') or {'stage':'PREFLIGHT','at':report['checked_at']}
+    assert row.get('stage') in PHASES
+    result=envelope(request,row,controller,worker,now,[])
+    result['current'].update(status='failed',failure_code=report['failure_code'])
+    result['events'].append({'phase':result['current']['phase'],'state':'FAILED','at':report['checked_at']})
+    return result
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--request',type=Path,required=True)
     p.add_argument('--controller',type=int,required=True)
     p.add_argument('--worker',type=int,required=True)
+    p.add_argument('--failure-report',type=Path)
     a=p.parse_args()
     request=json.loads(a.request.read_text())
     validate_request(request)
+    if a.failure_report:
+        report=json.loads(a.failure_report.read_text())
+        now=datetime.now(timezone.utc).isoformat()
+        publish(f'run-status/live/{a.controller}-1.json',failure_envelope(request,report,a.controller,a.worker,now))
+        return
     cache=Path('/var/cache/tayvoriq/story')/digest([request['request_id'],request['source_context_sha256']])/'progress.json'
     started=datetime.now(timezone.utc).isoformat()
     last=None
