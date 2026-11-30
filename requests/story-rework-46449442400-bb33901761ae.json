@@ -540,6 +540,11 @@
         "golden_path_run_id": 46497014928,
         "quality_gates_weakened": false
       }
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-11-30T20:12:19Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "fa9a512e7ea504f1c57dcdd1aba63e7aa6634eeebb58f0ec5140617fb741825c",
@@ -1045,9 +1050,9 @@
     "verification_receipt_url": "https://github.com/mojo72549-arch/shorts-agent-studio/actions/runs/46502210535"
   },
   "active_story_implementation_sha": "0dcaaf5641a9de6bb14ee3f02f526945d99253f8",
-  "story_pending_at": "2026-11-30T20:12:19Z",
-  "story_dispatch_submitted_at": "2026-11-30T20:12:19Z",
-  "golden_path_run_id": 46500034914,
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46503581392,
   "story_dispatches": [
     {
       "run_id": 46497014928,
@@ -1057,6 +1062,11 @@
     {
       "run_id": 46500034914,
       "accepted_at": "2026-11-30T19:53:05Z"
+    },
+    {
+      "run_id": 46503581392,
+      "accepted_at": "2026-11-30T20:12:19Z",
+      "implementation_sha": "0dcaaf5641a9de6bb14ee3f02f526945d99253f8"
     }
   ],
   "execution_backend": "contabo_private_runner",
