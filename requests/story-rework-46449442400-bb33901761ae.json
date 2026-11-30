@@ -560,6 +560,12 @@
       "state": "DISPATCHED",
       "at": "2026-11-30T20:27:20Z",
       "actor": "story-dispatcher"
+    },
+    {
+      "state": "VERIFIED_RESULT_RETENTION_REPAIR",
+      "at": "2026-11-30T20:41:41.361Z",
+      "actor": "TAYVORIQ production",
+      "source_artifact_id": 15419854305
     }
   ],
   "contract_sha256": "fa9a512e7ea504f1c57dcdd1aba63e7aa6634eeebb58f0ec5140617fb741825c",
@@ -1067,7 +1073,7 @@
   "active_story_implementation_sha": "0dcaaf5641a9de6bb14ee3f02f526945d99253f8",
   "story_pending_at": null,
   "story_dispatch_submitted_at": null,
-  "golden_path_run_id": 46506312454,
+  "golden_path_run_id": 46503581392,
   "story_dispatches": [
     {
       "run_id": 46497014928,
@@ -1103,14 +1109,16 @@
   },
   "contabo_handoff": {
     "schema": "tayvoriq-contabo-handoff-v1",
-    "controller_run_id": 46506312454,
-    "worker_run_id": 46506360115,
+    "controller_run_id": 46503581392,
+    "worker_run_id": 46503639557,
     "execution_repository": "mojo72549-arch/shorts-agent-studio",
     "checkpoint_release": "",
     "request_id": "story-rework-46449442400-bb33901761ae",
     "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
     "contract_sha256": "fa9a512e7ea504f1c57dcdd1aba63e7aa6634eeebb58f0ec5140617fb741825c",
-    "quality_gates_weakened": false
+    "quality_gates_weakened": false,
+    "restored_from_controller_run_id": 46506312454,
+    "restored_at": "2026-11-30T20:41:41.361Z"
   },
   "story_export_repair_hold": {
     "failure_code": "STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED",
@@ -1134,5 +1142,8 @@
     "observed_failure_code": "RESULT_RETENTION_TRANSFER_INTERRUPTED",
     "failure_detail": "The producer passed; the result transfer includes encoder intermediates."
   },
-  "story_last_resume_checkpoint_score": 11
+  "story_last_resume_checkpoint_score": 11,
+  "previous_golden_path_run_ids": [
+    46506312454
+  ]
 }
