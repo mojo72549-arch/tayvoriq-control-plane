@@ -12,5 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_story_profile.py
+      - run: python3 -m unittest discover -s tests -p test_story_worker_binding.py
       - run: python3 tools/tayvoriq_orchestration_contract.py self-test
       - run: node --test tests/telegram-story.test.mjs

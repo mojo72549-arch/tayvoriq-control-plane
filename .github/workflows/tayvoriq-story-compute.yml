@@ -54,22 +54,9 @@ jobs:
           path: implementation
           persist-credentials: false
       - name: Verify the bound private worker
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
-          import json,os,sys,time,urllib.request
-          from pathlib import Path
-          sys.path.insert(0,'control/tools')
-          from tayvoriq_contabo_handoff import identity
-          request=json.loads((Path('control/requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
-          identity(request,json.loads(Path('control/.github/state/tayvoriq-active-production-request.json').read_text()))
-          for attempt in range(30):
-              with urllib.request.urlopen('https://raw.githubusercontent.com/mojo72549-arch/tayvoriq-control-plane/main/.github/state/tayvoriq-active-production-request.json?attempt='+str(time.time_ns()),timeout=15) as r:p=json.load(r)
-              if (p.get('request_id')==os.environ['REQUEST_ID'] and str(p.get('execution_run_id'))==os.environ['GITHUB_RUN_ID'] and str(p.get('golden_path_run_id'))==os.environ['CONTROLLER_ID']):break
-              time.sleep(2)
-          else:raise SystemExit('STORY_WORKER_BINDING_NOT_CONFIRMED')
-          PY
+          python3 control/tools/tayvoriq_story_worker_binding.py --control control \
+            --request "control/requests/$REQUEST_ID.json" --controller "$CONTROLLER_ID" --worker "$GITHUB_RUN_ID"
       - name: Verify production dependencies
         run: |
           test -x /var/cache/tayvoriq/venv/bin/python
