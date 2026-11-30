@@ -113,6 +113,14 @@ def test_wording_repair_is_one_bound_followup_to_the_failed_duration_fit(monkeyp
     independent = candidate.select_plan(job, CASE, request, verify_worker=False)
     assert independent["route"] == candidate.INDEPENDENT_ROUTE
     assert independent["retained_run_id"] == 130 and independent["retained_result_sha256"] == candidate.digest(rejected)
+    conflicting = dict(rejected, decision_key=independent["decision_key"], run_id=131,
+        reason="VOICE_CANDIDATE_INDEPENDENT_WORDING_UNRESOLVED", wording_repair={**rejected["wording_repair"],
+            "prior_year_check": {"expected_year": "2027", "recognized_year": "2020"},
+            "rechecked_year": {"expected_year": "2027", "recognized_year": "2027"}})
+    results[candidate.path(independent, "result")] = conflicting
+    restore = candidate.select_plan(job, CASE, request, verify_worker=False)
+    assert restore["route"] == candidate.RESTORE_YEAR_ROUTE and restore["restore_year"] == "2027"
+    assert restore["retake_run_id"] == 127 and restore["retained_run_id"] == 131
     rejected["wording_repair"]["input_sha256"] = "0" * 64
     assert candidate.select_plan(job, CASE, request, verify_worker=False) == plan
     result["source_context_sha256"] = "0" * 64
@@ -161,6 +169,14 @@ def test_candidate_keeps_all_words_and_original_length_window():
         candidate.candidate_audio(buffer.getvalue(), report, words, (30.8, 34.9))
     with pytest.raises(ValueError, match="GENERATOR_UNVERIFIED"):
         candidate.candidate_audio(buffer.getvalue(), report, "Erster Satz. Anderer Satz.", (30.8, 39.2))
+
+
+def test_repair_evidence_aligns_the_same_missing_word_without_identical_transcriptions():
+    approved = "Die Stadt hat den Mietspiegel fortgeschrieben und die Daten veröffentlicht."
+    assert candidate.corroborates_deviation(approved, approved.replace("Mietspiegel", "Mietspiel"),
+                                             approved.replace("Mietspiegel", "Mietspiele"))
+    assert not candidate.corroborates_deviation(approved, approved.replace("Mietspiegel", "Mietspiel"),
+                                                 approved.replace("veröffentlicht", "geprüft"))
 
 
 def test_quiet_repair_removes_only_near_silent_samples_and_caps_the_edit():

@@ -1,5 +1,6 @@
 """One request-bound local synthesis alternative after retained speech evidence fails."""
 from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
 from array import array
 import io
 import json
@@ -9,6 +10,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import wave
 import zipfile
@@ -26,6 +28,7 @@ SENTENCE_ROUTE = "contabo-retained-scoped-sentence-repair-v1"
 DURATION_ROUTE = "contabo-retained-sentence-repair-pause-fit-v1"
 VERIFIED_REPAIR_ROUTE = "contabo-retained-verified-wording-repair-v1"
 INDEPENDENT_ROUTE = "contabo-retained-independent-wording-check-v1"
+RESTORE_YEAR_ROUTE = "contabo-retained-restore-conflicting-year-v1"
 DURATION_FAILURES = {"VOICE_CANDIDATE_QUIET_TRIM_LIMIT", "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
                      "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"}
 WORKFLOW = "tayvoriq-voice-candidate.yml"
@@ -33,6 +36,7 @@ PLATFORMS = ("youtube_shorts", "tiktok")
 SYNTHESIS_SECONDS = 480
 ASR_SECONDS = 180
 WORDING_ASR_SECONDS = 110
+RESTORED_SENTENCE_SYNTHESIS_SECONDS = 420
 RUN_MINUTES = 25
 TIMEOUT_CONTINUATION_SECONDS = 660
 TIMEOUT_CONTINUATION_MINUTES = 30
@@ -149,8 +153,24 @@ def select_plan(job, case, request, *, verify_worker=True):
             or not re.fullmatch(r"[0-9a-f]{64}", str(proof.get("audio_sha256") or ""))):
         return verified
     independent = plan_for(job, case, request, route=INDEPENDENT_ROUTE)
-    return {**independent, "retained_run_id": conflict["run_id"], "retained_result_sha256": digest(conflict),
-            "retained_audio_sha256": proof["audio_sha256"]}
+    independent.update(retained_run_id=conflict["run_id"], retained_result_sha256=digest(conflict),
+                       retained_audio_sha256=proof["audio_sha256"])
+    result = review.document(review.STUDIO, path(independent, "result")) or {}
+    proof = result.get("wording_repair") or {}
+    first = proof.get("prior_year_check") or {}
+    second = proof.get("rechecked_year") or {}
+    year = first.get("expected_year")
+    if (parent["route"] != DURATION_ROUTE or not bound_rejection(independent, result)
+            or result.get("reason") != "VOICE_CANDIDATE_INDEPENDENT_WORDING_UNRESOLVED"
+            or proof.get("input_sha256") != independent["platforms"]["youtube_shorts"]["input_sha256"]
+            or proof.get("audio_sha256") != independent["retained_audio_sha256"]
+            or not re.fullmatch(r"\d{4}", str(year)) or second != {"expected_year": year, "recognized_year": year}
+            or not re.fullmatch(r"\d{4}", str(first.get("recognized_year"))) or first["recognized_year"] == year):
+        return independent
+    restored = plan_for(job, case, request, route=RESTORE_YEAR_ROUTE)
+    return {**restored, "retained_run_id": result["run_id"], "retained_result_sha256": digest(result),
+            "retained_audio_sha256": proof["audio_sha256"], "restore_year": year,
+            "retake_run_id": parent["retained_run_id"], "retake_result_sha256": parent["retained_result_sha256"]}
 
 
 def request_for(job):
@@ -275,14 +295,19 @@ def trim_quiet_pauses(raw, maximum, *, after_sentence_repair=False):
     return buffer.getvalue(), applied
 
 
-def retained_audio(plan):
-    run = plan["retained_run_id"]
+def download_candidate_archive(run):
     response = review.api(review.STUDIO, f"actions/runs/{run}/artifacts")
     artifacts = [a for a in response["artifacts"] if not a["expired"] and a["name"] == f"tayvoriq-voice-candidate-{run}"]
     require(len(artifacts) == 1, "VOICE_CANDIDATE_RETAINED_ARTIFACT_MISSING")
     artifact = artifacts[0]
     payload = review.api(review.STUDIO, f"actions/artifacts/{artifact['id']}/zip", binary=True)
     require(artifact.get("digest") == "sha256:" + review.sha(payload), "VOICE_CANDIDATE_RETAINED_ARTIFACT_CHANGED")
+    return payload
+
+
+def retained_audio(plan):
+    run = plan["retained_run_id"]
+    payload = download_candidate_archive(run)
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         names = ("youtube_shorts/candidate.wav", "youtube_shorts/generator.json", "youtube_shorts/input.txt")
         require(all(archive.namelist().count(name) == 1 and archive.getinfo(name).file_size <= 8_000_000 for name in names),
@@ -306,7 +331,7 @@ def retained_audio(plan):
             require(archive.namelist().count(result) == 1 and archive.getinfo(result).file_size <= 80_000
                     and digest(json.loads(archive.read(result))) == plan["retained_result_sha256"],
                     "VOICE_CANDIDATE_REPAIR_RESULT_CHANGED")
-        if plan["route"] == INDEPENDENT_ROUTE:
+        if plan["route"] in {INDEPENDENT_ROUTE, RESTORE_YEAR_ROUTE}:
             def read_json(member):
                 require(archive.namelist().count(member) == 1 and archive.getinfo(member).file_size <= 100_000,
                         "VOICE_CANDIDATE_REPAIR_SOURCE_PROOF_INVALID")
@@ -321,16 +346,18 @@ def retained_audio(plan):
                     and all(evidence.get(k) == v for k, v in record["wording_repair"].items()),
                     "VOICE_CANDIDATE_REPAIR_RESULT_CHANGED")
         if plan["route"] == DURATION_ROUTE:
-            verify_retained_sentence_repair(archive, plan, raw)
+            verify_retained_sentence_repair(archive, plan["retained_result_sha256"], raw)
     require(review.sha(source) == plan["platforms"]["youtube_shorts"]["input_sha256"], "VOICE_CANDIDATE_RETAINED_INPUT_CHANGED")
     if plan["route"] == VERIFIED_REPAIR_ROUTE:
         return raw, json.loads(report), evidence["transcript"]
     if plan["route"] == INDEPENDENT_ROUTE:
         return raw, json.loads(report), evidence["rechecked_transcript"]
+    if plan["route"] == RESTORE_YEAR_ROUTE:
+        return raw, json.loads(report), evidence["additional_full_transcript"]
     return raw, json.loads(report)
 
 
-def verify_retained_sentence_repair(archive, plan, raw):
+def verify_retained_sentence_repair(archive, result_digest, raw):
     from tayvoriq_voice_sentence_repair import splice
 
     def read_member(path, limit):
@@ -339,7 +366,7 @@ def verify_retained_sentence_repair(archive, plan, raw):
         return archive.read(path)
 
     previous_result = json.loads(read_member("pending-result.json", 80_000))
-    require(plan["retained_result_sha256"] == digest(previous_result), "VOICE_CANDIDATE_DURATION_RESULT_CHANGED")
+    require(result_digest == digest(previous_result), "VOICE_CANDIDATE_DURATION_RESULT_CHANGED")
     prefix = "youtube_shorts/"
     original = read_member(prefix + "original-before-sentences.wav", 8_000_000)
     edit_record = json.loads(read_member(prefix + "sentence-plan.json", 100_000))
@@ -348,6 +375,53 @@ def verify_retained_sentence_repair(archive, plan, raw):
             "VOICE_CANDIDATE_DURATION_EDIT_CHANGED")
     clips = [read_member(prefix + f"replacement-{i}.wav", 8_000_000) for i in range(1, len(edits) + 1)]
     require(splice(original, edits, clips) == raw, "VOICE_CANDIDATE_DURATION_WAVEFORM_CHANGED")
+    return original, edit_record, clips
+
+
+def restore_previous_year(raw, package, plan):
+    from tayvoriq_voice_repair_decision import year_check
+    from tayvoriq_voice_sentence_repair import splice
+
+    with zipfile.ZipFile(io.BytesIO(download_candidate_archive(plan["retake_run_id"]))) as archive:
+        member = "youtube_shorts/candidate.wav"
+        require(archive.namelist().count(member) == 1 and archive.getinfo(member).file_size <= 8_000_000,
+                "VOICE_CANDIDATE_DURATION_ARCHIVE_INVALID")
+        retaken = archive.read(member)
+        original, record, clips = verify_retained_sentence_repair(archive, plan["retake_result_sha256"], retaken)
+    fit, _ = trim_quiet_pauses(retaken, plan["maximum_seconds"], after_sentence_repair=True)
+    require(fit == raw, "VOICE_CANDIDATE_RETAINED_RESTORE_CHAIN_CHANGED")
+    year = plan["restore_year"]
+    correct = {"expected_year": year, "recognized_year": year}
+    require(year_check(package, record["observed_transcript"]) == correct,
+            "VOICE_CANDIDATE_PREVIOUS_YEAR_UNCONFIRMED")
+    edits = record["edits"]
+    rollback = [i for i, edit in enumerate(edits) if year_check(package, edit["text"]) == correct]
+    require(len(rollback) == 1, "VOICE_CANDIDATE_PREVIOUS_YEAR_SCOPE_UNCONFIRMED")
+    keep = [i for i in range(len(edits)) if i != rollback[0]]
+    combined = splice(original, [edits[i] for i in keep], [clips[i] for i in keep])
+    try:
+        candidate, cuts = trim_quiet_pauses(combined, plan["maximum_seconds"], after_sentence_repair=True)
+        tempo = 1.0
+    except ValueError as error:
+        if str(error) not in DURATION_FAILURES:
+            raise
+        candidate, tempo = fit_restored_duration(combined, plan["maximum_seconds"])
+        cuts = []
+    return candidate, {"year": year, "reverted_edit": rollback[0], "previous_audio_sha256": review.sha(raw),
+                       "audio_sha256": review.sha(candidate), "quiet_pcm_cuts": cuts, "tempo_factor": tempo,
+                       "retake_run_id": plan["retake_run_id"]}
+
+
+def fit_restored_duration(raw, maximum):
+    with wave.open(io.BytesIO(raw)) as source:
+        factor = source.getnframes() / source.getframerate() / (maximum - .15)
+    require(1 < factor <= 1.05, "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET")
+    with tempfile.TemporaryDirectory(prefix="voice-restore-") as folder:
+        output = Path(folder) / "voice.wav"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", "-af",
+                        f"atempo={factor:.7f}", "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(output)],
+                       input=raw, capture_output=True, check=True, timeout=20)
+        return output.read_bytes(), factor
 
 
 def synthesize(command, env, timeout):
@@ -415,6 +489,21 @@ def wording_matches(expected, observed):
     return bool(observed.strip()) and spoken_surface(expected) == spoken_surface(observed)
 
 
+def corroborates_deviation(expected, first, second):
+    """Confirm that both aligned readings independently miss the same part of the approved text."""
+    from tayvoriq_voice_sentence_repair import spoken_surface
+
+    key = spoken_surface(expected)
+    def missing_from(observed):
+        match = SequenceMatcher(None, key, spoken_surface(observed), autojunk=False)
+        if match.ratio() < .90:
+            return set()
+        return {position for tag, start, end, _, _ in match.get_opcodes() if tag in {"replace", "delete"}
+                for position in range(start, end)}
+
+    return bool(missing_from(first) & missing_from(second))
+
+
 def sentence_clip(raw, edit):
     from tayvoriq_voice_sentence_repair import pcm
     rate, frames = pcm(raw)
@@ -458,7 +547,8 @@ def select_wording_repair(raw, source, package, observed, folder, decision_recei
             for edit, text in zip(edits, cropped, strict=True):
                 first, last = edit["start_frame"] / 24000, edit["end_frame"] / 24000
                 full_window = " ".join(word for word, start, end in timing["words"] if first <= (start + end) / 2 < last)
-                if wording_matches(text, full_window) and not wording_matches(edit["text"], text):
+                if ((wording_matches(text, full_window) and not wording_matches(edit["text"], text))
+                        or (independent_model and corroborates_deviation(edit["text"], full_window, text))):
                     usable_edits.append(edit)
     evidence = {"audio_sha256": review.sha(raw), "input_sha256": review.sha(source.encode()),
                 "prior_year_check": year, "rechecked_year": year_check(package, timing["transcript"]),
@@ -509,6 +599,7 @@ def run_variant(folder, implementation, source, profile, bounds, timeout, *, ret
     scoped, verified_transcript = None, None
     if decision_receipt is not None:
         generator_proven(report, source)
+        (folder / "audit-source.wav").write_bytes(raw)
         scoped, verified_transcript = select_wording_repair(raw, source, fit_package, retained[2], folder, decision_receipt,
                                                             independent_model=independent_model)
     if retake_package is not None or scoped is not None:
@@ -556,12 +647,14 @@ def run(job, request, plan, implementation, folder):
     now = datetime.now(timezone.utc)
     continuation = plan["route"] != ROUTE
     retake = plan["route"] == SENTENCE_ROUTE
-    independent_repair = plan["route"] == INDEPENDENT_ROUTE
+    restore_year = plan["route"] == RESTORE_YEAR_ROUTE
+    independent_repair = plan["route"] == INDEPENDENT_ROUTE or restore_year
     verified_repair = plan["route"] in {VERIFIED_REPAIR_ROUTE, INDEPENDENT_ROUTE}
     fit = plan["route"] == DURATION_ROUTE or verified_repair
     whole = plan["route"] in {WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE} or fit
     with_pauses = whole or plan["route"] == PAUSE_ROUTE
-    seconds = 240 if independent_repair else (TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS)
+    seconds = 240 if plan["route"] == INDEPENDENT_ROUTE else (
+        TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS)
     minutes = TIMEOUT_CONTINUATION_MINUTES if continuation else RUN_MINUTES
     claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
     claim.update(status="RUNNING", run_id=int(os.environ["GITHUB_RUN_ID"]), started_at=now.isoformat(),
@@ -582,9 +675,16 @@ def run(job, request, plan, implementation, folder):
             require(review.active(job), "VOICE_CANDIDATE_SUPERSEDED")
             text = request["native_speech_completeness_repair"]["block_plan_by_platform"][platform]["input_text"]
             package = delivery["calibrated_compiled_plan"]["variants"][platform]["text_package"]
+            if restore_year and platform == "youtube_shorts":
+                restored, proof = restore_previous_year(retained[0], package, plan)
+                (folder / "protected-year-restoration.json").write_bytes(review.json_bytes(proof))
+                decision_receipt["protected_year_restoration"] = proof
+                retained = (restored, retained[1], retained[2])
+            platform_seconds = seconds
+            if verified_repair and platform == "youtube_shorts":
+                platform_seconds = min(seconds, RESTORED_SENTENCE_SYNTHESIS_SECONDS if restore_year else 300)
             evidence[platform] = run_variant(folder / platform, implementation, text, profile,
-                (plan["minimum_seconds"], plan["maximum_seconds"]),
-                min(seconds, 300) if verified_repair and platform == "youtube_shorts" else seconds,
+                (plan["minimum_seconds"], plan["maximum_seconds"]), platform_seconds,
                 retained=retained if platform == "youtube_shorts" else None, allow_trim=with_pauses, whole=whole,
                 retake_package=package if retake and platform == "youtube_shorts" else None,
                 fit_package=package if fit else None,
