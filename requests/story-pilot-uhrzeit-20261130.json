@@ -295,12 +295,17 @@
         "golden_path_run_id": 46426907146,
         "quality_gates_weakened": false
       }
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-11-30T15:21:45Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "b544032cbb198bdde1dbe88362842bd5167bffdf65e1a72c954c49f2848088e6",
-  "story_pending_at": "2026-11-30T15:21:45Z",
-  "story_dispatch_submitted_at": "2026-11-30T15:21:45Z",
-  "golden_path_run_id": 46438222773,
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46449442400,
   "story_dispatches": [
     {
       "run_id": 46424835262,
@@ -323,6 +328,11 @@
       "accepted_at": "2026-11-30T14:22:26Z",
       "kind": "targeted_checked_audio_timing_repair",
       "worker_run_id": 46439910427
+    },
+    {
+      "run_id": 46449442400,
+      "accepted_at": "2026-11-30T15:21:45Z",
+      "implementation_sha": "cefed0e839ff10039aa005aabfc1445c696a50fd"
     }
   ],
   "execution_backend": "contabo_private_runner",
@@ -378,5 +388,6 @@
       "failed_controller_run_id": 46438222773,
       "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4"
     }
-  ]
+  ],
+  "active_story_implementation_sha": "cefed0e839ff10039aa005aabfc1445c696a50fd"
 }
