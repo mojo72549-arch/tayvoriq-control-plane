@@ -1,12 +1,12 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-11-30T20:37:55.371596Z",
+  "generated_at": "2026-11-30T20:41:56.154944Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
-    "telegram_notify_allowed": true,
-    "reason": "VERIFIED_STATE_TRANSITION"
+    "telegram_notify_allowed": false,
+    "reason": "INTERNAL_RESEARCH_STATE_NO_USER_ACTION"
   },
   "api_error": null,
   "research": {
@@ -33,16 +33,16 @@
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "story-rework-46449442400-bb33901761ae",
-    "golden_path_run_id": 46506312454,
-    "pointer_updated_at": "2026-11-30T20:27:57.348910+00:00",
-    "current_scope": "production"
+    "golden_path_run_id": 46503581392,
+    "pointer_updated_at": "2026-11-30T20:41:41.361Z",
+    "current_scope": "research"
   },
   "request": {
     "request_id": "story-rework-46449442400-bb33901761ae",
     "topic": "Wie die Eisenbahn unsere Uhrzeit veränderte",
     "trend_id": "1",
     "slot": null,
-    "state": "DISPATCHED",
+    "state": "VERIFIED_RESULT_RETENTION_REPAIR",
     "recovery_generation": 0,
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
@@ -59,19 +59,19 @@
     "path": "requests/story-rework-46449442400-bb33901761ae.json"
   },
   "run": {
-    "id": 46506312454,
-    "historical": false,
-    "status": "in_progress",
-    "conclusion": null,
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46506312454",
-    "created_at": "2026-11-30T20:27:27Z",
-    "updated_at": "2026-11-30T20:27:32Z",
+    "id": 46503581392,
+    "historical": true,
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46503581392",
+    "created_at": "2026-11-30T20:12:27Z",
+    "updated_at": "2026-11-30T20:27:16Z",
     "attempt": 1,
     "progress": 0,
-    "current_step": "Monitor the private worker receipt",
-    "last_successful_step": "Bind controller and private worker to the canonical request",
-    "failed_step": null,
-    "failed_step_number": null,
+    "current_step": null,
+    "last_successful_step": "Complete job",
+    "failed_step": "Monitor the private worker receipt",
+    "failed_step_number": 13,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -129,13 +129,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "pending",
+        "status": "skipped",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "pending",
+        "status": "skipped",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -145,7 +145,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Monitor the private worker receipt"
+      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
     },
     {
       "name": "Production Green",
@@ -155,29 +155,29 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "Recovery-Replay läuft"
+      "detail": "EXHAUSTED"
     },
     {
       "name": "Telegram",
       "status": "yellow",
-      "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run"
+      "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot"
     },
     {
       "name": "Quality Gates",
       "status": "yellow",
-      "detail": "Noch nicht erreicht"
+      "detail": "Historischer Qualitätslauf · aktueller Recherche-Slot ohne Produktion"
     }
   ],
   "incident": null,
   "telegram": {
     "status": "yellow",
-    "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
+    "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
     "message_id": null
   },
   "recovery": {
-    "status": "REPLAY_RUNNING",
-    "source_status": "REPLAY_RUNNING",
+    "status": "EXHAUSTED",
+    "source_status": "EXHAUSTED",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 46506312454,
@@ -190,6 +190,16 @@
     "needs_codefix": false
   },
   "events": [
+    {
+      "at": "2026-11-30T20:27:16Z",
+      "title": "Workflow-Fehler",
+      "detail": "Monitor the private worker receipt"
+    },
+    {
+      "at": "2026-11-30T20:41:41.361Z",
+      "title": "VERIFIED_RESULT_RETENTION_REPAIR",
+      "detail": "TAYVORIQ production"
+    },
     {
       "at": "2026-11-30T20:27:20Z",
       "title": "DISPATCHED",
@@ -214,11 +224,6 @@
       "at": "2026-11-30T19:36:03Z",
       "title": "DISPATCHED",
       "detail": "story-dispatcher"
-    },
-    {
-      "at": "2026-11-30T19:10:38.130Z",
-      "title": "APPROVED",
-      "detail": "chat_direct_user_authorization"
     }
   ]
 }
