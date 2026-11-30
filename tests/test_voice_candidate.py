@@ -112,3 +112,5 @@ def test_quiet_repair_removes_only_near_silent_samples_and_caps_the_edit():
     assert all(set(source[2 * a:2 * b]) <= {0, 16} for a, b in cuts)
     with pytest.raises(ValueError, match="QUIET_TRIM_LIMIT"):
         candidate.trim_quiet_pauses(original.getvalue(), 40.0)
+    [(first, last, rate, actual)] = list(candidate.whole_recording(repaired))
+    assert first == 0 and last * 2 == len(revised) and rate == 24000 and actual == repaired

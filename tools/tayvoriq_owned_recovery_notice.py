@@ -24,6 +24,9 @@ def project(event, result):
         cause = "Die Aufnahme aus dem vorigen Lauf hat die Sprach- oder Längenprüfung nicht bestanden."
         alternative = "Contabo erzeugt die Sprecherfassung aus demselben Text mit einer anderen Satzaufteilung."
         action = "Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+        whole_audio = row.get("route") == "contabo-retained-contiguous-blind-speech-check-v1"
+        if whole_audio:
+            alternative = "Contabo prüft die gespeicherte Aufnahme vollständig und ohne Abschnittsgrenzen."
         info = {
             "VOICE_CANDIDATE_QUEUED": ("Der Ersatzauftrag steht in der Warteschlange.", "Bestätigte Übernahme durch Contabo"),
             "VOICE_CANDIDATE_RUNNING": ("Contabo erstellt und prüft eine neue Sprecheraufnahme je Plattform.", "Geprüfte Aufnahme für beide Plattformen"),
@@ -32,8 +35,18 @@ def project(event, result):
         }
         active, milestone = info.get(reason, ("Für den Ersatzauftrag fehlt eine bestätigte Ausführung oder Zustellung des Ergebnisses.",
                                               "Bestätigter Ausführungsnachweis"))
+        if whole_audio and reason == "VOICE_CANDIDATE_RUNNING":
+            active = "Contabo prüft den Wortlaut der vorhandenen Aufnahme am Stück."
+            milestone = "Vollständiger Wortlautnachweis der vorhandenen Aufnahme"
         if reason == "VOICE_CANDIDATE_REJECTED" and candidate.get("reason"):
-            detail = "Gespeicherter Grund: " + candidate["reason"]
+            failure = candidate["reason"]
+            if failure == "VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT":
+                cause = "Die Aufnahme passt ins Zeitfenster. Die Sprachprüfung hat Abweichungen im Wortlaut gefunden."
+                detail = "Aufnahme, freigegebener Text und Prüfergebnis sind gespeichert."
+                active = "Der geprüfte Zwischenstand wartet auf die gezielte Sprecherkorrektur."
+                milestone = "Geprüfte Korrektur der abweichenden Passagen"
+            else:
+                detail = "Gespeicherter Grund: " + failure
     elif state == "AUDIT_REPAIR_RUNNING":
         active = "Der private Worker prüft die Aufnahme abschnittsweise mit dem lokalen Sprachmodell."
         milestone = "Volltext und Vergleich mit dem unabhängigen Transkript"
