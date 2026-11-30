@@ -1,12 +1,16 @@
 {
   "profile": "story_explainer_v1",
   "enabled": true,
-  "implementation_sha": "c50d4397d5943e12cdbd61117e03967ecd665e64",
+  "implementation_sha": "cefed0e839ff10039aa005aabfc1445c696a50fd",
   "contract_tests_passed": true,
-  "contract_verification": "Eight protected-speech/timing regressions passed; wrong years and large tempo changes remain blocked. Source audio remains preserved; corrected audio is independently recognized again.",
+  "contract_verification": "Private Quality Gate CI 46448137338: required production contracts and 14 story tests passed; real FFmpeg single-encode smoke passed",
   "episodes": [
     "eisenbahn-uhrzeit",
     "container-welthandel"
   ],
-  "review_required": true
+  "review_required": true,
+  "verification_receipt_ref": "04b530d0a9f931b4dc749855d87cf79482990d07",
+  "verification_receipt_path": ".automation/story-verifications/cefed0e839ff10039aa005aabfc1445c696a50fd.json",
+  "verification_run_id": 46448137338,
+  "alternative_speech_client_version": "7.4.2"
 }
