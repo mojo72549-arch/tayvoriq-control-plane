@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-11-28T22:30:48.625046Z",
+  "generated_at": "2026-11-30T13:08:31.536847Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -32,53 +32,46 @@
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "telegram-3888-trend-2",
-    "golden_path_run_id": 46196121446,
-    "pointer_updated_at": "2026-11-28T22:20:43.828322+00:00",
+    "request_id": "story-pilot-uhrzeit-20261130",
+    "golden_path_run_id": 46424835262,
+    "pointer_updated_at": "2026-11-30T13:05:37.585101+00:00",
     "current_scope": "research"
   },
   "request": {
-    "request_id": "telegram-3888-trend-2",
-    "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
-    "trend_id": "2",
+    "request_id": "story-pilot-uhrzeit-20261130",
+    "topic": "Wie die Eisenbahn unsere Uhrzeit veränderte",
+    "trend_id": "1",
     "slot": null,
-    "state": "CHECKPOINT_PROVENANCE_RECORDED",
+    "state": "DISPATCHED",
     "recovery_generation": 0,
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
     "episode_number": null,
-    "cta_type": "EXPERTISE",
-    "follow_reason": "TAYVORIQ erklärt dir, wie du neue Mietzahlen auf deine Wohnung beziehst.",
-    "open_loop_status": "NONE",
+    "cta_type": null,
+    "follow_reason": null,
+    "open_loop_status": null,
     "next_episode_candidate": null,
-    "follow_conversion_gate": {
-      "result": "PASS",
-      "repair": null,
-      "issues": []
-    },
-    "return_viewer_gate": {
-      "result": "PASS",
-      "issues": []
-    },
-    "golden_path_v5_state": "APPROVED",
-    "source_count": 2,
+    "follow_conversion_gate": null,
+    "return_viewer_gate": null,
+    "golden_path_v5_state": null,
+    "source_count": 3,
     "quality_gates_weakened": false,
-    "path": "requests/telegram-3888-trend-2.json"
+    "path": "requests/story-pilot-uhrzeit-20261130.json"
   },
   "run": {
-    "id": 46196121446,
+    "id": 46424835262,
     "historical": true,
     "status": "completed",
     "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46196121446",
-    "created_at": "2026-11-28T22:20:08Z",
-    "updated_at": "2026-11-28T22:30:20Z",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46424835262",
+    "created_at": "2026-11-30T13:05:10Z",
+    "updated_at": "2026-11-30T13:07:41Z",
     "attempt": 1,
     "progress": 0,
     "current_step": null,
     "last_successful_step": "Complete job",
     "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 12,
+    "failed_step_number": 13,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -137,13 +130,13 @@
       {
         "label": "Review-Seite",
         "status": "skipped",
-        "step_number": 16,
+        "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
         "status": "skipped",
-        "step_number": 18,
+        "step_number": 19,
         "step_name": "Send Telegram review"
       }
     ]
@@ -157,7 +150,7 @@
     {
       "name": "Production Green",
       "status": "green",
-      "detail": "59cbb437c93c…"
+      "detail": "aef32d35dbba…"
     },
     {
       "name": "Self-Heal",
@@ -187,7 +180,7 @@
     "source_status": "EXHAUSTED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46196121446,
+    "replay_run_id": 46424835262,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -198,39 +191,19 @@
   },
   "events": [
     {
-      "at": "2026-11-28T22:30:20Z",
+      "at": "2026-11-30T13:07:41Z",
       "title": "Workflow-Fehler",
       "detail": "Monitor the private worker receipt"
     },
     {
-      "at": "2026-11-28T22:20:43.828303+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
+      "at": "2026-11-30T13:05:04Z",
+      "title": "DISPATCHED",
+      "detail": "story-dispatcher"
     },
     {
-      "at": "2026-11-28T20:56:22.079284+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-11-28T20:10:39.003919+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-11-28T17:31:53.025389+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-11-28T16:48:00.778115+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-11-28T16:01:44.874769+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
+      "at": "2026-11-30T13:05:04Z",
+      "title": "APPROVED",
+      "detail": "chat_direct_user_authorization"
     }
   ]
 }
