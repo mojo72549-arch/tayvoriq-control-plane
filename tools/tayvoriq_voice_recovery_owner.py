@@ -210,6 +210,8 @@ def supervise(state, job, now):
                     reason = "VOICE_CANDIDATE_" + receipt["status"].removeprefix("CANDIDATE_")
                     outcome.update(candidate=receipt, candidate_decision_key=plan["decision_key"], route=plan["route"])
                     outcome.pop("deadline_at", None)
+                    outcome.pop("executor_run_id", None)
+                    outcome["worker_heartbeat_at"] = None
                     if receipt.get("run_id"):
                         outcome["executor_run_id"] = receipt["run_id"]
                     if stage in normalized.values():
