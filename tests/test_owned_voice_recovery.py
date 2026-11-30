@@ -168,3 +168,26 @@ def test_recording_decoder_hands_samples_to_asr_without_reference_text(monkeypat
     output=tmp_path/"out.jsonl"
     segments.recognize_recording(tmp_path,"pinned-offline-model",output)
     assert refs==[16000] and json.loads(output.read_text())["items"][0]["text"]=="Blind gehört."
+
+
+def test_imported_report_cannot_pass_quality_or_change_a_single_frame(monkeypatch):
+    from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_REVISION,LOCAL_CTA_MODEL_HASHES
+    raw=io.BytesIO()
+    with wave.open(raw,"wb") as out:
+        out.setparams((1,2,8000,0,"NONE",""));out.writeframes(b'\x60\x00'*8000)
+    pcm=raw.getvalue(); script=b"Es sind nicht zehn."; job={**JOB,"worker_run_id":11,"controller_run_id":10}
+    job.update(raw_audio_sha256=owner.review.sha(pcm),input_sha256=owner.review.sha(script))
+    monkeypatch.setattr(owner,"material",lambda blob,sha:pcm if blob=="a" else script)
+    first=next(segments.pcm_parts(pcm))
+    packet=dict(**{k:job[k] for k in owner.review.IDENTITY},status="EVIDENCE_CONFLICT",quality_approved=False,
+        model_files=LOCAL_CTA_MODEL_HASHES,model_revision=LOCAL_CTA_MODEL_REVISION,full_human_hearing=False,
+        schema="tayvoriq-secondary-offline-evidence-v1",additional_external_provider_calls=0,complete_frames=8000,
+        transcript="Es sind zehn.",parts=[dict(index=0,start_frame=0,end_frame=8000,sample_rate=8000,
+        audio_sha256=owner.review.sha(first[-1]),items=[dict(start=0,end=.99,text="Es sind zehn.")])])
+    case=dict(audio_git_blob="a",input_git_blob="b")
+    assert owner.secondary_conflict(job,case,packet)["quality_approved"] is False
+    with pytest.raises(ValueError):
+        owner.secondary_conflict(job,case,{**packet,"status":"EVIDENCE_MATCH"})
+    packet["parts"][0]["end_frame"]-=1
+    with pytest.raises(ValueError,match="FRAMES_CHANGED"):
+        owner.secondary_conflict(job,case,packet)
