@@ -202,7 +202,7 @@ def supervise(state, job, now):
         if reason != "CHECKPOINT_IMPORT_REQUIRED" and state.get("contabo_repair", {}).get("diagnostic_state") == "VERIFIED":
             import tayvoriq_voice_candidate as candidate
             try:
-                plan = candidate.select_plan(job, case, candidate.request_for(job))
+                plan = candidate.select_plan(job, case, candidate.request_for(job), verify_worker=False)
                 if plan and review.active(job):
                     receipt = candidate.dispatch(plan, now)
                     normalized = {"QUEUED": "LOCAL_REPAIR_PENDING", "RUNNING": "VOICE_REPAIR_RUNNING"}
