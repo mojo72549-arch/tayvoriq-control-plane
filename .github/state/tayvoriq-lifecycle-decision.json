@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T07:21:13.836252+00:00",
+    "checked_at": "2026-11-30T07:26:19.593082+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -109,7 +109,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-30T07:25:00+00:00",
+  "next_check_at": "2026-11-30T07:30:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -237,10 +237,10 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T07:21:19.153118+00:00",
+    "last_polled_at": "2026-11-30T07:26:24.774119+00:00",
     "worker_heartbeat_at": "2026-11-30T06:43:40.028042+00:00",
     "last_progress_at": "2026-11-30T06:55:08.006225+00:00",
-    "next_check_at": "2026-11-30T07:25:00+00:00",
+    "next_check_at": "2026-11-30T07:30:00+00:00",
     "route": "offline-pcm-segments-v1",
     "provider_calls": 0,
     "expected_evidence": "Zeitmarkierter Volltext der gesicherten Aufnahme",
@@ -252,8 +252,8 @@
     "state": "EXTERNAL_BLOCKER",
     "reason": "INDEPENDENT_WORDING_UNRESOLVED"
   },
-  "checked_at": "2026-11-30T07:21:19.757031+00:00",
-  "orchestrator_run_id": 46373030023,
+  "checked_at": "2026-11-30T07:26:25.319437+00:00",
+  "orchestrator_run_id": 46373668507,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -287,7 +287,7 @@
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-30T07:25:00+00:00",
+    "next_check_at": "2026-11-30T07:30:00+00:00",
     "diagnostic_operation": "owned_voice_recovery",
     "executor_run_id": 46368373436,
     "automatic_diagnostic_budget_exhausted": true,
