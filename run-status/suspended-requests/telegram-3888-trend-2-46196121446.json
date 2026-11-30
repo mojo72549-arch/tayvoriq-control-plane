@@ -1,0 +1,28 @@
+{
+  "pointer": {
+    "schema": "tayvoriq-active-production-request-v1",
+    "state": "ACTIVE",
+    "request_id": "telegram-3888-trend-2",
+    "selection_id": "20261128-evening-agentv2-c43de756a",
+    "trend_id": "2",
+    "telegram_message_id": 3888,
+    "approval_key": "telegram:20261128-evening-agentv2-c43de756a:3888:trend:2",
+    "approved_at": "2026-11-28T11:22:38.272Z",
+    "golden_path_run_id": 46196121446,
+    "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
+    "contract_sha256": "345ea8597080d0fd93716255bd1446beb899052b2507aaa7bd5f302c7882cd4c",
+    "recovery_generation": 0,
+    "reason": "contabo-controller-owns-private-computation",
+    "allow_recovery": false,
+    "allow_publish": false,
+    "allow_notifications": true,
+    "updated_at": "2026-11-28T22:20:43.828322+00:00",
+    "execution_backend": "contabo_private_runner",
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 46196164830
+  },
+  "state": "SUSPENDED_FOR_EXPLICIT_STORY_START",
+  "at": "2026-11-30T13:05:04Z",
+  "replacement_request_id": "story-pilot-uhrzeit-20261130",
+  "approval_key": "story:chat_direct_user_authorization:pilot-uhrzeit-20261130"
+}
