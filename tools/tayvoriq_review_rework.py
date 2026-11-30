@@ -105,7 +105,10 @@ def operator_event(result):
 
 def verified_free_rework_route(request):
     """Enable only the audited scene revision; the unapproved drawing profile stays paused."""
-    from tayvoriq_story_profile import digest, require
+    if __package__:
+        from .tayvoriq_story_profile import digest, require
+    else:
+        from tayvoriq_story_profile import digest, require
     route=request.get('scene_rework_route') or {};bundle=request.get('visual_rework_bundle') or {}
     audio=request.get('audio_reuse') or {};receipt=route.get('verification_receipt') or {}
     if not route:return None

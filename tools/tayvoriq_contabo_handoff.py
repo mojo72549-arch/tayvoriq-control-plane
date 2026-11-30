@@ -26,7 +26,10 @@ def production_pin(request):
     story = approved_story(request)
     green = read('config/tayvoriq-story-profile.json' if story else '.github/state/tayvoriq-production-green.json')
     if story and request.get('scene_rework_route'):
-        from tayvoriq_review_rework import verified_free_rework_route
+        if __package__:
+            from .tayvoriq_review_rework import verified_free_rework_route
+        else:
+            from tayvoriq_review_rework import verified_free_rework_route
         green={**green,**verified_free_rework_route(request)}
     if story and request.get('active_story_implementation_sha'):
         selected = request['active_story_implementation_sha']
