@@ -177,6 +177,34 @@ def build(root):
         record['fully_published']=all(item['status']=='PUBLISHED' for item in record['platforms'].values())
         record['state']='PUBLISHED' if record['fully_published'] else 'PARTIALLY_PUBLISHED'
         records[rid] = record
+    for path in sorted((root/'.automation/tayvoriq-artifact-decisions').glob('*.json')):
+        approval=read(path);rid=path.stem;request=requests.get(rid,{})
+        receipt=request.get('production_completion') or {}
+        previous=(approval.get('rework') or {}).get('previous_version') or {}
+        if not (re.fullmatch(r'\d{1,20}',rid) and approval.get('schema')=='tayvoriq-artifact-approval'
+                and approval.get('state')=='REJECTED' and str(approval.get('review_id'))==rid
+                and approval.get('request_id')==request.get('request_id') and request.get('request_id')
+                and approval.get('source_context_sha256')==request.get('source_context_sha256')
+                and request.get('source_context_sha256')
+                and previous.get('state')=='ARCHIVED_REJECTED' and dated(previous.get('archived_at'))
+                and receipt.get('state')=='REVIEW_READY' and receipt.get('golden_path_run_id')==int(rid)
+                and receipt.get('quality_gates_weakened') is False and receipt.get('reference_only') is not True
+                and type(receipt.get('telegram_message_id')) is int and receipt['telegram_message_id']>0
+                and approval.get('telegram_message_id')==receipt['telegram_message_id']):
+            continue
+        if any(p.get('status')=='PUBLISHED' for p in records.get(rid,{}).get('platforms',{}).values()):
+            continue
+        url=f'https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/{rid}/'
+        records[rid]=dict(review_id=rid,run_id=int(rid),request_id=request['request_id'],topic=request.get('topic'),
+            kind='rejected_version',state='REJECTED',fully_published=False,publication_offered=False,
+            production_date=receipt.get('completed_at'),published_at=None,archived_at=previous['archived_at'],
+            rejection_reason=approval.get('rejection_reason'),slot=request.get('slot'),review_url=url,
+            videos={p:url+f'short_{p}.mp4' for p in ('youtube','tiktok')},
+            platforms={p:dict(status='REJECTED',url=None,published_at=None) for p in ('youtube','tiktok')},
+            sources=(request.get('source_context') or {}).get('sources') or [],
+            source_context_sha256=request['source_context_sha256'],history=[dict(state='REJECTED',at=approval.get('decided_at'))],
+            audio_reuse=(approval.get('rework') or {}).get('audio_reuse'),
+            evidence=dict(decision=str(path.relative_to(root)),request=f"requests/{request['request_id']}.json"))
     return {'schema': 'tayvoriq-video-archive-v1',
             'records': sorted(records.values(), key=lambda r: r['run_id'], reverse=True)}
 
