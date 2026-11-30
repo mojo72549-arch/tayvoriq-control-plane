@@ -105,6 +105,16 @@ def test_wording_repair_is_one_bound_followup_to_the_failed_duration_fit(monkeyp
     assert plan["route"] == candidate.VERIFIED_REPAIR_ROUTE
     assert plan["retained_run_id"] == result["run_id"]
     assert plan["retained_result_sha256"] == candidate.digest(result)
+    rejected = dict({key: plan[key] for key in ("decision_key", "request_id", "source_context_sha256")},
+        run_id=130, status="CANDIDATE_REJECTED", quality_approved=False, variants={},
+        reason="VOICE_CANDIDATE_WORDING_NEEDS_CORROBORATION", wording_repair={
+            "input_sha256": plan["platforms"]["youtube_shorts"]["input_sha256"], "audio_sha256": "a" * 64})
+    results[candidate.path(plan, "result")] = rejected
+    independent = candidate.select_plan(job, CASE, request, verify_worker=False)
+    assert independent["route"] == candidate.INDEPENDENT_ROUTE
+    assert independent["retained_run_id"] == 130 and independent["retained_result_sha256"] == candidate.digest(rejected)
+    rejected["wording_repair"]["input_sha256"] = "0" * 64
+    assert candidate.select_plan(job, CASE, request, verify_worker=False) == plan
     result["source_context_sha256"] = "0" * 64
     assert candidate.select_plan(job, CASE, request, verify_worker=False)["route"] == candidate.DURATION_ROUTE
     scoped = candidate.plan_for(job, CASE, request, route=candidate.SENTENCE_ROUTE)
@@ -123,7 +133,7 @@ def test_local_model_cannot_order_an_unverified_retake_or_supply_a_new_year(monk
     assert spoken["recognized_year"] == "2027"
 
     def reply(request, *, timeout):
-        assert request.full_url == "http://127.0.0.1:11434/api/chat" and timeout == 12
+        assert request.full_url == "http://127.0.0.1:11434/api/chat" and timeout == 45
         return io.BytesIO(json.dumps({"message": {"content": json.dumps({"action": decision.RETAKE})}}).encode())
 
     assert decision.choose_action(compare, can_retake=False, open_request=reply)["action"] == decision.RECHECK
@@ -135,6 +145,7 @@ def test_local_model_cannot_order_an_unverified_retake_or_supply_a_new_year(monk
 
     fallback = decision.choose_action(compare, can_retake=True, open_request=unavailable)
     assert fallback["action"] == decision.RETAKE and fallback["decided_by"] == "RULES"
+    assert fallback["decision_fallback_reason"] == "OLLAMA_TIMEOUT"
 
 
 def test_candidate_keeps_all_words_and_original_length_window():

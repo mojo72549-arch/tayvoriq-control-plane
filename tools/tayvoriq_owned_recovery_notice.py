@@ -29,6 +29,7 @@ def project(event, result):
         sentence_repair = row.get("route") == "contabo-retained-scoped-sentence-repair-v1"
         duration_repair = row.get("route") == "contabo-retained-sentence-repair-pause-fit-v1"
         wording_repair = row.get("route") == "contabo-retained-verified-wording-repair-v1"
+        independent_wording = row.get("route") == "contabo-retained-independent-wording-check-v1"
         if whole_audio:
             alternative = "Contabo prüft die gespeicherte Aufnahme vollständig und ohne Abschnittsgrenzen."
         if sentence_repair:
@@ -39,6 +40,9 @@ def project(event, result):
         if wording_repair:
             cause = "Die Aufnahme passt ins Zeitfenster. Der erkannte Wortlaut weicht vom freigegebenen Text ab."
             alternative = "Contabo vergleicht den Wortlaut der Aufnahme mit einer zweiten Erkennung der betroffenen Passagen."
+        if independent_wording:
+            cause = "Die bisherigen Prüfungen konnten den Wortlaut der Aufnahme nicht bestätigen."
+            alternative = "Ein zweites lokales Sprachmodell prüft dieselbe Aufnahme unabhängig."
         info = {
             "VOICE_CANDIDATE_QUEUED": ("Der Ersatzauftrag steht in der Warteschlange.", "Bestätigte Übernahme durch Contabo"),
             "VOICE_CANDIDATE_RUNNING": ("Contabo erstellt und prüft eine neue Sprecheraufnahme je Plattform.", "Geprüfte Aufnahme für beide Plattformen"),
@@ -59,6 +63,9 @@ def project(event, result):
         if wording_repair and reason == "VOICE_CANDIDATE_RUNNING":
             active = "Contabo hat die Wortlautprüfung und gezielte Korrektur übernommen."
             milestone = "Abgleich von Zahlen und Wortlaut mit dem freigegebenen Sprechertext"
+        if independent_wording and reason == "VOICE_CANDIDATE_RUNNING":
+            active = "Contabo hat die unabhängige Sprachprüfung übernommen."
+            milestone = "Vergleich der beiden Transkripte mit dem freigegebenen Sprechertext"
         if reason == "VOICE_CANDIDATE_REJECTED" and candidate.get("reason"):
             failure = candidate["reason"]
             if failure in {"VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT", "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"}:
@@ -82,6 +89,16 @@ def project(event, result):
         if wording_repair and reason == "VOICE_CANDIDATE_REJECTED":
             active = "Contabo hat die zusätzliche Prüfung beendet. Für die offene Abweichung läuft kein Folgejob."
             milestone = "Bestätigter Wortlaut der offenen Passage"
+        if independent_wording and reason == "VOICE_CANDIDATE_REJECTED":
+            active = "Der Orchestrator hat das Ergebnis der unabhängigen Prüfung übernommen."
+            milestone = "Verifizierter Wortlaut der markierten Passagen"
+            failure = candidate.get("reason")
+            if failure == "REVIEW_INDEPENDENT_MODEL_UNAVAILABLE":
+                active = "Contabo konnte das zweite Erkennungsmodell innerhalb des Zeitbudgets nicht bereitstellen."
+                milestone = "Bestätigte Verfügbarkeit des zweiten Erkennungsmodells"
+            elif failure == "VOICE_CANDIDATE_INDEPENDENT_WORDING_UNRESOLVED":
+                active = "Der Abgleich beider Erkennungsmodelle hat die offene Passage nicht eindeutig bestätigt."
+            alternative = "Die Produktionstechnik benötigt einen bestätigten Befund für die markierten Passagen."
         receipt = candidate.get("wording_repair") or {}
         year = receipt.get("prior_year_check") or {}
         expected, recognized = year.get("expected_year"), year.get("recognized_year")
@@ -95,6 +112,12 @@ def project(event, result):
             detail = actor + " " + verb + " Der Prüfnachweis ist gespeichert."
             if receipt.get("applied_fallback") == "RETAKE_CONFIRMED_SENTENCES":
                 detail += " Die Nachprüfung führte zur gezielten Neuaufnahme."
+            fallback = {"OLLAMA_TIMEOUT": "Ollama hat die Antwortfrist überschritten.",
+                        "OLLAMA_UNREACHABLE": "Contabo konnte Ollama nicht erreichen.",
+                        "OLLAMA_HTTP_404": "Die vorgesehenen Ollama-Modelle standen nicht bereit.",
+                        "OLLAMA_RESPONSE_INVALID": "Ollama lieferte keine gültige Reparaturentscheidung."}
+            if receipt.get("decision_fallback_reason") in fallback:
+                detail += " " + fallback[receipt["decision_fallback_reason"]]
     elif state == "AUDIT_REPAIR_RUNNING":
         active = "Der private Worker prüft die Aufnahme abschnittsweise mit dem lokalen Sprachmodell."
         milestone = "Volltext und Vergleich mit dem unabhängigen Transkript"
