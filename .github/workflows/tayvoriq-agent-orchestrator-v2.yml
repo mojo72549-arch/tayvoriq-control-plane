@@ -1016,7 +1016,7 @@ jobs:
           set -euo pipefail
           if [ "$ACTION" = "CODEFIX_CONTINUITY" ]; then
             workflow='tayvoriq-deterministic-codefix-continuity.yml'
-          elif [ "$ACTION" = "CONTABO_VOICE_DIAGNOSTIC" ] || [ "$ACTION" = "CONTABO_VOICE_CORROBORATION" ] || [ "$ACTION" = "CONTABO_VOICE_ADJUDICATION" ]; then
+          elif [ "$ACTION" = "CONTABO_REVIEW_DELIVERY" ] || [ "$ACTION" = "CONTABO_VOICE_DIAGNOSTIC" ] || [ "$ACTION" = "CONTABO_VOICE_CORROBORATION" ] || [ "$ACTION" = "CONTABO_VOICE_ADJUDICATION" ]; then
             # The immutable private queue is claimed by its serialized consumer.
             echo 'dispatch=true' >> "$GITHUB_OUTPUT"
             exit 0
@@ -1067,13 +1067,14 @@ jobs:
 
       - name: Dispatch one verified Contabo checkpoint repair
         id: contabo_dispatch
-        if: steps.decision.outputs.action == 'CONTABO_QUALITY_RECOVERY' && steps.guard.outputs.dispatch == 'true'
+        if: (steps.decision.outputs.action == 'CONTABO_QUALITY_RECOVERY' || steps.decision.outputs.action == 'CONTABO_REVIEW_DELIVERY') && steps.guard.outputs.dispatch == 'true'
         env:
+          ACTION: ${{ steps.decision.outputs.action }}
           RUN_ID: ${{ steps.decision.outputs.run_id }}
           REQUEST_ID: ${{ steps.decision.outputs.request_id }}
           DECISION_KEY: ${{ steps.decision.outputs.decision_key }}
         run: |
-          python -S tools/tayvoriq_lifecycle_dispatch_v1.py --action CONTABO_QUALITY_RECOVERY \
+          python -S tools/tayvoriq_lifecycle_dispatch_v1.py --action "$ACTION" \
             --request-id "$REQUEST_ID" --run-id "$RUN_ID" --decision-key "$DECISION_KEY"
 
       - name: Queue a bound diagnosis of the existing native audio

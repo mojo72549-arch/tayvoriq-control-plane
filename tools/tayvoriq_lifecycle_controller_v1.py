@@ -397,8 +397,25 @@ def main():
                     approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic,
                     native_corroboration_job=corroboration_job, native_corroboration=native_corroboration,
                     native_adjudication_job=adjudication_job, native_adjudication=native_adjudication)
+    if result["reason"] == "CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED" and run.get("conclusion") == "failure":
+        worker = read(Path("run-status/contabo") / (str(run_id) + ".json"))
+        if worker.get("status") == "SUCCEEDED":
+            from tayvoriq_review_delivery_guard import delivery_decision
+            base = f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/'
+            jobs = api(base + str(run_id) + "/jobs?per_page=100").get("jobs", [])
+            route = delivery_decision(pointer, request, run, worker, jobs)
+            if route:
+                result.update(route, review_delivery_only=True)
+                prior = previous.get("last_dispatch") or {}
+                if prior.get("dispatch_verified") and prior.get("decision_key") == route.get("decision_key"):
+                    executor = api(base + str(int(prior["executor_run_id"])))
+                    if executor.get("id") == prior["executor_run_id"] and executor.get("status") in ACTIVE:
+                        result.update(action="NONE",state="RECOVERING" if executor["status"]=="in_progress" else "WAITING",
+                            reason="EXACT_DELIVERY_EXECUTOR_CONFIRMED", executor_run_id=executor["id"])
+                    else:
+                        result.update(action="NONE",state="EXTERNAL_BLOCKER",reason="DELIVERY_RECEIPT_OR_TRANSPORT_REQUIRED")
     result = research_lifecycle(result)
-    if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key'] and not result.get('native_voice_diagnostic_job'):
+    if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key'] and not result.get('native_voice_diagnostic_job') and not result.get('review_delivery_only'):
         for workflow in EXECUTORS:
             runs = api(f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/{workflow}/runs?branch=main&per_page=20')
             active = [r for r in runs.get('workflow_runs', []) if r.get('status') in ACTIVE]

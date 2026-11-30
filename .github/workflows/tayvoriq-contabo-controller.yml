@@ -500,6 +500,18 @@ jobs:
           assert (root/'short_youtube.mp4').stat().st_size>500000
           assert (root/'short_tiktok.mp4').stat().st_size>500000
           PY
+      - name: Verify both final platform masters locally
+        env:
+          PYTHONPATH: tools
+        run: |
+          python3 - <<'PYMEDIA'
+          import json, os
+          from pathlib import Path
+          from tayvoriq_review_delivery_guard import verify_media
+          rid=os.environ['REVIEW_RUN_ID']
+          request=json.loads((Path('requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
+          verify_media(Path('returned/site/tayvoriq/runs')/rid,request,rid)
+          PYMEDIA
       - name: Checkout review pages
         uses: actions/checkout@v4
         with:
@@ -519,25 +531,24 @@ jobs:
           fi
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Checkout verified delivery implementation
-        uses: actions/checkout@v4
-        with:
-          repository: mojo72549-arch/shorts-agent-studio
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          ref: 798c9f3ed8d1a20291b73e3ea4b0cc7ba5a9ac73
-          path: implementation-delivery
       - name: Send Telegram review
         id: telegram
         env:
-          PYTHONPATH: implementation-delivery/tools
+          PYTHONPATH: tools
+          CONTROL_TOKEN: ${{ github.token }}
+          WORKER: ${{ steps.request.outputs.existing_worker || steps.worker.outputs.run_id }}
         run: |
           python3 -m pip install requests
           python3 - <<'PY'
-          import os
-          from tayvoriq_send_telegram import send_status
-          run=os.environ['REVIEW_RUN_ID']
-          message=send_status(state='SUCCESS',conclusion='success',run_url='',review_id=run,
-              review_url=f'https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/{run}/',approval_mode='manual',video_path=__import__('pathlib').Path('returned/site/tayvoriq/runs')/run/'short_youtube.mp4')
+          import json, os
+          from pathlib import Path
+          from tayvoriq_review_delivery_guard import deliver
+          rid=int(os.environ['REVIEW_RUN_ID'])
+          req=json.loads((Path('requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
+          root=Path('returned/site/tayvoriq/runs')/str(rid)
+          url=f'https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/{rid}/'
+          message=deliver(root,req,rid,int(os.environ['WORKER']),url,token=os.environ['CONTROL_TOKEN'],
+              bot=os.environ['TELEGRAM_BOT_TOKEN'],chat=os.environ['TELEGRAM_CHAT_ID'])
           assert type(message) is int and message>0
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('message_id='+str(message)+'\n')
           PY
