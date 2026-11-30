@@ -217,8 +217,12 @@ def supervise(state, job, now):
                     if receipt.get("queue_at"):
                         outcome["queue_at"] = receipt["queue_at"]
                     outcome["last_progress_at"] = receipt.get("completed_at") or receipt.get("started_at") or outcome["last_progress_at"]
-            except (OSError, KeyError, ValueError, TypeError):
+            except (OSError, KeyError, ValueError, TypeError) as error:
                 reason = "VOICE_CANDIDATE_HANDOFF_UNCONFIRMED"
+                code = str(error)
+                outcome["handoff_error"] = code if re.fullmatch(r"(?:VOICE_CANDIDATE|REVIEW|GITHUB)_[A-Z0-9_]+", code) else type(error).__name__
+                if isinstance(error, review.RepositoryFailure):
+                    outcome["handoff_stage"] = error.stage
     outcome.update(state=stage, reason=reason)
     state.update(state=stage, reason=reason, owned_recovery=outcome, next_check_at=outcome["next_check_at"])
 

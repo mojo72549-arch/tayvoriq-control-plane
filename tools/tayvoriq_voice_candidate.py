@@ -104,8 +104,7 @@ def dispatch(plan, now, read=None, create=None):
             if not read(queue):
                 raise
     saved = read(queue)
-    require(saved and saved["document"] == plan and saved["committed_at"], "VOICE_CANDIDATE_QUEUE_UNCONFIRMED")
-    queued = datetime.fromisoformat(saved["committed_at"])
+    require(saved and saved["document"] == plan, "VOICE_CANDIDATE_QUEUE_UNCONFIRMED")
     claim = read(path(plan, "claim"))
     result = read(path(plan, "result"))
     if result or claim:
@@ -119,6 +118,8 @@ def dispatch(plan, now, read=None, create=None):
         if now >= datetime.fromisoformat(evidence["deadline_at"]):
             return {**evidence, "status": "WORKER_RECEIPT_OVERDUE"}
         return evidence
+    require(saved["committed_at"], "VOICE_CANDIDATE_QUEUE_TIMESTAMP_UNCONFIRMED")
+    queued = datetime.fromisoformat(saved["committed_at"])
     return dict(status="QUEUED" if now < queued + timedelta(minutes=5) else "WORKER_ACCEPTANCE_OVERDUE",
                 queue_at=queued.isoformat(), deadline_at=(queued + timedelta(minutes=5)).isoformat())
 
