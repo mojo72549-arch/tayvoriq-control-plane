@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import wave
@@ -16,11 +17,14 @@ import tayvoriq_segmented_voice as segments
 import tayvoriq_voice_engineering_review as review
 
 ROUTE = "contabo-native-two-block-voice-v1"
+TIMEOUT_ROUTE = "contabo-native-two-block-voice-after-cpu-timeout-v1"
 WORKFLOW = "tayvoriq-voice-candidate.yml"
 PLATFORMS = ("youtube_shorts", "tiktok")
 SYNTHESIS_SECONDS = 480
 ASR_SECONDS = 180
 RUN_MINUTES = 25
+TIMEOUT_CONTINUATION_SECONDS = 660
+TIMEOUT_CONTINUATION_MINUTES = 30
 
 
 def path(plan, leaf):
@@ -28,7 +32,7 @@ def path(plan, leaf):
         f"run-status/voice-candidates/{plan['decision_key']}/{leaf}.json")
 
 
-def plan_for(job, case, request):
+def plan_for(job, case, request, *, route=ROUTE):
     claim = request.get("native_speech_completeness_repair") or {}
     if (claim.get("repair_kind") != "NATIVE_SPEECH_COMPLETENESS_REPAIR" or claim.get("state") != "DISPATCHED"
             or any(job[k] != claim.get(k) for k in ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id"))):
@@ -57,10 +61,32 @@ def plan_for(job, case, request):
         slots[platform] = {"input_sha256": source["input_file_sha256"],
                            "package_sha256": source["package_content_sha256"]}
     fields = {k: job[k] for k in review.IDENTITY if k != "decision_key"}
-    fields.update(route=ROUTE, parent_decision_key=job["decision_key"], implementation=implementation,
+    fields.update(route=route, parent_decision_key=job["decision_key"], implementation=implementation,
                   contract_sha256=claim["contract_sha256"], platforms=slots, quality_gates_weakened=False,
                   minimum_seconds=case["minimum_seconds"], maximum_seconds=case["maximum_seconds"])
-    return {**fields, "decision_key": digest([ROUTE, job["request_id"], job["source_context_sha256"], fields["contract_sha256"]])}
+    return {**fields, "decision_key": digest([route, job["request_id"], job["source_context_sha256"], fields["contract_sha256"]])}
+
+
+def select_plan(job, case, request):
+    initial = plan_for(job, case, request)
+    if not initial:
+        return None
+    failed = review.document(review.STUDIO, path(initial, "result")) or {}
+    if (failed.get("status") != "CANDIDATE_REJECTED" or failed.get("error_type") != "TimeoutExpired"
+            or failed.get("quality_approved") is not False or failed.get("variants") != {}
+            or any(failed.get(k) != initial[k] for k in ("decision_key", "request_id", "source_context_sha256"))
+            or type(failed.get("run_id")) is not int):
+        return initial
+    run_id = failed["run_id"]
+    claim = review.document(review.STUDIO, path(initial, "claim")) or {}
+    remote = review.api(review.STUDIO, f"actions/runs/{run_id}/attempts/1")
+    require(all(claim.get(k) == failed[k] for k in ("decision_key", "request_id", "source_context_sha256", "run_id"))
+            and remote.get("id") == run_id and remote.get("run_attempt") == 1
+            and remote.get("path") == ".github/workflows/" + WORKFLOW, "VOICE_CANDIDATE_TIMEOUT_PARENT_UNCONFIRMED")
+    if remote.get("status") != "completed":
+        return initial
+    alternate = plan_for(job, case, request, route=TIMEOUT_ROUTE)
+    return {**alternate, "timed_out_run_id": run_id, "timed_out_result_sha256": digest(failed)}
 
 
 def request_for(job):
@@ -119,7 +145,7 @@ def worker_plan():
     if not case:
         return None
     request = request_for(job)
-    plan = plan_for(job, case, request)
+    plan = select_plan(job, case, request)
     if not plan or review.document(review.STUDIO, path(plan, "queue")) != plan:
         return None
     return job, request, plan
@@ -136,7 +162,23 @@ def candidate_audio(raw, report, expected, bounds):
     return duration
 
 
-def run_variant(folder, implementation, source, profile, bounds):
+def synthesize(command, env, timeout):
+    with subprocess.Popen(command, env=env, start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        try:
+            _, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.communicate()
+            raise
+        if process.returncode:
+            failure = re.findall(rb"\b(?:NATIVE_PROFILE|VOICE_CANDIDATE)_[A-Z_]+\b", stderr)
+            raise RuntimeError(failure[-1].decode() if failure else "VOICE_CANDIDATE_SYNTHESIS_FAILED")
+
+
+def run_variant(folder, implementation, source, profile, bounds, timeout):
     folder.mkdir()
     text = folder / "input.txt"
     text.write_bytes(source.encode())
@@ -145,8 +187,8 @@ def run_variant(folder, implementation, source, profile, bounds):
     env.update(HF_HOME="/var/cache/tayvoriq/huggingface", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
                TAYVORIQ_CHATTERBOX_MAX_CHUNKS="2", TAYVORIQ_CHATTERBOX_MAX_CHARS="430", PYTHONNOUSERSITE="1")
     driver = Path(__file__).with_name("tayvoriq_voice_candidate_driver.py").resolve()
-    subprocess.run(["/var/cache/tayvoriq/venv/bin/python", str(driver), str(implementation),
-        str(text), str(audio), str(record), str(profile)], env=env, timeout=SYNTHESIS_SECONDS, check=True, capture_output=True)
+    synthesize(["/var/cache/tayvoriq/venv/bin/python", str(driver), str(implementation),
+                str(text), str(audio), str(record), str(profile)], env, timeout)
     raw = audio.read_bytes()
     duration = candidate_audio(raw, json.loads(record.read_text()), source, bounds)
     result = segments.run_segments(raw, source, "", {"segments": []},
@@ -163,9 +205,12 @@ def run(job, request, plan, implementation, folder):
     verified = subprocess.check_output(["git", "-C", str(implementation), "rev-parse", "HEAD"], text=True).strip()
     require(verified == plan["implementation"], "VOICE_CANDIDATE_IMPLEMENTATION_CHANGED")
     now = datetime.now(timezone.utc)
+    continuation = plan["route"] == TIMEOUT_ROUTE
+    seconds = TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS
+    minutes = TIMEOUT_CONTINUATION_MINUTES if continuation else RUN_MINUTES
     claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
     claim.update(status="RUNNING", run_id=int(os.environ["GITHUB_RUN_ID"]), started_at=now.isoformat(),
-                 deadline_at=(now + timedelta(minutes=RUN_MINUTES)).isoformat(), quality_approved=False)
+                 deadline_at=(now + timedelta(minutes=minutes)).isoformat(), quality_approved=False, synthesis_limit_seconds=seconds)
     if not write_once(path(plan, "claim"), claim):
         return
     evidence = {}
@@ -177,8 +222,10 @@ def run(job, request, plan, implementation, folder):
             require(review.active(job), "VOICE_CANDIDATE_SUPERSEDED")
             text = request["native_speech_completeness_repair"]["block_plan_by_platform"][platform]["input_text"]
             evidence[platform] = run_variant(folder / platform, implementation, text, profile,
-                                               (plan["minimum_seconds"], plan["maximum_seconds"]))
+                                               (plan["minimum_seconds"], plan["maximum_seconds"]), seconds)
         result = dict(status="CANDIDATE_READY", reason="REQUIRES_FINAL_PRODUCTION_GATES")
+    except subprocess.TimeoutExpired as error:
+        result = dict(status="CANDIDATE_REJECTED", reason="VOICE_CANDIDATE_SYNTHESIS_TIMEOUT", error_type=type(error).__name__)
     except (KeyError, ValueError, OSError, RuntimeError, subprocess.SubprocessError, wave.Error) as error:
         code = str(error)
         result = dict(status="CANDIDATE_REJECTED", reason=code if re.fullmatch(r"(?:VOICE_CANDIDATE|REVIEW)_[A-Z_]+", code)
