@@ -23,6 +23,9 @@ TIMEOUT_ROUTE = "contabo-native-two-block-voice-after-cpu-timeout-v1"
 PAUSE_ROUTE = "contabo-native-reuse-audio-remove-proven-silence-v1"
 WHOLE_AUDIO_ROUTE = "contabo-retained-contiguous-blind-speech-check-v1"
 SENTENCE_ROUTE = "contabo-retained-scoped-sentence-repair-v1"
+DURATION_ROUTE = "contabo-retained-sentence-repair-pause-fit-v1"
+DURATION_FAILURES = {"VOICE_CANDIDATE_QUIET_TRIM_LIMIT", "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
+                     "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"}
 WORKFLOW = "tayvoriq-voice-candidate.yml"
 PLATFORMS = ("youtube_shorts", "tiktok")
 SYNTHESIS_SECONDS = 480
@@ -118,7 +121,15 @@ def select_plan(job, case, request, *, verify_worker=True):
             or any(open_words.get(k) != whole[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
         return whole
     retake = plan_for(job, case, request, route=SENTENCE_ROUTE)
-    return {**retake, "retained_run_id": open_words["run_id"], "retained_result_sha256": digest(open_words)}
+    retake.update(retained_run_id=open_words["run_id"], retained_result_sha256=digest(open_words))
+    result = review.document(review.STUDIO, path(retake, "result")) or {}
+    if (result.get("status") != "CANDIDATE_REJECTED" or result.get("reason") not in DURATION_FAILURES
+            or result.get("quality_approved") is not False or result.get("variants") != {}
+            or type(result.get("run_id")) is not int
+            or any(result.get(k) != retake[k] for k in ("decision_key", "request_id", "source_context_sha256"))):
+        return retake
+    fit = plan_for(job, case, request, route=DURATION_ROUTE)
+    return {**fit, "retained_run_id": result["run_id"], "retained_result_sha256": digest(result)}
 
 
 def request_for(job):
@@ -199,8 +210,8 @@ def candidate_audio(raw, report, expected, bounds):
     return duration
 
 
-def trim_quiet_pauses(raw, maximum):
-    """Remove only sub -60 dB PCM from long pauses. Keep timing and all other samples."""
+def trim_quiet_pauses(raw, maximum, *, after_sentence_repair=False):
+    """Keep all samples outside bounded quiet cuts and preserve the edge of each pause."""
     with wave.open(io.BytesIO(raw)) as audio:
         rate = audio.getframerate()
         require(audio.getnchannels() == 1 and audio.getsampwidth() == 2 and rate == 24000, "VOICE_CANDIDATE_PCM_UNSUPPORTED")
@@ -209,13 +220,15 @@ def trim_quiet_pauses(raw, maximum):
     needed = max(0, count - int((maximum - .075) * rate))
     if not needed:
         return raw, []
-    require(needed <= int(1.35 * rate), "VOICE_CANDIDATE_QUIET_TRIM_LIMIT")
+    max_cut = 1.60 if after_sentence_repair else 1.35
+    threshold = 128 if after_sentence_repair else 32
+    require(needed <= int(max_cut * rate), "VOICE_CANDIDATE_QUIET_TRIM_LIMIT")
     samples = array("h", frames)
     if sys.byteorder != "little":
         samples.byteswap()
     cuts, start = [], None
     for index, sample in enumerate(samples):
-        if abs(sample) <= 32:
+        if abs(sample) <= threshold:
             if start is None:
                 start = index
         elif start is not None:
@@ -267,8 +280,30 @@ def retained_audio(plan):
             evidence = json.loads(archive.read(proof))
             require(evidence.get("whole_recording") is True and evidence.get("audio_sha256") == review.sha(raw)
                     and evidence.get("input_sha256") == review.sha(source), "VOICE_CANDIDATE_REPAIR_SOURCE_HASH_CHANGED")
+        if plan["route"] == DURATION_ROUTE:
+            verify_retained_sentence_repair(archive, plan, raw)
     require(review.sha(source) == plan["platforms"]["youtube_shorts"]["input_sha256"], "VOICE_CANDIDATE_RETAINED_INPUT_CHANGED")
     return raw, json.loads(report)
+
+
+def verify_retained_sentence_repair(archive, plan, raw):
+    from tayvoriq_voice_sentence_repair import splice
+
+    def read_member(path, limit):
+        require(archive.namelist().count(path) == 1 and archive.getinfo(path).file_size <= limit,
+                "VOICE_CANDIDATE_DURATION_ARCHIVE_INVALID")
+        return archive.read(path)
+
+    previous_result = json.loads(read_member("pending-result.json", 80_000))
+    require(plan["retained_result_sha256"] == digest(previous_result), "VOICE_CANDIDATE_DURATION_RESULT_CHANGED")
+    prefix = "youtube_shorts/"
+    original = read_member(prefix + "original-before-sentences.wav", 8_000_000)
+    edit_record = json.loads(read_member(prefix + "sentence-plan.json", 100_000))
+    edits = edit_record["edits"]
+    require(edit_record["audio_sha256"] == review.sha(original) and 0 < len(edits) <= 3,
+            "VOICE_CANDIDATE_DURATION_EDIT_CHANGED")
+    clips = [read_member(prefix + f"replacement-{i}.wav", 8_000_000) for i in range(1, len(edits) + 1)]
+    require(splice(original, edits, clips) == raw, "VOICE_CANDIDATE_DURATION_WAVEFORM_CHANGED")
 
 
 def synthesize(command, env, timeout):
@@ -325,7 +360,7 @@ def repair_sentences(raw, source, folder, driver, implementation, profile, env, 
 
 
 def run_variant(folder, implementation, source, profile, bounds, timeout, *, retained=None, allow_trim=False, whole=False,
-                retake_package=None):
+                retake_package=None, fit_package=None):
     folder.mkdir()
     text = folder / "input.txt"
     text.write_bytes(source.encode())
@@ -355,16 +390,16 @@ def run_variant(folder, implementation, source, profile, bounds, timeout, *, ret
         with wave.open(io.BytesIO(raw)) as recording:
             original_duration = recording.getnframes() / recording.getframerate()
         if original_duration > bounds[1]:
-            raw, cuts = trim_quiet_pauses(raw, bounds[1])
+            raw, cuts = trim_quiet_pauses(raw, bounds[1], after_sentence_repair=fit_package is not None)
             (folder / "retained.wav").write_bytes(audio.read_bytes())
             audio.write_bytes(raw)
     duration = candidate_audio(raw, report, source, bounds)
     result = audit_recording(raw, source, whole=whole)
     (folder / "blind-transcript.json").write_bytes(review.json_bytes({"transcript": result["transcript"],
         "audio_sha256": review.sha(raw), "input_sha256": review.sha(source.encode()), "whole_recording": whole}))
-    if retake_package is not None:
+    if retake_package is not None or fit_package is not None:
         from tayvoriq_native_completeness_repair_v1 import evaluate_completeness_transcript
-        strict = evaluate_completeness_transcript(retake_package, result["transcript"])
+        strict = evaluate_completeness_transcript(retake_package or fit_package, result["transcript"])
         (folder / "canonical-wording-gate.json").write_bytes(review.json_bytes(strict))
         require(strict["passed"] is True, "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT")
     else:
@@ -382,8 +417,9 @@ def run(job, request, plan, implementation, folder):
     now = datetime.now(timezone.utc)
     continuation = plan["route"] != ROUTE
     retake = plan["route"] == SENTENCE_ROUTE
-    whole = plan["route"] in {WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE}
-    with_pauses = plan["route"] in {PAUSE_ROUTE, WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE}
+    fit = plan["route"] == DURATION_ROUTE
+    whole = plan["route"] in {WHOLE_AUDIO_ROUTE, SENTENCE_ROUTE, DURATION_ROUTE}
+    with_pauses = whole or plan["route"] == PAUSE_ROUTE
     seconds = TIMEOUT_CONTINUATION_SECONDS if continuation else SYNTHESIS_SECONDS
     minutes = TIMEOUT_CONTINUATION_MINUTES if continuation else RUN_MINUTES
     claim = {k: plan[k] for k in ("request_id", "source_context_sha256", "decision_key")}
@@ -404,7 +440,8 @@ def run(job, request, plan, implementation, folder):
             evidence[platform] = run_variant(folder / platform, implementation, text, profile,
                 (plan["minimum_seconds"], plan["maximum_seconds"]), seconds,
                 retained=retained if platform == "youtube_shorts" else None, allow_trim=with_pauses, whole=whole,
-                retake_package=package if retake and platform == "youtube_shorts" else None)
+                retake_package=package if retake and platform == "youtube_shorts" else None,
+                fit_package=package if fit else None)
         result = dict(status="CANDIDATE_READY", reason="REQUIRES_FINAL_PRODUCTION_GATES")
     except subprocess.TimeoutExpired as error:
         result = dict(status="CANDIDATE_REJECTED", reason="VOICE_CANDIDATE_SYNTHESIS_TIMEOUT", error_type=type(error).__name__)
