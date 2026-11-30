@@ -132,3 +132,39 @@ def test_poll_does_not_refresh_heartbeat_or_mark_conflicting_result_repaired(mon
         assert event["worker_heartbeat_at"]==NOW.isoformat() and event["last_progress_at"]==NOW.isoformat()
         summaries.append((event["happened_at"],event["next_info_at"]))
     assert summaries[0]==summaries[1]
+
+
+def test_fixed_pcm_decoder_can_use_only_the_remaining_request_reservation():
+    old,_=reserve()
+    del old["attempts"][0]["decoder"]
+    old.update(status="BLOCKED", reason="REVIEW_OFFLINE_RECOGNIZER_FAILED")
+    old["attempts"][0]["reserved_seconds"]=160
+    fixed,go=reserve(old,run=8,completed=True)
+    assert go and fixed["attempts"][-1]["previous_error"]==old["reason"]
+    assert fixed["attempts"][-1]["decoder"]=="ffmpeg-f32le-16khz-v1"
+    assert segments.remaining(fixed)>=0
+    fixed.update(status="BLOCKED",reason=old["reason"])
+    assert not reserve(fixed,run=9,completed=True)[1]
+
+
+def test_recording_decoder_hands_samples_to_asr_without_reference_text(monkeypatch,tmp_path):
+    from types import SimpleNamespace
+    from importlib import metadata
+    import numpy as np
+    from subprocess import CompletedProcess
+    refs=[]
+    class Model:
+        def __init__(self,*args,**kwargs):
+            assert kwargs["local_files_only"]
+        def transcribe(self,samples,**kwargs):
+            assert isinstance(samples,np.ndarray)
+            assert "initial_prompt" not in kwargs
+            refs.append(samples.size)
+            return [SimpleNamespace(start=0,end=.5,text="Blind gehört.",avg_logprob=-.1,no_speech_prob=.01)],None
+    monkeypatch.setattr(metadata,"version",lambda name:"1.2.1")
+    monkeypatch.setitem(sys.modules,"faster_whisper",SimpleNamespace(WhisperModel=Model))
+    monkeypatch.setattr(segments.subprocess,"run",lambda *a,**k:CompletedProcess([],0,np.ones(16000,dtype="<f4").tobytes()))
+    (tmp_path/"0000.wav").touch()
+    output=tmp_path/"out.jsonl"
+    segments.recognize_recording(tmp_path,"pinned-offline-model",output)
+    assert refs==[16000] and json.loads(output.read_text())["items"][0]["text"]=="Blind gehört."
