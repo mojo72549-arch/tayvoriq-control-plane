@@ -9,6 +9,7 @@ on:
       - tayvoriq_trends_rejected
       - tayvoriq_research_tick
       - tayvoriq_voice_case_due
+      - tayvoriq_production_health_due
   workflow_dispatch:
     inputs:
       reconcile_only:
@@ -90,7 +91,7 @@ env:
 
 jobs:
   verify-voice-wakeup:
-    if: github.event.action == 'tayvoriq_voice_case_due'
+    if: github.event.action == 'tayvoriq_voice_case_due' || github.event.action == 'tayvoriq_production_health_due'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -113,6 +114,8 @@ jobs:
           def read(name):
               path = Path(".github/state/tayvoriq-" + name + ".json")
               return json.loads(path.read_text()) if path.is_file() else {}
+          if json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["action"] == "tayvoriq_production_health_due":
+              from tayvoriq_production_watchdog import due as due_wakeup
           due = due_wakeup(payload, read("active-production-request"), read("lifecycle-decision"), datetime.now(timezone.utc))
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print("due=" + str(due).lower(), file=out)
@@ -144,7 +147,7 @@ jobs:
     secrets: inherit
 
   trend-gate:
-    if: github.event.action != 'tayvoriq_voice_case_due'
+    if: github.event.action != 'tayvoriq_voice_case_due' && github.event.action != 'tayvoriq_production_health_due'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -979,7 +982,7 @@ jobs:
 
   lifecycle-controller:
     needs: [trend-gate, dispatch-telegram-approval, verify-voice-wakeup]
-    if: always() && (github.event.action != 'tayvoriq_voice_case_due' || needs.verify-voice-wakeup.outputs.due == 'true')
+    if: always() && ((github.event.action != 'tayvoriq_voice_case_due' && github.event.action != 'tayvoriq_production_health_due') || needs.verify-voice-wakeup.outputs.due == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
