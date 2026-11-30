@@ -81,6 +81,12 @@ def operator_event(result):
                 and execution.get('state')=='IMPLEMENTATION_REQUIRED'):
             event.update(owner='TAYVORIQ-Produktionstechnik',
                 next='Der Überarbeitungsauftrag ist gespeichert. Ein verifizierter Produktionsweg für die verlangten realitätsnahen, bewegten Szenen ist noch nicht bereit.')
+        external=execution.get('external_blocker') or {}
+        if (external.get('schema')=='tayvoriq-media-provider-blocker-v1'
+                and execution.get('state')=='PROVIDER_AUTH_REQUIRED'):
+            event.update(state='PROVIDER_AUTH_REQUIRED',owner='TAYVORIQ · Videogenerator',
+                next=external['detail'],decision_required=external['required_action'],user_action_required=True,
+                next_proof='Bestätigte Verbindung zum Videogenerator, danach erzeugte und unabhängig geprüfte Szenenclips. Die vorhandene Tonspur bleibt unverändert.')
     event['text']='\n'.join(('TAYVORIQ · Video abgelehnt · Überarbeitung',result.get('topic',decision['request_id']),
         event['done'],event['cause'],event['next'],event['review_forecast'],
         'Aktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app'))
@@ -121,6 +127,12 @@ def replacement(pointer, request, decision, profile):
         task.update(scope='scenes_only',audio_reuse=deepcopy(audio),
             preserve=['topic','sources','claims','script','voice','audio','captions','timing'],
             replace=['visuals','scene_direction','final_export'])
+    external=directive.get('external_blocker') or {}
+    if (external.get('schema')=='tayvoriq-media-provider-blocker-v1'
+            and external.get('code')=='VIDEO_PROVIDER_AUTH_REQUIRED'
+            and external.get('detail') and external.get('required_action') and external.get('observed_at')):
+        return {**task,'state':'PROVIDER_AUTH_REQUIRED','external_blocker':deepcopy(external),
+            'next_action':'RECONNECT_VIDEO_PROVIDER','user_action_required':True},None
     capabilities=profile.get('rework_capabilities') or {}
     if (profile.get('rework_on_rejection') is not True or profile.get('enabled') is not True or profile.get('contract_tests_passed') is not True
             or audio and capabilities.get('preserve_existing_audio') is not True
