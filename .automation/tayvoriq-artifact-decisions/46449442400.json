@@ -11,22 +11,469 @@
   "rejection_reason": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
   "rejection_reason_code": "full_story_rework",
   "followup_action": "repair",
-  "followup_requested_at": "2026-11-30T16:06:57.292Z",
+  "followup_requested_at": "2026-11-30T17:09:35.240Z",
   "rework": {
     "schema": "tayvoriq-story-rework-v1",
-    "state": "REFERENCE_REQUIRED",
+    "state": "QUALITY_REWORK_REQUESTED",
     "scope": "full_story_rebuild",
     "owner": "TAYVORIQ",
     "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
     "reference_verified": false,
     "production_started": false,
-    "next_action": "Konkretes Referenzvideo zuordnen und Figur, Bewegung, Erzählweise sowie Szenenfolge analysieren.",
+    "next_action": "TAYVORIQ muss den an deine Kritikpunkte gebundenen realitätsnahen Szenenplan umsetzen und den Start der Ersatzfassung bestätigen.",
     "requirements": [
       "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
       "Passende bewegte Szenen mit tatsächlicher Handlung",
       "Keine beliebigen Bildfolgen als Ersatz für passende Bewegtbilder",
       "Gleicher Versions-, Zustell- und Freigabestatus in Control Center und Telegram"
     ],
-    "publish_allowed": false
-  }
+    "publish_allowed": false,
+    "reference_required": false,
+    "acceptance_criteria": [
+      "realistic_subjects",
+      "scene_subject_match",
+      "meaningful_motion",
+      "character_continuity",
+      "narrative_causality",
+      "no_schematic_fallback"
+    ],
+    "replacement_plan": {
+      "profile": "story_explainer_v1",
+      "episode_id": "eisenbahn-uhrzeit",
+      "language": "de",
+      "title": "Wie die Eisenbahn unsere Uhrzeit veränderte",
+      "question": "Warum brauchte Deutschland eine gemeinsame Uhrzeit?",
+      "target_duration": 120,
+      "verified_at": "2026-11-30T13:00:00+01:00",
+      "sources": [
+        {
+          "publisher": "Deutsches Uhrenmuseum",
+          "url": "https://www.deutsches-uhrenmuseum.de/fileadmin/user_upload/125_Jahre_Mitteleuropaeische_Zeit.pdf",
+          "reporting_origin": "Deutsches Uhrenmuseum, eigene historische Darstellung",
+          "supports": "Ortszeiten folgten dem Sonnenstand. Bahngesellschaften führten gemeinsame Bahnzeiten ein. Am Bodensee trafen verschiedene Hauptstadtzeiten mit Minutenunterschieden aufeinander. Die Mitteleuropäische Zeit wurde am 1. April 1893 eingeführt."
+        },
+        {
+          "publisher": "Deutsches Reichsgesetzblatt, 1893, Seite 93",
+          "url": "https://de.wikisource.org/wiki/Gesetz,_betreffend_die_Einf%C3%BChrung_einer_einheitlichen_Zeitbestimmung",
+          "reporting_origin": "Reichsgesetzblatt 1893, Originalgesetz als Transkription und Scan",
+          "supports": "Das Gesetz vom 12. März 1893 legt als gesetzliche Zeit die mittlere Sonnenzeit des fünfzehnten Längengrades östlich von Greenwich fest. Es tritt am 1. April 1893 in Kraft."
+        },
+        {
+          "publisher": "Deutsches Historisches Museum",
+          "url": "https://www.dhm.de/journal/beitrag/die-geschichte-der-uhrzeit",
+          "reporting_origin": "Deutsches Historisches Museum, eigene historische Einordnung",
+          "supports": "Überregionale Eisenbahnfahrpläne machten eine einheitliche Zeit notwendig. Eine landesweit verbindliche einheitliche Zeit gilt in Deutschland seit 1893."
+        }
+      ],
+      "claims": [
+        {
+          "id": "ortszeit",
+          "text": "Ortszeiten richteten sich nach dem lokalen Sonnenstand.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "bahn",
+          "text": "Das Eisenbahnnetz und seine Fahrpläne förderten die Vereinheitlichung der Zeit.",
+          "source_ids": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "bahnzeiten",
+          "text": "Bahnzeiten orientierten sich häufig an der Ortszeit von Hauptstädten.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "bodensee",
+          "text": "Am Bodensee trafen unter anderem Stuttgarter und Münchner Zeit mit Minutenunterschieden aufeinander.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "gesetz",
+          "text": "Das Gesetz führte zum 1. April 1893 eine gemeinsame gesetzliche Zeit auf Basis des fünfzehnten östlichen Längengrades ein.",
+          "source_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "scenes": [
+        {
+          "id": "frage",
+          "beat": "hook",
+          "visual": "clocks",
+          "spoken": "Stell dir vor, du kommst pünktlich zum Bahnhof. Deine Uhr stimmt. Die Uhr am Gleis stimmt auch. Trotzdem zeigen beide unterschiedliche Zeiten. Wie soll da ein Fahrplan funktionieren?",
+          "caption": "Zwei richtige Uhren. Zwei Zeiten.",
+          "claim_ids": [],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Bahnsteig eines deutschen Bahnhofs im späten 19. Jahrhundert. Ein fiktiver Bahnhofsvorsteher vergleicht seine Taschenuhr mit der Bahnhofsuhr und blickt zum einfahrenden Zug.",
+            "motion": "Nahaufnahme Uhr und Gesicht; Blickwechsel macht den Konflikt sichtbar.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "sonne",
+          "beat": "setup",
+          "visual": "sun",
+          "spoken": "Lange orientierte sich die Zeit eines Ortes am Sonnenstand. Weil die Sonne nicht überall gleichzeitig ihren höchsten Stand erreicht, unterschieden sich die Ortszeiten.",
+          "caption": "Ortszeit folgt dem Sonnenstand",
+          "claim_ids": [
+            "ortszeit"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Sonnenlicht und wandernder Schatten auf zwei realistisch inszenierten Stadtszenen; das Licht verbindet die unterschiedliche Ortszeit mit dem Sonnenstand.",
+            "motion": "Zeitraffer des tatsächlichen Schattenverlaufs; sachliche Beschriftung im Schnitt.",
+            "character_id": null,
+            "source_claim_ids": [
+              "ortszeit"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "reisen",
+          "beat": "setup",
+          "visual": "route",
+          "spoken": "Wer langsam von einer Stadt zur nächsten reiste, konnte sich darauf einstellen. Mit der Eisenbahn wurden entfernte Orte viel schneller miteinander verbunden.",
+          "caption": "Schnellere Reisen verbinden Orte",
+          "claim_ids": [
+            "bahn"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Dampflokomotive fährt in den Bahnhof ein, Räder drehen sich, Dampf zieht über den Bahnsteig. Der Bahnhofsvorsteher beobachtet die Ankunft.",
+            "motion": "Mitfahrt neben dem einlaufenden Zug, dann Anschluss an den wartenden Vorsteher.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [
+              "bahn"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "fahrplan",
+          "beat": "obstacle",
+          "visual": "railway",
+          "spoken": "Jetzt mussten Abfahrten, Ankünfte und Anschlüsse zusammenpassen. Doch eine Uhrzeit auf dem Fahrplan war ohne die passende Bezugszeit nicht überall eindeutig.",
+          "caption": "Ein Fahrplan braucht eine gemeinsame Zeit",
+          "claim_ids": [
+            "bahn"
+          ],
+          "pexels_queries": [
+            "railway station train platform",
+            "train railway station clock"
+          ],
+          "visual_subject": "A real railway station with tracks or a passenger train.",
+          "stock_illustration": true,
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Der Bahnhofsvorsteher legt einen Fahrplan auf den Schaltertisch, hält seine Uhr daneben und deutet einem wartenden Reisenden auf den Zeitkonflikt.",
+            "motion": "Handlung im Bild: vergleichen, zögern, verständlich auf die Zeitangaben zeigen.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [
+              "bahn"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "bahnzeit",
+          "beat": "turn",
+          "visual": "route",
+          "spoken": "Die Bahngesellschaften nutzten deshalb gemeinsame Zeiten entlang ihrer Strecken. Häufig orientierten sie sich an der Ortszeit einer Hauptstadt. Das erleichterte den Betrieb.",
+          "caption": "Eine gemeinsame Zeit für die Strecke",
+          "claim_ids": [
+            "bahnzeiten"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Der gleiche Bahnhofsvorsteher gleicht seine Taschenuhr mit einer verbindlichen Betriebsuhr ab; anschließend erhält ein Kollege das Abfahrtssignal.",
+            "motion": "Durchgehende Einstellung vom Abgleichen der Uhr bis zur koordinierten Handlung.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [
+              "bahnzeiten"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "grenzen",
+          "beat": "obstacle",
+          "visual": "clocks",
+          "spoken": "An Grenzen trafen trotzdem unterschiedliche Systeme aufeinander. Am Bodensee galten etwa die Zeiten von Stuttgart, München und weiteren Hauptstädten. Die Unterschiede betrugen wenige Minuten.",
+          "caption": "Verschiedene Bahnzeiten treffen aufeinander",
+          "claim_ids": [
+            "bodensee"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Eine realistische Papierkarte des Bodenseeraums liegt auf dem Tisch. Die Hand des Vorstehers verfolgt die Verbindung und ordnet mehrere beschriftete Zeitbezüge zu.",
+            "motion": "Reale Handbewegung auf einer verifizierten Karte; Ortsnamen und Uhrzeiten werden kontrolliert im Schnitt ergänzt.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [
+              "bodensee"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "gesetz",
+          "beat": "turn",
+          "visual": "document",
+          "spoken": "Die Lösung für Deutschland wurde gesetzlich festgelegt. Am ersten April achtzehnhundertdreiundneunzig trat die einheitliche Zeitbestimmung in Kraft.",
+          "caption": "1. April 1893",
+          "claim_ids": [
+            "gesetz"
+          ],
+          "graphic": {
+            "heading": "Einheitliche Zeit",
+            "date": "1. April 1893",
+            "detail": "15° östlich von Greenwich",
+            "source_note": "Eigene erklärende Grafik"
+          },
+          "critical": [
+            "ersten April achtzehnhundertdreiundneunzig"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Der Vorsteher öffnet eine Mappe und legt die verifizierte Gesetzesvorlage auf den Tisch. Das belegte Datum wird sauber eingeblendet.",
+            "motion": "Originaldokument als kontrolliertes Compositing; Papier- und Handbewegung. Kein erfundener lesbarer KI-Gesetzestext.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [
+              "gesetz"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "meridian",
+          "beat": "answer",
+          "visual": "timeline",
+          "spoken": "Als Bezug bestimmte das Gesetz die mittlere Sonnenzeit am fünfzehnten Längengrad östlich von Greenwich. Damit gab es eine gemeinsame gesetzliche Uhrzeit im ganzen Land.",
+          "caption": "Ein gemeinsamer Bezug für Deutschland",
+          "claim_ids": [
+            "gesetz"
+          ],
+          "graphic": {
+            "heading": "Einheitliche Zeit",
+            "date": "1. April 1893",
+            "detail": "15° östlich von Greenwich",
+            "source_note": "Eigene erklärende Grafik"
+          },
+          "critical": [
+            "fünfzehnten Längengrad",
+            "Greenwich"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Ein plastischer realistischer Globus dreht sich in weichem Licht. Der fünfzehnte östliche Längengrad wird als fachlich genaue Ebene markiert.",
+            "motion": "Nachvollziehbare räumliche Bewegung; Meridian und Beschriftung als präzise ergänzte Grafik.",
+            "character_id": null,
+            "source_claim_ids": [
+              "gesetz"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "erklaerung",
+          "beat": "answer",
+          "visual": "clocks",
+          "spoken": "Die Eisenbahn hat also die Zeit nicht erfunden. Ihr überregionales Netz machte aber besonders deutlich, warum viele unterschiedliche Ortszeiten für gemeinsame Abläufe zum Problem werden.",
+          "caption": "Das Netz braucht Abstimmung",
+          "claim_ids": [
+            "bahn"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Der Bahnhofsvorsteher und sein Kollege vergleichen nun dieselbe Betriebszeit. Der Vorsteher gibt das Abfahrtssignal, der Zug setzt sich in Bewegung.",
+            "motion": "Auflösung des anfangs gezeigten Zeitkonflikts durch eine zusammenhängende Handlung.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [
+              "bahn"
+            ],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "heute",
+          "beat": "present",
+          "visual": "railway",
+          "spoken": "Diesen Gedanken kennst du bis heute. Bei einem Anschluss zählt, dass alle dieselbe Uhrzeit meinen. Hinter einer alltäglichen Selbstverständlichkeit steckt die Geschichte vernetzter Orte.",
+          "caption": "Vergangenheit prägt unseren Alltag",
+          "claim_ids": [
+            "bahn"
+          ],
+          "pexels_queries": [
+            "train station platform clock",
+            "railway passenger train station"
+          ],
+          "visual_subject": "A real railway station with tracks or a passenger train.",
+          "stock_illustration": true,
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Zeitgemäßer Bahnhof als ausdrücklich heutige Einordnung: Ein Reisender überprüft die Abfahrtsanzeige und geht zum Anschlusszug.",
+            "motion": "Bewegter Übergang vom historischen Abfahrtssignal zur heutigen Anschlusssituation; keine historische Aufnahme behaupten.",
+            "character_id": null,
+            "source_claim_ids": [
+              "bahn"
+            ],
+            "period": "Gegenwart",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        },
+        {
+          "id": "schluss",
+          "beat": "closing",
+          "visual": "clocks",
+          "spoken": "Welche Alltagsregel sollten wir als Nächstes erklären? Folge dem Kanal für Geschichten, die unsere Welt verständlicher machen.",
+          "caption": "Welche Geschichte interessiert dich?",
+          "claim_ids": [],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "action": "Der gleiche historische Bahnhofsvorsteher steht auf dem Bahnsteig, während der Zug aus dem Bild fährt. Die offene Zuschauerfrage erscheint ruhig und gut lesbar.",
+            "motion": "Abschlussbild mit echter Figuren- und Zugbewegung; Voiceover ohne künstliche Mundbewegungen.",
+            "character_id": "stationmaster-01",
+            "source_claim_ids": [],
+            "period": "Historische Rekonstruktion oder ausdrücklich erklärende Visualisierung",
+            "required_media": "realistic_motion_scene",
+            "schematic_fallback_allowed": false
+          }
+        }
+      ],
+      "visual_style": {
+        "contract": "realistic_scene_narrative_v1",
+        "media_strategy": "generated_coherent_scenes",
+        "aspect_ratio": "9:16",
+        "schematic_fallback_allowed": false,
+        "still_image_pan_counts_as_motion": false,
+        "dramatization_label": "Szenische Rekonstruktion",
+        "historical_authenticity_required": true,
+        "character_identity_locked": true,
+        "reference_video_optional": true
+      },
+      "characters": [
+        {
+          "id": "stationmaster-01",
+          "kind": "fictional_reconstruction",
+          "role": "Bahnhofsvorsteher als wiederkehrende Figur, keine belegte historische Einzelperson",
+          "appearance": "Derselbe erwachsene Mann mit identischen Gesichtszügen, dunkler historischer Eisenbahneruniform, gleicher Mütze und Taschenuhr in allen historischen Figurenszenen."
+        }
+      ]
+    }
+  },
+  "feedback_updates": [
+    {
+      "received_at": "2026-11-30T17:09:35.240Z",
+      "source": "user_chat",
+      "text": "Nach Ablehnung automatisch wieder aufgreifen und anhand der genannten Kritikpunkte sinnvoll überarbeiten; qualitativ hochwertige, realitätsnahe Bilder und Szenen."
+    }
+  ]
 }
