@@ -43,6 +43,11 @@ def remaining(row):
     return MAX_SECONDS - sum(item["reserved_seconds"] for item in row.get("attempts", []))
 
 
+def checkpoint_timeout(row):
+    return (row.get("status") == "BLOCKED" and row.get("reason") == "REVIEW_OFFLINE_PROCESS_TIMEOUT"
+            and bool(row.get("segments")))
+
+
 def reserve(job, previous, *, run, attempt, now, historical, previous_finished):
     binding = {k: job[k] for k in ("request_id", "source_context_sha256", "decision_key",
                                     "raw_audio_sha256", "input_sha256")}
@@ -53,7 +58,8 @@ def reserve(job, previous, *, run, attempt, now, historical, previous_finished):
     repaired_decoder = (row.get("status") == "BLOCKED" and row.get("reason") == "REVIEW_OFFLINE_RECOGNIZER_FAILED"
                         and not row.get("segments") and row.get("attempts")
                         and all("decoder" not in item for item in row["attempts"]))
-    if row.get("status") in TERMINAL and not repaired_decoder:
+    timed_out_checkpoint = checkpoint_timeout(row)
+    if row.get("status") in TERMINAL and not (repaired_decoder or timed_out_checkpoint):
         return row, False
     if row["attempts"]:
         last = row["attempts"][-1]
@@ -66,10 +72,13 @@ def reserve(job, previous, *, run, attempt, now, historical, previous_finished):
     claim = dict(run_id=run, run_attempt=attempt, started_at=now.isoformat(), reserved_seconds=seconds,
                  deadline_at=(now + timedelta(seconds=seconds)).isoformat())
     claim["decoder"] = "ffmpeg-f32le-16khz-v1"
-    if repaired_decoder:
+    if repaired_decoder or timed_out_checkpoint:
         claim["previous_error"] = row["reason"]
-    return {**row, "status": "RUNNING", "attempts": [*row["attempts"], claim],
-            "worker_heartbeat_at": now.isoformat()}, True
+    next_row = {**row, "status": "RUNNING", "attempts": [*row["attempts"], claim],
+                "worker_heartbeat_at": now.isoformat()}
+    next_row.pop("completed_at", None)
+    next_row.pop("reason", None)
+    return next_row, True
 
 
 def pcm_parts(raw):

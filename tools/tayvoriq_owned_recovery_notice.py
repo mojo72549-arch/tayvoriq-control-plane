@@ -40,6 +40,9 @@ def project(event, result):
         if reason == "INDEPENDENT_WORDING_UNRESOLVED":
             detail = f"Die lokale Ersatzprüfung hat {row['segments_verified']} Abschnitte verarbeitet."
             cause = "Die tatsächlichen Lesarten stimmen im vollständigen Wortlaut weiterhin nicht sicher überein."
+            alternative = "Eine neue Sprecheraufnahme aus dem freigegebenen Text, mit vollständiger Sprach- und Längenprüfung."
+            action = "Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+            milestone = "Bestätigte Übernahme der Sprecherreparatur durch den Produktionsworker"
         elif reason in {"DURATION_WORKER_REQUIRED", "CHECKPOINT_IMPORT_REQUIRED", "SCOPED_VOICE_WORKER_REQUIRED"}:
             detail = "Der Hör- oder Sprachnachweis für die gesicherte Aufnahme liegt vor."
             cause = {"DURATION_WORKER_REQUIRED":"Die Aufnahme liegt außerhalb des verbindlichen Zeitfensters.",
@@ -66,7 +69,8 @@ def project(event, result):
     # Each unresolved missed information deadline produces one new notification, regardless of polling frequency.
     checked = datetime.fromisoformat(row["last_polled_at"])
     start = datetime.fromisoformat(anchor.replace("Z", "+00:00"))
-    interval = timedelta(hours=2) if state == "EXTERNAL_BLOCKER" else timedelta(minutes=5)
+    stopped = state in {"EXTERNAL_BLOCKER", "DETERMINISTIC_STOP"}
+    interval = timedelta(hours=2) if stopped else timedelta(minutes=5)
     slot = max(0, int((checked - start) // interval))
     next_info = start + (slot + 1) * interval
     due = row.get("deadline_at")
@@ -85,7 +89,7 @@ def project(event, result):
         event["executor_run_id"] = row["executor_run_id"]
     else:
         event.pop("executor_run_id",None)
-    title = "Blocker" if state == "EXTERNAL_BLOCKER" else "Alternativroute"
+    title = "Technischer Stopp" if state == "DETERMINISTIC_STOP" else "Blocker" if stopped else "Alternativroute"
     deadline_text = " bis " + berlin(due) if due and datetime.fromisoformat(due) > checked else ""
     return "\n".join(["TAYVORIQ · " + title, "Thema: " + result.get("topic", result["request_id"]),
         "Stand: " + berlin(event["happened_at"]), "Sicher erledigt: " + detail, "Problem: " + cause,
