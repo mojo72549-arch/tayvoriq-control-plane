@@ -65,6 +65,7 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
             or int(request.get('golden_path_run_id') or 0) != run_id
             or int(request.get('recovery_generation') or 0) != int(result['generation'])):
         return finish('BLOCKED', 'CANONICAL_OWNER_MISMATCH')
+    result['topic'] = request.get('topic') or rid
     for field in ('approval_key', 'source_context_sha256', 'contract_sha256'):
         if not pointer.get(field) or pointer[field] != request.get(field):
             return finish('BLOCKED', 'IMMUTABLE_REQUEST_MISMATCH:' + field)
@@ -176,7 +177,7 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
                 result['decision_key'] = contabo['decision_key']
                 if previous and previous.get('decision_key') == result['decision_key'] and previous.get('dispatch_verified'):
                     try:
-                        ack = datetime.fromisoformat(previous['checked_at'])
+                        ack = datetime.fromisoformat(previous.get('accepted_at') or previous['checked_at'])
                         if datetime.now(timezone.utc) - ack >= timedelta(minutes=10):
                             return finish('RECOVERY_FAILED', 'CONTABO_REPAIR_HANDOFF_TIMEOUT')
                     except (KeyError, ValueError, TypeError):
@@ -185,7 +186,8 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
                 return finish('RECOVERY_REQUIRED', contabo['state'], 'CONTABO_QUALITY_RECOVERY')
             return finish('REPAIR_REQUIRED', contabo['state'])
         if int(run.get('id') or 0) == run_id and run.get('status') in ACTIVE:
-            return finish('RUNNING', 'VERIFIED_CONTABO_OWNER_ACTIVE')
+            return finish('RUNNING' if run['status'] == 'in_progress' else 'WAITING',
+                          'VERIFIED_CONTABO_OWNER_ACTIVE' if run['status'] == 'in_progress' else 'CONTABO_EXECUTOR_START_UNCONFIRMED')
         return finish('BLOCKED', 'CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED')
     if pointer.get('allow_recovery') is False:
         return finish('BLOCKED', 'RECOVERY_DISABLED_FOR_REQUEST')
@@ -196,7 +198,8 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
     if int(run.get('id') or 0) != run_id:
         return finish('BLOCKED', 'ACTIVE_RUN_STATUS_UNAVAILABLE')
     if run.get('status') in ACTIVE:
-        return finish('RUNNING', 'VERIFIED_ACTIVE_PRODUCTION')
+        return finish('RUNNING' if run['status'] == 'in_progress' else 'WAITING',
+                      'VERIFIED_ACTIVE_PRODUCTION' if run['status'] == 'in_progress' else 'EXECUTOR_START_UNCONFIRMED')
     if run.get('status') != 'completed':
         return finish('BLOCKED', 'ACTIVE_RUN_STATUS_UNKNOWN')
     if run.get('conclusion') == 'success':

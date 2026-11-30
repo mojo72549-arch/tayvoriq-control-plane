@@ -50,7 +50,8 @@ async function voiceCaseDue(read, pointer, scheduledTime) {
   if (pointer?.state !== 'ACTIVE' || pointer.execution_backend !== 'contabo_private_runner') return false;
   const state = await read('.github/state/tayvoriq-lifecycle-decision.json');
   const states = ['VOICE_ENGINEERING_AWAITING_RECEIPT', 'VOICE_ENGINEERING_HANDOFF_FAILED',
-    'AWAITING_SPEECH_REVIEW', 'VOICE_ENGINEERING_FOLLOWUP_READY'];
+    'AWAITING_SPEECH_REVIEW', 'VOICE_ENGINEERING_FOLLOWUP_READY', 'AUDIT_REPAIR_RUNNING',
+    'LOCAL_REPAIR_PENDING', 'EXTERNAL_BLOCKER', 'DETERMINISTIC_STOP'];
   if (!states.includes(state?.state) || state.decision_owner !== 'tayvoriq-agent-orchestrator-v2') return false;
   const job = state.native_voice_adjudication_job;
   const result = state.native_voice_adjudication;

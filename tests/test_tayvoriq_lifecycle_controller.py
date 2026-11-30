@@ -123,8 +123,9 @@ def test_successful_helper_without_progress_cannot_create_dispatch_loop():
 def test_running_replay_is_not_restarted_even_when_old_codefix_is_armed():
     pointer, request, run = fixture()
     for state in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
-        assert decide(pointer, request, {**run, 'status': state})['state'] == 'RUNNING'
-        assert decide(pointer, request, {**run, 'status': state})['action'] == 'NONE'
+        decision = decide(pointer, request, {**run, 'status': state})
+        assert decision['state'] == ('RUNNING' if state == 'in_progress' else 'WAITING')
+        assert decision['action'] == 'NONE'
 
 
 def test_completed_github_job_alone_is_not_review_ready():

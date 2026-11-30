@@ -169,7 +169,7 @@ def queue_commit_time(path, blob_sha, token):
     Missing commit visibility or a mutable history produces an honest null.
     A reconciliation timestamp is never substituted for the accepted event.
     """
-    if not re.fullmatch(r"\.automation/native-voice-(?:diagnostics|corroborations|adjudications)/[a-f0-9]{64}\.json", path):
+    if not re.fullmatch(r"\.automation/(?:native-voice-(?:diagnostics|corroborations|adjudications)|voice-recovery)/[a-f0-9]{64}\.json", path):
         return None
     headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                "User-Agent": "tayvoriq-native-diagnostic-owner"}
