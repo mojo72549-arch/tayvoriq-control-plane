@@ -1,5 +1,6 @@
 import base64
 import json
+import io
 from datetime import datetime,timezone
 from urllib.error import HTTPError
 
@@ -53,3 +54,23 @@ def test_ordinary_progress_is_edited_and_milestones_send_a_new_notification(monk
     observer.notify(progress,receipt,'test')
     assert len(calls)==5 and calls[-1][0].endswith('/sendMessage')
     assert saved['run-status/contabo/notifications/101.json']['repair_alerted'] is True
+
+
+def test_already_applied_scene_edit_is_an_acknowledgement_not_a_new_message(monkeypatch):
+    monkeypatch.setenv('TELEGRAM_BOT_TOKEN','test')
+    monkeypatch.setenv('TELEGRAM_CHAT_ID','42')
+    receipt=dict(status='RUNNING',request_id='story-case',controller_run_id=10,source_context_sha256='a'*64)
+    previous={**receipt,'phase_key':'previous','telegram_message_id':12}
+    saved=[]
+    monkeypatch.setattr(observer,'api',lambda *args:{'content':base64.b64encode(json.dumps(previous).encode()).decode()})
+    monkeypatch.setattr(observer,'mirror',lambda path,row,token:saved.append(row))
+    def send(request,timeout):
+        assert request.full_url.endswith('/editMessageText')
+        body=json.loads(request.data)
+        assert body['message_id']==12 and 'Szene 3 von 11' in body['text']
+        raise HTTPError('fixture',400,'unchanged',{},io.BytesIO(b'{"description":"Bad Request: message is not modified"}'))
+    monkeypatch.setattr(observer,'urlopen',send)
+    progress=dict(observed_at=datetime.now(timezone.utc).isoformat(),
+                  current=dict(phase='voice',at='scene3',status='started',scene=3,total=11))
+    assert observer.notify(progress,receipt,'test') is True
+    assert saved[0]['telegram_message_id']==12 and saved[0]['phase_key']=='scene3:voice'
