@@ -13,7 +13,7 @@ def project(event, result):
     row = result["owned_recovery"]
     case = result["voice_engineering"]
     state, reason = row["state"], row["reason"]
-    review_at = "Die Prognose hängt vom geprüften Wortlaut, der Dauer und den beiden Plattformfassungen ab."
+    review_at = "Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen."
     action = "Der Orchestrator überwacht die ausstehende Annahme."
     cause = "Der letzte externe Prüfversuch lieferte keinen verwertbaren Nachweis für den gesamten Wortlaut."
     detail = "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert."
@@ -51,6 +51,14 @@ def project(event, result):
                 detail = "Aufnahme, freigegebener Text und Prüfergebnis sind gespeichert."
                 active = "Der geprüfte Zwischenstand wartet auf die gezielte Sprecherkorrektur."
                 milestone = "Geprüfte Korrektur der abweichenden Passagen"
+            elif failure in {"VOICE_CANDIDATE_QUIET_TRIM_LIMIT", "VOICE_CANDIDATE_NOT_ENOUGH_PROVEN_SILENCE",
+                             "VOICE_CANDIDATE_DURATION_OUTSIDE_TARGET"}:
+                cause = "Die neue Aufnahme liegt außerhalb des verbindlichen Zeitfensters."
+                detail = "Der freigegebene Text und die erzeugten Audiodateien sind für den Auftrag gesichert."
+                active = "Der Korrekturjob ist beendet. Eine weitere Reparatur hat Contabo noch nicht übernommen."
+                milestone = "Sprecherdauer korrigieren und vollständigen Wortlaut erneut prüfen"
+                if sentence_repair:
+                    alternative = "Die kürzeren Neufassungen der betroffenen Sätze können am gesicherten Audiostand geprüft werden."
             else:
                 detail = "Gespeicherter Grund: " + failure
     elif state == "AUDIT_REPAIR_RUNNING":
