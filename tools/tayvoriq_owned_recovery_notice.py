@@ -26,10 +26,14 @@ def project(event, result):
         action = "Keine. Der technische Folgeauftrag liegt beim Orchestrator."
         whole_audio = row.get("route") == "contabo-retained-contiguous-blind-speech-check-v1"
         sentence_repair = row.get("route") == "contabo-retained-scoped-sentence-repair-v1"
+        duration_repair = row.get("route") == "contabo-retained-sentence-repair-pause-fit-v1"
         if whole_audio:
             alternative = "Contabo prüft die gespeicherte Aufnahme vollständig und ohne Abschnittsgrenzen."
         if sentence_repair:
             alternative = "Contabo grenzt die beanstandeten Sätze ein, spricht sie neu ein und prüft anschließend die gesamte Aufnahme."
+        if duration_repair:
+            cause = "Die neu eingesprochenen Sätze haben die Aufnahme über das verbindliche Zeitfenster verlängert."
+            alternative = "Contabo nutzt den gespeicherten Audiostand, kürzt belegte leise Pausen und prüft den vollständigen Wortlaut."
         info = {
             "VOICE_CANDIDATE_QUEUED": ("Der Ersatzauftrag steht in der Warteschlange.", "Bestätigte Übernahme durch Contabo"),
             "VOICE_CANDIDATE_RUNNING": ("Contabo erstellt und prüft eine neue Sprecheraufnahme je Plattform.", "Geprüfte Aufnahme für beide Plattformen"),
@@ -44,6 +48,9 @@ def project(event, result):
         if sentence_repair and reason == "VOICE_CANDIDATE_RUNNING":
             active = "Contabo bearbeitet die abweichenden Sätze am gesicherten Audiostand."
             milestone = "Neu eingesprochene Sätze und bestandene vollständige Sprach- und Längenprüfung"
+        if duration_repair and reason == "VOICE_CANDIDATE_RUNNING":
+            active = "Contabo hat die Korrektur der Sprecherdauer übernommen."
+            milestone = "Nachweis der Dauer und des vollständigen Wortlauts"
         if reason == "VOICE_CANDIDATE_REJECTED" and candidate.get("reason"):
             failure = candidate["reason"]
             if failure in {"VOICE_CANDIDATE_BLIND_TRANSCRIPT_CONFLICT", "VOICE_CANDIDATE_REPAIRED_TRANSCRIPT_CONFLICT"}:
@@ -133,7 +140,8 @@ def project(event, result):
         event.pop("executor_run_id",None)
     title = "Technischer Stopp" if state == "DETERMINISTIC_STOP" else "Blocker" if stopped else "Alternativroute"
     deadline_text = " bis " + berlin(due) if due and datetime.fromisoformat(due) > checked else ""
-    return "\n".join(["TAYVORIQ · " + title, "Thema: " + result.get("topic", result["request_id"]),
+    run_line = f"Reparaturlauf: {row['executor_run_id']}" if row.get("executor_run_id") else "Ausführung: Übernahme noch nicht bestätigt"
+    return "\n".join(["TAYVORIQ · " + title, "Thema: " + result.get("topic", result["request_id"]), run_line,
         "Stand: " + berlin(event["happened_at"]), "Sicher erledigt: " + detail, "Problem: " + cause,
         "Jetzt aktiv: " + active, "Alternative: " + alternative, "Nächster überprüfbarer Schritt: " + milestone + deadline_text,
         "Review-Prognose: " + review_at, "Nächste Nachricht spätestens: " + berlin(next_info.isoformat()), "Deine Aktion: " + action])

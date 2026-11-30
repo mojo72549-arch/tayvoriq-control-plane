@@ -39,7 +39,7 @@ def deliver(event, parent, token, bot, chat, *, fetch=api, http=urlopen, now=Non
         reply=fetch(CONTROL,path,token,payload)
         version=reply["content"]["sha"]
 
-    method="editMessageText" if row else "sendMessage"
+    method="sendMessage" if not row or row.get("retry_send_confirmed_safe") is True else "editMessageText"
     if not row:
         row={**bound,"status":"RESERVED","reserved_at":now.isoformat(),"attempts":0}
         try:
@@ -49,6 +49,8 @@ def deliver(event, parent, token, bot, chat, *, fetch=api, http=urlopen, now=Non
                 raise
             return read(path,token,fetch)[0]
     payload={"chat_id":chat,"text":event["text"],"disable_web_page_preview":True}
+    if method=="sendMessage":
+        payload["disable_notification"]=False
     if method=="editMessageText":
         if not parent:
             row.update(status="BLOCKED",reason="CONFIRMED_STATUS_MESSAGE_REQUIRED")
@@ -60,6 +62,7 @@ def deliver(event, parent, token, bot, chat, *, fetch=api, http=urlopen, now=Non
             row.update(status="BLOCKED",reason="NOTIFICATION_ROUTE_LIMIT")
             write(row)
         return row
+    row.pop("retry_send_confirmed_safe",None)
     row.update(attempts=row["attempts"]+1,status="SENDING")
     write(row)
     request=Request(f"https://api.telegram.org/bot{bot}/"+method,data=json.dumps(payload).encode(),
@@ -83,6 +86,8 @@ def deliver(event, parent, token, bot, chat, *, fetch=api, http=urlopen, now=Non
             delay=(detail.get("parameters") or {}).get("retry_after",60)
             row.update(status="PENDING",reason=f"TELEGRAM_HTTP_{error.code}",
                        retry_at=(now+timedelta(seconds=max(1,int(delay)))).isoformat())
+            if method=="sendMessage" and error.code==429 and detail.get("error_code")==429:
+                row["retry_send_confirmed_safe"]=True
     except (OSError,URLError,ValueError):
         row.update(status="PENDING",reason="TELEGRAM_ACK_UNCONFIRMED",retry_at=(now+timedelta(seconds=60)).isoformat())
     write(row)
