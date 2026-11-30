@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "VOICE_REPAIR_RUNNING",
-  "reason": "VOICE_CANDIDATE_RUNNING",
+  "state": "DETERMINISTIC_STOP",
+  "reason": "VOICE_CANDIDATE_REJECTED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -17,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T11:21:16.576102+00:00",
+    "checked_at": "2026-11-30T11:23:18.451466+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -237,9 +237,9 @@
   },
   "owned_recovery": {
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "last_polled_at": "2026-11-30T11:21:24.973976+00:00",
+    "last_polled_at": "2026-11-30T11:23:25.784377+00:00",
     "worker_heartbeat_at": null,
-    "last_progress_at": "2026-11-30T11:20:24.890565+00:00",
+    "last_progress_at": "2026-11-30T11:22:32.031101+00:00",
     "next_check_at": "2026-11-30T11:25:00+00:00",
     "route": "contabo-retained-restore-conflicting-year-v2",
     "provider_calls": 0,
@@ -253,33 +253,64 @@
       "request_id": "telegram-3888-trend-2",
       "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
       "decision_key": "32749fbb6eb1e86413195340bc770e310454263444501a72ffab68984aecb722",
-      "status": "RUNNING",
+      "status": "CANDIDATE_REJECTED",
       "run_id": 46408335314,
       "started_at": "2026-11-30T11:20:24.890565+00:00",
       "deadline_at": "2026-11-30T11:50:24.890565+00:00",
       "quality_approved": false,
-      "synthesis_limit_seconds": 660
+      "synthesis_limit_seconds": 660,
+      "reason": "VOICE_CANDIDATE_INDEPENDENT_WORDING_UNRESOLVED",
+      "error_type": "ValueError",
+      "completed_at": "2026-11-30T11:22:32.031101+00:00",
+      "variants": {},
+      "wording_repair": {
+        "protected_year_restoration": {
+          "year": "2027",
+          "reverted_edit": 1,
+          "previous_audio_sha256": "989775bd7e4c963c7d8738277e6f810d1a7d74dd5f5eab249450e45f7a3bdc82",
+          "audio_sha256": "fec0ed08461890bf7a3b9a193158f0a5c18ed941eef5dcfcd135963e32355253",
+          "quiet_pcm_cuts": [],
+          "tempo_factor": 1.0344931711481005,
+          "retake_run_id": 46390073966
+        },
+        "action": "RECHECK_FULL_RECORDING",
+        "decided_by": "OLLAMA",
+        "model": "qwen3.5:4b",
+        "audio_sha256": "fec0ed08461890bf7a3b9a193158f0a5c18ed941eef5dcfcd135963e32355253",
+        "input_sha256": "2d3d47bad0dc88649114e3d9c41d2af42a24617700ef3be80b5bec7337028182",
+        "prior_year_check": {
+          "expected_year": "2027",
+          "recognized_year": "2020"
+        },
+        "rechecked_year": {
+          "expected_year": "2027",
+          "recognized_year": "2027"
+        },
+        "remaining_issues": [],
+        "confirmed_sentences": 0,
+        "independent_asr": "Systran/faster-whisper-medium",
+        "independent_asr_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f"
+      }
     },
     "candidate_decision_key": "32749fbb6eb1e86413195340bc770e310454263444501a72ffab68984aecb722",
     "executor_run_id": 46408335314,
-    "deadline_at": "2026-11-30T11:50:24.890565+00:00",
-    "state": "VOICE_REPAIR_RUNNING",
-    "reason": "VOICE_CANDIDATE_RUNNING"
+    "state": "DETERMINISTIC_STOP",
+    "reason": "VOICE_CANDIDATE_REJECTED"
   },
-  "checked_at": "2026-11-30T11:21:31.372900+00:00",
-  "orchestrator_run_id": 46408422054,
+  "checked_at": "2026-11-30T11:23:31.262249+00:00",
+  "orchestrator_run_id": 46408801805,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "VOICE_REPAIR_RUNNING",
+    "state": "DETERMINISTIC_STOP",
     "owner": "tayvoriq-agent-orchestrator-v2",
     "user_action_required": false,
-    "happened_at": "2026-11-30T11:20:24.890565+00:00",
-    "cause": "Die beiden Erkennungsmodelle haben die Jahreszahl unterschiedlich verstanden.",
-    "done": "Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.",
+    "happened_at": "2026-11-30T11:22:32.031101+00:00",
+    "cause": "Im freigegebenen Text steht 2027. Die erste Spracherkennung meldete 2020.",
+    "done": "Die interne KI hat die vollständige Nachprüfung gewählt. Der Prüfnachweis ist gespeichert.",
     "decision_required": "Keine. Der technische Folgeauftrag liegt beim Orchestrator.",
     "failure_code": "NATIVE_DURATION_OUTSIDE_TARGET",
     "failure_evidence": {
@@ -297,7 +328,7 @@
         "control-plane/native-speech-completeness-repair.json": "4ef5de4c0f435259112f0ffd03e2e757936accb17a4bb1cbd13e683d059b081b"
       }
     },
-    "next": "Contabo hat die gezielte Wiederherstellung des Jahressatzes übernommen.",
+    "next": "Der Orchestrator hat das Prüfergebnis der gezielten Wiederherstellung übernommen.",
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
@@ -308,15 +339,15 @@
     "engineering_run_id": 46300032935,
     "case_url": "https://github.com/mojo72549-arch/shorts-agent-studio/tree/main/run-status/native-voice-engineering/0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804",
     "ticket_url": "https://github.com/mojo72549-arch/shorts-agent-studio/issues/478",
-    "reason": "VOICE_CANDIDATE_RUNNING",
-    "deadline_at": "2026-11-30T11:50:24.890565+00:00",
+    "reason": "VOICE_CANDIDATE_REJECTED",
+    "deadline_at": null,
     "worker_heartbeat_at": null,
-    "last_progress_at": "2026-11-30T11:20:24.890565+00:00",
-    "next_info_at": "2026-11-30T11:25:24.890565+00:00",
+    "last_progress_at": "2026-11-30T11:22:32.031101+00:00",
+    "next_info_at": "2026-11-30T13:22:32.031101+00:00",
     "alternative": "Contabo übernimmt den früheren Audiostand des Jahressatzes und prüft die vollständige Aufnahme erneut.",
-    "next_proof": "Bestätigte Jahreszahl und erneute Prüfung des vollständigen Sprechertexts",
+    "next_proof": "Wortlaut und Länge nach der Wiederherstellung bestätigt",
     "review_forecast": "Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.",
-    "id": "4c28ef62e14e0e5d5465e248957c5ec8a135715b9639393820b96222e5df61a5",
-    "text": "TAYVORIQ · Alternativroute\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46408335314\nStand: 30.11.2026 12:20\nSicher erledigt: Originalaufnahme, Sprechertext und die bisherigen Prüfergebnisse sind gesichert.\nProblem: Die beiden Erkennungsmodelle haben die Jahreszahl unterschiedlich verstanden.\nJetzt aktiv: Contabo hat die gezielte Wiederherstellung des Jahressatzes übernommen.\nAlternative: Contabo übernimmt den früheren Audiostand des Jahressatzes und prüft die vollständige Aufnahme erneut.\nNächster überprüfbarer Schritt: Bestätigte Jahreszahl und erneute Prüfung des vollständigen Sprechertexts bis 30.11.2026 12:50\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 12:25\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
+    "id": "17c25484238488c64784bbd9d1d284280675059445e94751a4dadd6c12327a23",
+    "text": "TAYVORIQ · Technischer Stopp\nThema: Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent\nReparaturlauf: 46408335314\nStand: 30.11.2026 12:22\nSicher erledigt: Die interne KI hat die vollständige Nachprüfung gewählt. Der Prüfnachweis ist gespeichert.\nProblem: Im freigegebenen Text steht 2027. Die erste Spracherkennung meldete 2020.\nJetzt aktiv: Der Orchestrator hat das Prüfergebnis der gezielten Wiederherstellung übernommen.\nAlternative: Contabo übernimmt den früheren Audiostand des Jahressatzes und prüft die vollständige Aufnahme erneut.\nNächster überprüfbarer Schritt: Wortlaut und Länge nach der Wiederherstellung bestätigt\nReview-Prognose: Eine Freigabezeit lässt sich nach bestandener Sprachprüfung und bestätigter Weiterverarbeitung abschätzen.\nNächste Nachricht spätestens: 30.11.2026 14:22\nDeine Aktion: Keine. Der technische Folgeauftrag liegt beim Orchestrator."
   }
 }
