@@ -21,20 +21,21 @@
     "decided_via": "user_chat",
     "decision_id": "user-chat-story-rework-46449442400",
     "decided_at": "2026-11-30T16:06:57.292Z",
-    "rejection_reason": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+    "rejection_reason": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
     "rejection_reason_code": "full_story_rework",
     "followup_action": "repair",
-    "followup_requested_at": "2026-11-30T17:09:35.240Z",
+    "followup_requested_at": "2026-11-30T18:14:59.079881+00:00",
     "rework": {
       "schema": "tayvoriq-story-rework-v1",
       "state": "QUALITY_REWORK_REQUESTED",
-      "scope": "full_story_rebuild",
+      "scope": "scenes_only",
       "owner": "TAYVORIQ",
       "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
       "reference_verified": false,
       "production_started": false,
       "next_action": "TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.",
       "requirements": [
+        "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
         "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
         "Passende bewegte Szenen mit tatsächlicher Handlung",
         "Keine beliebigen Bildfolgen als Ersatz für passende Bewegtbilder",
@@ -487,7 +488,7 @@
         "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
         "rejected_run_id": 46449442400,
         "decision_id": "user-chat-story-rework-46449442400",
-        "feedback": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+        "feedback": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
         "acceptance_criteria": [
           "realistic_subjects",
           "scene_subject_match",
@@ -499,21 +500,62 @@
         "preserve": [
           "topic",
           "sources",
-          "claims"
+          "claims",
+          "script",
+          "voice",
+          "audio",
+          "captions",
+          "timing"
         ],
         "replace": [
           "visuals",
           "scene_direction",
-          "script_when_needed",
-          "voice_when_script_changed",
-          "captions_when_changed",
           "final_export"
         ],
         "production_started": false,
         "publish_allowed": false,
         "owner": "TAYVORIQ Story Watchdog",
+        "scope": "scenes_only",
+        "audio_reuse": {
+          "schema": "tayvoriq-story-audio-reuse-v1",
+          "source_request_id": "story-pilot-uhrzeit-20261130",
+          "source_run_id": 46449442400,
+          "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+          "script_sha256": "0cbee3079bc04ac21cb7bc8df85e1c7f2777af9faf72c097deb2572b395fe426",
+          "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
+          "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
+          "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
+          "duration_seconds": 112.0,
+          "codec": "aac",
+          "sample_rate": 48000,
+          "channels": 1,
+          "forbid_tts": true,
+          "preserve_timing": true,
+          "verified_at": "2026-11-30T18:14:59.079881+00:00"
+        },
         "state": "IMPLEMENTATION_REQUIRED",
         "next_action": "VERIFY_REALISTIC_MOTION_PRODUCTION_ROUTE"
+      },
+      "previous_version": {
+        "state": "ARCHIVED_REJECTED",
+        "archived_at": "2026-11-30T18:14:59.079881+00:00"
+      },
+      "audio_reuse": {
+        "schema": "tayvoriq-story-audio-reuse-v1",
+        "source_request_id": "story-pilot-uhrzeit-20261130",
+        "source_run_id": 46449442400,
+        "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+        "script_sha256": "0cbee3079bc04ac21cb7bc8df85e1c7f2777af9faf72c097deb2572b395fe426",
+        "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/46449442400/short_youtube.mp4",
+        "source_video_sha256": "58c9c766187aefec2c998d2ec0ddac7de9b4b569aada6ad2aa72940cdb595a6a",
+        "audio_stream_sha256": "e47f06154eafd3ead87d98098a7dc0101bb9270b3620b29699cc953dc346ba03",
+        "duration_seconds": 112.0,
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 1,
+        "forbid_tts": true,
+        "preserve_timing": true,
+        "verified_at": "2026-11-30T18:14:59.079881+00:00"
       }
     },
     "feedback_updates": [
@@ -521,8 +563,14 @@
         "received_at": "2026-11-30T17:09:35.240Z",
         "source": "user_chat",
         "text": "Nach Ablehnung automatisch wieder aufgreifen und anhand der genannten Kritikpunkte sinnvoll überarbeiten; qualitativ hochwertige, realitätsnahe Bilder und Szenen."
+      },
+      {
+        "received_at": "2026-11-30T18:14:59.079881+00:00",
+        "source": "user_chat",
+        "text": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen."
       }
     ],
+    "initial_rejection_reason": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
     "controller_run_id": 46449442400,
     "worker_run_id": 46449524530
   },
@@ -537,8 +585,8 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-11-30T18:12:06.661451+00:00",
-  "orchestrator_run_id": 46480405713,
+  "checked_at": "2026-11-30T18:16:13.336780+00:00",
+  "orchestrator_run_id": 46482375984,
   "operator_event": {
     "request_id": "story-pilot-uhrzeit-20261130",
     "source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
@@ -548,16 +596,16 @@
     "diagnostic_operation": "review_rework",
     "state": "QUALITY_REWORK_REQUESTED",
     "owner": "TAYVORIQ-Produktionstechnik",
-    "happened_at": "2026-11-30T17:09:35.240Z",
-    "done": "Deine Ablehnung und der Auftrag zur vollständigen Überarbeitung sind gespeichert.",
-    "cause": "Die Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.",
+    "happened_at": "2026-11-30T18:14:59.079881+00:00",
+    "done": "Die abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.",
+    "cause": "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
     "next": "Der Überarbeitungsauftrag ist gespeichert. Ein verifizierter Produktionsweg für die verlangten realitätsnahen, bewegten Szenen ist noch nicht bereit.",
     "next_proof": "Neue realitätsnahe Szenenfassung mit bestandener Inhalts-, Bewegungs-, Kontinuitäts-, Sprach- und Exportprüfung.",
     "decision_required": "TAYVORIQ muss den passenden Produktionsweg und den tatsächlichen Start der Ersatzfassung bestätigen.",
     "user_action_required": false,
     "next_check_at": null,
     "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
-    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nWie die Eisenbahn unsere Uhrzeit veränderte\nDeine Ablehnung und der Auftrag zur vollständigen Überarbeitung sind gespeichert.\nDie Fassung gefällt nicht: überwiegend beliebige Bilder und schematische Grafiken. Gewünscht sind sinnvolle bewegte Szenen und der Charakter sowie die Erzählweise des bereitgestellten Zweiter-Weltkrieg-Referenzvideos. Video vollständig überarbeiten; Status, Video, Ablehnung und Freigabe müssen im Control Center und in Telegram übereinstimmen.\nDer Überarbeitungsauftrag ist gespeichert. Ein verifizierter Produktionsweg für die verlangten realitätsnahen, bewegten Szenen ist noch nicht bereit.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
-    "id": "806e3d74e3bec175579392cc8c40e7c082b67fc39014d54f752237676ecb6b1f"
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nWie die Eisenbahn unsere Uhrzeit veränderte\nDie abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.\nDie abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.\nDer Überarbeitungsauftrag ist gespeichert. Ein verifizierter Produktionsweg für die verlangten realitätsnahen, bewegten Szenen ist noch nicht bereit.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "89b7a8127324b313a86230c7caba06bbd1fd28d3cee5bc9148ff3ca8ea4ba08e"
   }
 }
