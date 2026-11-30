@@ -3,6 +3,7 @@ import hashlib
 import io
 from pathlib import Path
 import sys
+from struct import iter_unpack
 import wave
 
 import pytest
@@ -62,7 +63,7 @@ def test_only_a_completed_timeout_without_a_reusable_variant_admits_the_followup
     job, request = approved_request()
     plan = candidate.plan_for(job, CASE, request)
     identity = {k: plan[k] for k in ("decision_key", "request_id", "source_context_sha256")}
-    claim = dict(identity, run_id=123)
+    claim = dict(identity, run_id=123, status="RUNNING", quality_approved=False)
     failure = dict(claim, status="CANDIDATE_REJECTED", error_type="TimeoutExpired", quality_approved=False, variants={})
     remote = dict(id=123, run_attempt=1, path=".github/workflows/" + candidate.WORKFLOW, status="in_progress")
     monkeypatch.setattr(candidate.review, "document", lambda repo, path: failure if path.endswith("result.json") else claim)
@@ -92,3 +93,22 @@ def test_candidate_keeps_all_words_and_original_length_window():
         candidate.candidate_audio(buffer.getvalue(), report, words, (30.8, 34.9))
     with pytest.raises(ValueError, match="GENERATOR_UNVERIFIED"):
         candidate.candidate_audio(buffer.getvalue(), report, "Erster Satz. Anderer Satz.", (30.8, 39.2))
+
+
+def test_quiet_repair_removes_only_near_silent_samples_and_caps_the_edit():
+    speech = b"\x00\x10" * (7 * 24000)
+    quiet = b"\x10\x00" * (24000 // 2)
+    source = (speech + quiet) * 5 + speech
+    original = io.BytesIO()
+    with wave.open(original, "wb") as audio:
+        audio.setparams((1, 2, 24000, 0, "NONE", ""))
+        audio.writeframes(source)
+    repaired, cuts = candidate.trim_quiet_pauses(original.getvalue(), 44.0)
+    assert cuts
+    with wave.open(io.BytesIO(repaired)) as audio:
+        revised = audio.readframes(audio.getnframes())
+        assert audio.getnframes() / 24000 <= 44.0
+    assert sum(value == 4096 for (value,) in iter_unpack("<h", revised)) == 7 * 24000 * 6
+    assert all(set(source[2 * a:2 * b]) <= {0, 16} for a, b in cuts)
+    with pytest.raises(ValueError, match="QUIET_TRIM_LIMIT"):
+        candidate.trim_quiet_pauses(original.getvalue(), 40.0)
