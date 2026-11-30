@@ -166,6 +166,9 @@ def watch():
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     run_id = pointer.get("golden_path_run_id")
     if not run_id or request.get("story_dispatch_submitted_at"):
+        if not request.get('story_dispatch_submitted_at'):
+            bind_dispatch(request, path, pointer, now)
+            return
         # A prior submit might have reached GitHub. Observe before another dispatch.
         rows = api(f"repos/{REPO}/actions/runs?per_page=50")["workflow_runs"]
         matches = [r for r in rows if r["display_title"] == "TAYVORIQ Contabo " + rid
