@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "AWAITING_SPEECH_REVIEW",
-  "reason": "VOICE_ENGINEERING_CASE_ACCEPTED",
+  "state": "VOICE_ENGINEERING_HANDOFF_FAILED",
+  "reason": "VOICE_ENGINEERING_HANDOFF_UNCONFIRMED",
   "request_id": "telegram-3888-trend-2",
   "run_id": "46196121446",
   "generation": "0",
@@ -9,6 +9,7 @@
   "request_substate": "",
   "decision_key": "0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804",
   "dispatch_verified": false,
+  "topic": "Stuttgarts Vergleichsmiete steigt in zwei Jahren um 6,1 Prozent",
   "contabo_repair": {
     "schema": "tayvoriq-contabo-quality-decision-v1",
     "request_id": "telegram-3888-trend-2",
@@ -16,7 +17,7 @@
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-11-30T06:31:13.292371+00:00",
+    "checked_at": "2026-11-30T06:35:13.746650+00:00",
     "controller_ended_at": "2026-11-28T22:30:20Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -108,7 +109,7 @@
     "voice_completeness_state": "UNVERIFIED",
     "decision_required": "RESOLVE_RETAINED_UTTERANCE_UNCERTAINTY"
   },
-  "next_check_at": "2026-11-30T06:35:00+00:00",
+  "next_check_at": "2026-11-30T06:40:00+00:00",
   "native_voice_corroboration_job": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
@@ -220,17 +221,19 @@
     "provider_attempt_run_id": 46234328003,
     "final_transcript_present": false,
     "duration_seconds": 43.48,
-    "listening_window_count": 3
+    "listening_window_count": 3,
+    "minimum_seconds": 30.8,
+    "maximum_seconds": 39.2
   },
-  "checked_at": "2026-11-30T06:31:21.897850+00:00",
-  "orchestrator_run_id": 46366878707,
+  "checked_at": "2026-11-30T06:35:24.124948+00:00",
+  "orchestrator_run_id": 46367344884,
   "operator_event": {
     "request_id": "telegram-3888-trend-2",
     "source_context_sha256": "7011313a93db6bdb4eb62561eb6f0b6090b330ad11722aa6c120b0d86c49dbf4",
     "controller_run_id": 46196121446,
     "worker_run_id": 46196164830,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "AWAITING_SPEECH_REVIEW",
+    "state": "VOICE_ENGINEERING_HANDOFF_FAILED",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-11-29T19:17:30.112299+00:00",
@@ -257,14 +260,14 @@
     "stopped_at": "2026-11-28T22:30:00Z",
     "decision_owner": "tayvoriq-agent-orchestrator-v2",
     "diagnostic_only": true,
-    "next_check_at": "2026-11-30T06:35:00+00:00",
+    "next_check_at": "2026-11-30T06:40:00+00:00",
     "diagnostic_operation": "retained_voice_engineering_review",
     "executor_run_id": 46234328003,
     "automatic_diagnostic_budget_exhausted": true,
     "engineering_run_id": 46300032935,
     "case_url": "https://github.com/mojo72549-arch/shorts-agent-studio/tree/main/run-status/native-voice-engineering/0de4cab730c74c4ddfb83fe1bd97e5e24180bc8a5aa01f4b53b65ce8667a0804",
     "ticket_url": "https://github.com/mojo72549-arch/shorts-agent-studio/issues/478",
-    "id": "7aa489f96901fd7360b35a81240959497672a666a36fa4f0c7d00387584244e8",
+    "id": "3d093ff0d8579c42d310df524079a8771c105b58e805e423d1fd26eb29097632",
     "text": "Die Produktionstechnik hat die Originalaufnahme, den Sprechertext und die beiden Prüfberichte abgeglichen.\nDer abschließende automatische Versuch endete ohne Transkript.\nDer Hörprüfauftrag liegt in der Arbeitsliste der Produktionstechnik. Aufnahme und Befundformular sind im Auftrag verlinkt. https://github.com/mojo72549-arch/shorts-agent-studio/issues/478\nDer Orchestrator prüft den Eingang beim regulären Fünf-Minuten-Abgleich. Ein Termin für die Videofreigabe ist offen."
   }
 }
