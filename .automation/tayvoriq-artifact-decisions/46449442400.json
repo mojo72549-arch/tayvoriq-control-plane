@@ -20,7 +20,7 @@
     "reference_description": "Zweiter Weltkrieg: Hitler und Ressourcen aus Schweden oder Finnland; Nutzer hat dies als Stilreferenz beschrieben, kein Auftrag für einen Themenwechsel.",
     "reference_verified": false,
     "production_started": false,
-    "next_action": "Die elf ausgewählten kostenlosen Szenen sind auf Dauer und Bewegung geprüft. Der Test des Schnittwegs auf Contabo steht noch aus; die vorhandene Tonspur bleibt erhalten.",
+    "next_action": "Die elf geprüften kostenlosen Szenen mit der unveränderten Tonspur auf Contabo rendern und den Gesamtexport prüfen.",
     "requirements": [
       "Die abgelehnte Fassung als Vorgängerversion archivieren. Vorhandenen Sprechertext und Ton beibehalten. Nur die Szenen durch sinnvolle, qualitativ hochwertige, realitätsnahe und bewegte Szenen mit konsistenter Figur ersetzen.",
       "Zusammenhängende Geschichte mit erkennbarem Akteur, Problem, Ursache und Wirkung",
@@ -653,7 +653,449 @@
       "candidate_count": 173,
       "scenes_with_candidates": 11
     },
-    "selected_scene_count": 11
+    "selected_scene_count": 11,
+    "visual_rework_bundle": {
+      "schema": "tayvoriq-visual-rework-bundle-v1",
+      "source_run_id": 46449442400,
+      "plan_sha256": "819eaf5562bd0f22f471025ab3297981ce5ac9e9158ef014662b045a7afd77c5",
+      "scenes": [
+        {
+          "scene_id": "frage",
+          "url": "https://videos.pexels.com/video-files/5104276/5104276-hd_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/an-old-man-looking-at-his-pocket-watch-5104276/",
+          "creator": "Gustavo Fring",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "155c9c0b36aceeb37bdfca20d10d2fc11b6b527882b9e6011112758d4a8c66e9",
+          "character_id": "watch-owner-01",
+          "start_seconds": 0,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "155c9c0b36aceeb37bdfca20d10d2fc11b6b527882b9e6011112758d4a8c66e9",
+            "scene_id": "frage",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:02.733792+00:00",
+            "frame_sha256": [
+              "59ebe5ab7e4e4b972374733576f9162fa5c41e1a6bb53d251cfef6abe90b5b24",
+              "e3be5a1cebd73bbd15b71a5693527243f40feb1a4ec1fe16519f8dbcd84df783",
+              "873880929430178ff8b76d0693275646913aafa1fb3403db2e61b7d089de0fc1"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 21,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "sonne",
+          "url": "https://videos.pexels.com/video-files/20453804/20453804-hd_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/rise-of-shadows-sunset-timelapse-20453804/",
+          "creator": "5aab4ever Film & Media",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "d587aa3452096fbf0bc023809475e1aa55df69ba4ab7ed4394cb67b7a980de81",
+          "character_id": null,
+          "start_seconds": 3,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "d587aa3452096fbf0bc023809475e1aa55df69ba4ab7ed4394cb67b7a980de81",
+            "scene_id": "sonne",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:02.792966+00:00",
+            "frame_sha256": [
+              "37095b31a0aa775494d6458cf62edc31f269af1e007b3bcfd34ac7ed4937a7e2",
+              "df58f9d29262e56c32e346be083533615d0460ccfb1204f6b9910e90929b161b",
+              "a82ca1b9af20cb67fd74f964291aac77a9107beb162ac1cdc74343eb30701ee2"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 18,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "reisen",
+          "url": "https://videos.pexels.com/video-files/5477221/5477221-hd_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/low-angle-view-of-steam-train-leaving-station-5477221/",
+          "creator": "Dom Le Roy",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "1fb484081fdfdc3af5f81bd1823e711c5482cbfba91ce87506e033a273c640ae",
+          "character_id": null,
+          "start_seconds": 20,
+          "layout": "fit",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "1fb484081fdfdc3af5f81bd1823e711c5482cbfba91ce87506e033a273c640ae",
+            "scene_id": "reisen",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.005501+00:00",
+            "frame_sha256": [
+              "22676e1f7afadfcb4f103385156a0876980fd3ceed7a1fff9d1563c6c48fe6b2",
+              "f7f6f4ca83a9961db0ec4828e9d74a4a49fc382800a2a8169c6eb99ac1c9b396",
+              "de199fc232ec0d88cc6e22fd2b17db6c4b09959251ebd35edf534649f37c7385"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 18,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "fahrplan",
+          "url": "https://videos.pexels.com/video-files/26256000/11943078_1920_1080_25fps.mp4",
+          "source_url": "https://www.pexels.com/video/steam-locomotive-leaving-station-26256000/",
+          "creator": "Christopher More",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "844fbb0e73d4988c49e04d980d97114da6181e2252ba3c84e00d18817dbed92d",
+          "character_id": null,
+          "start_seconds": 3,
+          "layout": "fit",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "844fbb0e73d4988c49e04d980d97114da6181e2252ba3c84e00d18817dbed92d",
+            "scene_id": "fahrplan",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.076262+00:00",
+            "frame_sha256": [
+              "d7e2131025ce4888572aa9a6c605e7ea9c88e3400eb66bf67a839f2f1d820cce",
+              "f25a0a349c8f99cb5ceb2371d2adbdd486985aed5cfd2dd118677085d25c0d1c",
+              "03e3f08e19e060e8ff0367b63565eedf00e291ee5b305e03fe07cec77c931237"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 19,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "bahnzeit",
+          "url": "https://videos.pexels.com/video-files/5104276/5104276-hd_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/an-old-man-looking-at-his-pocket-watch-5104276/",
+          "creator": "Gustavo Fring",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "155c9c0b36aceeb37bdfca20d10d2fc11b6b527882b9e6011112758d4a8c66e9",
+          "character_id": "watch-owner-01",
+          "start_seconds": 11.5,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "155c9c0b36aceeb37bdfca20d10d2fc11b6b527882b9e6011112758d4a8c66e9",
+            "scene_id": "bahnzeit",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.094343+00:00",
+            "frame_sha256": [
+              "87f70ace3489533f138c6046dc1232a2235139b629cfb85935d33c7119ea3da9",
+              "4bfc48a109e5bc06c3e688bd18e2b39e684d06fbf489ea08dfb73dfd9de8a563",
+              "05f19358485db49332099d90ba18540d484776ee23276e77f62acb48fbf43b2e"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 24,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "grenzen",
+          "url": "https://videos.pexels.com/video-files/9909249/9909249-hd_2048_1080_25fps.mp4",
+          "source_url": "https://www.pexels.com/video/a-person-holding-a-map-9909249/",
+          "creator": "cottonbro studio",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "89c36dfbdba1b3bf9e0e66a572c930d81220e28a133c759aa5107eb1ee4e410f",
+          "character_id": null,
+          "start_seconds": 0,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "89c36dfbdba1b3bf9e0e66a572c930d81220e28a133c759aa5107eb1ee4e410f",
+            "scene_id": "grenzen",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.113350+00:00",
+            "frame_sha256": [
+              "1d6cfb6f8790f5ba950e54d9c15b752748c0d4891b8abdf41dbfaf8185b81f24",
+              "67bd52b4b6eaf565f283ccc19f0678ccddfc3260c2cd5fceee57a61dd1b4515d",
+              "f901ee2229397edfd0b8021c13ee3829bb032bcbb08f20b9136dcb3e410ef3cb"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 22,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "gesetz",
+          "url": "https://videos.pexels.com/video-files/6746602/6746602-hd_1080_1920_24fps.mp4",
+          "source_url": "https://www.pexels.com/video/a-person-holding-a-book-6746602/",
+          "creator": "Gül Işık",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "7b4bcc36f79d9795a4fefc8fa504c9541c2fee9848d85a4559e815646eb9636d",
+          "character_id": null,
+          "start_seconds": 0,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "7b4bcc36f79d9795a4fefc8fa504c9541c2fee9848d85a4559e815646eb9636d",
+            "scene_id": "gesetz",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.120867+00:00",
+            "frame_sha256": [
+              "8322d2bc3d23c8ed7c940f93fafe516ed4efa809d57b0347e6ba34e2c6ff1215",
+              "cdf2f6665a94ab2e6295ceeb90d63da25340ea4cff1335d0bf200416e5a0e92b",
+              "5b167056c9816364fd56f69b2829030be3d67997d21c3a39f5c32420500256f2"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 20,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "meridian",
+          "url": "https://videos.pexels.com/video-files/40842509/17449594_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/close-up-rotating-vintage-globe-40842509/",
+          "creator": "Israel Markle",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "008df83c255d318e52c2b0dd03a494d592d50c5ecfc3c23e3a71e4719b48e26a",
+          "character_id": null,
+          "start_seconds": 0,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "008df83c255d318e52c2b0dd03a494d592d50c5ecfc3c23e3a71e4719b48e26a",
+            "scene_id": "meridian",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.127113+00:00",
+            "frame_sha256": [
+              "7477fb6be4c7e6c43521e2e058b773f40bd4f3e0c2b7803515bdee519e92ecf8",
+              "bc98ec6bde82b134033b48969e279d268e155969124a990ccaafc78a5fbb146a",
+              "347fbe397839df8104a7eb6d06472850cdf02b195a74396d1b394ce49c7a95d8"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 21,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "erklaerung",
+          "url": "https://videos.pexels.com/video-files/10171858/10171858-hd_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/steam-train-departing-from-station-10171858/",
+          "creator": "Åke Wall",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "5cec38cd6ca08d7a2b03c09a3f002f71cfa5ac1f0a0fdec41d13ada7623cd761",
+          "character_id": null,
+          "start_seconds": 24,
+          "layout": "fit",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "5cec38cd6ca08d7a2b03c09a3f002f71cfa5ac1f0a0fdec41d13ada7623cd761",
+            "scene_id": "erklaerung",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.284111+00:00",
+            "frame_sha256": [
+              "0ba52e6753b69a7e9d81e713d60ded58081625c267713bd4ce6ecbed747cd19e",
+              "170f1f14772eb65ac1208794093cf64c65ea4daeaf3514f9b87945dc9901da5b",
+              "ff605ee857166dc23151b303e997b67f319a8a3501e8ed97356f347b674bb7d8"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 24,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "heute",
+          "url": "https://videos.pexels.com/video-files/37351293/15821468_1920_1080_25fps.mp4",
+          "source_url": "https://www.pexels.com/video/high-speed-train-passing-through-german-station-37351293/",
+          "creator": "Wolfgang Weiser",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "f965a8042c5ba52c00e221b2b58bb622638b7e2933d200ef0e39ffef33789b5e",
+          "character_id": null,
+          "start_seconds": 0,
+          "layout": "fit",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "f965a8042c5ba52c00e221b2b58bb622638b7e2933d200ef0e39ffef33789b5e",
+            "scene_id": "heute",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.298300+00:00",
+            "frame_sha256": [
+              "a368eb0575460508b3e3eb17b4668087138b0545f4db5ddc5cb32cc4c3872ed1",
+              "b19a29399d49283a0c4d8c8b557d2a8053901858f124fcce86902944109d8dbb",
+              "3778bac2c71b3d22baff4e9ed4740da65e78438a087e3ce1a9316c782867b314"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 21,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        },
+        {
+          "scene_id": "schluss",
+          "url": "https://videos.pexels.com/video-files/5104276/5104276-hd_1920_1080_30fps.mp4",
+          "source_url": "https://www.pexels.com/video/an-old-man-looking-at-his-pocket-watch-5104276/",
+          "creator": "Gustavo Fring",
+          "media_source": "pexels",
+          "additional_cost_eur": 0,
+          "sha256": "155c9c0b36aceeb37bdfca20d10d2fc11b6b527882b9e6011112758d4a8c66e9",
+          "character_id": "watch-owner-01",
+          "start_seconds": 16,
+          "layout": "crop",
+          "license": "Pexels",
+          "license_url": "https://www.pexels.com/license/",
+          "independent_audit": {
+            "schema": "tayvoriq-real-scene-audit-v1",
+            "asset_sha256": "155c9c0b36aceeb37bdfca20d10d2fc11b6b527882b9e6011112758d4a8c66e9",
+            "scene_id": "schluss",
+            "origin": "independent_visual_review",
+            "reviewer": "Codex review session",
+            "model_revision": "session_model_revision_not_exposed",
+            "reviewed_at": "2026-11-30T19:30:03.308577+00:00",
+            "frame_sha256": [
+              "168b085e9231dd265fb4e4f5759901fb139d5040c5fd283539612295ae48e06e",
+              "45d1af597eb311d1839d2761e13392b01d7d7512838bd9e02472bf0a37f0e13e",
+              "bcba917608b3c0cae51dcf68d3931c60fdd26377a68e9b0fedc4100cf5ff8fb3"
+            ],
+            "criteria": {
+              "realistic_subjects": true,
+              "scene_subject_match": true,
+              "meaningful_motion": true,
+              "character_continuity": true,
+              "narrative_causality": true,
+              "no_schematic_fallback": true
+            },
+            "distinct_frames_at_2fps": 15,
+            "notes": "Drei Stichproben des ausgewählten Segmentes visuell geprüft. Reale illustrative Stockaufnahme, kein Ereignisnachweis. Dieselbe Figur und Kleidung in frage, bahnzeit und schluss; erklärende Objekte und Züge in den übrigen Szenen."
+          }
+        }
+      ]
+    },
+    "scene_rework_route": {
+      "schema": "tayvoriq-free-scene-route-v1",
+      "source_run_id": 46449442400,
+      "original_source_context_sha256": "22bb047978b6244159046f64333d8c6921dcbc1ad3ed4526004d1d9d434f4fe4",
+      "bundle_sha256": "dbadfdd6e7e9d8649892543d8deacce26bfbc5a6dbdce80ced2017264abd49ee",
+      "verification_receipt": {
+        "schema": "tayvoriq-scene-rework-verification-v1",
+        "state": "SCENE_REWORK_ASSEMBLY_VERIFIED",
+        "tested_sha": "8ed5f146274ae4dd24ba0b7b468381ffc1ea848c",
+        "run_id": 46495090715,
+        "tests_passed": true,
+        "ffmpeg_audio_preservation_passed": true,
+        "realistic_scene_generation_verified": false,
+        "scope": "assembly_and_contract_tests_only_no_new_user_video"
+      },
+      "verification_receipt_url": "https://github.com/mojo72549-arch/shorts-agent-studio/actions/runs/46495090715"
+    }
   },
   "feedback_updates": [
     {
