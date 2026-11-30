@@ -72,8 +72,8 @@ def verify_public(root, url, *, opener=urlopen):
     return hashes
 
 
-def await_public(root,url,*,check=verify_public,pause=time.sleep,clock=time.monotonic):
-    deadline=clock()+105
+def await_public(root,url,*,check=verify_public,pause=time.sleep,clock=time.monotonic,wait_seconds=105):
+    deadline=clock()+wait_seconds
     while True:
         try:
             return check(root,url)
@@ -124,7 +124,7 @@ def deliver(root,request,rid,worker,url,*,token,bot,chat,fetch=api,post=None,ver
         import requests
         post=requests.post
     path=f"run-status/contabo/review-deliveries/{rid}.json"
-    verified=verify(root,url)
+    verified=await_public(root,url,wait_seconds=600) if request.get("production_profile")=="story_explainer_v1" and verify is await_public else verify(root,url)
     binding=dict(request_id=request["request_id"],source_context_sha256=request["source_context_sha256"],
                  controller_run_id=rid,worker_run_id=worker,files_sha256=verified)
     row,version=read(path,token,fetch)
