@@ -31,6 +31,22 @@ def test_long_active_render_keeps_ownership_until_its_declared_process_limit():
     assert assess(PTR,RUN,REC,live,history,NOW)["reason"]=="PHASE_PROCESS_LIMIT"
     wrong={**live,"source_context_sha256":"b"*64}
     assert assess(PTR,RUN,REC,wrong,history,NOW)["worker_heartbeat_at"] is None
+    assert assess(PTR,RUN,REC,wrong,history,NOW)["reason"]=="JOURNAL_BINDING_MISMATCH"
+
+
+def test_active_heartbeat_does_not_hide_failed_stale_or_unhanded_off_work():
+    live=journal(3,415)
+    failed={**live["current"],"status":"failed"}
+    finish={**live["current"],"status":"completed","at":(NOW-timedelta(minutes=5)).isoformat()}
+    assert assess(PTR,RUN,REC,{**live,"current":failed,"events":[failed]}, {}, NOW)["reason"]=="PHASE_FAILURE_REPORTED"
+    assert assess(PTR,RUN,REC,{**live,"events":[live["current"],finish]}, {}, NOW)["reason"]=="PHASE_STATUS_CONTRADICTION"
+    assert assess(PTR,RUN,REC,{**live,"current":None,"events":[finish]}, {}, NOW)["reason"]=="PHASE_HANDOFF_STALLED"
+
+    result={"reason":"VERIFIED_CONTABO_OWNER_ACTIVE"}
+    reconcile(result,PTR,RUN,REC,{**live,"current":failed,"events":[failed]},NOW,
+        lambda *args:(REC,journal(2,20),{"id":41,"status":"in_progress"}),{},
+        lambda *args: (_ for _ in ()).throw(AssertionError("an active worker must never be rerun")))
+    assert result["production_watchdog"]["reason"]=="PRODUCER_HEARTBEAT_CONFIRMED"
 
 def test_finish_only_recovery_is_bound_to_completed_worker_and_a_missing_result_escalates():
     result={"reason":"VERIFIED_CONTABO_OWNER_ACTIVE"}
