@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_id": "46503581392",
   "request_id": "story-rework-46449442400-bb33901761ae",
   "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
@@ -32,5 +32,8 @@
       "buttons_confirmed": true,
       "confirmed_at": "2026-12-01T10:06:07.609Z"
     }
-  ]
+  ],
+  "decision_id": "554522074403311416",
+  "decided_at": "2026-12-01T10:10:44.738Z",
+  "decided_via": "telegram_callback"
 }
