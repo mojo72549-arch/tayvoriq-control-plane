@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-01T06:07:39.528456Z",
+  "generated_at": "2026-12-01T18:06:25.637450Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,38 +11,38 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-01",
-    "first_deferred_at_epoch": 1796099722.0,
-    "attempts": 3,
-    "retry_at_epoch": 1796100509.9762242,
-    "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1796100509.9762409,
-    "provider_retry_at_epoch": 1796100509.9762242,
+    "first_deferred_at_epoch": 1796148319.0,
+    "attempts": 1,
+    "retry_at_epoch": 1796148365.5454018,
+    "retry_phase": "NORMAL",
+    "last_deferred_at_epoch": 1796148365.545412,
+    "provider_retry_at_epoch": 1796148365.5454018,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1796100622.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1796148919.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "46577992223.1",
-    "last_issue": "OLLAMA_MODEL_TIMEOUT",
-    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen."
+    "last_research_attempt": "46710631246.1",
+    "last_issue": "SOURCE_MINIMUM_NOT_MET",
+    "status_detail": "Die Recherche hat zu wenige aktuelle Themen mit unabhängigen Belegen gefunden."
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "story-rework-46449442400-bb33901761ae",
-    "golden_path_run_id": 46503581392,
-    "pointer_updated_at": "2026-11-30T20:51:19.430033+00:00",
+    "request_id": "story-ghostarmy-pilot-20261201",
+    "golden_path_run_id": 46677581162,
+    "pointer_updated_at": "2026-12-01T16:07:05.769738+00:00",
     "current_scope": "research"
   },
   "request": {
-    "request_id": "story-rework-46449442400-bb33901761ae",
-    "topic": "Wie die Eisenbahn unsere Uhrzeit veränderte",
+    "request_id": "story-ghostarmy-pilot-20261201",
+    "topic": "Die Geisterarmee: Panzer aus Luft",
     "trend_id": "1",
     "slot": null,
-    "state": "VERIFIED_RESULT_RETENTION_REPAIR",
+    "state": "DISPATCHED",
     "recovery_generation": 0,
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
@@ -56,22 +56,22 @@
     "golden_path_v5_state": null,
     "source_count": 3,
     "quality_gates_weakened": false,
-    "path": "requests/story-rework-46449442400-bb33901761ae.json"
+    "path": "requests/story-ghostarmy-pilot-20261201.json"
   },
   "run": {
-    "id": 46503581392,
+    "id": 46677581162,
     "historical": true,
     "status": "completed",
-    "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46503581392",
-    "created_at": "2026-11-30T20:12:27Z",
-    "updated_at": "2026-11-30T20:27:16Z",
+    "conclusion": "success",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46677581162",
+    "created_at": "2026-12-01T15:18:52Z",
+    "updated_at": "2026-12-01T16:07:09Z",
     "attempt": 1,
-    "progress": 0,
+    "progress": 100,
     "current_step": null,
     "last_successful_step": "Complete job",
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
+    "failed_step": null,
+    "failed_step_number": null,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -129,13 +129,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "skipped",
+        "status": "success",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "skipped",
+        "status": "success",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -145,7 +145,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -155,7 +155,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -173,14 +173,14 @@
     "status": "yellow",
     "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
-    "message_id": null
+    "message_id": 4022
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46506312454,
+    "replay_run_id": 46677581162,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -191,39 +191,14 @@
   },
   "events": [
     {
-      "at": "2026-11-30T20:27:16Z",
-      "title": "Workflow-Fehler",
-      "detail": "Monitor the private worker receipt"
-    },
-    {
-      "at": "2026-11-30T20:41:41.361Z",
-      "title": "VERIFIED_RESULT_RETENTION_REPAIR",
-      "detail": "TAYVORIQ production"
-    },
-    {
-      "at": "2026-11-30T20:27:20Z",
+      "at": "2026-12-01T15:18:46Z",
       "title": "DISPATCHED",
       "detail": "story-dispatcher"
     },
     {
-      "at": "2026-11-30T20:13:00.753619+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-11-30T20:12:19Z",
-      "title": "DISPATCHED",
-      "detail": "story-dispatcher"
-    },
-    {
-      "at": "2026-11-30T19:53:33.270298+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-11-30T19:36:03Z",
-      "title": "DISPATCHED",
-      "detail": "story-dispatcher"
+      "at": "2026-12-01T15:18:46Z",
+      "title": "APPROVED",
+      "detail": "chat_direct_user_authorization"
     }
   ]
 }
