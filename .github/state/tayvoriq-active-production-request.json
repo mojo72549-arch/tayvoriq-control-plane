@@ -1,13 +1,13 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
-  "state": "COMPLETED",
-  "request_id": "story-rework-46449442400-bb33901761ae",
-  "selection_id": "eisenbahn-uhrzeit",
-  "approval_key": "story:chat_direct_user_authorization:rework-46449442400-bb33901761ae",
-  "approved_at": "2026-11-30T19:10:38.130Z",
-  "contract_sha256": "fa9a512e7ea504f1c57dcdd1aba63e7aa6634eeebb58f0ec5140617fb741825c",
-  "source_context_sha256": "a0d77e624d03bbf3fc427afabbb49a56002ffc9a6aee8956ba8ed3a55eab8f95",
-  "golden_path_run_id": 46503581392,
+  "state": "ACTIVE",
+  "request_id": "story-ghostarmy-pilot-20261201",
+  "selection_id": "geisterarmee",
+  "approval_key": "story:chat_direct_user_authorization:ghostarmy-pilot-20261201",
+  "approved_at": "2026-12-01T15:18:46Z",
+  "contract_sha256": "be25136bb96a2ae24cc2e05bc47219bc6a48570ef1c5033d3866121c5f8e484f",
+  "source_context_sha256": "4e6fc45d5bf3aedf96e341d8a3edac1cb8dca4fcd5f38df41c3c4fae87e9c73a",
+  "golden_path_run_id": 0,
   "recovery_generation": 0,
   "production_profile": "story_explainer_v1",
   "execution_backend": "contabo_private_runner",
@@ -15,8 +15,6 @@
   "allow_recovery": false,
   "allow_publish": false,
   "allow_notifications": true,
-  "reason": "contabo-review-delivered",
-  "updated_at": "2026-11-30T20:51:19.430033+00:00",
-  "execution_run_id": 46503639557,
-  "completed_at": "2026-11-30T20:51:19.430033+00:00"
+  "reason": "story-controller-dispatch-pending",
+  "updated_at": "2026-12-01T15:18:46Z"
 }

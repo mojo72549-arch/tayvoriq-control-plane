@@ -1,0 +1,699 @@
+{
+  "request_id": "story-ghostarmy-pilot-20261201",
+  "status": "APPROVED",
+  "source": "story_topic_approval",
+  "approved_via": "chat_direct_user_authorization",
+  "approval_key": "story:chat_direct_user_authorization:ghostarmy-pilot-20261201",
+  "approved_at": "2026-12-01T15:18:46Z",
+  "telegram_message_id": null,
+  "selection_id": "geisterarmee",
+  "trend_id": "1",
+  "topic": "Die Geisterarmee: Panzer aus Luft",
+  "trend_scope": "world_society",
+  "language": "Deutsch",
+  "platform": "youtube_tiktok",
+  "mode": "full",
+  "target_duration": 100,
+  "production_profile": "story_explainer_v1",
+  "story_plan_sha256": "72e9b499c3b6fc561b2f00bd6e1f02ad8db74f3d637e0e3d0613fe124ca3816d",
+  "approval_required_before_youtube_publish": true,
+  "tiktok_delivery": "telegram_manual",
+  "content_angle": "Wie kann eine Armee aus Attrappen einen echten Gegner täuschen?",
+  "source_context": {
+    "story_plan": {
+      "profile": "story_explainer_v1",
+      "episode_id": "geisterarmee",
+      "series_id": "unglaublich-aber-passiert",
+      "series_name": "Unglaublich. Aber passiert.",
+      "season_id": "taeuschungen-zweiter-weltkrieg",
+      "season_name": "Täuschungen im Zweiten Weltkrieg",
+      "episode_number": 1,
+      "language": "de",
+      "title": "Die Geisterarmee: Panzer aus Luft",
+      "question": "Wie kann eine Armee aus Attrappen einen echten Gegner täuschen?",
+      "target_duration": 100,
+      "verified_at": "2026-12-01T16:12:00+01:00",
+      "sources": [
+        {
+          "publisher": "The National WWII Museum",
+          "url": "https://www.nationalww2museum.org/war/articles/wwii-museum-exhibit-ghost-army",
+          "reporting_origin": "National WWII Museum, eigene Ausstellung und Sammlung",
+          "supports": "Künstler, Ingenieure und Soldaten; Attrappen, Tonaufnahmen und Funk; im März 1945 rund 1100 Männer als zwei Divisionen bei der Rheintäuschung."
+        },
+        {
+          "publisher": "Captain Fred Fox, Official History of the 23rd (1945)",
+          "url": "https://ghostarmy.org/thearchive/Official-History-of-the-23rd/intro/",
+          "reporting_origin": "Zeitgenössische Einheitsgeschichte 1945, National Archives RG 407 SPHQ-23",
+          "supports": "Organisation und Täuschungsmethoden der 23rd Headquarters Special Troops: Tarnung, Funk, Schall und weitere Inszenierung."
+        },
+        {
+          "publisher": "MI5, Agent GARBO",
+          "url": "https://www.mi5.gov.uk/history/world-war-ii/agent-garbo",
+          "reporting_origin": "MI5, freigegebene Fallakten und Darstellung",
+          "supports": "Juan Pujol und Tomás Harris erfanden ein Netz von 27 Unteragenten; nur als Ausblick auf Folge 2 verwendet."
+        }
+      ],
+      "claims": [
+        {
+          "id": "deception",
+          "text": "Die Einheit täuschte größere oder anders positionierte Truppenverbände mit Attrappen, Ton und Funk vor.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "unit",
+          "text": "Künstler, Ingenieure und andere Soldaten dienten in der 23rd Headquarters Special Troops.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "sound",
+          "text": "Aufgezeichnete Geräusche von Truppen und Fahrzeugen wurden über Lautsprecher abgespielt.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "radio",
+          "text": "Die Einheit nutzte gefälschten Funkverkehr.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "rhine",
+          "text": "Im März 1945 täuschten rund 1100 Männer zwei Divisionen vor, um von Ort und Zeitpunkt des Rheinübergangs der Ninth Army abzulenken.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "garbo",
+          "text": "GARBO und sein MI5-Führungsoffizier erfanden 27 Unteragenten.",
+          "source_ids": [
+            2
+          ]
+        }
+      ],
+      "scenes": [
+        {
+          "id": "luftpanzer",
+          "beat": "hook",
+          "visual": "archive",
+          "caption": "Panzer aus Luft",
+          "spoken": "Diese Panzer können nicht schießen. Sie bestehen aus Stoff und Luft. Trotzdem sollen deutsche Aufklärer darin eine kampfbereite Armee erkennen. Wie kann das funktionieren?",
+          "claim_ids": [
+            "deception"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 62,
+                "end": 70
+              },
+              {
+                "start": 34,
+                "end": 39
+              },
+              {
+                "start": 48,
+                "end": 51
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "luftpanzer",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                62.3,
+                66,
+                69.7
+              ],
+              "frame_sha256": [
+                "ec2ec0958f2b31063e10a055604352428a3dbcf8f619c3cfc49eed85b833c1bc",
+                "7b34bd4e313103ac775ad1930b41b498d4a494c95d8f4020aff6e2f11d53e0c5",
+                "eb9b5151835f0b03650232ba5c71eb00685c4e67f5a3eb8b1f3d0d34684107da"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "auftrag",
+          "beat": "setup",
+          "visual": "archive",
+          "caption": "Eine Armee vortäuschen",
+          "spoken": "Im Zweiten Weltkrieg bekommt eine amerikanische Spezialeinheit einen ungewöhnlichen Auftrag: Sie soll größere Truppenverbände vortäuschen und die deutsche Führung über deren Standort täuschen.",
+          "claim_ids": [
+            "unit",
+            "deception"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 24,
+                "end": 34
+              },
+              {
+                "start": 39,
+                "end": 44
+              },
+              {
+                "start": 51,
+                "end": 55
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "auftrag",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                24.3,
+                29.0,
+                33.7
+              ],
+              "frame_sha256": [
+                "0cc807996ceff1a4cde68d364c8fd438f949a5c7bc6d712fcdb3fd552ba421fe",
+                "a11aeb25ca4ceb17d6a4ded8cff0527e38a0a577f3f94087afbdf9651e0e09ce",
+                "af8e309cf3223b92aae587b36f7ca60a3948f74685bb4e71d1afbf83fc6cdce4"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "glaubwuerdig",
+          "beat": "obstacle",
+          "visual": "archive",
+          "caption": "Eine Attrappe reicht nicht",
+          "spoken": "Eine einzelne Attrappe reicht dafür nicht. Aus der Ferne muss das ganze Bild stimmen: Fahrzeuge, Lagerplätze und Spuren sollen zusammen eine glaubwürdige Geschichte erzählen.",
+          "claim_ids": [
+            "deception"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 28,
+                "end": 31
+              },
+              {
+                "start": 33,
+                "end": 39
+              },
+              {
+                "start": 48,
+                "end": 51
+              },
+              {
+                "start": 60,
+                "end": 65
+              },
+              {
+                "start": 69,
+                "end": 74
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "glaubwuerdig",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                28.3,
+                29.5,
+                30.7
+              ],
+              "frame_sha256": [
+                "37c31f959671588ff09d735f4ee25e918392a96487ecfc3c8584ddc4cc26e2e2",
+                "6dd2a89342960aa3c515acd25e2b9bfe186252ca836005f0a4234eb63bc74914",
+                "d60bc52f80e2ece995483eaa08856295111d41a1481c815d2b528ce9d1d66c47"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "team",
+          "beat": "turn",
+          "visual": "archive",
+          "caption": "Künstler, Funker, Soldaten",
+          "spoken": "Dafür arbeiten Künstler, Ingenieure, Funker und andere Soldaten zusammen. Sie bauen Panzerattrappen und gestalten Tarnungen. Die Einheit wird später als Geisterarmee bekannt.",
+          "claim_ids": [
+            "unit",
+            "deception"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 24,
+                "end": 28
+              },
+              {
+                "start": 35,
+                "end": 38
+              },
+              {
+                "start": 39,
+                "end": 44
+              },
+              {
+                "start": 51,
+                "end": 55
+              },
+              {
+                "start": 75,
+                "end": 77
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "team",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                24.3,
+                26.0,
+                27.7
+              ],
+              "frame_sha256": [
+                "0cc807996ceff1a4cde68d364c8fd438f949a5c7bc6d712fcdb3fd552ba421fe",
+                "c656578bd5ca5f3cb9bc2904b8cff0a38242f2425d5ccc82e1733039219496d6",
+                "782b26b8e21d986d957fab1b31da8e20ef0819fe82a5e4323d06a328f4f03ba5"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "geraeusche",
+          "beat": "turn",
+          "visual": "archive",
+          "caption": "Eine Armee vom Band",
+          "spoken": "Doch was passiert, wenn der Gegner lauscht? Lautsprecher spielen aufgezeichnete Motoren und Truppenbewegungen ab. Was nachts nach einer großen Einheit klingt, kommt tatsächlich vom Band.",
+          "claim_ids": [
+            "sound"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 51,
+                "end": 55
+              },
+              {
+                "start": 43,
+                "end": 51
+              },
+              {
+                "start": 60,
+                "end": 65
+              },
+              {
+                "start": 36,
+                "end": 39
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "geraeusche",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                51.3,
+                53.0,
+                54.7
+              ],
+              "frame_sha256": [
+                "600bc8dd5715c189d020224f49acfa5979f764079f009c51086cd9bb76ba09d5",
+                "5c66a87aacefb2e0829c3306b14a3aecb89bf3328b39e7df253cff3bc32cdeee",
+                "b55bea1736c2d4aec5b21cafe5d71d63dbbdedddd6bceed24d38ddba031cd56c"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "funk",
+          "beat": "turn",
+          "visual": "archive",
+          "caption": "Auch der Funk ist inszeniert",
+          "spoken": "Auch der Funk gehört zur Inszenierung. Gefälschter Funkverkehr soll den Eindruck echter Verbände verstärken. Bilder, Geräusche und Nachrichten stützen dieselbe Täuschung.",
+          "claim_ids": [
+            "radio",
+            "deception"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 51,
+                "end": 55
+              },
+              {
+                "start": 31,
+                "end": 33
+              },
+              {
+                "start": 39,
+                "end": 44
+              },
+              {
+                "start": 24,
+                "end": 28
+              },
+              {
+                "start": 69,
+                "end": 74
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "funk",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                51.3,
+                53.0,
+                54.7
+              ],
+              "frame_sha256": [
+                "600bc8dd5715c189d020224f49acfa5979f764079f009c51086cd9bb76ba09d5",
+                "5c66a87aacefb2e0829c3306b14a3aecb89bf3328b39e7df253cff3bc32cdeee",
+                "b55bea1736c2d4aec5b21cafe5d71d63dbbdedddd6bceed24d38ddba031cd56c"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "rhein",
+          "beat": "answer",
+          "visual": "archive",
+          "caption": "1.100 Männer, zwei Divisionen",
+          "spoken": "Im März neunzehnhundertfünfundvierzig täuschen rund elfhundert Männer zwei Divisionen vor. Sie sollen von Ort und Zeitpunkt des amerikanischen Rheinübergangs ablenken. Die echten Truppen setzen an anderer Stelle über.",
+          "claim_ids": [
+            "rhine"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 60,
+                "end": 69
+              },
+              {
+                "start": 28,
+                "end": 31
+              },
+              {
+                "start": 74,
+                "end": 77
+              },
+              {
+                "start": 33,
+                "end": 39
+              },
+              {
+                "start": 49,
+                "end": 51
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "rhein",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                60.3,
+                64.5,
+                68.7
+              ],
+              "frame_sha256": [
+                "f46b614a0e56f39cc11bc9d60cb40167aedc2fb0909dfe5fdde6a3cbf30b59cf",
+                "5c8e0ca23aa481f68aa2743f422a30e9845cb0991806178564c18bf9da4a550c",
+                "ea46dd845ede1c903c9f77cdd0cfafaf71d529306d53f6d66fb1835fe760bbbe"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "aufloesung",
+          "beat": "present",
+          "visual": "archive",
+          "caption": "Die Wirkung entsteht im Kopf",
+          "spoken": "Die Panzer mussten also nicht kämpfen. Ihre Wirkung entstand dadurch, dass der Gegner falsche Schlüsse zog. Ein Bild allein beweist eben noch keine Armee. Erst der Zusammenhang erklärt die Täuschung.",
+          "claim_ids": [
+            "deception"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 65,
+                "end": 74
+              },
+              {
+                "start": 34,
+                "end": 39
+              },
+              {
+                "start": 60,
+                "end": 65
+              },
+              {
+                "start": 39,
+                "end": 42
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "aufloesung",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                65.3,
+                69.5,
+                73.7
+              ],
+              "frame_sha256": [
+                "5a3964bd3402e709d8a7181cea85b2242c797c6997662e35ec545cb8521622ac",
+                "ac1d7d07f0c6cdc5ba52929f54499047d906ade98640a05e4ffed99dcde4c89a",
+                "ea6a644dc6945d02f5398d49c359dbbf75f6e2a8fd97653d4a8ad3bb02ce29ad"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        },
+        {
+          "id": "ausblick",
+          "beat": "closing",
+          "visual": "archive",
+          "caption": "Als Nächstes: 27 erfundene Spione",
+          "spoken": "Das war Folge eins von Unglaublich. Aber passiert. Als Nächstes: Ein Doppelagent und siebenundzwanzig Spione, die es nie gab. Wie konnte ein erfundenes Netz Vertrauen gewinnen?",
+          "claim_ids": [
+            "garbo"
+          ],
+          "archive_asset": {
+            "media_source": "dvids",
+            "additional_cost_eur": 0,
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+            "creator": "Brenda Cecil / Faith Quiroga · U.S. Army Multimedia and Visual Information Division",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2403/DOD_110186923/DOD_110186923.mp4",
+            "source_url": "https://www.dvidshub.net/video/916202/congressional-gold-medal-honoring-ghost-army",
+            "segments": [
+              {
+                "start": 24,
+                "end": 28
+              },
+              {
+                "start": 60,
+                "end": 65
+              },
+              {
+                "start": 69,
+                "end": 77
+              },
+              {
+                "start": 51,
+                "end": 55
+              }
+            ],
+            "independent_audit": {
+              "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+              "scene_id": "ausblick",
+              "origin": "independent_visual_review",
+              "historical_context_checked": true,
+              "frame_timestamps": [
+                24.3,
+                26.0,
+                27.7
+              ],
+              "frame_sha256": [
+                "0cc807996ceff1a4cde68d364c8fd438f949a5c7bc6d712fcdb3fd552ba421fe",
+                "c656578bd5ca5f3cb9bc2904b8cff0a38242f2425d5ccc82e1733039219496d6",
+                "782b26b8e21d986d957fab1b31da8e20ef0819fe82a5e4323d06a328f4f03ba5"
+              ],
+              "context": "Archivmontage aus 2024 mit historischem Material; illustrative Methoden, keine Zuordnung der Bilder zu Operation Viersen. Kein Originalton; bekannte fremdmarkierte Sequenz 56–59 s ausgeschlossen."
+            }
+          }
+        }
+      ],
+      "production_route": {
+        "schema": "tayvoriq-archival-pilot-route-v1",
+        "state": "ARCHIVAL_PIPELINE_VERIFIED",
+        "implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+        "verification_run_id": 46676540204,
+        "contract_tests_passed": true,
+        "ffmpeg_smoke_passed": true,
+        "additional_cost_budget_eur": 0,
+        "verification_receipt": {
+          "schema": "tayvoriq-archival-pilot-verification-v1",
+          "state": "ARCHIVAL_PIPELINE_VERIFIED",
+          "tested_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+          "run_id": 46676540204,
+          "contract_tests_passed": true,
+          "ffmpeg_smoke_passed": true,
+          "quality_gates_weakened": false,
+          "additional_cost_budget_eur": 0,
+          "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+          "export_sha256": "65c3f20acf9b44e4a47cee8cd2b96706148b36ff35f21eed047dfafb06124049",
+          "scope": "archive_route_and_existing_story_contracts_not_a_completed_user_video"
+        }
+      }
+    },
+    "sources": [
+      {
+        "publisher": "The National WWII Museum",
+        "url": "https://www.nationalww2museum.org/war/articles/wwii-museum-exhibit-ghost-army",
+        "reporting_origin": "National WWII Museum, eigene Ausstellung und Sammlung",
+        "supports": "Künstler, Ingenieure und Soldaten; Attrappen, Tonaufnahmen und Funk; im März 1945 rund 1100 Männer als zwei Divisionen bei der Rheintäuschung."
+      },
+      {
+        "publisher": "Captain Fred Fox, Official History of the 23rd (1945)",
+        "url": "https://ghostarmy.org/thearchive/Official-History-of-the-23rd/intro/",
+        "reporting_origin": "Zeitgenössische Einheitsgeschichte 1945, National Archives RG 407 SPHQ-23",
+        "supports": "Organisation und Täuschungsmethoden der 23rd Headquarters Special Troops: Tarnung, Funk, Schall und weitere Inszenierung."
+      },
+      {
+        "publisher": "MI5, Agent GARBO",
+        "url": "https://www.mi5.gov.uk/history/world-war-ii/agent-garbo",
+        "reporting_origin": "MI5, freigegebene Fallakten und Darstellung",
+        "supports": "Juan Pujol und Tomás Harris erfanden ein Netz von 27 Unteragenten; nur als Ausblick auf Folge 2 verwendet."
+      }
+    ],
+    "independent_news_count": 3,
+    "verified_at": "2026-12-01T16:12:00+01:00",
+    "quality_gates_weakened": false,
+    "fallback_editorial_answers": {
+      "what_happened": "Die Geisterarmee: Panzer aus Luft",
+      "why_happening": "Die Einheit täuschte größere oder anders positionierte Truppenverbände mit Attrappen, Ton und Funk vor.",
+      "who_is_affected": "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+      "personal_impact": "Die Panzer mussten also nicht kämpfen. Ihre Wirkung entstand dadurch, dass der Gegner falsche Schlüsse zog. Ein Bild allein beweist eben noch keine Armee. Erst der Zusammenhang erklärt die Täuschung.",
+      "action_now": "Das war Folge eins von Unglaublich. Aber passiert. Als Nächstes: Ein Doppelagent und siebenundzwanzig Spione, die es nie gab. Wie konnte ein erfundenes Netz Vertrauen gewinnen?"
+    }
+  },
+  "source_context_sha256": "4e6fc45d5bf3aedf96e341d8a3edac1cb8dca4fcd5f38df41c3c4fae87e9c73a",
+  "primary_hook": "Diese Panzer können nicht schießen. Sie bestehen aus Stoff und Luft. Trotzdem sollen deutsche Aufklärer darin eine kampfbereite Armee erkennen. Wie kann das funktionieren?",
+  "state_history": [
+    {
+      "state": "APPROVED",
+      "at": "2026-12-01T15:18:46Z",
+      "actor": "chat_direct_user_authorization"
+    }
+  ],
+  "contract_sha256": "be25136bb96a2ae24cc2e05bc47219bc6a48570ef1c5033d3866121c5f8e484f",
+  "series_pilot_route": {
+    "schema": "tayvoriq-archival-pilot-route-v1",
+    "state": "ARCHIVAL_PIPELINE_VERIFIED",
+    "implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+    "verification_run_id": 46676540204,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "additional_cost_budget_eur": 0,
+    "verification_receipt": {
+      "schema": "tayvoriq-archival-pilot-verification-v1",
+      "state": "ARCHIVAL_PIPELINE_VERIFIED",
+      "tested_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+      "run_id": 46676540204,
+      "contract_tests_passed": true,
+      "ffmpeg_smoke_passed": true,
+      "quality_gates_weakened": false,
+      "additional_cost_budget_eur": 0,
+      "asset_sha256": "b1a84b3eac107a6ef82f4483e566c6d4be1ab59f517a57de9abce3d1948098b4",
+      "export_sha256": "65c3f20acf9b44e4a47cee8cd2b96706148b36ff35f21eed047dfafb06124049",
+      "scope": "archive_route_and_existing_story_contracts_not_a_completed_user_video"
+    }
+  },
+  "story_pending_at": "2026-12-01T15:18:46Z"
+}
