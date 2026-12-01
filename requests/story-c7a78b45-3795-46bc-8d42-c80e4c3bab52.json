@@ -1,6 +1,6 @@
 {
   "request_id": "story-c7a78b45-3795-46bc-8d42-c80e4c3bab52",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "control_center",
   "approval_key": "story:control_center:c7a78b45-3795-46bc-8d42-c80e4c3bab52",
@@ -670,6 +670,11 @@
       "state": "APPROVED",
       "at": "2026-12-01T21:40:03Z",
       "actor": "control_center"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-01T21:40:03Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "24cc93ee7851bd2836c79d55f86dd27c6255fb2116a776f7cc334e7a929cbace",
@@ -695,6 +700,15 @@
       "scope": "archive_route_and_existing_story_contracts_not_a_completed_user_video"
     }
   },
-  "story_pending_at": "2026-12-01T21:40:03Z",
-  "story_dispatch_submitted_at": "2026-12-01T21:40:03Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46751406398,
+  "active_story_implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+  "story_dispatches": [
+    {
+      "run_id": 46751406398,
+      "accepted_at": "2026-12-01T21:40:03Z",
+      "implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50"
+    }
+  ]
 }
