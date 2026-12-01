@@ -6,19 +6,22 @@
   "worker_run_id": 46677656057,
   "source_context_sha256": "4e6fc45d5bf3aedf96e341d8a3edac1cb8dca4fcd5f38df41c3c4fae87e9c73a",
   "production_profile": "story_explainer_v1",
-  "updated_at": "2026-12-01T15:55:43.674325+00:00",
-  "observed_at": "2026-12-01T15:55:43.674325+00:00",
+  "updated_at": "2026-12-01T15:56:05.446723+00:00",
+  "observed_at": "2026-12-01T15:56:05.446723+00:00",
   "current": {
-    "phase": "visuals",
-    "at": "2026-12-01T15:55:00.642109+00:00",
+    "phase": "quality",
+    "at": "2026-12-01T15:55:45.459605+00:00",
     "status": "started",
-    "scene": 9,
+    "scene": 1,
     "total": 9
   },
   "completed_phases": [
     "script",
     "scenes",
-    "voice"
+    "voice",
+    "visuals",
+    "captions",
+    "render"
   ],
   "events": [
     {
@@ -115,6 +118,11 @@
       "phase": "visuals",
       "at": "2026-12-01T15:55:00.642109+00:00",
       "state": "VISUAL_RUNNING"
+    },
+    {
+      "phase": "quality",
+      "at": "2026-12-01T15:55:45.459605+00:00",
+      "state": "FINAL_AUDIO_AUDIT"
     }
   ]
 }
