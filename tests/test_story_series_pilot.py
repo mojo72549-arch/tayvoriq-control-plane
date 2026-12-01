@@ -56,3 +56,21 @@ class SeriesPilotTests(unittest.TestCase):
         with patch.object(handoff,'read',return_value={}):
             with self.assertRaisesRegex(AssertionError,'PIN_CHANGED'):
                 handoff.production_pin(request)
+
+    def test_second_episode_requires_its_own_plan_receipt(self):
+        plan = json.loads((Path(__file__).resolve().parents[1] / 'config/story-episodes/garbo.json').read_text())
+        plan.pop('production_route', None)
+        route = copy.deepcopy(self.request()['series_pilot_route'])
+        route['verification_receipt'].update(episode_id='garbo', quality_gates_weakened=False,
+                                             plan_sha256=story.digest(plan))
+        plan['production_route'] = route
+        request = story.make_request(plan, action_id='garbo-test-approval', actor='control_center',
+                                     approved_at='2026-12-01T21:30:00Z')
+        self.assertEqual(story.verified_series_pilot(request)['implementation_sha'], 'b'*40)
+        for field in ('episode_id', 'plan_sha256'):
+            invalid_plan = copy.deepcopy(plan)
+            invalid_plan['production_route']['verification_receipt'].pop(field)
+            invalid_request = story.make_request(invalid_plan, action_id='garbo-test-approval',
+                                                 actor='control_center', approved_at='2026-12-01T21:30:00Z')
+            with self.assertRaisesRegex(ValueError, 'PILOT_NOT_VERIFIED'):
+                story.verified_series_pilot(invalid_request)

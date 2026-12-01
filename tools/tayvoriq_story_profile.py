@@ -150,11 +150,13 @@ def approved_story(request):
 
 
 def verified_series_pilot(request):
-    """Admit only the separately checked archival pilot; the old drawing route stays paused."""
+    """Admit the verified archival episodes while the drawing route is paused."""
     plan=validate_request(request)
     route=request.get('series_pilot_route') or {}
+    receipt=route.get('verification_receipt') or {}
+    episode=(plan.get('episode_id'),plan.get('episode_number'))
     require(plan.get('production_route')==route and plan.get('series_id')=='unglaublich-aber-passiert'
-        and plan.get('episode_number')==1 and plan.get('episode_id')=='geisterarmee'
+        and episode in {('geisterarmee',1),('garbo',2)}
         and approved_story(request)
         and route.get('schema')=='tayvoriq-archival-pilot-route-v1'
         and route.get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
@@ -162,8 +164,13 @@ def verified_series_pilot(request):
         and route.get('additional_cost_budget_eur')==0
         and re.fullmatch('[a-f0-9]{40}',route.get('implementation_sha',''))
         and type(route.get('verification_run_id')) is int and route['verification_run_id']>0
-        and (route.get('verification_receipt') or {}).get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
-        and route['verification_receipt'].get('tested_sha')==route['implementation_sha']
-        and route['verification_receipt'].get('run_id')==route['verification_run_id']
+        and receipt.get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
+        and receipt.get('tested_sha')==route['implementation_sha']
+        and receipt.get('run_id')==route['verification_run_id']
         and all(scene['visual']=='archive' for scene in plan['scenes']), 'STORY_SERIES_PILOT_NOT_VERIFIED')
+    if episode==('garbo',2):
+        require(receipt.get('episode_id')=='garbo'
+            and receipt.get('quality_gates_weakened') is False
+            and receipt.get('plan_sha256')==digest({key:value for key,value in plan.items() if key!='production_route'}),
+            'STORY_SERIES_PILOT_NOT_VERIFIED')
     return dict(enabled=True,contract_tests_passed=True,implementation_sha=route['implementation_sha'])

@@ -1,0 +1,502 @@
+{
+  "profile": "story_explainer_v1",
+  "episode_id": "garbo",
+  "series_id": "unglaublich-aber-passiert",
+  "series_name": "Unglaublich. Aber passiert.",
+  "season_id": "taeuschungen-zweiter-weltkrieg",
+  "season_name": "Täuschungen im Zweiten Weltkrieg",
+  "episode_number": 2,
+  "language": "de",
+  "title": "27 Spione, die es nie gab",
+  "question": "Wie gewannen GARBO und sein Führungsoffizier mit erfundenen Agenten Vertrauen?",
+  "target_duration": 100,
+  "verified_at": "2026-12-01",
+  "narration_profile": "de-documentary-v1",
+  "platform_description": "Der Doppelagent GARBO und sein britischer Führungsoffizier Tomás Harris erfanden im Zweiten Weltkrieg 27 Unteragenten. Diese Folge erzählt, wie sie das Vertrauen des deutschen Nachrichtendienstes gewannen und wie GARBO im Juni 1944 zur alliierten Täuschung um den D-Day beitrug.",
+  "archive_context": "Historische D-Day-Aufnahmen von War.gov/DVIDS veranschaulichen den Kontext der Landung in der Normandie. Die Bilder zeigen weder GARBO noch die in seiner Geschichte genannten Treffen oder Berichte.",
+  "youtube_tags": [
+    "Agent Garbo",
+    "Juan Pujol García",
+    "Tomás Harris",
+    "Doppelagent",
+    "Operation Fortitude",
+    "D-Day",
+    "Normandie 1944",
+    "Zweiter Weltkrieg"
+  ],
+  "tiktok_hashtags": [
+    "#AgentGarbo",
+    "#ZweiterWeltkrieg",
+    "#OperationFortitude",
+    "#Normandie",
+    "#TAYVORIQ"
+  ],
+  "sources": [
+    {
+      "publisher": "MI5, Agent GARBO",
+      "url": "https://www.mi5.gov.uk/history/world-war-ii/agent-garbo",
+      "reporting_origin": "MI5, Fallgeschichte anhand der freigegebenen Akten",
+      "supports": "Pujol und Harris, 27 fiktive Agenten, Konvoi-Bericht und GARBOs Beitrag zu Operation Fortitude."
+    },
+    {
+      "publisher": "The National Archives, WO 208/4374",
+      "url": "https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/second-world-war/operation-overlord-and-d-day/",
+      "reporting_origin": "Zeitgenössisches Telegramm vom 9. Juni 1944, vom britischen Nationalarchiv digital erschlossen",
+      "supports": "Übersetzung der von deutscher Seite empfangenen Nachricht über Normandie und Pas-de-Calais."
+    }
+  ],
+  "claims": [
+    {
+      "id": "agent",
+      "text": "Der Spanier Juan Pujol García arbeitete unter dem Decknamen GARBO für MI5. Sein Führungsoffizier war Tomás Harris.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "netz",
+      "text": "Pujol und Harris erfanden ein Netz aus 27 Unteragenten, deren Lebensgeschichten sie ausarbeiteten.",
+      "source_ids": [
+        0
+      ]
+    },
+    {
+      "id": "konvoi",
+      "text": "Der Bericht über einen tatsächlich ausgelaufenen Konvoi traf erst nach der Landung ein, auf die sich die Meldung bezog. Die Absender gewannen trotzdem Vertrauen.",
+      "source_ids": [
+        0
+      ]
+    },
+    {
+      "id": "fortitude",
+      "text": "Operation Fortitude sollte die deutsche Führung über den Ort der Invasion täuschen. Die Alliierten landeten am 6. Juni 1944 in der Normandie.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "telegramm",
+      "text": "Am 9. Juni 1944 meldete GARBO, die Normandie sei eine Ablenkung und der Hauptangriff werde in der Gegend des Pas-de-Calais erfolgen.",
+      "source_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "auftakt",
+      "beat": "hook",
+      "visual": "archive",
+      "caption": "27 erfundene Spione",
+      "spoken": "Vor der Landung in der Normandie verlassen sich deutsche Nachrichtendienstler auf Berichte aus Großbritannien. Sie glauben, die Meldungen kämen von siebenundzwanzig Spionen. Jeden dieser Spione haben zwei Männer erfunden.",
+      "claim_ids": [
+        "netz",
+        "fortitude"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 270,
+            "end": 275
+          },
+          {
+            "start": 126,
+            "end": 133
+          },
+          {
+            "start": 17,
+            "end": 24
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "auftakt",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            270.4,
+            272.5,
+            274.6
+          ],
+          "frame_sha256": [
+            "acca49f4bd5ba897236dc55d2f794511f27c2f17604ebc117772d44d12bda542",
+            "c0a4057658d5f57148eef02056c42cebae8b1a7c2ed62f287329be4ba7c01a5f",
+            "da27a356c33c47ff4344069feebaa6e67f3c587b6ae8f29590dd04588303a7c5"
+          ],
+          "context": "Schiffe und Vorbereitungen der Alliierten als historischer Kontext für den Auftakt."
+        }
+      }
+    },
+    {
+      "id": "pujol",
+      "beat": "setup",
+      "visual": "archive",
+      "caption": "Der Doppelagent",
+      "spoken": "Einer der beiden ist der Spanier Juan Pujol García. Die Deutschen halten ihn für ihren Agenten. In London arbeitet er für den britischen Geheimdienst unter dem Decknamen Garbo.",
+      "claim_ids": [
+        "agent"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 145,
+            "end": 152
+          },
+          {
+            "start": 233,
+            "end": 240
+          },
+          {
+            "start": 81,
+            "end": 86
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "pujol",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            145.4,
+            148.5,
+            151.6
+          ],
+          "frame_sha256": [
+            "1a0efcdadca683b7e5af6eaeb6363751460ac9120f80857f3a3b372f88aef909",
+            "335e1adc3fa1d2c8eab1842ec9efc84939c0e53c932754afcbb13a8406502db4",
+            "9d19ce9161f9a0e37fd8641502e954bbffeecaf84d6b71b499702ccad8ddee3d"
+          ],
+          "context": "Schiffe und Küstenbilder zeigen den Kriegsschauplatz. Die Szene verwendet keine Porträtaufnahme."
+        }
+      }
+    },
+    {
+      "id": "netz",
+      "beat": "obstacle",
+      "visual": "archive",
+      "caption": "Ein erfundenes Netz",
+      "spoken": "Sein britischer Führungsoffizier heißt Tomás Harris. Gemeinsam geben sie den erfundenen Agenten Berufe, Wohnorte und Lebensgeschichten. Die deutschen Empfänger halten diese Figuren für echte Informanten.",
+      "claim_ids": [
+        "agent",
+        "netz"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 63,
+            "end": 71
+          },
+          {
+            "start": 15,
+            "end": 19
+          },
+          {
+            "start": 261,
+            "end": 267
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "netz",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            63.4,
+            67.0,
+            70.6
+          ],
+          "frame_sha256": [
+            "50895ec1b4206ec346dbd0e0055b033f6d35b3251b13f87892076aabc86037d7",
+            "f1cdc73d6cc69fbc79bf4f5d8e81b7ef2e9c5653efd0f9733710c7daa192cd83",
+            "c44a5cad604888d22cd6afe5d64827eca554e78fc79552434a8a1b30692386ee"
+          ],
+          "context": "Ausrüstung und Einschiffung als Kontext zur alliierten Invasion."
+        }
+      }
+    },
+    {
+      "id": "vertrauen",
+      "beat": "turn",
+      "visual": "archive",
+      "caption": "Vertrauen durch wahre Berichte",
+      "spoken": "Einmal melden sie einen tatsächlich ausgelaufenen Konvoi. Der Brief trifft so spät ein, dass die Deutschen nichts mehr unternehmen können. Die richtige Meldung stärkt trotzdem Garbos Ruf.",
+      "claim_ids": [
+        "konvoi"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 177,
+            "end": 183
+          },
+          {
+            "start": 185,
+            "end": 190
+          },
+          {
+            "start": 240,
+            "end": 247
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "vertrauen",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            177.4,
+            180.0,
+            182.6
+          ],
+          "frame_sha256": [
+            "e4eb28e4d894aa2b05a7e06598ad1acb073889ed18e3ac82419f37d8286bcb49",
+            "331c1aae1e2fec8bb616d497ad8ab3cfbcc35a5e7f75d87b7f06e8c2c5bc8b6f",
+            "baaf748bf4ae857f817dc5c7dc4722a99e1e44feb19bbd86bba4f423bf83125b"
+          ],
+          "context": "Schiffsaufnahmen vom D-Day illustrieren das Motiv Konvoi. Sie zeigen nicht den hier erwähnten früheren Konvoi."
+        }
+      }
+    },
+    {
+      "id": "landung",
+      "beat": "turn",
+      "visual": "archive",
+      "caption": "Die Landung in der Normandie",
+      "spoken": "Als die Alliierten am sechsten Juni neunzehnhundertvierundvierzig in der Normandie landen, steht für die deutsche Führung eine Frage im Raum: War das schon der Hauptangriff?",
+      "claim_ids": [
+        "fortitude",
+        "telegramm"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 286,
+            "end": 295
+          },
+          {
+            "start": 310,
+            "end": 318
+          },
+          {
+            "start": 411,
+            "end": 415
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "landung",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            286.4,
+            290.5,
+            294.6
+          ],
+          "frame_sha256": [
+            "b9b2f578cc6a3d1bf919d9f08c9a04e5e5ad5e36bc137fb1bd32500cb61a61e1",
+            "0afc421464e917fd0ee8ff978fc434b92f7230ccc4a6099fd8dcc73227d4510f",
+            "ca48d2391bafa83139ff69b299c95320babfd2cf2f6e372254ccb0b5a9c57e2b"
+          ],
+          "context": "Landungsboote und Küste aus der D-Day-Archivmontage."
+        }
+      }
+    },
+    {
+      "id": "nachricht",
+      "beat": "answer",
+      "visual": "archive",
+      "caption": "Die Nachricht vom 9. Juni",
+      "spoken": "Drei Tage später meldet Garbo, die Normandie sei nur eine Ablenkung. Der eigentliche Angriff komme bei Calais. Seine Nachricht stützt damit die Täuschung der Alliierten.",
+      "claim_ids": [
+        "telegramm",
+        "fortitude"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 474,
+            "end": 482
+          },
+          {
+            "start": 446,
+            "end": 454
+          },
+          {
+            "start": 315,
+            "end": 320
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "nachricht",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            474.4,
+            478.0,
+            481.6
+          ],
+          "frame_sha256": [
+            "acb0bab61356bb17704c0ee112777385f5d48d6feccb679b05bf452b977d9c8e",
+            "9ce9168fe73697e2e10f0cc0973f27b0570213fd1478eb5a7ec2e8316206d235",
+            "b050d304c047097627857b34eeea7a8ca86c873e500b2db37e687f78a3365568"
+          ],
+          "context": "Historische Aufnahmen der Normandie als Bezug zur Behauptung in der Nachricht. Kein Bildmaterial aus Calais."
+        }
+      }
+    },
+    {
+      "id": "herkunft",
+      "beat": "present",
+      "visual": "archive",
+      "caption": "Eine gemeinsame Herkunft",
+      "spoken": "Die deutschen Empfänger meinten, Meldungen aus einem ganzen Netz zu bekommen. Tatsächlich stammten die erfundenen Berichte von Pujol und Harris. Die Geschichte zeigt, warum mehrere Meldungen allein noch keine unabhängige Bestätigung sind.",
+      "claim_ids": [
+        "netz"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 371,
+            "end": 382
+          },
+          {
+            "start": 389,
+            "end": 398
+          },
+          {
+            "start": 399,
+            "end": 403
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "herkunft",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            371.4,
+            376.5,
+            381.6
+          ],
+          "frame_sha256": [
+            "275d1c9e0175264aba0f92c6e7def8082903557bf1aab92b1ae322d9f0877bca",
+            "a1e60a6484cba722fdd05da93430815829b075526a54ba56dac9f852f1ba8f7a",
+            "f0e5ad0af2ba11520761b9e369777959eacb52fe74310523b26983cd3e5f1ee4"
+          ],
+          "context": "Luftlandung als Kontext der Normandie-Invasion im Rückblick."
+        }
+      }
+    },
+    {
+      "id": "ausblick",
+      "beat": "closing",
+      "visual": "archive",
+      "caption": "Ausblick auf Folge 3",
+      "spoken": "Die Nachricht vom neunten Juni liegt heute im britischen Nationalarchiv. In der nächsten Folge geht es um eine andere Täuschung: eine einzige erfundene Identität.",
+      "claim_ids": [
+        "telegramm"
+      ],
+      "archive_asset": {
+        "media_source": "dvids",
+        "additional_cost_eur": 0,
+        "license": "Public Domain",
+        "license_url": "https://www.dvidshub.net/about/copyright",
+        "sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+        "creator": "War.gov · DVIDS",
+        "url": "https://d34w7g4gy10iej.cloudfront.net/video/1406/DOD_101719929/DOD_101719929-720x406-800k.mp4",
+        "source_url": "https://www.dvidshub.net/video/341394/d-day-archival-footage",
+        "segments": [
+          {
+            "start": 414,
+            "end": 420
+          },
+          {
+            "start": 432,
+            "end": 439
+          },
+          {
+            "start": 454,
+            "end": 458
+          }
+        ],
+        "independent_audit": {
+          "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+          "scene_id": "ausblick",
+          "origin": "independent_visual_review",
+          "historical_context_checked": true,
+          "frame_timestamps": [
+            414.4,
+            417.0,
+            419.6
+          ],
+          "frame_sha256": [
+            "6684160a8650a80688d78e30626e36da5407934a03fbdba2626d6d1947e2ddb8",
+            "44f5937ad1dc7ca3a0c22dc653af5e55581be41b31a0afd308968378df71b77a",
+            "25f081b3dc7f90e303900c41c4f74c6ad5c508a28ec4f4b5233bae1d8b36b3b9"
+          ],
+          "context": "Einschiffungsrampe und Küstenansicht schließen den historischen Kontext ab."
+        }
+      }
+    }
+  ]
+}

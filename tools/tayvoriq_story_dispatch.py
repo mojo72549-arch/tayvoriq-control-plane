@@ -11,7 +11,7 @@ import re
 import subprocess
 import time
 
-from tayvoriq_story_profile import PROFILE, make_request, require, validate_request
+from tayvoriq_story_profile import PROFILE, make_request, require, validate_request, verified_series_pilot
 
 REPO = "mojo72549-arch/tayvoriq-control-plane"
 POINTER = Path(".github/state/tayvoriq-active-production-request.json")
@@ -200,6 +200,11 @@ def start(payload):
     plan = read(Path("config/story-episodes") / (episode + ".json"))
     request = make_request(plan, action_id=action, actor=payload.get("requested_via"),
                            approved_at=now, telegram_message_id=payload.get("telegram_message_id"))
+    if request.get('series_pilot_route'):
+        verified_series_pilot(request)
+    else:
+        require(read(Path('config/tayvoriq-story-profile.json')).get('enabled') is True,
+                'STORY_PROFILE_PAUSED')
     prior = pointer.get("golden_path_run_id")
     suspended = []
     if pointer.get("state") == "ACTIVE" and prior:
