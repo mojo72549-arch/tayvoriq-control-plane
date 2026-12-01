@@ -1,0 +1,33 @@
+name: TAYVORIQ TikTok publication receipt
+on:
+  push:
+    branches: [main]
+    paths: ['.github/run-now/tayvoriq-tiktok-watch.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tayvoriq-tiktok-receipt-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/run-now
+      - name: Verify the existing TikTok post without creating another upload
+        shell: bash
+        run: |
+          REVIEW_ID=$(jq -er '.review_id | select(test("^[1-9][0-9]{0,14}$"))' .github/run-now/tayvoriq-tiktok-watch.json)
+          for ATTEMPT in $(seq 1 11); do
+            RESULT=$(curl --fail --silent --show-error --max-time 50 "https://tayvoriq-control-center.vercel.app/api/tiktok?view=status&run_id=${REVIEW_ID}") || RESULT='{}'
+            STATE=$(jq -r '.publication.state // "UNCONFIRMED"' <<< "$RESULT")
+            echo "Receipt check ${ATTEMPT}: ${STATE}"
+            if [ "$STATE" = PUBLISHED ]; then exit 0; fi
+            if [[ "$STATE" =~ ^(FAILED|RECONCILIATION_REQUIRED|NOT_SUBMITTED)$ ]]; then exit 1; fi
+            if [ "$ATTEMPT" -lt 11 ]; then sleep 60; fi
+          done
+          echo 'A public TikTok URL has not been confirmed. Existing provider post is retained; no resubmission.'
+          exit 1
