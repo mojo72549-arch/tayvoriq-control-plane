@@ -13,6 +13,8 @@ on:
       - infra/telegram-approval-worker-v6.js
       - infra/telegram-approval-worker-v7.js
       - infra/telegram-story.js
+      - infra/telegram-review.js
+      - tests/telegram-review.test.mjs
       - infra/tayvoriq-control-access.js
       - tests/tayvoriq-control-access.test.mjs
       - tests/telegram-story.test.mjs
@@ -47,6 +49,7 @@ jobs:
         run: |
           node --check telegram-approval-worker-v7.js
           node --check telegram-story.js
+          node --test ../tests/telegram-review.test.mjs
           node --check telegram-approval-worker-v6.js
           node --test ../tests/telegram-story.test.mjs ../tests/tayvoriq-control-access.test.mjs ../tests/telegram-stale-selection-guard-v3.test.mjs ../tests/tayvoriq-artifact-approval.test.mjs ../tests/tayvoriq-research-clock.test.mjs
 

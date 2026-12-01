@@ -142,12 +142,9 @@ def deliver(root,request,rid,worker,url,*,token,bot,chat,fetch=api,post=None,ver
         version=fetch(CONTROL,path,token,data)["content"]["sha"]
 
     if not row:
-        parent,_=read(f"run-status/contabo/notifications/{rid}.json",token,fetch)
-        target=parent.get("telegram_message_id") if all(parent.get(k)==binding[k] for k in
-            ("request_id","source_context_sha256","controller_run_id")) else None
-        if type(target) is not int or target<=0:
-            target=None
-        row={**binding,"status":"RESERVED","target":target,"transport":"edit" if target else "send"}
+        # A finished review needs a new, visible notification. Progress messages
+        # can be hours old; editing one does not bring its video back into view.
+        row={**binding,"status":"RESERVED","target":None,"transport":"send"}
         write(row)
     elif row["transport"]=="send":
         raise ValueError("REVIEW_PRIOR_SEND_ACK_REQUIRED")

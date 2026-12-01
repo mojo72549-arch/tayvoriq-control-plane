@@ -89,6 +89,7 @@ export default {
         '',
         '/trends – jetzt eine frische V5-Trendliste mit 5 Kandidaten anfordern',
         '/status – aktuellen Auftrag, Fortschritt und Recovery-Status anzeigen',
+        '/review – offenes Video mit Freigeben und Ablehnen erneut erhalten',
         '/hilfe – diese Übersicht anzeigen',
         '',
         'Danach steuerst du per Buttons:',
@@ -578,8 +579,12 @@ async function decideArtifactReview(env, callback, chatId, action, reviewId) {
     const file = await current.json();
     if (file.encoding !== 'base64' || !file.sha) throw new Error('binding unreadable');
     const binding = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
+    const active=(await reviewRepoFile(env,'.github/state/tayvoriq-active-production-request.json'))?.data;
     if (binding.schema !== 'tayvoriq-artifact-approval' || String(binding.review_id) !== reviewId
-        || binding.telegram_message_id !== messageId || binding.state !== 'PENDING') {
+        || active?.schema!=='tayvoriq-active-production-request-v1'||active.state!=='COMPLETED'
+        ||String(active.golden_path_run_id)!==reviewId||!binding.request_id||active.request_id!==binding.request_id
+        ||!binding.source_context_sha256||active.source_context_sha256!==binding.source_context_sha256
+        || (binding.telegram_message_id !== messageId && !binding.telegram_review_copies?.some(copy=>copy.message_id===messageId)) || binding.state !== 'PENDING') {
       await answerCallback(env, callback.id, 'Diese Entscheidung wurde bereits verarbeitet oder gehört zu einem anderen Review.', true);
       return new Response('review not pending', { status: 409 });
     }

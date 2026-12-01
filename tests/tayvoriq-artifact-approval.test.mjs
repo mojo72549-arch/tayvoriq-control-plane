@@ -84,10 +84,13 @@ for (const [action, messageId, secret, status, changes] of [
   ['approve', 123, 'wrong', 401, []],
 ]) {
   test(`artifact ${action} with message ${messageId} and expected status ${status}`, async t => {
-    const binding = { schema: 'tayvoriq-artifact-approval', state: 'PENDING', review_id: reviewId, telegram_message_id: 123 };
+    const binding = { schema: 'tayvoriq-artifact-approval', state: 'PENDING', review_id: reviewId, telegram_message_id: 123,
+      request_id:'original-1',source_context_sha256:'a'.repeat(64) };
+    const pointer={schema:'tayvoriq-active-production-request-v1',state:'COMPLETED',golden_path_run_id:100,
+      request_id:binding.request_id,source_context_sha256:binding.source_context_sha256};
     const writes = [];
     t.mock.method(globalThis, 'fetch', async (url, options) => {
-      if (url.endsWith('.json?ref=main')) return Response.json({ encoding: 'base64', sha: 'known-pending-blob', content: btoa(JSON.stringify(binding)) });
+      if (url.endsWith('.json?ref=main')) return Response.json({ encoding: 'base64', sha: 'known-pending-blob', content: btoa(JSON.stringify(url.includes('active-production-request')?pointer:binding)) });
       if (url.endsWith('.json') && options.method === 'PUT') {
         const record = JSON.parse(options.body);
         assert.equal(record.sha, 'known-pending-blob');

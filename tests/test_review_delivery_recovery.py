@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -58,10 +59,12 @@ def test_reachable_page_does_not_cover_a_stale_platform_master(tmp_path):
         verify_public(tmp_path,URL,opener=opener)
 
 
-def fake_repo(parent=None):
+def fake_repo(parent=None,reserved=None):
     data={}
     if parent:
         data["run-status/contabo/notifications/10.json"]={"sha":"1","content":base64.b64encode(json.dumps(parent).encode()).decode()}
+    if reserved:
+        data["run-status/contabo/review-deliveries/10.json"]={"sha":"1","content":base64.b64encode(json.dumps(reserved).encode()).decode()}
     def repo(_,path,token,body=None):
         if body is None:
             if path not in data:
@@ -75,7 +78,9 @@ def fake_repo(parent=None):
 
 def test_lost_ack_reuses_one_review_message_and_confirms_both_hashes(tmp_path):
     setup_files(tmp_path)
-    repo=fake_repo({**REQ,"controller_run_id":10,"telegram_message_id":14})
+    repo=fake_repo(reserved={**REQ,"controller_run_id":10,"worker_run_id":7,
+        "files_sha256":{name:hashlib.sha256((tmp_path/name).read_bytes()).hexdigest() for name in ("index.html",*MEDIA)},
+        "status":"RESERVED","target":14,"transport":"edit"})
     calls=[]
     def post(url,**kw):
         calls.append(url.rsplit("/",1)[1])
@@ -119,23 +124,22 @@ def test_uncertain_new_send_cannot_send_another_copy(tmp_path):
     assert calls==["sendVideo"]
 
 
-def test_long_story_edits_the_reserved_message_with_verified_uploaded_bytes(tmp_path):
+def test_finished_story_sends_a_new_video_even_when_a_progress_message_exists(tmp_path):
     setup_files(tmp_path)
     request={**REQ,"production_profile":"story_explainer_v1"}
     repo=fake_repo({**REQ,"controller_run_id":10,"telegram_message_id":14})
     calls=[]
     def post(url,**kwargs):
         calls.append(url.rsplit("/",1)[1])
-        media=json.loads(kwargs["data"]["media"])
-        assert media["media"]=="attach://video"
+        assert "message_id" not in kwargs["data"]
         assert kwargs["files"]["video"][1].read()==(tmp_path/MEDIA[0]).read_bytes()
         buttons=json.loads(kwargs['data']['reply_markup'])['inline_keyboard'][1]
         assert [button['callback_data'] for button in buttons]==['tayvoriq:artifact:approve:10','tayvoriq:artifact:reject:10']
-        result={"ok":True,"result":{"message_id":14,"video":{"file_id":"story-video"},"chat":{"id":99}}}
+        result={"ok":True,"result":{"message_id":15,"video":{"file_id":"story-video"},"chat":{"id":99}}}
         return type("Response",(),{"status_code":200,"json":lambda self:result})()
     assert deliver(tmp_path,request,10,7,URL,token="t",bot="b",chat=99,fetch=repo,post=post,
-                   verify=lambda root,url:{})==14
-    assert calls==["editMessageMedia"]
+                   verify=lambda root,url:{})==15
+    assert calls==["sendVideo"]
 
 
 def test_decode_both_real_synthetic_exports_and_reject_missing_tiktok_caption(tmp_path):

@@ -1,0 +1,32 @@
+name: TAYVORIQ Current Telegram Review
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Deploy Telegram Approval Worker]
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: tayvoriq-current-telegram-review
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Re-send only the verified pending video with its decision buttons
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import {deliverCurrentReview} from './infra/telegram-review.js';
+          const result=await deliverCurrentReview(process.env,'workflow-'+process.env.GITHUB_RUN_ID);
+          console.log(JSON.stringify(result));
+          JS
