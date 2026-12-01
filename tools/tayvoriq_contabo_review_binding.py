@@ -6,6 +6,7 @@ import os
 import re
 import base64
 import shutil
+import time
 from pathlib import Path
 import requests
 from tayvoriq_artifact_approval import FILES, verify_evidence
@@ -84,10 +85,22 @@ def publish_metadata_page(review_id, metadata):
             'message': f'Add reviewed platform copy for TAYVORIQ {review_id}',
             'content': base64.b64encode(content).decode()}, timeout=30)
         response.raise_for_status()
-        return
-    existing.raise_for_status()
-    if base64.b64decode(existing.json()['content']) != content:
-        raise ValueError('REVIEW_METADATA_PAGE_CONFLICT')
+    else:
+        existing.raise_for_status()
+        if base64.b64decode(existing.json()['content']) != content:
+            raise ValueError('REVIEW_METADATA_PAGE_CONFLICT')
+
+    preview = f'{REVIEW_URL}{review_id}/posting.html'
+    deadline = time.monotonic() + 480
+    while time.monotonic() < deadline:
+        try:
+            published = requests.get(preview, headers={'Cache-Control': 'no-cache'}, timeout=12)
+            if published.ok and published.content == content:
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(8)
+    raise ValueError('REVIEW_METADATA_PAGE_NOT_DEPLOYED')
 
 def approval_markup_confirmed(status, payload):
     if status == 200:
@@ -167,6 +180,10 @@ def main():
         base='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/'
         url=base+str(decision_path)
         headers={'Authorization':'Bearer '+os.environ['CONTROL_TOKEN'],'Accept':'application/vnd.github+json'}
+        existing=requests.get(url,headers=headers,timeout=30)
+        metadata=decision.get('platform_metadata')
+        if existing.status_code==404 and metadata:
+            publish_metadata_page(rid,metadata)
         pointer_res=requests.get(base+'.github/state/tayvoriq-active-production-request.json',headers=headers,timeout=30)
         pointer_res.raise_for_status()
         pointer=json.loads(base64.b64decode(pointer_res.json()['content']))
@@ -174,11 +191,7 @@ def main():
                 or pointer.get('request_id')!=decision['request_id']
                 or pointer.get('source_context_sha256')!=decision['source_context_sha256']):
             raise ValueError('ACTIVE_REVIEW_CHANGED')
-        existing=requests.get(url,headers=headers,timeout=30)
-        metadata=decision.get('platform_metadata')
         if existing.status_code==404:
-            if metadata:
-                publish_metadata_page(rid,metadata)
             response=requests.put(url,headers=headers,json={'branch':'main',
                 'message':'Bind exact Contabo review '+str(rid)+' for manual approval',
                 'content':base64.b64encode((json.dumps(decision,ensure_ascii=False,indent=2)+'\n').encode()).decode()},timeout=30)

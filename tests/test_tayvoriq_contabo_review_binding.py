@@ -1,4 +1,5 @@
 import copy
+import base64
 import hashlib
 import json
 import os
@@ -6,12 +7,13 @@ import subprocess
 import sys
 import textwrap
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import pytest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from tayvoriq_artifact_approval import FILES,verify_package,validate_decision
-from tayvoriq_contabo_review_binding import approval_markup_confirmed, evidence_attempt, pending, verify_delivery
+from tayvoriq_contabo_review_binding import approval_markup_confirmed, evidence_attempt, pending, publish_metadata_page, verify_delivery
 from tayvoriq_contabo_review_evidence import collect
 from tayvoriq_platform_metadata import metadata_page
 
@@ -89,6 +91,21 @@ def test_contabo_binding_requires_the_delivered_files_and_message(package):
     verify_delivery(root, request, 100, delivery)
     with pytest.raises(ValueError, match='REVIEW_DELIVERY_RECEIPT_MISMATCH'):
         verify_delivery(root, request, 100, {**delivery, 'message_id': 235})
+
+
+def test_platform_preview_waits_for_the_exact_public_bytes():
+    metadata = {'youtube': {'title': 'Geisterarmee', 'description': 'Archivquellen', 'tags': ['Ghost Army']},
+                'tiktok': {'caption': 'Die Geisterarmee #GhostArmy'}}
+    content = metadata_page(metadata).encode()
+    existing = Mock(status_code=200)
+    existing.json.return_value = {'content': base64.b64encode(content).decode()}
+    responses = [existing, Mock(ok=False), Mock(ok=True, content=b'stale'), Mock(ok=True, content=content)]
+    with patch.dict(os.environ, {'PAGES_TOKEN': 'test-token'}), \
+            patch('tayvoriq_contabo_review_binding.requests.get', side_effect=responses) as get, \
+            patch('tayvoriq_contabo_review_binding.time.sleep') as wait:
+        publish_metadata_page(100, metadata)
+    assert get.call_count == 4 and wait.call_count == 2
+    assert get.call_args.args[0].endswith('/100/posting.html')
 
 
 def test_review_controls_accept_an_identical_edit_but_reject_a_missing_message():
