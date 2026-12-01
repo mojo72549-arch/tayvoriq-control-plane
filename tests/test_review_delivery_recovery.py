@@ -142,6 +142,15 @@ def test_finished_story_sends_a_new_video_even_when_a_progress_message_exists(tm
     assert calls==["sendVideo"]
 
 
+def test_story_transport_budget_also_blocks_a_new_send_before_reserving_it(tmp_path):
+    setup_files(tmp_path)
+    with (tmp_path/MEDIA[0]).open('wb') as video:video.truncate(45_000_001)
+    def forbidden(*args,**kwargs):raise AssertionError('Oversized review must not be reserved or sent')
+    with pytest.raises(ValueError,match='STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED'):
+        deliver(tmp_path,{**REQ,'production_profile':'story_explainer_v1'},10,7,URL,
+            token='t',bot='b',chat=99,fetch=forbidden,post=forbidden,verify=lambda root,url:{})
+
+
 def test_decode_both_real_synthetic_exports_and_reject_missing_tiktok_caption(tmp_path):
     ffmpeg=shutil.which("ffmpeg")
     assert ffmpeg, "The real platform-decode regression needs ffmpeg"
