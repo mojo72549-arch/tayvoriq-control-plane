@@ -1,0 +1,58 @@
+import copy
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import tayvoriq_story_profile as story
+import tayvoriq_contabo_handoff as handoff
+
+
+class SeriesPilotTests(unittest.TestCase):
+    def request(self,actor='chat_direct_user_authorization'):
+        plan=json.loads((Path(__file__).resolve().parents[1]/'config/story-episodes/eisenbahn-uhrzeit.json').read_text())
+        plan.update(series_id='unglaublich-aber-passiert',episode_id='geisterarmee',episode_number=1)
+        plan['production_route']=dict(schema='tayvoriq-archival-pilot-route-v1',state='ARCHIVAL_PIPELINE_VERIFIED',
+            implementation_sha='b'*40,verification_run_id=123,contract_tests_passed=True,
+            ffmpeg_smoke_passed=True,additional_cost_budget_eur=0,
+            verification_receipt=dict(state='ARCHIVAL_PIPELINE_VERIFIED',tested_sha='b'*40,run_id=123))
+        for scene in plan['scenes']:
+            scene['visual']='archive'
+            scene['archive_asset']=dict(media_source='dvids',additional_cost_eur=0,license='Public Domain',
+                license_url='https://www.dvidshub.net/about/copyright',sha256='a'*64,
+                url='https://d34w7g4gy10iej.cloudfront.net/video/source.mp4',
+                source_url='https://www.dvidshub.net/video/916202/example',segments=[dict(start=60,end=70)],
+                independent_audit=dict(asset_sha256='a'*64,scene_id=scene['id'],origin='independent_visual_review',
+                    frame_sha256=['1'*64,'2'*64,'3'*64],historical_context_checked=True))
+        return story.make_request(plan,action_id='pilot-test-approval',actor=actor,approved_at='2026-12-01T15:00:00Z')
+
+    def test_scoped_verified_route_keeps_the_legacy_profile_paused(self):
+        for actor in ('chat_direct_user_authorization','control_center'):
+            request=self.request(actor)
+            with patch.object(handoff,'read',return_value=dict(enabled=False,contract_tests_passed=False,implementation_sha='c'*40)):
+                pin=handoff.production_pin(request)
+            self.assertTrue(pin['enabled']);self.assertEqual(pin['implementation_sha'],'b'*40)
+
+    def test_claimed_smoke_or_changed_verification_cannot_start(self):
+        for change in (dict(ffmpeg_smoke_passed=False),dict(additional_cost_budget_eur=1),
+                       dict(verification_receipt={}),dict(implementation_sha='c'*40)):
+            request=self.request();request['series_pilot_route'].update(change)
+            with self.assertRaisesRegex(ValueError,'PILOT_NOT_VERIFIED'):
+                story.verified_series_pilot(request)
+
+    def test_source_asset_or_series_changes_invalidate_the_approval(self):
+        for change in ('series_id','sha256','segments'):
+            request=self.request();plan=request['source_context']['story_plan']
+            if change=='series_id':plan['series_id']='other'
+            elif change=='sha256':plan['scenes'][0]['archive_asset']['sha256']='c'*64
+            else:plan['scenes'][0]['archive_asset']['segments']=[dict(start=0,end=float('inf'))]
+            with self.assertRaises((ValueError,TypeError)):
+                story.verified_series_pilot(request)
+
+    def test_resume_cannot_silently_change_the_verified_implementation(self):
+        request=self.request();request['active_story_implementation_sha']='c'*40
+        with patch.object(handoff,'read',return_value={}):
+            with self.assertRaisesRegex(AssertionError,'PIN_CHANGED'):
+                handoff.production_pin(request)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from copy import deepcopy
 from pathlib import Path
@@ -11,7 +12,7 @@ from urllib.parse import urlparse
 PROFILE = "story_explainer_v1"
 MIN_SECONDS, MAX_SECONDS = 90, 150
 BEATS = {"hook", "setup", "obstacle", "turn", "answer", "present", "closing"}
-VISUALS = {"clocks", "railway", "sun", "timeline", "route", "document"}
+VISUALS = {"clocks", "railway", "sun", "timeline", "route", "document", "archive"}
 
 
 def digest(value):
@@ -57,6 +58,22 @@ def validate_plan(plan):
         if scene.get("pexels_queries"):
             require(scene.get("stock_illustration") is True and scene.get("visual_subject"),
                     "STORY_STOCK_CONTEXT_REQUIRED")
+        if scene['visual']=='archive':
+            asset=scene.get('archive_asset') or {}
+            audit=asset.get('independent_audit') or {}
+            require(asset.get('media_source')=='dvids' and asset.get('additional_cost_eur')==0
+                and asset.get('license')=='Public Domain' and asset.get('license_url')=='https://www.dvidshub.net/about/copyright'
+                and urlparse(asset.get('url','')).hostname=='d34w7g4gy10iej.cloudfront.net'
+                and urlparse(asset.get('source_url','')).hostname=='www.dvidshub.net'
+                and re.fullmatch('[a-f0-9]{64}',asset.get('sha256',''))
+                and audit.get('asset_sha256')==asset['sha256'] and audit.get('scene_id')==scene['id']
+                and audit.get('origin')=='independent_visual_review'
+                and len(set(audit.get('frame_sha256',[])))>=3
+                and audit.get('historical_context_checked') is True
+                and asset.get('segments') and all(type(s.get('start')) in (int,float)
+                    and type(s.get('end')) in (int,float) and math.isfinite(s['start'])
+                    and math.isfinite(s['end']) and 0<=s['start']<s['end'] for s in asset['segments']),
+                'STORY_ARCHIVE_EVIDENCE_REQUIRED')
     text = " ".join(s["spoken"] for s in scenes)
     words = len(re.findall(r"\b\w+\b", text))
     require(target * 1.65 <= words <= target * 2.7, "STORY_WORD_BUDGET_INVALID")
@@ -94,6 +111,8 @@ def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=Non
                "source_context_sha256": digest(source), "primary_hook": first,
                "state_history": [{"state": "APPROVED", "at": approved_at, "actor": actor}]}
     request["contract_sha256"] = contract_hash(request)
+    if plan.get('production_route'):
+        request['series_pilot_route']=deepcopy(plan['production_route'])
     validate(request, require_claimable=True)
     return request
 
@@ -128,3 +147,23 @@ def approved_story(request):
                 and request.get("approval_key", "").startswith("story:" + request["approved_via"] + ":"))
     except (ValueError, KeyError, TypeError):
         return False
+
+
+def verified_series_pilot(request):
+    """Admit only the separately checked archival pilot; the old drawing route stays paused."""
+    plan=validate_request(request)
+    route=request.get('series_pilot_route') or {}
+    require(plan.get('production_route')==route and plan.get('series_id')=='unglaublich-aber-passiert'
+        and plan.get('episode_number')==1 and plan.get('episode_id')=='geisterarmee'
+        and approved_story(request)
+        and route.get('schema')=='tayvoriq-archival-pilot-route-v1'
+        and route.get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
+        and route.get('contract_tests_passed') is True and route.get('ffmpeg_smoke_passed') is True
+        and route.get('additional_cost_budget_eur')==0
+        and re.fullmatch('[a-f0-9]{40}',route.get('implementation_sha',''))
+        and type(route.get('verification_run_id')) is int and route['verification_run_id']>0
+        and (route.get('verification_receipt') or {}).get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
+        and route['verification_receipt'].get('tested_sha')==route['implementation_sha']
+        and route['verification_receipt'].get('run_id')==route['verification_run_id']
+        and all(scene['visual']=='archive' for scene in plan['scenes']), 'STORY_SERIES_PILOT_NOT_VERIFIED')
+    return dict(enabled=True,contract_tests_passed=True,implementation_sha=route['implementation_sha'])

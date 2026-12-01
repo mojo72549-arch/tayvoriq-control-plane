@@ -105,6 +105,12 @@ def operator_event(result):
 
 def verified_free_rework_route(request):
     """Enable only the audited scene revision; the unapproved drawing profile stays paused."""
+    if request.get('series_pilot_route'):
+        if __package__:
+            from .tayvoriq_story_profile import verified_series_pilot
+        else:
+            from tayvoriq_story_profile import verified_series_pilot
+        return verified_series_pilot(request)
     if __package__:
         from .tayvoriq_story_profile import digest, require
     else:

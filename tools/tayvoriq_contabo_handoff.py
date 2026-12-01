@@ -25,7 +25,7 @@ def write(path, data):
 def production_pin(request):
     story = approved_story(request)
     green = read('config/tayvoriq-story-profile.json' if story else '.github/state/tayvoriq-production-green.json')
-    if story and request.get('scene_rework_route'):
+    if story and (request.get('scene_rework_route') or request.get('series_pilot_route')):
         if __package__:
             from .tayvoriq_review_rework import verified_free_rework_route
         else:
@@ -34,7 +34,7 @@ def production_pin(request):
     if story and request.get('active_story_implementation_sha'):
         selected = request['active_story_implementation_sha']
         assert isinstance(selected,str) and re.fullmatch('[a-f0-9]{40}',selected), 'STORY_IMPLEMENTATION_PIN_INVALID'
-        assert not request.get('scene_rework_route') or selected==green['implementation_sha'], 'STORY_FREE_SCENE_PIN_CHANGED'
+        assert not (request.get('scene_rework_route') or request.get('series_pilot_route')) or selected==green['implementation_sha'], 'STORY_FREE_SCENE_PIN_CHANGED'
         green = {**green,'implementation_sha':selected}
     return green
 
