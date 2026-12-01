@@ -1,12 +1,12 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-01T18:08:59.523276Z",
+  "generated_at": "2026-12-01T21:59:37.111635Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
-    "telegram_notify_allowed": false,
-    "reason": "INTERNAL_RESEARCH_STATE_NO_USER_ACTION"
+    "telegram_notify_allowed": true,
+    "reason": "VERIFIED_STATE_TRANSITION"
   },
   "api_error": null,
   "research": {
@@ -23,7 +23,7 @@
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1796148919.0,
-    "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+    "reason": "RESEARCH_RETRY_EXPIRED",
     "quality_gates_weakened": false,
     "production_started": false,
     "last_research_attempt": "46711061765.1",
@@ -32,13 +32,13 @@
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "story-ghostarmy-pilot-20261201",
-    "golden_path_run_id": 46677581162,
-    "pointer_updated_at": "2026-12-01T16:07:05.769738+00:00",
-    "current_scope": "research"
+    "request_id": "story-c7a78b45-3795-46bc-8d42-c80e4c3bab52",
+    "golden_path_run_id": 46751406398,
+    "pointer_updated_at": "2026-12-01T21:40:43.120817+00:00",
+    "current_scope": "production"
   },
   "request": {
-    "request_id": "story-ghostarmy-pilot-20261201",
+    "request_id": "story-c7a78b45-3795-46bc-8d42-c80e4c3bab52",
     "topic": "Die Geisterarmee: Panzer aus Luft",
     "trend_id": "1",
     "slot": null,
@@ -56,20 +56,20 @@
     "golden_path_v5_state": null,
     "source_count": 3,
     "quality_gates_weakened": false,
-    "path": "requests/story-ghostarmy-pilot-20261201.json"
+    "path": "requests/story-c7a78b45-3795-46bc-8d42-c80e4c3bab52.json"
   },
   "run": {
-    "id": 46677581162,
-    "historical": true,
-    "status": "completed",
-    "conclusion": "success",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46677581162",
-    "created_at": "2026-12-01T15:18:52Z",
-    "updated_at": "2026-12-01T16:07:09Z",
+    "id": 46751406398,
+    "historical": false,
+    "status": "in_progress",
+    "conclusion": null,
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46751406398",
+    "created_at": "2026-12-01T21:40:10Z",
+    "updated_at": "2026-12-01T21:40:15Z",
     "attempt": 1,
-    "progress": 100,
-    "current_step": null,
-    "last_successful_step": "Complete job",
+    "progress": 0,
+    "current_step": "Monitor the private worker receipt",
+    "last_successful_step": "Bind controller and private worker to the canonical request",
     "failed_step": null,
     "failed_step_number": null,
     "stages": [
@@ -129,13 +129,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "success",
+        "status": "pending",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "success",
+        "status": "pending",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -145,7 +145,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Monitor the private worker receipt"
     },
     {
       "name": "Production Green",
@@ -155,32 +155,32 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "Recovery-Replay läuft"
     },
     {
       "name": "Telegram",
       "status": "yellow",
-      "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot"
+      "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run"
     },
     {
       "name": "Quality Gates",
       "status": "yellow",
-      "detail": "Historischer Qualitätslauf · aktueller Recherche-Slot ohne Produktion"
+      "detail": "Noch nicht erreicht"
     }
   ],
   "incident": null,
   "telegram": {
     "status": "yellow",
-    "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
+    "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
     "last_step": "Send Telegram review",
-    "message_id": 4022
+    "message_id": null
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "REPLAY_RUNNING",
+    "source_status": "REPLAY_RUNNING",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46677581162,
+    "replay_run_id": 46751406398,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -191,14 +191,14 @@
   },
   "events": [
     {
-      "at": "2026-12-01T15:18:46Z",
+      "at": "2026-12-01T21:40:03Z",
       "title": "DISPATCHED",
       "detail": "story-dispatcher"
     },
     {
-      "at": "2026-12-01T15:18:46Z",
+      "at": "2026-12-01T21:40:03Z",
       "title": "APPROVED",
-      "detail": "chat_direct_user_authorization"
+      "detail": "control_center"
     }
   ]
 }
