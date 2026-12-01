@@ -1,0 +1,51 @@
+{
+  "schema": "tayvoriq-story-series-v1",
+  "series_id": "unglaublich-aber-passiert",
+  "name": "Unglaublich. Aber passiert.",
+  "season_id": "taeuschungen-zweiter-weltkrieg",
+  "season_name": "Täuschungen im Zweiten Weltkrieg",
+  "description": "Überraschende, belegte Geschichten über Spione und Täuschung. Jede Folge löst ihr eigenes Rätsel und gibt einen kurzen Ausblick.",
+  "review_required": true,
+  "required_publication_platforms": [
+    "youtube"
+  ],
+  "tiktok_delivery": "manual_from_archive",
+  "episodes": [
+    {
+      "episode_id": "geisterarmee",
+      "episode_number": 1,
+      "title": "Die Geisterarmee: Panzer aus Luft",
+      "status": "PILOT",
+      "question": "Wie kann eine Armee aus Attrappen einen echten Gegner täuschen?",
+      "target_duration": 100
+    },
+    {
+      "episode_id": "garbo",
+      "episode_number": 2,
+      "title": "27 Spione, die es nie gab",
+      "status": "PLANNED",
+      "question": "Wie gewannen GARBO und sein Führungsoffizier mit erfundenen Agenten Vertrauen?",
+      "target_duration": 100,
+      "sources": [
+        {
+          "publisher": "MI5",
+          "url": "https://www.mi5.gov.uk/history/world-war-ii/agent-garbo"
+        }
+      ]
+    },
+    {
+      "episode_id": "mincemeat",
+      "episode_number": 3,
+      "title": "Die erfundene Identität",
+      "status": "PLANNED",
+      "question": "Wie sollten gefälschte Dokumente an einem Toten eine Invasion verschleiern?",
+      "target_duration": 100,
+      "sources": [
+        {
+          "publisher": "The National WWII Museum",
+          "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat"
+        }
+      ]
+    }
+  ]
+}
