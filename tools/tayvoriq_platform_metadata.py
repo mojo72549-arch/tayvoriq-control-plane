@@ -58,6 +58,7 @@ def platform_metadata(job, request):
                    'Motorengeräuschen und gefälschtem Funkverkehr Truppenbewegungen vor.')
     elif plan.get('claims'):
         summary = f"{subject}: {plan['claims'][0]['text']}"
+        keywords += plan.get('search_terms', [])
     keywords += subtitle
 
     youtube_terms = list(unique([*keywords, *(youtube.get('tags') or []), *(youtube.get('hashtags') or []), category, 'TAYVORIQ']))
@@ -69,13 +70,19 @@ def platform_metadata(job, request):
     description_body = '\n'.join(description_lines).strip()
     if summary and not description_body.startswith(summary + '\n\n') and description_body != summary:
         description_body = '\n\n'.join(filter(None, [summary, description_body]))
+    series = ''
+    if plan.get('series_name') and type(plan.get('episode_number')) is int:
+        series = f"TAYVORIQ · {plan['series_name']} · Folge {plan['episode_number']}"
+        if series not in description_body:
+            description_body += '\n\n' + series
     youtube_hashtags = ['#shorts', *hashtags_for(keywords, 2)]
     description = description_body + '\n\n' + ' '.join(youtube_hashtags)
 
     tiktok_terms = [*keywords, *(tiktok.get('hashtags') or []), *HASHTAG.findall(tiktok['caption']), category]
     hashtags = hashtags_for(tiktok_terms, 4)
     hashtags.append('#TAYVORIQ')
-    caption = f"{summary or caption} {' '.join(hashtags)}"
+    caption_body = summary or caption
+    caption = f"{caption_body}\n\n{series}\n\n{' '.join(hashtags)}" if series else f"{caption_body} {' '.join(hashtags)}"
     if len(title) > 100 or len(description.encode('utf-8')) > 5000 or len(caption.encode('utf-16-le')) // 2 > 900:
         raise ValueError('PLATFORM_METADATA_TOO_LONG')
 
