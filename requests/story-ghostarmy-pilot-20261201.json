@@ -1,6 +1,6 @@
 {
   "request_id": "story-ghostarmy-pilot-20261201",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:ghostarmy-pilot-20261201",
@@ -670,6 +670,11 @@
       "state": "APPROVED",
       "at": "2026-12-01T15:18:46Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-01T15:18:46Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "be25136bb96a2ae24cc2e05bc47219bc6a48570ef1c5033d3866121c5f8e484f",
@@ -695,6 +700,15 @@
       "scope": "archive_route_and_existing_story_contracts_not_a_completed_user_video"
     }
   },
-  "story_pending_at": "2026-12-01T15:18:46Z",
-  "story_dispatch_submitted_at": "2026-12-01T15:18:46Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46677581162,
+  "active_story_implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+  "story_dispatches": [
+    {
+      "run_id": 46677581162,
+      "accepted_at": "2026-12-01T15:18:46Z",
+      "implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50"
+    }
+  ]
 }
