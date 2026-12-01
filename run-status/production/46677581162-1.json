@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "46677581162",
+  "run_attempt": "1",
+  "source_request_id": "story-ghostarmy-pilot-20261201",
+  "source_context_sha256": "4e6fc45d5bf3aedf96e341d8a3edac1cb8dca4fcd5f38df41c3c4fae87e9c73a",
+  "studio_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "d005c9d3e92397e001bb416f0e45f38012f6998555eee72c07ff058bbc80cb62",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "d005c9d3e92397e001bb416f0e45f38012f6998555eee72c07ff058bbc80cb62",
+      "outputs": {
+        "execution_run_id": 46677656057,
+        "implementation_sha": "5f47c06f8505d4c5b923041cd90d9ad51e2b7c50"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "d005c9d3e92397e001bb416f0e45f38012f6998555eee72c07ff058bbc80cb62",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "d005c9d3e92397e001bb416f0e45f38012f6998555eee72c07ff058bbc80cb62",
+      "outputs": {
+        "youtube_shorts": 9,
+        "tiktok": 9
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "6ffd1c4537a924bf4a314ff79143822f146dfe5973ec9c06c28dbf34b1eaee61",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "6ffd1c4537a924bf4a314ff79143822f146dfe5973ec9c06c28dbf34b1eaee61",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "d005c9d3e92397e001bb416f0e45f38012f6998555eee72c07ff058bbc80cb62",
+      "outputs": {
+        "subtitle_scenes": 18
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "d005c9d3e92397e001bb416f0e45f38012f6998555eee72c07ff058bbc80cb62",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "6ffd1c4537a924bf4a314ff79143822f146dfe5973ec9c06c28dbf34b1eaee61",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Diese Panzer können nicht schießen. Sie bestehen aus Stoff und Luft. Trotzdem sollen deutsche Aufklärer darin eine kampfbereite Armee erkennen. Wie kann das funktionieren? Im Zweiten Weltkrieg bekommt eine amerikanische Spezialeinheit einen ungewöhnlichen Auftrag: Sie soll größere Truppenverbände vortäuschen und die deutsche Führung über deren Standort täuschen. Eine einzelne Attrappe reicht dafür nicht. Aus der Ferne muss das ganze Bild stimmen: Fahrzeuge, Lagerplätze und Spuren sollen zusammen eine glaubwürdige Geschichte erzählen. Dafür arbeiten Künstler, Ingenieure, Funker und andere Soldaten zusammen. Sie bauen Panzerattrappen und gestalten Tarnungen. Die Einheit wird später als Geisterarmee bekannt. Doch was passiert, wenn der Gegner lauscht? Lautsprecher spielen aufgezeichnete Motoren und Truppenbewegungen ab. Was nachts nach einer großen Einheit klingt, kommt tatsächlich vom Band. Auch der Funk gehört zur Inszenierung. Gefälschter Funkverkehr soll den Eindruck echter Verbände verstärken. Bilder, Geräusche und Nachrichten stützen dieselbe Täuschung. Im März neunzehnhundertfünfundvierzig täuschen rund elfhundert Männer zwei Divisionen vor. Sie sollen von Ort und Zeitpunkt des amerikanischen Rheinübergangs ablenken. Die echten Truppen setzen an anderer Stelle über. Die Panzer mussten also nicht kämpfen. Ihre Wirkung entstand dadurch, dass der Gegner falsche Schlüsse zog. Ein Bild allein beweist eben noch keine Armee. Erst der Zusammenhang erklärt die Täuschung. Das war Folge eins von Unglaublich. Aber passiert. Als Nächstes: Ein Doppelagent und siebenundzwanzig Spione, die es nie gab. Wie konnte ein erfundenes Netz Vertrauen gewinnen?",
+    "tiktok": "Diese Panzer können nicht schießen. Sie bestehen aus Stoff und Luft. Trotzdem sollen deutsche Aufklärer darin eine kampfbereite Armee erkennen. Wie kann das funktionieren? Im Zweiten Weltkrieg bekommt eine amerikanische Spezialeinheit einen ungewöhnlichen Auftrag: Sie soll größere Truppenverbände vortäuschen und die deutsche Führung über deren Standort täuschen. Eine einzelne Attrappe reicht dafür nicht. Aus der Ferne muss das ganze Bild stimmen: Fahrzeuge, Lagerplätze und Spuren sollen zusammen eine glaubwürdige Geschichte erzählen. Dafür arbeiten Künstler, Ingenieure, Funker und andere Soldaten zusammen. Sie bauen Panzerattrappen und gestalten Tarnungen. Die Einheit wird später als Geisterarmee bekannt. Doch was passiert, wenn der Gegner lauscht? Lautsprecher spielen aufgezeichnete Motoren und Truppenbewegungen ab. Was nachts nach einer großen Einheit klingt, kommt tatsächlich vom Band. Auch der Funk gehört zur Inszenierung. Gefälschter Funkverkehr soll den Eindruck echter Verbände verstärken. Bilder, Geräusche und Nachrichten stützen dieselbe Täuschung. Im März neunzehnhundertfünfundvierzig täuschen rund elfhundert Männer zwei Divisionen vor. Sie sollen von Ort und Zeitpunkt des amerikanischen Rheinübergangs ablenken. Die echten Truppen setzen an anderer Stelle über. Die Panzer mussten also nicht kämpfen. Ihre Wirkung entstand dadurch, dass der Gegner falsche Schlüsse zog. Ein Bild allein beweist eben noch keine Armee. Erst der Zusammenhang erklärt die Täuschung. Das war Folge eins von Unglaublich. Aber passiert. Als Nächstes: Ein Doppelagent und siebenundzwanzig Spione, die es nie gab. Wie konnte ein erfundenes Netz Vertrauen gewinnen?"
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 46693587305,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 46677656057,
+    "observation_attempt": 1,
+    "telegram_message_id": 4022
+  }
+}
