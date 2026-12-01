@@ -1,4 +1,5 @@
 // Re-send the current immutable review without re-rendering or authorizing publication.
+import {createControlLink} from './tayvoriq-control-access.js';
 const pointerPath='.github/state/tayvoriq-active-production-request.json';
 const decode=file=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
 const encode=data=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(data,null,2)+'\n'),c=>String.fromCharCode(c)).join(''));
@@ -17,11 +18,12 @@ async function telegram(env,method,body){
   if(!response.ok||data.ok!==true)throw Error('TELEGRAM_REVIEW_UNCONFIRMED');
   return data.result;
 }
-export async function deliverCurrentReview(env,key){
+export async function deliverCurrentReview(env,key,expected={}){
   if(!/^[A-Za-z0-9._:-]{1,100}$/.test(key||''))throw Error('INVALID_REVIEW_REQUEST');
   const pointer=(await repo(env,pointerPath)).data,rid=String(pointer.golden_path_run_id||'');
   if(pointer.schema!=='tayvoriq-active-production-request-v1'||pointer.state!=='COMPLETED'||!/^\d{1,20}$/.test(rid)
       ||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(pointer.request_id||''))throw Error('NO_PENDING_REVIEW');
+  if((expected.request_id&&expected.request_id!==pointer.request_id)||(expected.run_id&&String(expected.run_id)!==rid))throw Error('REVIEW_CHANGED');
   const path='.automation/tayvoriq-artifact-decisions/'+rid+'.json';
   const [file,request,delivery]=await Promise.all([repo(env,path),repo(env,'requests/'+pointer.request_id+'.json'),
     repo(env,'run-status/contabo/review-deliveries/'+rid+'.json')]);
@@ -36,19 +38,31 @@ export async function deliverCurrentReview(env,key){
       ||!['index.html','short_youtube.mp4','short_tiktok.mp4'].every(name=>/^[a-f0-9]{64}$/.test(binding.files_sha256?.[name]||'')
         &&binding.files_sha256[name]===row.files_sha256?.[name]))throw Error('NO_PENDING_REVIEW');
   let copy=binding.telegram_review_copies?.find(item=>item.request_key===key);
+  if(copy?.status==='DELIVERED'&&copy.buttons_confirmed===true)return {review_id:rid,message_id:copy.message_id,buttons_confirmed:true};
   if(!copy){
+    const controlLink=await createControlLink(env);
     const sent=await telegram(env,'sendVideo',{chat_id:env.TELEGRAM_CHAT_ID,video:row.file_id,supports_streaming:true,
       caption:('🎬 Dein Video wartet auf deine Freigabe\n\n'+(request.data.topic||'Aktuelle Videofassung')+
         '\n\n✅ Freigeben startet den öffentlichen YouTube-Upload.\n❌ Ablehnen fragt nach dem Grund.\n\nFassung '+rid).slice(0,1000)});
     if(!Number.isSafeInteger(sent?.message_id)||sent.message_id<=0||String(sent.chat?.id)!==String(env.TELEGRAM_CHAT_ID))throw Error('TELEGRAM_REVIEW_UNCONFIRMED');
-    copy={request_key:key,message_id:sent.message_id,sent_at:new Date().toISOString()};
+    copy={request_key:key,message_id:sent.message_id,sent_at:new Date().toISOString(),chat_id:String(sent.chat.id),
+      bot_username:sent.from?.username||null,status:'SENT',buttons_confirmed:false};
     await repo(env,path,{branch:'main',sha:file.sha,message:'Deliver current Telegram review '+rid,
       content:encode({...binding,telegram_review_copies:[...(binding.telegram_review_copies||[]).slice(-19),copy]})});
+    await telegram(env,'sendMessage',{chat_id:env.TELEGRAM_CHAT_ID,protect_content:true,
+      text:'Dein Video steht direkt darüber. Über diesen persönlichen Zugang kannst du es auch im Control Center freigeben oder mit Begründung ablehnen. Der Link gilt 24 Stunden; dein angemeldetes Gerät bleibt bis zu 30 Tage verbunden.',
+      reply_markup:{inline_keyboard:[[{text:'Control Center öffnen',url:controlLink}]]}});
   }
   // The alias is stored first; only then expose buttons that can decide this exact review.
   await telegram(env,'editMessageReplyMarkup',{chat_id:env.TELEGRAM_CHAT_ID,message_id:copy.message_id,reply_markup:{inline_keyboard:[[
     {text:'✅ Freigeben & YouTube-Upload',callback_data:'tayvoriq:artifact:approve:'+rid},
     {text:'❌ Ablehnen',callback_data:'tayvoriq:artifact:reject:'+rid}]]}});
+  const latest=await repo(env,path);
+  if(latest.data.telegram_review_copies?.some(item=>item.request_key===key)){
+    const confirmed={...copy,status:'DELIVERED',buttons_confirmed:true,confirmed_at:new Date().toISOString()};
+    await repo(env,path,{branch:'main',sha:latest.sha,message:'Confirm actionable Telegram review '+rid,
+      content:encode({...latest.data,telegram_review_copies:latest.data.telegram_review_copies.map(item=>item.request_key===key?confirmed:item)})});
+  }
   return {review_id:rid,message_id:copy.message_id,buttons_confirmed:true};
 }
 export async function currentReview(request,env){

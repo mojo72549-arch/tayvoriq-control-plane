@@ -1,6 +1,16 @@
 name: TAYVORIQ Current Telegram Review
 on:
   workflow_dispatch:
+    inputs:
+      request_id:
+        type: string
+        required: false
+      run_id:
+        type: string
+        required: false
+      delivery_key:
+        type: string
+        required: false
   workflow_run:
     workflows: [Deploy Telegram Approval Worker]
     types: [completed]
@@ -24,9 +34,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EXPECTED_REQUEST_ID: ${{ inputs.request_id }}
+          EXPECTED_RUN_ID: ${{ inputs.run_id }}
+          DELIVERY_KEY: ${{ inputs.delivery_key }}
         run: |
           node --input-type=module <<'JS'
           import {deliverCurrentReview} from './infra/telegram-review.js';
-          const result=await deliverCurrentReview(process.env,'workflow-'+process.env.GITHUB_RUN_ID);
+          const result=await deliverCurrentReview(process.env,process.env.DELIVERY_KEY||'workflow-'+process.env.GITHUB_RUN_ID,
+            {request_id:process.env.EXPECTED_REQUEST_ID,run_id:process.env.EXPECTED_RUN_ID});
           console.log(JSON.stringify(result));
           JS

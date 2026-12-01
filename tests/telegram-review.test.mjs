@@ -19,12 +19,13 @@ function fixture(t){
     if(url.endsWith('?ref=main'))return content(url.includes('active-production-request')?pointer:
       url.includes('/requests/')?request:url.includes('review-deliveries')?delivery:binding);
     if(url.endsWith('.json')&&options.method==='PUT'){
+      if(url.includes('/tayvoriq-operator-access/'))return Response.json({content:{sha:'grant-version'}});
       assert.equal(body.sha,version);if(failWrite)return new Response('',{status:409});
       binding=JSON.parse(Buffer.from(body.content,'base64').toString());version+='x';writes.push(binding);return Response.json({});
     }
     if(url.endsWith('/sendVideo')){
       assert.equal(body.video,'verified-file');assert.equal(body.reply_markup,undefined);
-      return Response.json({ok:true,result:{message_id:200,chat:{id:42}}});
+      return Response.json({ok:true,result:{message_id:200,chat:{id:42},from:{username:'test_review_bot'}}});
     }
     if(url.endsWith('/editMessageReplyMarkup')&&body.reply_markup.inline_keyboard.length){
       assert.ok(binding.telegram_review_copies.some(row=>row.message_id===body.message_id),'persist alias before enabling buttons');
@@ -43,7 +44,12 @@ test('/review delivers the real current video once and activates bound decision 
   assert.equal((await worker.fetch(webhook(),env)).status,200);
   assert.equal((await worker.fetch(webhook(),env)).status,200);
   assert.equal(f.calls.filter(x=>x.url.endsWith('/sendVideo')).length,1);
-  assert.equal(f.writes.length,1);assert.equal(f.binding.state,'PENDING');assert.equal(f.binding.telegram_message_id,123);
+  assert.equal(f.writes.length,2);assert.equal(f.binding.state,'PENDING');assert.equal(f.binding.telegram_message_id,123);
+  assert.equal(f.binding.telegram_review_copies[0].status,'DELIVERED');
+  assert.equal(f.binding.telegram_review_copies[0].buttons_confirmed,true);
+  assert.equal(f.binding.telegram_review_copies[0].chat_id,'42');
+  const launch=f.calls.find(x=>x.url.endsWith('/sendMessage')&&x.body.reply_markup);
+  assert.match(launch.body.reply_markup.inline_keyboard[0][0].url,/#access=[-_A-Za-z0-9]{43}$/);
   const buttons=f.calls.find(x=>x.url.endsWith('/editMessageReplyMarkup')).body.reply_markup.inline_keyboard[0];
   assert.deepEqual(buttons.map(b=>b.callback_data),['tayvoriq:artifact:approve:100','tayvoriq:artifact:reject:100']);
 });
@@ -53,7 +59,7 @@ for(const action of ['approve','reject'])test('a registered review copy can '+ac
   assert.equal((await worker.fetch(webhook(callback),env)).status,200);
   assert.equal(f.binding.state,action==='approve'?'APPROVED':'REJECTED');
   assert.equal((await worker.fetch(webhook(callback),env)).status,409);
-  assert.equal(f.writes.length,2);
+  assert.equal(f.writes.length,3);
   if(action==='reject')assert.ok(f.calls.some(x=>x.url.endsWith('/sendMessage')&&x.body.text.includes('Warum')));
 });
 for(const mutation of [f=>f.pointer.golden_path_run_id=101,f=>f.delivery.files_sha256={...files,'short_youtube.mp4':'b'.repeat(64)},
@@ -66,6 +72,11 @@ for(const mutation of [f=>f.pointer.golden_path_run_id=101,f=>f.delivery.files_s
 test('a concurrent decision prevents new actionable buttons',async t=>{
   const f=fixture(t);f.failWrite=true;await assert.rejects(deliverCurrentReview(env,'one'),/STATE_UNAVAILABLE/);
   assert.equal(f.calls.filter(x=>x.url.endsWith('/editMessageReplyMarkup')).length,0);assert.equal(f.binding.state,'PENDING');
+});
+test('a queued resend cannot deliver a newer review than the one the user selected',async t=>{
+  const f=fixture(t);
+  await assert.rejects(deliverCurrentReview(env,'queued-one',{request_id:'different-request',run_id:100}),/REVIEW_CHANGED/);
+  assert.equal(f.calls.filter(x=>x.url.includes('api.telegram.org')||x.url.includes('operator-access')).length,0);
 });
 test('a registered copy cannot approve a superseded request',async t=>{
   const f=fixture(t);await deliverCurrentReview(env,'one');f.pointer.golden_path_run_id=101;
