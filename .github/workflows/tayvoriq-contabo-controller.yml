@@ -590,6 +590,14 @@ jobs:
           git commit -m "Verify Contabo review delivered for $REQUEST_ID"
           git push origin HEAD:main
 
+      - name: Queue approval binding for the delivered review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run tayvoriq-contabo-review-binding.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            --field review_id="$REVIEW_RUN_ID"
+
       - name: Explain a verified stop in both control channels
         if: failure() && ((env.VISUAL_PARENT_RUN_ID == '' && env.QUALITY_PARENT_RUN_ID == '') || steps.worker.outcome == 'success' || steps.worker.outcome == 'failure')
         env:

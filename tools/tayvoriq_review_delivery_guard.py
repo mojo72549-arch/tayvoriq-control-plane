@@ -151,8 +151,7 @@ def deliver(root,request,rid,worker,url,*,token,bot,chat,fetch=api,post=None,ver
     elif row["transport"]=="send":
         raise ValueError("REVIEW_PRIOR_SEND_ACK_REQUIRED")
     caption="TAYVORIQ · Video zur Freigabe\n"+url+"\nTikTok-Fassung: "+url+MEDIA[1]
-    markup={"inline_keyboard":[[{"text":"Beide Fassungen prüfen","url":url}],
-        [{"text":"Freigeben","callback_data":f"tayvoriq:artifact:approve:{rid}"},{"text":"Ablehnen","callback_data":f"tayvoriq:artifact:reject:{rid}"}]]}
+    markup={"inline_keyboard":[[{"text":"Beide Fassungen prüfen","url":url}]]}
     endpoint=f"https://api.telegram.org/bot{bot}/"
     if row["transport"]=="edit":
         media={"type":"video","media":url+MEDIA[0],"caption":caption,"supports_streaming":True}

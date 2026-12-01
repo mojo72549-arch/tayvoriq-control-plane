@@ -86,7 +86,7 @@ def test_lost_ack_reuses_one_review_message_and_confirms_both_hashes(tmp_path):
         calls.append(url.rsplit("/",1)[1])
         payload=kw["json"]
         assert payload["message_id"]==14
-        assert payload["reply_markup"]["inline_keyboard"][1][0]["callback_data"]=="tayvoriq:artifact:approve:10"
+        assert payload["reply_markup"]["inline_keyboard"]==[[{"text":"Beide Fassungen prüfen","url":URL}]]
         if len(calls)==1:
             raise TimeoutError("lost reply after editing accepted message")
         repeated=len(calls)==2
@@ -133,8 +133,7 @@ def test_finished_story_sends_a_new_video_even_when_a_progress_message_exists(tm
         calls.append(url.rsplit("/",1)[1])
         assert "message_id" not in kwargs["data"]
         assert kwargs["files"]["video"][1].read()==(tmp_path/MEDIA[0]).read_bytes()
-        buttons=json.loads(kwargs['data']['reply_markup'])['inline_keyboard'][1]
-        assert [button['callback_data'] for button in buttons]==['tayvoriq:artifact:approve:10','tayvoriq:artifact:reject:10']
+        assert json.loads(kwargs['data']['reply_markup'])['inline_keyboard']==[[{"text":"Beide Fassungen prüfen","url":URL}]]
         result={"ok":True,"result":{"message_id":15,"video":{"file_id":"story-video"},"chat":{"id":99}}}
         return type("Response",(),{"status_code":200,"json":lambda self:result})()
     assert deliver(tmp_path,request,10,7,URL,token="t",bot="b",chat=99,fetch=repo,post=post,

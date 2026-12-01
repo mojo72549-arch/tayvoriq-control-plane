@@ -63,7 +63,7 @@ jobs:
           REVIEW_ID: ${{ steps.review.outputs.review_id }}
         run: |
           mkdir -p returned
-          gh release download "contabo-result-$REVIEW_ID" --repo mojo72549-arch/shorts-agent-studio --pattern result.zip --dir /tmp
+          bash tools/tayvoriq_download_contabo_result.sh mojo72549-arch/shorts-agent-studio "$REVIEW_ID" /tmp/result.zip
           python3 - <<'PY'
           import zipfile
           from pathlib import Path
@@ -93,6 +93,7 @@ jobs:
         env:
           REVIEW_ID: ${{ steps.review.outputs.review_id }}
           CONTROL_TOKEN: ${{ github.token }}
+          PAGES_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 tools/tayvoriq_contabo_review_binding.py activate --review "$REVIEW_ID"
