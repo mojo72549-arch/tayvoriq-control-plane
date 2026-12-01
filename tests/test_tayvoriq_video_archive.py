@@ -62,6 +62,11 @@ class ArchiveTest(unittest.TestCase):
             path.write_text(json.dumps(self.receipt()))
             first = build(root)
             self.assertFalse(first['records'][0]['fully_published'])
+            self.assertTrue(first['records'][0]['workflow_complete'])
+            self.assertEqual(first['records'][0]['state'], 'PUBLISHED')
+            self.assertEqual(first['records'][0]['required_platforms'], ['youtube'])
+            self.assertEqual(first['records'][0]['optional_platforms'], ['tiktok'])
+            self.assertEqual(first['records'][0]['platforms']['tiktok']['status'], 'UNVERIFIED')
             self.assertFalse(first['records'][0]['publication_offered'])
             self.assertIsNone(first['records'][0]['quality'])
             target = root / ARCHIVE
@@ -87,6 +92,27 @@ class ArchiveTest(unittest.TestCase):
             self.assertEqual(build(root),first)
             publication.unlink()
             self.assertEqual(build(root),first)
+
+    def test_existing_youtube_archive_is_released_without_claiming_tiktok_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            record = dict(review_id='123', run_id=123, request_id='request-123',
+                state='PARTIALLY_PUBLISHED', fully_published=False,
+                platforms={'youtube': dict(status='PUBLISHED', video_id='12345678901',
+                    url='https://www.youtube.com/watch?v=12345678901'),
+                    'tiktok': dict(status='MANUAL_UPLOAD_REQUIRED', url=None)})
+            target=root/ARCHIVE;target.parent.mkdir(parents=True)
+            target.write_text(json.dumps({'schema':'tayvoriq-video-archive-v1','records':[record]}))
+            first=build(root);archived=first['records'][0]
+            self.assertTrue(archived['workflow_complete'])
+            self.assertFalse(archived['fully_published'])
+            self.assertEqual(archived['platforms']['tiktok'],record['platforms']['tiktok'])
+            self.assertEqual(archived['state'],'PUBLISHED')
+            target.write_text(json.dumps(first))
+            self.assertEqual(build(root),first)
+            archived['platforms']['youtube']['url']='https://evil.example/12345678901'
+            target.write_text(json.dumps(first))
+            self.assertFalse(build(root)['records'][0]['workflow_complete'])
 
     def test_historical_platform_receipt_is_retained_without_a_separate_ledger(self):
         with tempfile.TemporaryDirectory() as temp:

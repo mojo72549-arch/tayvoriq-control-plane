@@ -205,6 +205,23 @@ def build(root):
             source_context_sha256=request['source_context_sha256'],history=[dict(state='REJECTED',at=approval.get('decided_at'))],
             audio_reuse=(approval.get('rework') or {}).get('audio_reuse'),
             evidence=dict(decision=str(path.relative_to(root)),request=f"requests/{request['request_id']}.json"))
+    # YouTube is the required publication target. Keep the independent TikTok
+    # receipt truthful, including for historical records whose queue was retired.
+    for record in records.values():
+        record['required_platforms'] = ['youtube']
+        record['optional_platforms'] = ['tiktok']
+        youtube = (record.get('platforms') or {}).get('youtube') or {}
+        video_id = str(youtube.get('video_id') or '')
+        url = youtube.get('url') or ''
+        if not video_id:
+            match = re.fullmatch(r'https://www\.youtube\.com/(?:shorts/|watch\?v=)([\w-]{11})', url)
+            video_id = match.group(1) if match else ''
+        record['workflow_complete'] = (record.get('kind') != 'rejected_version'
+            and youtube.get('status') == 'PUBLISHED' and bool(VIDEO_ID.fullmatch(video_id))
+            and url in {'https://www.youtube.com/shorts/' + video_id,
+                        'https://www.youtube.com/watch?v=' + video_id})
+        if record['workflow_complete']:
+            record['state'] = 'PUBLISHED'
     return {'schema': 'tayvoriq-video-archive-v1',
             'records': sorted(records.values(), key=lambda r: r['run_id'], reverse=True)}
 
