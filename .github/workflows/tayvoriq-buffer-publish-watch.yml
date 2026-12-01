@@ -26,7 +26,7 @@ jobs:
             STATE=$(jq -r '.publication.state // "UNCONFIRMED"' <<< "$RESULT")
             echo "Receipt check ${ATTEMPT}: ${STATE}"
             if [ "$STATE" = PUBLISHED ]; then exit 0; fi
-            if [[ "$STATE" =~ ^(FAILED|RECONCILIATION_REQUIRED|NOT_SUBMITTED)$ ]]; then exit 1; fi
+            if [[ "$STATE" =~ ^(FAILED|ACTION_REQUIRED|RECONCILIATION_REQUIRED|NOT_SUBMITTED)$ ]]; then exit 1; fi
             if [ "$ATTEMPT" -lt 11 ]; then sleep 60; fi
           done
           echo 'A public TikTok URL has not been confirmed. Existing provider post is retained; no resubmission.'
