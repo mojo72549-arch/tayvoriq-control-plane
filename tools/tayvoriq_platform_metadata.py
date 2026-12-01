@@ -57,7 +57,8 @@ def platform_metadata(job, request):
         summary = ('Die US-Geisterarmee täuschte im Zweiten Weltkrieg mit Panzerattrappen, '
                    'Motorengeräuschen und gefälschtem Funkverkehr Truppenbewegungen vor.')
     elif plan.get('claims'):
-        summary = f"{subject}: {plan['claims'][0]['text']}"
+        if not plan.get('platform_description'):
+            summary = f"{subject}: {plan['claims'][0]['text']}"
         keywords += plan.get('search_terms', [])
     keywords += subtitle
 
@@ -78,7 +79,8 @@ def platform_metadata(job, request):
     youtube_hashtags = ['#shorts', *hashtags_for(keywords, 2)]
     description = description_body + '\n\n' + ' '.join(youtube_hashtags)
 
-    tiktok_terms = [*keywords, *(tiktok.get('hashtags') or []), *HASHTAG.findall(tiktok['caption']), category]
+    tiktok_terms = [*(plan.get('tiktok_hashtags') or []), *keywords,
+                    *(tiktok.get('hashtags') or []), *HASHTAG.findall(tiktok['caption']), category]
     hashtags = hashtags_for(tiktok_terms, 4)
     hashtags.append('#TAYVORIQ')
     caption_body = summary or caption

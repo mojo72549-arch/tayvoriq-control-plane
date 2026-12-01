@@ -498,5 +498,29 @@
         }
       }
     }
-  ]
+  ],
+  "production_route": {
+    "schema": "tayvoriq-archival-pilot-route-v1",
+    "state": "ARCHIVAL_PIPELINE_VERIFIED",
+    "implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
+    "verification_run_id": 46751070622,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "additional_cost_budget_eur": 0,
+    "verification_receipt": {
+      "schema": "tayvoriq-archival-pilot-verification-v1",
+      "state": "ARCHIVAL_PIPELINE_VERIFIED",
+      "episode_id": "garbo",
+      "plan_sha256": "8abc37ef6d4ce5bc16c96c13921075ac24882e75c5f3137a620e17ebde5ade8f",
+      "tested_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
+      "run_id": 46751070622,
+      "contract_tests_passed": true,
+      "ffmpeg_smoke_passed": true,
+      "quality_gates_weakened": false,
+      "additional_cost_budget_eur": 0,
+      "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
+      "export_sha256": "ce1bf050c5553652e60297aeb03a7476149a5edd851b831127d44de974522343",
+      "scope": "bound_plan_and_archival_renderer_smoke"
+    }
+  }
 }
