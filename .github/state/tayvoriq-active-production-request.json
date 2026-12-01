@@ -1,13 +1,13 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
-  "state": "COMPLETED",
-  "request_id": "story-ghostarmy-pilot-20261201",
+  "state": "ACTIVE",
+  "request_id": "story-c7a78b45-3795-46bc-8d42-c80e4c3bab52",
   "selection_id": "geisterarmee",
-  "approval_key": "story:chat_direct_user_authorization:ghostarmy-pilot-20261201",
-  "approved_at": "2026-12-01T15:18:46Z",
-  "contract_sha256": "be25136bb96a2ae24cc2e05bc47219bc6a48570ef1c5033d3866121c5f8e484f",
+  "approval_key": "story:control_center:c7a78b45-3795-46bc-8d42-c80e4c3bab52",
+  "approved_at": "2026-12-01T21:40:03Z",
+  "contract_sha256": "24cc93ee7851bd2836c79d55f86dd27c6255fb2116a776f7cc334e7a929cbace",
   "source_context_sha256": "4e6fc45d5bf3aedf96e341d8a3edac1cb8dca4fcd5f38df41c3c4fae87e9c73a",
-  "golden_path_run_id": 46677581162,
+  "golden_path_run_id": 0,
   "recovery_generation": 0,
   "production_profile": "story_explainer_v1",
   "execution_backend": "contabo_private_runner",
@@ -15,8 +15,6 @@
   "allow_recovery": false,
   "allow_publish": false,
   "allow_notifications": true,
-  "reason": "contabo-review-delivered",
-  "updated_at": "2026-12-01T16:07:05.769738+00:00",
-  "execution_run_id": 46677656057,
-  "completed_at": "2026-12-01T16:07:05.769738+00:00"
+  "reason": "story-controller-dispatch-pending",
+  "updated_at": "2026-12-01T21:40:03Z"
 }
