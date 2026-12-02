@@ -20,8 +20,8 @@ class AutonomyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             self.put(root,'config/tayvoriq-editorial-autonomy-v1.json',POLICY)
-            self.put(root,'config/tayvoriq-story-profile.json',{'enabled':False,'episodes':['garbo'],'series':['s']})
-            self.put(root,'config/story-series/s.json',{'series_id':'s','season_id':'s1','episodes':[{'episode_id':'e3','episode_number':3}]})
+            self.put(root,'config/tayvoriq-story-profile.json',{'enabled':False,'episodes':['garbo'],'series':['series-test']})
+            self.put(root,'config/story-series/series-test.json',{'series_id':'series-test','season_id':'s1','episodes':[{'episode_id':'e3','episode_number':3}]})
             self.put(root,'state/tayvoriq-video-archive.json',{'schema':'tayvoriq-video-archive-v1','records':[]})
             result=plan_slot(root,NOW)
             self.assertEqual(result['selection'],'TREND_RESEARCH')
