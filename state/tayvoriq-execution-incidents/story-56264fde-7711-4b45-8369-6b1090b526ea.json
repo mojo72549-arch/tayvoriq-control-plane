@@ -4,9 +4,20 @@
   "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402",
   "run_id": 46828756626,
   "code": "CONTABO_EXECUTION_STOPPED",
-  "cause": "Die erlaubten Sprecherwege sind beendet; die geprüften Aufnahmen und die konkreten Routenbefunde bleiben gesichert.",
-  "action": "Der Lauf ist gestoppt. Der fehlgeschlagene Schritt muss korrigiert und verifiziert werden.",
-  "next_proof": "Bestätigte Übernahme des Produktionsstands und anschließende Qualitätsprüfung.",
+  "cause": "In Szene 2 erkannten beide Sprachprüfungen am Satzende „Gabo“ statt „Garbo“. Auch die geprüften Varianten mit anderer Aussprache, weiteren Erzählerstimmen und separat eingesprochenem Namen sind am Sprachtest gescheitert.",
+  "action": "Die Produktion wartet auf eine korrigierte Sprecherfassung für Szene 2. Die Videofreigabe ist noch nicht verfügbar.",
+  "next_proof": "Bestandene unabhängige Sprachprüfung der vollständigen Szene 2 mit korrekt erkanntem Decknamen „Garbo“.",
   "user_action_required": false,
-  "quality_gates_weakened": false
+  "quality_gates_weakened": false,
+  "voice_repair_evidence": {
+    "scene_id": "pujol",
+    "diagnostic_run_id": 46828548799,
+    "completed_repair_run_ids": [
+      46829447321,
+      46830143137,
+      46830795020,
+      46831206084
+    ],
+    "state": "REPAIR_UNVERIFIED"
+  }
 }
