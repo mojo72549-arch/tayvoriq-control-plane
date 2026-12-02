@@ -81,10 +81,10 @@ def validate_plan(plan):
     return {"passed": True, "word_count": words, "plan_sha256": digest(plan)}
 
 
-def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=None):
+def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=None, scheduled_story=None):
     validate_plan(plan)
     require(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", str(action_id)), "STORY_ACTION_INVALID")
-    require(actor in {"control_center", "telegram_callback", "chat_direct_user_authorization"},
+    require(actor in {"control_center", "telegram_callback", "chat_direct_user_authorization", "editorial_scheduler"},
             "STORY_APPROVAL_ORIGIN_INVALID")
     if actor == "telegram_callback":
         require(type(telegram_message_id) is int and telegram_message_id > 0, "STORY_TELEGRAM_APPROVAL_REQUIRED")
@@ -110,6 +110,12 @@ def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=Non
                "content_angle": plan["question"], "source_context": source,
                "source_context_sha256": digest(source), "primary_hook": first,
                "state_history": [{"state": "APPROVED", "at": approved_at, "actor": actor}]}
+    if actor == 'editorial_scheduler':
+        from tayvoriq_editorial_autopilot import scheduled_story_authority
+        request.update(source='scheduled_story_review',scheduled_story=deepcopy(scheduled_story))
+        require(scheduled_story_authority(request),'SCHEDULED_STORY_AUTHORITY_INVALID')
+    else:
+        require(scheduled_story is None,'STORY_SCHEDULE_PROOF_UNEXPECTED')
     request["contract_sha256"] = contract_hash(request)
     if plan.get('production_route'):
         request['series_pilot_route']=deepcopy(plan['production_route'])
@@ -142,6 +148,9 @@ def approved_story(request):
         return False
     try:
         validate_request(request)
+        if request.get('source')=='scheduled_story_review':
+            from tayvoriq_editorial_autopilot import scheduled_story_authority
+            return scheduled_story_authority(request)
         return (request.get("source") == "story_topic_approval"
                 and request.get("approved_via") in {"control_center", "telegram_callback", "chat_direct_user_authorization"}
                 and request.get("approval_key", "").startswith("story:" + request["approved_via"] + ":"))
@@ -156,7 +165,7 @@ def verified_series_pilot(request):
     receipt=route.get('verification_receipt') or {}
     episode=(plan.get('episode_id'),plan.get('episode_number'))
     require(plan.get('production_route')==route and plan.get('series_id')=='unglaublich-aber-passiert'
-        and episode in {('geisterarmee',1),('garbo',2)}
+        and (episode in {('geisterarmee',1),('garbo',2)} or (episode==('mincemeat',3) and request.get('source')=='scheduled_story_review'))
         and approved_story(request)
         and route.get('schema')=='tayvoriq-archival-pilot-route-v1'
         and route.get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
@@ -168,8 +177,8 @@ def verified_series_pilot(request):
         and receipt.get('tested_sha')==route['implementation_sha']
         and receipt.get('run_id')==route['verification_run_id']
         and all(scene['visual']=='archive' for scene in plan['scenes']), 'STORY_SERIES_PILOT_NOT_VERIFIED')
-    if episode==('garbo',2):
-        require(receipt.get('episode_id')=='garbo'
+    if episode in {('garbo',2),('mincemeat',3)}:
+        require(receipt.get('episode_id')==episode[0]
             and receipt.get('quality_gates_weakened') is False
             and receipt.get('plan_sha256')==digest({key:value for key,value in plan.items() if key!='production_route'}),
             'STORY_SERIES_PILOT_NOT_VERIFIED')
