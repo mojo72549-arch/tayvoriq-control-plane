@@ -6,15 +6,13 @@
   "worker_run_id": 46827795463,
   "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402",
   "production_profile": "story_explainer_v1",
-  "updated_at": "2026-12-02T06:52:45.869522+00:00",
-  "observed_at": "2026-12-02T06:52:45.869522+00:00",
+  "updated_at": "2026-12-02T06:53:10.577857+00:00",
+  "observed_at": "2026-12-02T06:53:10.577857+00:00",
   "current": {
-    "phase": "repair",
-    "at": "2026-12-02T06:52:25.824422+00:00",
-    "status": "started",
-    "scene": 2,
-    "total": 8,
-    "target": "voice"
+    "phase": "voice",
+    "at": "2026-12-02T06:53:10.390522+00:00",
+    "status": "failed",
+    "failure_code": "STORY_VOICE_ROUTES_EXHAUSTED"
   },
   "completed_phases": [
     "script",
@@ -23,18 +21,8 @@
   "events": [
     {
       "phase": "voice",
-      "at": "2026-12-02T06:51:06.650119+00:00",
-      "state": "VOICE_RUNNING"
-    },
-    {
-      "phase": "voice",
-      "at": "2026-12-02T06:51:33.963561+00:00",
-      "state": "VOICE_RUNNING"
-    },
-    {
-      "phase": "repair",
-      "at": "2026-12-02T06:52:25.824422+00:00",
-      "state": "VOICE_REPAIR_RUNNING"
+      "state": "FAILED",
+      "at": "2026-12-02T06:53:10.391446+00:00"
     }
   ]
 }
