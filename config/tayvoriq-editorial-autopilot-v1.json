@@ -1,0 +1,62 @@
+{
+  "schema": "tayvoriq-editorial-autopilot-v1",
+  "policy_id": "editorial-autonomy-20261202",
+  "enabled": true,
+  "timezone": "Europe/Berlin",
+  "authority": {
+    "topic_selection": "delegated",
+    "review_only": true,
+    "final_video_approval": "human_required",
+    "additional_cost_budget_eur": 0
+  },
+  "capacity": {
+    "base_daily_target": 2,
+    "optional_daily_target": 3,
+    "hard_automatic_daily_ceiling": 4,
+    "minimum_completed_days_for_four": 7,
+    "extra_story_window_local": [
+      12,
+      18
+    ]
+  },
+  "mix": {
+    "window": 20,
+    "trend": 8,
+    "history_present": 6,
+    "true_story": 4,
+    "future_technology": 2,
+    "weak_fill_allowed": false,
+    "news_geography": [
+      "local",
+      "germany"
+    ]
+  },
+  "quality_reference": {
+    "episode_id": "garbo",
+    "run_id": 46871715159,
+    "request_id": "story-garbo-approved-narrator-b-20261202",
+    "narration_profile": "de-recorded-narrator-v1",
+    "reference_only": true,
+    "approved_audio_must_not_be_reused_for_different_text": true,
+    "requirements": [
+      "deep natural German narrator, lively and human, no audible noise",
+      "subtle but audible soundtrack",
+      "moving semantically accurate visuals, licensed authentic archives or appropriate Pexels footage",
+      "spoken subtitles only, no corner branding",
+      "standalone compelling hook and factual payoff",
+      "independent source/claim checks, full final quality gates",
+      "platform-specific metadata and exact review delivery"
+    ]
+  },
+  "learning": {
+    "minimum_comparable_videos": 20,
+    "checkpoints_hours": [
+      24,
+      72,
+      168
+    ],
+    "use_platform_specific_observed_metrics": true,
+    "automatic_weight_changes": false
+  },
+  "legacy_drawing_route_may_not_be_reenabled": true
+}

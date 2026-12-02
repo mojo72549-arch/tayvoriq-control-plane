@@ -1,0 +1,11 @@
+# Editorial Autopilot — standing authorization 2026-12-02
+
+User explicitly delegates editorial choice across trends, history/present, true stories and future technology. Final video release remains the user's decision in Telegram or Control Center. Target two daily, optional third, fourth only after a separately verified capacity ramp. No extra cost, no paid promotion, no weakening of gates.
+
+GARBO run 46871715159 is the subjective quality reference, not a reusable recording for another script. New audio needs a separately verified matching narration package; real moving visuals, subtitles matching speech, sources and final review delivery remain mandatory. Existing story renderer is paused globally and the new route does not unpause it.
+
+The existing automatic morning/evening trend path remains unchanged. This extension schedules extra story admission inside the existing Story Start workflow and its request-dispatch concurrency lock. It derives the next episode from publication receipts, blocks an active or unpublished prior owner, reserves room for the evening slot, and only admits the next specific archival episode when its full plan and its real private verification run are proven. No new episode is started merely from a catalogue entry. The current next entry Mincemeat lacks a full plan and proof; status is PREPARATION_REQUIRED. No new voice/visual proof is invented. Four/day is not enabled. No claim that all four formats already support automatic research/production.
+
+Remaining: automatic candidate discovery and source/claim compilation for all story types; a reusable natural narration provider at GARBO quality; matching licensed visual selection and independently verified render; generalized story route proof beyond the next episode; true platform analytics, capacity ramp and a single canonical scheduling model across formats. Keep explicit final review approval and TikTok receipt separate. Verify end-to-end live before calling full automation complete.
+
+The operator can inspect the same scheduler state using `/autopilot`. A non-executable research draft for the next episode is stored separately under `state/editorial-preparation/`; it can never substitute for the final production plan, narration package or verification receipt.

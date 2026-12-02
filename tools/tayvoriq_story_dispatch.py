@@ -197,7 +197,16 @@ def bind_dispatch(request, path, pointer, now):
     commit([path, POINTER], "Bind the accepted story controller " + str(run_id))
 
 
-def start(payload):
+def start(payload, *, scheduled=False):
+    if payload.get('requested_via')=='editorial_scheduler':
+        require(scheduled,'STORY_SCHEDULER_INTERNAL_ONLY')
+        from tayvoriq_editorial_autopilot import plan_day
+        current=plan_day()
+        require(current.get('state')=='READY_FOR_REVIEW_PRODUCTION' and current.get('candidate')==payload.get('episode_id')
+            and current.get('action_id')==payload.get('action_id') and current.get('scheduled_story')==payload.get('scheduled_story'),
+            'STORY_SCHEDULE_DECISION_CHANGED')
+    else:
+        require(not scheduled and not payload.get('scheduled_story'),'STORY_SCHEDULE_PROOF_UNEXPECTED')
     action = payload.get("action_id", "")
     episode = payload.get("episode_id", "")
     require(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", action) and re.fullmatch(r"[a-z0-9-]{3,60}", episode),
@@ -219,7 +228,7 @@ def start(payload):
     from tayvoriq_story_series_progress import require_next_story
     require_next_story(plan)
     request = make_request(plan, action_id=action, actor=payload.get("requested_via"),
-                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"))
+                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"), scheduled_story=payload.get("scheduled_story"))
     if request.get('series_pilot_route'):
         verified_series_pilot(request)
     else:
@@ -408,9 +417,12 @@ def watch():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=("start", "watch"))
+    parser.add_argument("operation", choices=("start", "watch", "autopilot"))
     args = parser.parse_args()
-    if args.operation == "watch":
+    if args.operation == "autopilot":
+        from tayvoriq_editorial_autopilot import run
+        run()
+    elif args.operation == "watch":
         watch()
     else:
         event = read(Path(os.environ["GITHUB_EVENT_PATH"]))
