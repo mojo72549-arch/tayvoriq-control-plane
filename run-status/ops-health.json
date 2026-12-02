@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-02T04:48:12.056617Z",
+  "generated_at": "2026-12-02T17:18:40.994276Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -23,7 +23,7 @@
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1796187017.0,
-    "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+    "reason": "RESEARCH_RETRY_EXPIRED",
     "quality_gates_weakened": false,
     "production_started": false,
     "last_research_attempt": "46811580233.1",
@@ -32,14 +32,14 @@
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "story-c7a78b45-3795-46bc-8d42-c80e4c3bab52",
-    "golden_path_run_id": 46751406398,
-    "pointer_updated_at": "2026-12-01T22:23:46.497618+00:00",
+    "request_id": "story-garbo-approved-narrator-b-20261202",
+    "golden_path_run_id": 46871715159,
+    "pointer_updated_at": "2026-12-02T11:57:30.702822+00:00",
     "current_scope": "research"
   },
   "request": {
-    "request_id": "story-c7a78b45-3795-46bc-8d42-c80e4c3bab52",
-    "topic": "Die Geisterarmee: Panzer aus Luft",
+    "request_id": "story-garbo-approved-narrator-b-20261202",
+    "topic": "27 Spione, die es nie gab",
     "trend_id": "1",
     "slot": null,
     "state": "DISPATCHED",
@@ -54,18 +54,18 @@
     "follow_conversion_gate": null,
     "return_viewer_gate": null,
     "golden_path_v5_state": null,
-    "source_count": 3,
+    "source_count": 2,
     "quality_gates_weakened": false,
-    "path": "requests/story-c7a78b45-3795-46bc-8d42-c80e4c3bab52.json"
+    "path": "requests/story-garbo-approved-narrator-b-20261202.json"
   },
   "run": {
-    "id": 46751406398,
+    "id": 46871715159,
     "historical": true,
     "status": "completed",
     "conclusion": "success",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46751406398",
-    "created_at": "2026-12-01T21:40:10Z",
-    "updated_at": "2026-12-01T22:23:52Z",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46871715159",
+    "created_at": "2026-12-02T11:29:30Z",
+    "updated_at": "2026-12-02T11:57:37Z",
     "attempt": 1,
     "progress": 100,
     "current_step": null,
@@ -173,14 +173,14 @@
     "status": "yellow",
     "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
-    "message_id": 4026
+    "message_id": 4051
   },
   "recovery": {
     "status": "EXHAUSTED",
     "source_status": "EXHAUSTED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46751406398,
+    "replay_run_id": 46871715159,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -191,14 +191,14 @@
   },
   "events": [
     {
-      "at": "2026-12-01T21:40:03Z",
+      "at": "2026-12-02T11:29:24Z",
       "title": "DISPATCHED",
       "detail": "story-dispatcher"
     },
     {
-      "at": "2026-12-01T21:40:03Z",
+      "at": "2026-12-02T11:29:24Z",
       "title": "APPROVED",
-      "detail": "control_center"
+      "detail": "chat_direct_user_authorization"
     }
   ]
 }
