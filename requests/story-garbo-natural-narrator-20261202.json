@@ -1,6 +1,6 @@
 {
   "request_id": "story-garbo-natural-narrator-20261202",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:garbo-natural-narrator-20261202",
@@ -588,6 +588,11 @@
       "state": "APPROVED",
       "at": "2026-12-02T09:17:50Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-02T09:17:50Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "6d6c20a82af4c77ef9e2580d9f39fd7a7761f83e1b989092f3e59ea820773c6b",
@@ -617,6 +622,15 @@
       "narrator_provider": "chatterbox"
     }
   },
-  "story_pending_at": "2026-12-02T09:17:50Z",
-  "story_dispatch_submitted_at": "2026-12-02T09:17:50Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46849576101,
+  "active_story_implementation_sha": "bc22f248cda7894fe028210ffc7c1bdaa96d768e",
+  "story_dispatches": [
+    {
+      "run_id": 46849576101,
+      "accepted_at": "2026-12-02T09:17:50Z",
+      "implementation_sha": "bc22f248cda7894fe028210ffc7c1bdaa96d768e"
+    }
+  ]
 }
