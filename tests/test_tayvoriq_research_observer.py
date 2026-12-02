@@ -49,6 +49,59 @@ class ResearchObserverTests(unittest.TestCase):
             self.assertEqual(result,0)
             self.assertEqual(json.loads(attempts[1]['TAYVORIQ_OPERATOR_RESUME_PAIRS']),[deferred])
 
+    def test_delegated_trial_resumes_pending_pair_then_calls_council_in_same_window(self):
+        import tempfile
+        selection = '20261202-evening-agentv2-cd2a6e202'
+        note = observer.Observation(selection, 'evening', 123, 1)
+        key = 'a' * 64
+        calls = []
+        now = [1000]
+        with tempfile.TemporaryDirectory() as directory:
+            output, audit = Path(directory)/'selection.json', Path(directory)/'audit.json'
+            command = ['rank', '--output', str(output), '--audit-output', str(audit)]
+            env = {'TAYVORIQ_RESEARCH_SELECTION_ID': selection}
+            def rank(cmd, settings, deadline, obs, save, **options):
+                calls.append((cmd, settings, deadline))
+                if len(calls) == 1:
+                    obs.event({'event':'source_pair_timed_out','source_pair_hash':key})
+                    now[0] = 1350
+                    return 73
+                if len(calls) == 2:
+                    obs.event({'event':'provider_success','provider':'ollama','source_pair_hash':key})
+                    output.write_text('{}')
+                    audit.write_text('{}')
+                    now[0] = 1550
+                return 0
+            result = observer.run_bound_ranking(command,env,1760,note,origin='verification',
+                      stopped=lambda:False,clock=lambda:now[0],run=rank)
+        self.assertEqual(result,0)
+        self.assertEqual(len(calls),3)
+        self.assertEqual(json.loads(calls[1][1]['TAYVORIQ_OPERATOR_RESUME_PAIRS']),[key])
+        self.assertLessEqual(calls[1][2],1610)
+        self.assertIn('tools/tayvoriq_editorial_council.py',calls[2][0])
+        self.assertLessEqual(calls[2][2],1750)
+
+    def test_delegated_trial_does_not_retry_without_remaining_budget_or_pending_pair(self):
+        selection = '20261202-evening-agentv2-cd2a6e202'
+        for pending in (False,True):
+            note = observer.Observation(selection,'evening',123,1)
+            if pending:
+                note.event({'event':'source_pair_timed_out','source_pair_hash':'a'*64})
+            rank = Mock(return_value=73)
+            result = observer.run_bound_ranking([],{'TAYVORIQ_RESEARCH_SELECTION_ID':selection},
+                      1300,note,origin='verification',stopped=lambda:False,clock=lambda:1000,run=rank)
+            self.assertEqual(result,73)
+            rank.assert_called_once()
+
+    def test_unrelated_verification_does_not_gain_retry_authority(self):
+        note = self.observation()
+        note.event({'event':'source_pair_timed_out','source_pair_hash':'a'*64})
+        rank = Mock(return_value=73)
+        result = observer.run_bound_ranking([],{},1760,note,origin='verification',
+                  stopped=lambda:False,clock=lambda:1000,run=rank)
+        self.assertEqual(result,73)
+        rank.assert_called_once()
+
     def observation(self):
         return observer.Observation('20261125-evening-agentv2-c1234abcd', 'evening', 123, 2)
 
