@@ -81,11 +81,13 @@ def validate_plan(plan):
     return {"passed": True, "word_count": words, "plan_sha256": digest(plan)}
 
 
-def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=None):
+def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=None, scheduled_editorial=None):
     validate_plan(plan)
     require(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", str(action_id)), "STORY_ACTION_INVALID")
-    require(actor in {"control_center", "telegram_callback", "chat_direct_user_authorization"},
+    from tayvoriq_autonomous_editorial import ACTOR, SOURCE, scheduled_authority
+    require(actor in {"control_center", "telegram_callback", "chat_direct_user_authorization", ACTOR},
             "STORY_APPROVAL_ORIGIN_INVALID")
+    require((actor == ACTOR) == isinstance(scheduled_editorial, dict), "STORY_SCHEDULE_PROOF_REQUIRED")
     if actor == "telegram_callback":
         require(type(telegram_message_id) is int and telegram_message_id > 0, "STORY_TELEGRAM_APPROVAL_REQUIRED")
     source = {"story_plan": deepcopy(plan), "sources": deepcopy(plan["sources"]),
@@ -110,6 +112,9 @@ def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=Non
                "content_angle": plan["question"], "source_context": source,
                "source_context_sha256": digest(source), "primary_hook": first,
                "state_history": [{"state": "APPROVED", "at": approved_at, "actor": actor}]}
+    if actor == ACTOR:
+        request.update(source=SOURCE, scheduled_editorial=deepcopy(scheduled_editorial))
+        require(scheduled_authority(request), "STORY_SCHEDULE_AUTHORITY_INVALID")
     request["contract_sha256"] = contract_hash(request)
     if plan.get('production_route'):
         request['series_pilot_route']=deepcopy(plan['production_route'])
@@ -142,6 +147,9 @@ def approved_story(request):
         return False
     try:
         validate_request(request)
+        from tayvoriq_autonomous_editorial import SOURCE, scheduled_authority
+        if request.get("source") == SOURCE:
+            return scheduled_authority(request)
         return (request.get("source") == "story_topic_approval"
                 and request.get("approved_via") in {"control_center", "telegram_callback", "chat_direct_user_authorization"}
                 and request.get("approval_key", "").startswith("story:" + request["approved_via"] + ":"))
