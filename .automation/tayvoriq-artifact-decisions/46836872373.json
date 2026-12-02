@@ -64,7 +64,7 @@
     "reference_required": false,
     "production_started": false,
     "publish_allowed": false,
-    "next_action": "Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.",
+    "next_action": "Die Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.",
     "acceptance_criteria": [
       "natural_german_narration",
       "verifiable_wording",
@@ -104,6 +104,11 @@
       "state": "VOICE_VERIFICATION_REQUIRED",
       "next_action": "VERIFY_GERMAN_NARRATOR",
       "user_action_required": false
+    },
+    "voice_verification": {
+      "reference_sample_run_id": 46843536706,
+      "episode_verification_run_id": 46844005418,
+      "state": "EPISODE_VERIFICATION_RUNNING"
     }
   }
 }
