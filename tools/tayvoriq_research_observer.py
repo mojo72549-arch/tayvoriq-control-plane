@@ -401,7 +401,9 @@ def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped,
         advisory = [sys.executable, 'tools/tayvoriq_editorial_council.py', '--selection', str(selection),
                     '--audit', str(audit), '--budget', str(budget)]
         try:
-            run(advisory, env, min(clock()+budget+5,deadline), observation, lambda:None,
+            from types import SimpleNamespace
+            advisory_observer = SimpleNamespace(event=lambda event: None)
+            run(advisory, env, min(clock()+budget+5,deadline), advisory_observer, lambda:None,
                 stopped=stopped, stop_interval=15)
         except Exception:
             print(json.dumps({'event':'editorial_council_unavailable','advisory_only':True}),flush=True)

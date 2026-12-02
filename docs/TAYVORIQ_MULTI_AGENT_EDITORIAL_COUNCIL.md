@@ -26,3 +26,5 @@ and a single repair owner. No untested profile activation, extra compute spend,
 automatic publication or claim of 3–4-video capacity. Only the operator can
 approve a finished video. Live council inference and end-to-end delivery remain
 to be verified after deployment.
+
+The operator-only `/redaktion` or `/agenten` Telegram command reads a bound current-request advisory. It explicitly distinguishes partial/unavailable recommendations from verified gate results. No new automatic Telegram notification is implied.
