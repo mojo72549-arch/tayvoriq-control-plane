@@ -42,10 +42,10 @@ jobs:
           from pathlib import Path
           import os
           from tayvoriq_research_terminal_notice import deliver
-          path=Path('state/editorial-trials/20261202-d2a6e202-started.json')
+          path=Path('state/editorial-trials/20261202-d2a6e202-started-'+os.environ['GITHUB_RUN_ID']+'.json')
           if not path.exists():
               deliver(path,{'trial_id':'20261202-d2a6e202','run_id':int(os.environ['GITHUB_RUN_ID']),'state':'SENDING'},
-                'TAYVORIQ · Einmaliger autonomer Testlauf\nRecherche und Agentenaustausch werden auf Contabo geprüft. Das Thema wählt das System. Kein Upload ohne deine abschließende Videofreigabe.\nhttps://tayvoriq-control-center.vercel.app')
+                'TAYVORIQ · Gezielter Wiederanlauf des autonomen Testlaufs\nDer zuvor fehlgeschlagene Rechercheweg wurde korrigiert. Der neue Lauf prüft Quellen und Agentenaustausch auf Contabo. Das Thema wählt das System. Kein Upload ohne deine abschließende Videofreigabe.\nhttps://tayvoriq-control-center.vercel.app')
           PY
       - name: Run fresh bounded research and collaborating local agents
         id: research
@@ -84,7 +84,7 @@ jobs:
           from pathlib import Path
           import os
           from tayvoriq_research_terminal_notice import deliver
-          path=Path('state/editorial-trials/20261202-d2a6e202-failure.json')
+          path=Path('state/editorial-trials/20261202-d2a6e202-failure-'+os.environ['GITHUB_RUN_ID']+'.json')
           if not path.exists():
               if os.environ.get('RESEARCH')=='failure':
                   detail='Der gebundene Contabo-Recherchelauf ist nicht erfolgreich abgeschlossen. Es wurde kein neuer Produktionsauftrag reserviert.'
