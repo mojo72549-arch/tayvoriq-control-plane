@@ -1,26 +1,21 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "WAITING",
+  "state": "EXHAUSTED",
   "slot": "morning",
   "berlin_date": "2026-12-02",
   "first_deferred_at_epoch": 1796186117.0,
-  "attempts": 1,
-  "retry_at_epoch": 1796186440.2486794,
+  "attempts": 2,
+  "retry_at_epoch": 1796186966.5425823,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1796186440.2486942,
-  "provider_retry_at_epoch": 1796186440.2486794,
+  "last_deferred_at_epoch": 1796186876.542599,
+  "provider_retry_at_epoch": 1796186966.5425823,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1796187017.0,
-  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
+  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "46810920169.1",
-  "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen.",
-  "pending_source_pairs": [
-    "3755e1c16e71318e153c970d738eef8b0ba279caf1a7ff89d45c04335a1a07fb",
-    "74b33b5c1b796a81a067830f9ef604f1c2ff056591465ec6d632ce106e7b2bc6"
-  ],
-  "resume_selection": "20261202-morning-agentv2"
+  "last_research_attempt": "46811580233.1",
+  "last_issue": "EDITORIAL_MINIMUM_NOT_MET",
+  "status_detail": "Zu wenige Themen haben die redaktionelle Prüfung bestanden."
 }
