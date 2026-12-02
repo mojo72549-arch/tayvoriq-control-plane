@@ -583,6 +583,11 @@
       "state": "DISPATCHED",
       "at": "2026-12-02T06:50:02Z",
       "actor": "story-dispatcher"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-02T06:54:06Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "dd1a5e5477b27025546cad687cf5729b3d24b40040793a0d51227e5c328a3b84",
@@ -610,14 +615,19 @@
       "scope": "bound_plan_and_archival_renderer_smoke"
     }
   },
-  "story_pending_at": "2026-12-02T06:54:06Z",
-  "story_dispatch_submitted_at": "2026-12-02T06:54:06Z",
-  "golden_path_run_id": 46827751961,
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 46828298391,
   "active_story_implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
   "story_dispatches": [
     {
       "run_id": 46827751961,
       "accepted_at": "2026-12-02T06:50:02Z",
+      "implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366"
+    },
+    {
+      "run_id": 46828298391,
+      "accepted_at": "2026-12-02T06:54:06Z",
       "implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366"
     }
   ],
