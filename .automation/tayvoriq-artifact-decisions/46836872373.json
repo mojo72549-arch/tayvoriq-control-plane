@@ -71,6 +71,39 @@
       "balanced_audio"
     ],
     "voice_feedback": "Die bisherige Stimme klingt künstlich. Gewünscht ist eine natürlich klingende deutsche Erzählerstimme mit lebendiger Betonung und sinnvollen Pausen.",
-    "voice_probe_run_id": 46841469982
+    "voice_probe_run_id": 46841469982,
+    "execution": {
+      "schema": "tayvoriq-story-rework-task-v1",
+      "request_id": "story-garbo-voice-revision-20261202",
+      "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
+      "rejected_run_id": 46836872373,
+      "decision_id": "554522074765179360",
+      "feedback": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
+      "acceptance_criteria": [
+        "natural_german_narration",
+        "verifiable_wording",
+        "balanced_audio"
+      ],
+      "preserve": [
+        "topic",
+        "sources",
+        "claims",
+        "script",
+        "visuals"
+      ],
+      "replace": [
+        "voice",
+        "audio_mix",
+        "caption_timing",
+        "final_export"
+      ],
+      "production_started": false,
+      "publish_allowed": false,
+      "owner": "TAYVORIQ Story Watchdog",
+      "scope": "voice_only",
+      "state": "VOICE_VERIFICATION_REQUIRED",
+      "next_action": "VERIFY_GERMAN_NARRATOR",
+      "user_action_required": false
+    }
   }
 }
