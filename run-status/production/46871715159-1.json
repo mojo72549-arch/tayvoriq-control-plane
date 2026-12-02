@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "46871715159",
+  "run_attempt": "1",
+  "source_request_id": "story-garbo-approved-narrator-b-20261202",
+  "source_context_sha256": "b6c5b9697d48244d1c645e5ffd3a56a7062783f6da81a9c495fa8097b4940373",
+  "studio_sha": "0d379bc1d3fa90bf27d24ec03fd8b27d59b9204f",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "8577418f861d2ce432db995ea65412630793109ed06a836ce3932e0a28b31274",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "8577418f861d2ce432db995ea65412630793109ed06a836ce3932e0a28b31274",
+      "outputs": {
+        "execution_run_id": 46871766215,
+        "implementation_sha": "0d379bc1d3fa90bf27d24ec03fd8b27d59b9204f"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "8577418f861d2ce432db995ea65412630793109ed06a836ce3932e0a28b31274",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "8577418f861d2ce432db995ea65412630793109ed06a836ce3932e0a28b31274",
+      "outputs": {
+        "youtube_shorts": 8,
+        "tiktok": 8
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "db3b4c3b62729d64ecb409feb49f888b7787f40b01c7143a75eae7506f317cc2",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "db3b4c3b62729d64ecb409feb49f888b7787f40b01c7143a75eae7506f317cc2",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "8577418f861d2ce432db995ea65412630793109ed06a836ce3932e0a28b31274",
+      "outputs": {
+        "subtitle_scenes": 16
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "8577418f861d2ce432db995ea65412630793109ed06a836ce3932e0a28b31274",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "db3b4c3b62729d64ecb409feb49f888b7787f40b01c7143a75eae7506f317cc2",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Vor der Landung in der Normandie verlassen sich deutsche Nachrichtendienstler auf Berichte aus Großbritannien. Sie glauben, die Meldungen kämen von siebenundzwanzig Spionen. Jeden dieser Spione haben zwei Männer erfunden. Der Spanier Juan Pujol García arbeitet als Doppelagent Garbo für den britischen Geheimdienst in London. Die Deutschen halten ihn für ihren Agenten. Sein britischer Führungsoffizier heißt Tomás Harris. Gemeinsam erfinden sie für jeden Agenten einen Beruf, einen Wohnort und eine eigene Lebensgeschichte. Die Deutschen halten die Figuren für echte Informanten. Einmal melden sie einen tatsächlich ausgelaufenen Konvoi. Der Brief trifft so spät ein, dass die Deutschen nichts mehr unternehmen können. Die richtige Meldung stärkt trotzdem seinen Ruf. Als die Alliierten am 6. Juni 1944 in der Normandie landen, steht für die deutsche Führung eine Frage im Raum: War das schon der Hauptangriff? Drei Tage später meldet der Doppelagent, die Normandie sei nur eine Ablenkung. Der eigentliche Angriff komme bei Calais. Seine Nachricht stützt damit die Täuschung der Alliierten. Die deutschen Empfänger meinten, Meldungen aus einem ganzen Netz zu bekommen. Tatsächlich stammten die erfundenen Berichte von Pujol und Harris. Die Geschichte zeigt, warum mehrere Meldungen allein noch keine unabhängige Bestätigung sind. Die Nachricht vom 9. Juni liegt heute im britischen Nationalarchiv. In der nächsten Folge geht es um eine andere Täuschung: eine einzige erfundene Identität.",
+    "tiktok": "Vor der Landung in der Normandie verlassen sich deutsche Nachrichtendienstler auf Berichte aus Großbritannien. Sie glauben, die Meldungen kämen von siebenundzwanzig Spionen. Jeden dieser Spione haben zwei Männer erfunden. Der Spanier Juan Pujol García arbeitet als Doppelagent Garbo für den britischen Geheimdienst in London. Die Deutschen halten ihn für ihren Agenten. Sein britischer Führungsoffizier heißt Tomás Harris. Gemeinsam erfinden sie für jeden Agenten einen Beruf, einen Wohnort und eine eigene Lebensgeschichte. Die Deutschen halten die Figuren für echte Informanten. Einmal melden sie einen tatsächlich ausgelaufenen Konvoi. Der Brief trifft so spät ein, dass die Deutschen nichts mehr unternehmen können. Die richtige Meldung stärkt trotzdem seinen Ruf. Als die Alliierten am 6. Juni 1944 in der Normandie landen, steht für die deutsche Führung eine Frage im Raum: War das schon der Hauptangriff? Drei Tage später meldet der Doppelagent, die Normandie sei nur eine Ablenkung. Der eigentliche Angriff komme bei Calais. Seine Nachricht stützt damit die Täuschung der Alliierten. Die deutschen Empfänger meinten, Meldungen aus einem ganzen Netz zu bekommen. Tatsächlich stammten die erfundenen Berichte von Pujol und Harris. Die Geschichte zeigt, warum mehrere Meldungen allein noch keine unabhängige Bestätigung sind. Die Nachricht vom 9. Juni liegt heute im britischen Nationalarchiv. In der nächsten Folge geht es um eine andere Täuschung: eine einzige erfundene Identität."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 46876316454,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 46871766215,
+    "observation_attempt": 1,
+    "telegram_message_id": 4051
+  }
+}
