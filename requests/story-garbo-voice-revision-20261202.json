@@ -626,5 +626,27 @@
       "implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366"
     }
   ],
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 46836872373,
+    "replay_implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 46836872373,
+    "worker_run_id": 46836918992,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "story-garbo-voice-revision-20261202",
+    "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
+    "contract_sha256": "788434bed0539a4e33ce6a1188b15622f66874364ff6b864fe0e8c6a3ba3802a",
+    "quality_gates_weakened": false
+  }
 }
