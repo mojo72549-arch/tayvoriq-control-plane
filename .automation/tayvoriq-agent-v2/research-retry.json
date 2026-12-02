@@ -4,23 +4,22 @@
   "slot": "evening",
   "berlin_date": "2026-12-02",
   "first_deferred_at_epoch": 1796235364.0,
-  "attempts": 1,
-  "retry_at_epoch": 1796235703.2315662,
+  "attempts": 2,
+  "retry_at_epoch": 1796236018.0380044,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1796235703.2315822,
-  "provider_retry_at_epoch": 1796235703.2315662,
+  "last_deferred_at_epoch": 1796236018.0380208,
+  "provider_retry_at_epoch": 1796236018.0380044,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1796236264.0,
   "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "46937637212.1",
+  "last_research_attempt": "46939062779.1",
   "last_issue": "OLLAMA_MODEL_TIMEOUT",
   "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen.",
   "pending_source_pairs": [
-    "48773bc39dacbb8153d919ae826051f36481273139461d6b892d5dc7e54d7805",
-    "d356dc8381665330f69d970ba8302b9d74956dfd050298f0e68fbcb347d5bb2f"
+    "48773bc39dacbb8153d919ae826051f36481273139461d6b892d5dc7e54d7805"
   ],
   "resume_selection": "20261202-evening-agentv2"
 }
