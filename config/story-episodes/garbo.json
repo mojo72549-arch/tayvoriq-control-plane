@@ -9,9 +9,9 @@
   "language": "de",
   "title": "27 Spione, die es nie gab",
   "question": "Wie gewannen GARBO und sein Führungsoffizier mit erfundenen Agenten Vertrauen?",
-  "target_duration": 100,
+  "target_duration": 98,
   "verified_at": "2026-12-01",
-  "narration_profile": "de-documentary-v1",
+  "narration_profile": "de-native-narrator-v1",
   "platform_description": "Der Doppelagent GARBO und sein britischer Führungsoffizier Tomás Harris erfanden im Zweiten Weltkrieg 27 Unteragenten. Diese Folge erzählt, wie sie das Vertrauen des deutschen Nachrichtendienstes gewannen und wie GARBO im Juni 1944 zur alliierten Täuschung um den D-Day beitrug.",
   "archive_context": "Historische D-Day-Aufnahmen von War.gov/DVIDS veranschaulichen den Kontext der Landung in der Normandie. Die Bilder zeigen weder GARBO noch die in seiner Geschichte genannten Treffen oder Berichte.",
   "youtube_tags": [
@@ -143,7 +143,7 @@
       "beat": "setup",
       "visual": "archive",
       "caption": "Der Doppelagent",
-      "spoken": "Der Spanier Juan Pujol García arbeitet in London für den britischen Geheimdienst. Die Deutschen halten ihn für ihren Agenten. Sein Deckname besteht aus fünf Buchstaben. G, A, R, B, O.",
+      "spoken": "Der Spanier Juan Pujol García arbeitet als Doppelagent Garbo für den britischen Geheimdienst in London. Die Deutschen halten ihn für ihren Agenten.",
       "claim_ids": [
         "agent"
       ],
@@ -189,7 +189,7 @@
         }
       },
       "critical": [
-        "G A R B O"
+        "Garbo"
       ]
     },
     {
@@ -197,7 +197,7 @@
       "beat": "obstacle",
       "visual": "archive",
       "caption": "Ein erfundenes Netz",
-      "spoken": "Sein britischer Führungsoffizier heißt Tomás Harris. Gemeinsam geben sie den erfundenen Agenten Berufe, Wohnorte und Lebensgeschichten. Die deutschen Empfänger halten diese Figuren für echte Informanten.",
+      "spoken": "Sein britischer Führungsoffizier heißt Tomás Harris. Gemeinsam erfinden sie für jeden Agenten einen Beruf, einen Wohnort und eine eigene Lebensgeschichte. Die Deutschen halten die Figuren für echte Informanten.",
       "claim_ids": [
         "agent",
         "netz"
@@ -242,7 +242,12 @@
           ],
           "context": "Ausrüstung und Einschiffung als Kontext zur alliierten Invasion."
         }
-      }
+      },
+      "critical": [
+        "Beruf",
+        "Wohnort",
+        "Lebensgeschichte"
+      ]
     },
     {
       "id": "vertrauen",
@@ -505,8 +510,8 @@
   "production_route": {
     "schema": "tayvoriq-archival-pilot-route-v1",
     "state": "ARCHIVAL_PIPELINE_VERIFIED",
-    "implementation_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
-    "verification_run_id": 46835960694,
+    "implementation_sha": "bc22f248cda7894fe028210ffc7c1bdaa96d768e",
+    "verification_run_id": 46848768525,
     "contract_tests_passed": true,
     "ffmpeg_smoke_passed": true,
     "additional_cost_budget_eur": 0,
@@ -514,17 +519,18 @@
       "schema": "tayvoriq-archival-pilot-verification-v1",
       "state": "ARCHIVAL_PIPELINE_VERIFIED",
       "episode_id": "garbo",
-      "plan_sha256": "1c4704c8ddbbd098af7fec34daef3e3186f01989007b31c77560737fcd6498e1",
-      "tested_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
-      "run_id": 46835960694,
+      "plan_sha256": "4825744255b141701c4a1a463b9b7c19ad7b8f92cb400623423b6f9e6a23ad76",
+      "tested_sha": "bc22f248cda7894fe028210ffc7c1bdaa96d768e",
+      "run_id": 46848768525,
       "contract_tests_passed": true,
       "ffmpeg_smoke_passed": true,
       "quality_gates_weakened": false,
       "additional_cost_budget_eur": 0,
       "asset_sha256": "085e0e22f7df6a534d2565b533935625a9630546624de4fa5d33a0607e557a73",
-      "export_sha256": "940e215beb6409181fd1fd6ba21cdc96fb63e05967da21337c2138120ff49e20",
+      "export_sha256": "ed4d31dd5de85545d067dbf6934c8b8da40380cbcf5d65bcc1a70d4c5621cb7d",
       "scope": "bound_plan_and_archival_renderer_smoke",
-      "all_scene_speech_verified": true
+      "all_scene_speech_verified": true,
+      "narrator_provider": "chatterbox"
     }
   }
 }
