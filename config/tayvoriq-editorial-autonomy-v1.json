@@ -1,0 +1,60 @@
+{
+  "schema": "tayvoriq-editorial-autonomy-v1",
+  "authorization": {
+    "scope": "editorial_selection_and_review_production",
+    "user_instruction_date": "2026-12-02",
+    "topic_approval_required_for_scheduled_production": false,
+    "final_video_approval_required": true,
+    "additional_cost_eur": 0,
+    "automatic_paid_promotion": false
+  },
+  "capacity": {
+    "active_daily_slots": [
+      "morning",
+      "evening"
+    ],
+    "baseline_videos": 2,
+    "maximum_videos": 4,
+    "extra_slots_enabled": false,
+    "minimum_consecutive_verified_days": 7,
+    "minimum_delivery_success_rate": 1,
+    "minimum_observed_slots": 14,
+    "maximum_parallel_productions": 1
+  },
+  "learning": {
+    "window": 20,
+    "format_targets": {
+      "current_trend": 8,
+      "history_present": 6,
+      "true_story": 4,
+      "future_technology": 2
+    },
+    "minimum_matched_observations_before_weight_review": 20,
+    "force_weak_candidates": false,
+    "automatic_weight_changes": false
+  },
+  "quality_reference": {
+    "review_id": "46871715159",
+    "request_id": "story-garbo-approved-narrator-b-20261202",
+    "source_context_sha256": "b6c5b9697d48244d1c645e5ffd3a56a7062783f6da81a9c495fa8097b4940373",
+    "user_approved_style": true,
+    "reference_is_not_reusable_narration": true,
+    "criteria": [
+      "natural_deep_narration",
+      "clear_intelligible_speech",
+      "subtle_music_below_speech",
+      "scene_specific_real_motion",
+      "no_unrelated_stock_footage",
+      "accurate_spoken_captions_only",
+      "complete_standalone_story",
+      "source_bound_facts",
+      "platform_specific_metadata"
+    ]
+  },
+  "rules": [
+    "Current news retains regional/Germany scope and freshness. Practical future technology is eligible only with concrete source-backed German relevance under the existing technology scopes.",
+    "Historical and evergreen stories use their own verified plan and production route, never a fake fresh-news label.",
+    "An approved recording is bound to its original text. New narration needs its own verification; no reuse of the GARBO recording for different speech.",
+    "No new production route may bypass quality gates, final human video approval, or serial execution."
+  ]
+}

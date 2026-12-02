@@ -95,6 +95,8 @@ def stage(selection, audit, proof_path, directory, now):
                         and evidence.get("selected_count") == len(packet["trends"])
                         and set(evidence["provider"].split("+")) <= {"ollama_rss", "ollama_gdelt"}):
         raise ValueError("SCHEDULED_RESULT_BINDING_INVALID")
+    from tayvoriq_editorial_autonomy import require_scheduled_review
+    require_scheduled_review(slot)
     from tayvoriq_portfolio_slot import reserved
     if reserved(directory.parent, now) or list(owners(directory, sid)):
         return
