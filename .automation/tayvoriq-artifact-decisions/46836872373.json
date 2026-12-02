@@ -64,7 +64,7 @@
     "reference_required": false,
     "production_started": false,
     "publish_allowed": false,
-    "next_action": "Die Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.",
+    "next_action": "Der Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.",
     "acceptance_criteria": [
       "natural_german_narration",
       "verifiable_wording",
@@ -107,8 +107,9 @@
     },
     "voice_verification": {
       "reference_sample_run_id": 46843536706,
-      "episode_verification_run_id": 46844005418,
-      "state": "EPISODE_VERIFICATION_RUNNING"
+      "episode_verification_run_id": 46848768525,
+      "previous_verification_run_id": 46844005418,
+      "state": "WORDING_AND_TIMING_RECHECK"
     }
   }
 }
