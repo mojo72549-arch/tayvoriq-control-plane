@@ -216,6 +216,8 @@ def start(payload):
         print("STORY_DISPATCH_CONFIRMATION_PENDING")
         return
     plan = read(Path("config/story-episodes") / (episode + ".json"))
+    from tayvoriq_story_series_progress import require_next_story
+    require_next_story(plan)
     request = make_request(plan, action_id=action, actor=payload.get("requested_via"),
                            approved_at=now, telegram_message_id=payload.get("telegram_message_id"))
     if request.get('series_pilot_route'):
