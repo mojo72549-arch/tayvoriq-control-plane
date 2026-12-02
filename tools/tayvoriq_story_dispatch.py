@@ -218,8 +218,13 @@ def start(payload):
     plan = read(Path("config/story-episodes") / (episode + ".json"))
     from tayvoriq_story_series_progress import require_next_story
     require_next_story(plan)
+    scheduled_story = None
+    if payload.get("requested_via") == "editorial_scheduler":
+        from tayvoriq_autonomous_editorial import authorize_payload
+        scheduled_story = authorize_payload(payload)
     request = make_request(plan, action_id=action, actor=payload.get("requested_via"),
-                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"))
+                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"),
+                           scheduled_story=scheduled_story)
     if request.get('series_pilot_route'):
         verified_series_pilot(request)
     else:

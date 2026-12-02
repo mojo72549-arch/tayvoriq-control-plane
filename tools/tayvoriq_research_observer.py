@@ -383,14 +383,39 @@ def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped,
     deadline = expires_at - 10
     def attempt(settings, until):
         return run(command, settings, until, observation, lambda: None, stopped=stopped, stop_interval=15)
+    def council_after_success(code):
+        # Advisory agents use spare time on the same local worker. The ranked
+        # selection remains byte-for-byte unchanged and existing gates decide.
+        if code != 0 or origin != 'scheduled' or env.get('TAYVORIQ_LOCAL_RESEARCH') != 'true' or stopped():
+            return code
+        try:
+            selection = Path(command[command.index('--output')+1])
+            audit = Path(command[command.index('--audit-output')+1])
+        except (ValueError,IndexError):
+            return code
+        if not selection.is_file() or not audit.is_file():
+            return code
+        budget = min(125, max(0, deadline - clock() - 15))
+        if budget < 5:
+            return code
+        advisory = [sys.executable, 'tools/tayvoriq_editorial_council.py', '--selection', str(selection),
+                    '--audit', str(audit), '--budget', str(budget)]
+        try:
+            from types import SimpleNamespace
+            advisory_observer = SimpleNamespace(event=lambda event: None)
+            run(advisory, env, min(clock()+budget+5,deadline), advisory_observer, lambda:None,
+                stopped=stopped, stop_interval=15)
+        except Exception:
+            print(json.dumps({'event':'editorial_council_unavailable','advisory_only':True}),flush=True)
+        return code
     first = attempt(env, min(clock() + 410, deadline))
     if (origin not in {'control_center', 'telegram_command', 'scheduled', 'review'} or first in {0, STOPPED}
             or not observation.pending_source_pairs or deadline - clock() < 200 or stopped()):
-        return first
+        return council_after_success(first)
     pairs = sorted(observation.pending_source_pairs)[:2]
     print(json.dumps({'event':'resume_unfinished_pair', 'selection':observation.data['selection_id'],
                       'pending_source_pairs':pairs}), flush=True)
-    return attempt({**env, 'TAYVORIQ_OPERATOR_RESUME_PAIRS': json.dumps(pairs)}, min(clock() + 365, deadline))
+    return council_after_success(attempt({**env, 'TAYVORIQ_OPERATOR_RESUME_PAIRS': json.dumps(pairs)}, min(clock() + 365, deadline)))
 
 
 def execute(command, state, observation, save, persist, *, clock=time.time, pause=time.sleep, run=run_child,

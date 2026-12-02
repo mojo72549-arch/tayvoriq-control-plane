@@ -16,7 +16,7 @@ on:
       requested_via:
         required: true
         type: choice
-        options: [control_center, chat_direct_user_authorization]
+        options: [control_center, chat_direct_user_authorization, editorial_scheduler]
 permissions:
   contents: write
   actions: write

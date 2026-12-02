@@ -192,7 +192,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import os, sys
+          import json, os, sys
           from datetime import datetime
           from zoneinfo import ZoneInfo
           sys.path.insert(0, 'tools')
@@ -318,7 +318,16 @@ jobs:
                   should = False
           if os.environ.get('RECONCILE_ONLY') == 'true' and not (failed_review and rejection_selection):
               should = False
+          editorial = {}
+          if should and auto:
+              from tayvoriq_autonomous_editorial import plan_slot
+              editorial = plan_slot(Path('.'), now)
+              Path(os.environ['RUNNER_TEMP'],'editorial-slot-plan.json').write_text(json.dumps(editorial,ensure_ascii=False))
+              if editorial.get('selection') == 'CERTIFIED_STORY':
+                  should = False
           with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as h:
+              h.write(f"auto_story_episode={editorial.get('episode_id','')}\n")
+              h.write(f"auto_story_action={editorial.get('action_id','')}\n")
               h.write(f"should_run={'true' if should else 'false'}\n")
               h.write(f"slot={slot}\n")
               h.write(f"auto_render={str(bool(auto)).lower()}\n")
@@ -329,6 +338,33 @@ jobs:
                   h.write(f"research_requested_at={current_review.get('research_requested_at') or ''}\n")
           print({'berlin': now.isoformat(), 'slot': slot, 'should_run': should})
           PY
+
+      - name: Persist the autonomous editorial decision
+        if: steps.slot.outputs.auto_render == 'true'
+        run: |
+          set -euo pipefail
+          [ -f "$RUNNER_TEMP/editorial-slot-plan.json" ] || exit 0
+          mkdir -p state
+          cp "$RUNNER_TEMP/editorial-slot-plan.json" state/tayvoriq-editorial-slot-plan.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/tayvoriq-editorial-slot-plan.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record autonomous editorial slot decision'
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+
+      - name: Hand a certified story to the existing serialized review-only dispatcher
+        if: steps.slot.outputs.auto_story_episode != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EPISODE: ${{ steps.slot.outputs.auto_story_episode }}
+          ACTION: ${{ steps.slot.outputs.auto_story_action }}
+        run: |
+          gh workflow run tayvoriq-story-start.yml --ref main -f "episode_id=$EPISODE" -f "action_id=$ACTION" -f requested_via=editorial_scheduler
 
       - name: Close expired replacement research and reconcile its Telegram receipt
         if: steps.slot.outputs.expired_selection != ''
