@@ -197,7 +197,12 @@ def bind_dispatch(request, path, pointer, now):
     commit([path, POINTER], "Bind the accepted story controller " + str(run_id))
 
 
-def start(payload):
+def start(payload, *, scheduled=False):
+    from tayvoriq_autonomous_editorial import ACTOR, plan_day
+    if payload.get("requested_via")==ACTOR:
+        require(scheduled, "STORY_SCHEDULE_INTERNAL_ENTRY_REQUIRED")
+        _, expected=plan_day(Path("."),datetime.now(timezone.utc))
+        require(payload==expected, "STORY_SCHEDULE_ADMISSION_CHANGED")
     action = payload.get("action_id", "")
     episode = payload.get("episode_id", "")
     require(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", action) and re.fullmatch(r"[a-z0-9-]{3,60}", episode),
@@ -219,7 +224,8 @@ def start(payload):
     from tayvoriq_story_series_progress import require_next_story
     require_next_story(plan)
     request = make_request(plan, action_id=action, actor=payload.get("requested_via"),
-                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"))
+                           approved_at=now, telegram_message_id=payload.get("telegram_message_id"),
+                           scheduled_editorial=payload.get("scheduled_editorial") if scheduled else None)
     if request.get('series_pilot_route'):
         verified_series_pilot(request)
     else:
@@ -227,6 +233,10 @@ def start(payload):
                 'STORY_PROFILE_PAUSED')
     prior = pointer.get("golden_path_run_id")
     suspended = []
+    if scheduled:
+        from tayvoriq_autonomous_editorial import prior_complete
+        from tayvoriq_video_archive import build
+        require(prior_complete(pointer,build(Path("."))["records"]), "STORY_SCHEDULE_PREVIOUS_REVIEW_OPEN")
     if pointer.get("state") == "ACTIVE" and prior:
         run = api(f"repos/{REPO}/actions/runs/{int(prior)}")
         require(run["status"] == "completed", "STORY_EXISTING_PRODUCTION_ACTIVE")
@@ -408,10 +418,17 @@ def watch():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=("start", "watch"))
+    parser.add_argument("operation", choices=("start", "watch", "scheduled"))
     args = parser.parse_args()
     if args.operation == "watch":
         watch()
+    elif args.operation == "scheduled":
+        from tayvoriq_autonomous_editorial import plan_day, STATE
+        state,payload=plan_day(Path("."),datetime.now(timezone.utc))
+        write(Path(STATE),state)
+        commit([Path(STATE)],"Record autonomous editorial readiness (not a production receipt)")
+        if payload:
+            start(payload,scheduled=True)
     else:
         event = read(Path(os.environ["GITHUB_EVENT_PATH"]))
         payload = event.get("client_payload") or event.get("inputs")

@@ -1,0 +1,70 @@
+{
+  "schema": "tayvoriq-autonomous-editorial-v1",
+  "version": 1,
+  "timezone": "Europe/Berlin",
+  "authority": {
+    "topic_selection": "delegated_to_agent",
+    "production": "review_only",
+    "publication": "explicit_human_video_approval",
+    "additional_spend_eur": 0
+  },
+  "cadence": {
+    "base_daily_target": 2,
+    "initial_daily_target": 3,
+    "hard_automatic_target": 4,
+    "extra_slots": [
+      {
+        "id": "midday",
+        "start": "12:00",
+        "end": "14:00"
+      },
+      {
+        "id": "afternoon",
+        "start": "15:30",
+        "end": "17:30"
+      }
+    ],
+    "fourth_video_requires_last_three_days_at_least_three_verified_publications": true,
+    "hold_while_review_or_production_pending": true
+  },
+  "mix": {
+    "current_trend": 40,
+    "history_present": 30,
+    "true_story": 20,
+    "future_technology": 10,
+    "rolling_window": 20,
+    "weak_fill_allowed": false
+  },
+  "style_reference": {
+    "review_id": "46871715159",
+    "request_id": "story-garbo-approved-narrator-b-20261202",
+    "youtube_video_id": "NqCXbm3oEm4",
+    "source_context_sha256": "b6c5b9697d48244d1c645e5ffd3a56a7062783f6da81a9c495fa8097b4940373",
+    "narration_profile": "de-recorded-narrator-v1",
+    "user_style_accepted": true,
+    "scope": "style benchmark only; episode-specific audio must not be reused for new text"
+  },
+  "quality": {
+    "all_categories": [
+      "strong_verified_hook",
+      "standalone_story_and_resolution",
+      "natural_deep_narrator",
+      "clean_speech_without_noise",
+      "quiet_matching_licensed_music",
+      "scene_subject_and_motion_match",
+      "spoken_subtitles_only",
+      "no_brand_overlay",
+      "two_independent_sources",
+      "claim_accuracy",
+      "platform_native_metadata",
+      "existing_publishability_and_quality_gates"
+    ],
+    "require_per_plan_voice_and_visual_verification": true,
+    "require_actual_render_review": true,
+    "do_not_force_duration": true
+  },
+  "rollout": {
+    "scheduled_story_dispatch_enabled": false,
+    "reason": "Enable only after a new independently verified episode-specific route passes the actual private worker, review delivery and duplicate/serialization checks. Garbo's approved recording is not proof of reusable automated narration."
+  }
+}

@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths: [.github/run-now/tayvoriq-story-start.json, state/story-intents/*.json]
+  schedule:
+    # UTC ticks are filtered by the Berlin slot resolver (including DST).
+    - cron: '21 10,11,12,13,14,15,16 * * *'
   workflow_dispatch:
     inputs:
       episode_id:
@@ -38,4 +41,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 tools/tayvoriq_story_dispatch.py start
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            python3 tools/tayvoriq_story_dispatch.py scheduled
+          else
+            python3 tools/tayvoriq_story_dispatch.py start
+          fi
