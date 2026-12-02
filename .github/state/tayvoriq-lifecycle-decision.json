@@ -77,7 +77,7 @@
       "reference_required": false,
       "production_started": false,
       "publish_allowed": false,
-      "next_action": "Die Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.",
+      "next_action": "Der Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.",
       "acceptance_criteria": [
         "natural_german_narration",
         "verifiable_wording",
@@ -120,8 +120,9 @@
       },
       "voice_verification": {
         "reference_sample_run_id": 46843536706,
-        "episode_verification_run_id": 46844005418,
-        "state": "EPISODE_VERIFICATION_RUNNING"
+        "episode_verification_run_id": 46848768525,
+        "previous_verification_run_id": 46844005418,
+        "state": "WORDING_AND_TIMING_RECHECK"
       }
     },
     "controller_run_id": 46836872373,
@@ -138,8 +139,8 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-02T08:47:28.100001+00:00",
-  "orchestrator_run_id": 46844537925,
+  "checked_at": "2026-12-02T09:13:49.745740+00:00",
+  "orchestrator_run_id": 46848833501,
   "operator_event": {
     "request_id": "story-garbo-voice-revision-20261202",
     "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
@@ -152,13 +153,13 @@
     "happened_at": "2026-12-02T08:24:56.836Z",
     "done": "Die Ablehnung wegen Stimme und Ton ist gespeichert.",
     "cause": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
-    "next": "Die Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.",
+    "next": "Der Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.",
     "next_proof": "Geprüfte deutsche Erzähleraufnahme und abspielbarer Export mit neuem Ton.",
     "decision_required": "TAYVORIQ prüft die Sprecheraufnahme und bestätigt den Export zur Videofreigabe.",
     "user_action_required": false,
     "next_check_at": null,
     "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
-    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\n27 Spione, die es nie gab\nDie Ablehnung wegen Stimme und Ton ist gespeichert.\nStimme, Aussprache oder Ton entspricht nicht der Freigabe.\nDie Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
-    "id": "086c1464b21650a01a81ff038f5939216a7652b9062d8543fc6c1829fb722f70"
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\n27 Spione, die es nie gab\nDie Ablehnung wegen Stimme und Ton ist gespeichert.\nStimme, Aussprache oder Ton entspricht nicht der Freigabe.\nDer Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "d2578b79c10389deea2e819c2cc7d56dcc0f667d05d6f86c61b28f1676e3e8e0"
   }
 }
