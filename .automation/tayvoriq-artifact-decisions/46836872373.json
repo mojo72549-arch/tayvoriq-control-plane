@@ -55,5 +55,22 @@
   "rejection_reason": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
   "rejection_reason_code": "voice",
   "followup_action": "auto",
-  "followup_requested_at": "2026-12-02T08:24:56.836Z"
+  "followup_requested_at": "2026-12-02T08:24:56.836Z",
+  "rework": {
+    "schema": "tayvoriq-story-rework-v1",
+    "state": "QUALITY_REWORK_REQUESTED",
+    "scope": "voice_only",
+    "owner": "TAYVORIQ",
+    "reference_required": false,
+    "production_started": false,
+    "publish_allowed": false,
+    "next_action": "Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.",
+    "acceptance_criteria": [
+      "natural_german_narration",
+      "verifiable_wording",
+      "balanced_audio"
+    ],
+    "voice_feedback": "Die bisherige Stimme klingt künstlich. Gewünscht ist eine natürlich klingende deutsche Erzählerstimme mit lebendiger Betonung und sinnvollen Pausen.",
+    "voice_probe_run_id": 46841469982
+  }
 }

@@ -257,7 +257,8 @@ def resume_rejected_story(pointer):
     parent=read(Path('requests')/(pointer['request_id']+'.json'))
     decision=read(Path('.automation/tayvoriq-artifact-decisions')/(str(run)+'.json'))
     profile=read(Path('config/tayvoriq-story-profile.json'))
-    if (profile.get('media_cost_policy') or {}).get('additional_cost_budget_eur')==0:
+    if (decision.get('rejection_reason_code')!='voice'
+            and (profile.get('media_cost_policy') or {}).get('additional_cost_budget_eur')==0):
         try:
             sourcing=read(Path('.automation/free-scene-search')/(str(run)+'.json'))
             if not sourcing:
@@ -282,7 +283,8 @@ def resume_rejected_story(pointer):
             from tayvoriq_review_rework import quality_rework
             decision['rework']=quality_rework(decision,parent)
             decision['rework']['execution']=task
-            decision['rework']['next_action']=(task['external_blocker']['required_action']
+            decision['rework']['next_action']=(decision['rework']['next_action']
+                if task.get('scope')=='voice_only' else task['external_blocker']['required_action']
                 if task['state']=='PROVIDER_AUTH_REQUIRED' else 'Kostenlose passende Pexels-Bewegtbilder prüfen und mit dem vorhandenen Ton zusammensetzen.'
                 if task['state'] in {'FREE_MEDIA_SOURCING','FREE_MEDIA_REVIEW'} else 'TAYVORIQ muss den verifizierten Produktionsweg für realitätsnahe, bewegte Szenen bereitstellen.'
                 if task['state']=='IMPLEMENTATION_REQUIRED' else 'TAYVORIQ bereitet den an deine Kritikpunkte gebundenen Szenenplan vor.')

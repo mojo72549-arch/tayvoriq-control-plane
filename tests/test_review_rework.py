@@ -59,6 +59,20 @@ def test_feedback_is_sufficient_and_its_notification_requires_no_reference_uploa
     assert 'realitätsnahe' in event['next'] and 'noch nicht produziert' in event['text']
 
 
+def test_voice_rejection_requires_new_audio_without_sourcing_new_visuals():
+    pointer,request,decision=quality_inputs()
+    decision['rework'].update(scope='full_story_rebuild')
+    decision.update(rejection_reason_code='voice',rejection_reason='Die Stimme klingt künstlich.')
+    result={}
+    assert reconcile(result,pointer,request,decision)
+    event=operator_event(result)
+    assert 'Erzähleraufnahme' in event['next_proof'] and event['user_action_required'] is False
+    task,child=replacement(pointer,request,decision,{'media_cost_policy':{'additional_cost_budget_eur':0}})
+    assert child is None and task['state']=='VOICE_VERIFICATION_REQUIRED'
+    assert set(task['preserve']) >= {'script','visuals'} and 'visuals' not in task['replace']
+    assert 'free_sourcing' not in task
+
+
 def test_new_story_rejections_derive_a_quality_rework_from_the_actual_reason():
     pointer,request,decision=quality_inputs();decision.pop('rework')
     result={};assert reconcile(result,pointer,request,decision)

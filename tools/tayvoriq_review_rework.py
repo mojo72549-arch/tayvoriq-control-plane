@@ -6,6 +6,8 @@ from copy import deepcopy
 
 QUALITY = ['realistic_subjects', 'scene_subject_match', 'meaningful_motion',
            'character_continuity', 'narrative_causality', 'no_schematic_fallback']
+VOICE_QUALITY = ['natural_german_narration', 'verifiable_wording', 'balanced_audio']
+VOICE_NEXT_ACTION = 'Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.'
 
 
 def quality_rework(decision, request):
@@ -15,7 +17,15 @@ def quality_rework(decision, request):
         value = dict(schema='tayvoriq-story-rework-v1', state='QUALITY_REWORK_REQUESTED',
             scope='full_story_rebuild', owner='TAYVORIQ', reference_required=False,
             production_started=False, publish_allowed=False)
-    if value.get('reference_required') is False:
+    if (value.get('reference_required') is False and decision.get('rejection_reason_code') == 'voice'
+            and value.get('scope') in {None, 'full_story_rebuild', 'voice_only'}):
+        if value.get('scope')!='voice_only':
+            value.pop('execution',None)
+            value.pop('free_sourcing',None)
+            value['next_action'] = VOICE_NEXT_ACTION
+        value.update(scope='voice_only', state='QUALITY_REWORK_REQUESTED', acceptance_criteria=VOICE_QUALITY)
+        value.setdefault('next_action',VOICE_NEXT_ACTION)
+    elif value.get('reference_required') is False:
         if value.get('state')=='REFERENCE_REQUIRED':
             value.pop('next_action',None)
         value.update(state='QUALITY_REWORK_REQUESTED', acceptance_criteria=QUALITY)
@@ -73,6 +83,10 @@ def operator_event(result):
             next_proof='Neue realitätsnahe Szenenfassung mit bestandener Inhalts-, Bewegungs-, Kontinuitäts-, Sprach- und Exportprüfung.',
             decision_required='TAYVORIQ muss den passenden Produktionsweg und den tatsächlichen Start der Ersatzfassung bestätigen.')
         execution=rework.get('execution') or {}
+        if rework.get('scope')=='voice_only':
+            event.update(done='Die Ablehnung wegen Stimme und Ton ist gespeichert.',
+                next_proof='Geprüfte deutsche Erzähleraufnahme und abspielbarer Export mit neuem Ton.',
+                decision_required='TAYVORIQ prüft die Sprecheraufnahme und bestätigt den Export zur Videofreigabe.')
         if rework.get('scope')=='scenes_only':
             event['done']='Die abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.'
         if (execution.get('request_id')==decision['request_id']
@@ -164,6 +178,12 @@ def replacement(pointer, request, decision, profile):
         acceptance_criteria=QUALITY,preserve=['topic','sources','claims'],
         replace=['visuals','scene_direction','script_when_needed','voice_when_script_changed','captions_when_changed','final_export'],
         production_started=False,publish_allowed=False,owner='TAYVORIQ Story Watchdog')
+    if directive.get('scope')=='voice_only':
+        task.update(scope='voice_only', acceptance_criteria=VOICE_QUALITY,
+            preserve=['topic','sources','claims','script','visuals'],
+            replace=['voice','audio_mix','caption_timing','final_export'],
+            state='VOICE_VERIFICATION_REQUIRED',next_action='VERIFY_GERMAN_NARRATOR',user_action_required=False)
+        return task,None
     audio=directive.get('audio_reuse')
     if directive.get('scope')=='scenes_only':
         original=request['source_context']['story_plan']
