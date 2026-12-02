@@ -156,8 +156,12 @@ def plan_day(root=Path('.'),now=None,archive=None):
         if nxt:
             plan=read(root/'config/story-episodes'/f"{nxt['episode_id']}.json")
             ready=bool(plan and route_ready(plan) and not already_used(plan,archive,root))
+            packet=read(root/'state/editorial-preparation'/f"{nxt['episode_id']}.json")
+            draft=(packet.get('schema')=='tayvoriq-editorial-preparation-v1' and packet.get('episode_id')==nxt['episode_id']
+                and packet.get('production_authorized') is False and packet.get('state')=='SOURCE_RESEARCH_DRAFT')
             result['preparation_queue'].append({'episode_id':nxt['episode_id'],'title':nxt.get('title'),
                 'category':story_category(plan),'state':'VERIFIED_READY' if ready else 'PREPARATION_REQUIRED',
+                'source_research_state':'DRAFT_AVAILABLE' if draft else 'OPEN',
                 'reason':None if ready else 'NEED_EXACT_PLAN_SOURCES_VISUALS_NARRATION_AND_ROUTE_PROOF'})
             if ready:
                 candidates.append(plan)

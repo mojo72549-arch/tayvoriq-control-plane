@@ -18,4 +18,4 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_story_series_progress.py
       - run: python3 -m unittest discover -s tests -p test_editorial_autopilot.py
       - run: python3 tools/tayvoriq_orchestration_contract.py self-test
-      - run: node --test tests/telegram-story.test.mjs tests/telegram-performance.test.mjs
+      - run: node --test tests/telegram-story.test.mjs tests/telegram-performance.test.mjs tests/telegram-autopilot.test.mjs

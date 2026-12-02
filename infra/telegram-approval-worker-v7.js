@@ -1,3 +1,4 @@
+import {autopilotTelegram} from './telegram-autopilot.js';
 import {performanceTelegram} from './telegram-performance.js';
 import {storyTelegram} from './telegram-story.js';
 import {currentReview} from './telegram-review.js';
@@ -20,7 +21,7 @@ import { requestResearchTick } from './tayvoriq-research-clock.js';
  */
 export default {
   async fetch(request, env) {
-    return await currentReview(request, env) || await performanceTelegram(request, env) || await storyTelegram(request, env) || await controlAccess(request, env) || v6.fetch(request, env);
+    return await currentReview(request, env) || await autopilotTelegram(request, env) || await performanceTelegram(request, env) || await storyTelegram(request, env) || await controlAccess(request, env) || v6.fetch(request, env);
   },
   async scheduled(controller, env) {
     await requestResearchTick(controller.scheduledTime, env);

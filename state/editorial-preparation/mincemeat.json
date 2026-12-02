@@ -1,0 +1,73 @@
+{
+  "schema": "tayvoriq-editorial-preparation-v1",
+  "episode_id": "mincemeat",
+  "series_id": "unglaublich-aber-passiert",
+  "season_id": "taeuschungen-zweiter-weltkrieg",
+  "episode_number": 3,
+  "category": "true_story",
+  "state": "SOURCE_RESEARCH_DRAFT",
+  "production_authorized": false,
+  "source_research_date": "2026-12-02",
+  "title": "Der Offizier, den es nie gab",
+  "question": "Wie konnte ein erfundener britischer Offizier die deutschen Kriegsplanungen beeinflussen?",
+  "sources": [
+    {
+      "publisher": "The National WWII Museum",
+      "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+      "supports": "1943, fingierte britische Identität und Dokumente, Täuschung über das Ziel Sizilien, tatsächliche Invasion und spätere Identifizierung."
+    },
+    {
+      "publisher": "Imperial War Museums – War Memorials Register",
+      "url": "https://memorials.iwm.org.uk/memorial/99150",
+      "supports": "Montagu und Cholmondeley, fiktiver Major William Martin, falsche Dokumente, Ablenkung von Sizilien."
+    }
+  ],
+  "beats": [
+    {
+      "beat": "hook",
+      "idea": "Ein britischer Offizier, den es nie gegeben hatte, wurde zum Mittelpunkt einer historischen Täuschung."
+    },
+    {
+      "beat": "setup",
+      "idea": "1943 bereiteten die Alliierten eine Landung auf Sizilien vor."
+    },
+    {
+      "beat": "obstacle",
+      "idea": "Die deutsche Führung sollte das tatsächliche Ziel nicht erkennen."
+    },
+    {
+      "beat": "turn",
+      "idea": "Britische Nachrichtendienstler entwarfen die fiktive Identität Major William Martin."
+    },
+    {
+      "beat": "answer",
+      "idea": "Die falschen Unterlagen trugen dazu bei, deutsche Kräfte von Sizilien abzulenken."
+    },
+    {
+      "beat": "present",
+      "idea": "Die wahre Identität Glyndwr Michaels wurde erst Jahrzehnte später auf seinem Grab vermerkt."
+    },
+    {
+      "beat": "closing",
+      "idea": "Die Geschichte verdeutlicht, wie stark Entscheidungen von der Glaubwürdigkeit einer Information abhängen."
+    }
+  ],
+  "editorial_limits": [
+    "Keine Behauptung, die Operation allein habe den Krieg entschieden.",
+    "Keine erfundenen Szenen als authentische Aufnahmen ausgeben.",
+    "Keine unbestätigten Opferzahlen oder dramatisierenden Behauptungen.",
+    "Respektvolle Behandlung des verstorbenen Menschen."
+  ],
+  "visual_requirements": [
+    "Authentische lizenzierte Archivaufnahmen mit unabhängiger Szenenprüfung; geeignete reale Archivmotive recherchieren.",
+    "Keine generischen Bilder, keine fiktiven Personen als historische Originale."
+  ],
+  "remaining_gates": [
+    "Quellenprüfung und verbindliche Claim-Zuordnung",
+    "Finaler deutscher Sprechertext",
+    "Neue vollständige passende Erzähleraufnahme; keine Wiederverwendung des GARBO-Textes",
+    "Archivmaterial und Rechteprüfung, Szenen-Audit",
+    "Private verifizierte Produktionsroute und FFmpeg-Probe",
+    "End-to-End-Reviewzustellung"
+  ]
+}
