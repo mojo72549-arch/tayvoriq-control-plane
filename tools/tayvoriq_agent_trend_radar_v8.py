@@ -319,6 +319,14 @@ def _rejected_topic_hint_text():
     return "\n".join(lines)
 
 
+def _approved_story_guidance():
+    from tayvoriq_autonomous_editorial import POLICY, load_policy, research_guidance
+    root = Path(__file__).resolve().parents[1]
+    if not (root / POLICY).is_file():
+        return ''
+    return '\n\n' + research_guidance(load_policy(root))
+
+
 def prompt_for(slot, now):
     editorial_hints = _editorial_hint_text(slot, now)
     rejected_hints = _rejected_topic_hint_text()
@@ -423,7 +431,7 @@ TAYVORIQ HASHTAG HANDOFF — HARD REQUIREMENT:
 - Do NOT pad with generic reach-bait such as #fyp, #viral, #trending, #explorepage or #fuerdich. Do not use #news merely because the item is a news story.
 - Avoid duplicate synonyms and overbroad tags that do not help discovery. Strong specificity beats hashtag volume.
 - Never put an unverified claim, rumor or speculative release detail into a hashtag.
-""".strip() + (("\n\n" + rejected_hints) if rejected_hints else "") + (("\n\n" + editorial_hints) if editorial_hints else "")
+""".strip() + (("\n\n" + rejected_hints) if rejected_hints else "") + (("\n\n" + editorial_hints) if editorial_hints else "") + _approved_story_guidance()
 
 
 base.diversify = diversify

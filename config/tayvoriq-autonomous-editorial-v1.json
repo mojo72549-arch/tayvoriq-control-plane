@@ -1,0 +1,64 @@
+{
+  "schema": "tayvoriq-autonomous-editorial-v1",
+  "policy_id": "user-delegated-review-only-20261202",
+  "authorized_at": "2026-12-02",
+  "timezone": "Europe/Berlin",
+  "authority": {
+    "research": true,
+    "topic_selection": true,
+    "script_and_production": true,
+    "technical_repair": true,
+    "final_video_publication_approval": "human_per_artifact",
+    "automatic_paid_spend": false
+  },
+  "capacity": {
+    "initial_daily_target": 2,
+    "desired_daily_range": [
+      2,
+      4
+    ],
+    "currently_supported_scheduled_slots": [
+      "morning",
+      "evening"
+    ],
+    "maximum_active_productions": 1,
+    "expansion_requires_verified_capacity": true
+  },
+  "mix": {
+    "window_videos": 20,
+    "targets": {
+      "current_trend": 8,
+      "history_present": 6,
+      "true_story": 4,
+      "future_technology": 2
+    },
+    "weak_fill_forbidden": true
+  },
+  "quality_reference": {
+    "review_id": "46871715159",
+    "request_id": "story-garbo-approved-narrator-b-20261202",
+    "source_context_sha256": "b6c5b9697d48244d1c645e5ffd3a56a7062783f6da81a9c495fa8097b4940373",
+    "youtube_video_id": "NqCXbm3oEm4",
+    "recorded_package_id": "garbo-b-20261202",
+    "recorded_manifest_sha256": "20f29fff3c384081acf34f2d4b6bf74d7b807854ee8ee849246c1c8a1795ba38",
+    "user_quality_feedback": "Approved as editorial and audiovisual reference; no generic TTS voice equivalence inferred.",
+    "target_seconds_reference": 98,
+    "requires_new_text_narrator_verification": true
+  },
+  "quality": {
+    "all_formats": [
+      "German human-sounding deep narrator, natural cadence and clear pronunciation",
+      "quiet but audible cinematic music without masking narration",
+      "source-matched moving images or clearly contextualized licensed archive footage",
+      "only spoken subtitles on video, no persistent series or brand banner",
+      "standalone compelling hook, context, turning point, explanation and complete payoff",
+      "platform-specific title, description and tags, source and claim verification",
+      "existing preflight, publishability and final quality gates stay mandatory"
+    ],
+    "additional_media_cost_eur": 0
+  },
+  "future_scope": {
+    "concrete_technology_in_existing_news_gate": true,
+    "evergreen_requires_separate_verified_story_route": true
+  }
+}
