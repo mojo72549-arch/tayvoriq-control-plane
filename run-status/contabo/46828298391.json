@@ -1,8 +1,34 @@
 {
   "schema": "tayvoriq-contabo-worker-v1",
-  "status": "RUNNING",
+  "status": "FAILED",
   "request_id": "story-56264fde-7711-4b45-8369-6b1090b526ea",
   "controller_run_id": 46828298391,
   "worker_run_id": 46828334308,
-  "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402"
+  "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402",
+  "result_release": null,
+  "failed_step": "Produce and audit the approved story",
+  "failure_reason": "Die erlaubten Sprecherwege sind beendet; die geprüften Aufnahmen und die konkreten Routenbefunde bleiben gesichert.",
+  "failure_code": "STORY_VOICE_ROUTES_EXHAUSTED",
+  "failure_detail": {
+    "code": "STORY_VOICE_ROUTES_EXHAUSTED",
+    "last_observed_phase": {
+      "profile": "story_explainer_v1",
+      "stage": "VOICE_ROUTE_CHANGED",
+      "at": "2026-12-02T06:56:29.092796+00:00",
+      "provider": "documentary"
+    },
+    "voice_routes": [
+      {
+        "provider": "documentary",
+        "failure_code": "STORY_SPEECH_REQUIRES_REPAIR",
+        "at": "2026-12-02T06:53:10.390214+00:00"
+      },
+      {
+        "provider": "documentary",
+        "failure_code": "STORY_SPEECH_REQUIRES_REPAIR",
+        "at": "2026-12-02T06:56:29.092372+00:00"
+      }
+    ],
+    "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402"
+  }
 }
