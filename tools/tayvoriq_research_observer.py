@@ -379,27 +379,42 @@ def run_child(command, env, deadline, observation, save, *, clock=time.time, sto
 
 
 def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped, clock=time.time, run=run_child):
-    # The operator's original queue claim remains authoritative across both attempts.
+    # The original queue claim remains authoritative across both attempts.
     deadline = expires_at - 10
+    trial = (origin == 'verification' and
+             env.get('TAYVORIQ_RESEARCH_SELECTION_ID') == '20261202-evening-agentv2-cd2a6e202'
+             and observation.data['selection_id'] == env.get('TAYVORIQ_RESEARCH_SELECTION_ID'))
     def attempt(settings, until):
         return run(command, settings, until, observation, lambda: None, stopped=stopped, stop_interval=15)
-    first = attempt(env, min(clock() + 410, deadline))
-    # The explicitly delegated verification run is separate from the exhausted
-    # scheduled slot. It may attach real local agent messages, never fake them.
-    if origin == 'verification' and env.get('TAYVORIQ_RESEARCH_SELECTION_ID') == '20261202-evening-agentv2-cd2a6e202' and first == 0 and not stopped():
+    result = attempt(env, min(clock() + 410, deadline))
+    # Preserve a bounded council window for the delegated test, including after
+    # a targeted retry. Other verification requests remain read-only probes.
+    if trial:
+        if result not in {0, STOPPED} and observation.pending_source_pairs and not stopped():
+            retry_deadline = deadline - 140
+            if retry_deadline - clock() >= 200:
+                pairs = sorted(observation.pending_source_pairs)[:2]
+                print(json.dumps({'event':'resume_unfinished_pair', 'selection':observation.data['selection_id'],
+                                  'pending_source_pairs':pairs}), flush=True)
+                result = attempt({**env, 'TAYVORIQ_OPERATOR_RESUME_PAIRS': json.dumps(pairs)},
+                                 min(clock() + 365, retry_deadline))
+        if result != 0 or stopped():
+            return STOPPED if stopped() else result
         from types import SimpleNamespace
         selection = Path(command[command.index('--output')+1])
         audit = Path(command[command.index('--audit-output')+1])
         budget = min(125, max(0, deadline - clock() - 15))
-        if selection.is_file() and audit.is_file() and budget >= 5:
+        if selection.is_file() and audit.is_file() and budget >= 100:
             advisory = [sys.executable, 'tools/tayvoriq_editorial_council.py', '--selection', str(selection),
                         '--audit', str(audit), '--budget', str(budget)]
-            run(advisory, env, min(clock()+budget+5,deadline), SimpleNamespace(event=lambda event: None),
+            return run(advisory, env, min(clock()+budget+5,deadline), SimpleNamespace(event=lambda event: None),
                 lambda:None, stopped=stopped, stop_interval=15)
-        return first
-    if (origin not in {'control_center', 'telegram_command', 'scheduled', 'review'} or first in {0, STOPPED}
+        print(json.dumps({'event':'editorial_council_budget_unavailable',
+                          'selection':observation.data['selection_id']}), flush=True)
+        return 1
+    if (origin not in {'control_center', 'telegram_command', 'scheduled', 'review'} or result in {0, STOPPED}
             or not observation.pending_source_pairs or deadline - clock() < 200 or stopped()):
-        return first
+        return result
     pairs = sorted(observation.pending_source_pairs)[:2]
     print(json.dumps({'event':'resume_unfinished_pair', 'selection':observation.data['selection_id'],
                       'pending_source_pairs':pairs}), flush=True)
