@@ -1,0 +1,29 @@
+{
+  "schema": "tayvoriq-production-progress-v1",
+  "request_id": "story-56264fde-7711-4b45-8369-6b1090b526ea",
+  "run_id": 46828756626,
+  "run_attempt": 1,
+  "worker_run_id": 46828794214,
+  "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402",
+  "production_profile": "story_explainer_v1",
+  "updated_at": "2026-12-02T06:58:46.634528+00:00",
+  "observed_at": "2026-12-02T06:58:46.634528+00:00",
+  "current": {
+    "phase": "voice",
+    "at": "2026-12-02T06:58:29.333498+00:00",
+    "status": "started",
+    "scene": 2,
+    "total": 8
+  },
+  "completed_phases": [
+    "script",
+    "scenes"
+  ],
+  "events": [
+    {
+      "phase": "voice",
+      "at": "2026-12-02T06:58:29.333498+00:00",
+      "state": "VOICE_RUNNING"
+    }
+  ]
+}
