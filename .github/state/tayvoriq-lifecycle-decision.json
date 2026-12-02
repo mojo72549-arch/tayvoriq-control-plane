@@ -2,32 +2,32 @@
   "action": "NONE",
   "state": "REJECTED",
   "reason": "STORY_QUALITY_REWORK_REQUESTED",
-  "request_id": "story-garbo-voice-revision-20261202",
-  "run_id": "46836872373",
+  "request_id": "story-garbo-natural-narrator-20261202",
+  "run_id": "46849576101",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "6d5a1d369545e1a504617105c9dfa85c3a345b44ab9ba273fae405db2c6caab3",
+  "decision_key": "5f1a38769d700b991599864dd9b592c9b8823aacf5bc09c4edb44e01bd26e528",
   "dispatch_verified": false,
   "topic": "27 Spione, die es nie gab",
   "next_check_at": null,
   "review_rework": {
     "schema": "tayvoriq-artifact-approval",
     "state": "REJECTED",
-    "review_id": "46836872373",
-    "request_id": "story-garbo-voice-revision-20261202",
-    "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
-    "telegram_message_id": 4040,
-    "studio_sha": "105df5b213cff1ac4092dcd590c484d56405a366",
-    "artifact_run_id": 46839925628,
+    "review_id": "46849576101",
+    "request_id": "story-garbo-natural-narrator-20261202",
+    "source_context_sha256": "373d86e3dc174adcff73e81d4f7b6b648778954e79f2314aacc54958f4e03794",
+    "telegram_message_id": 4047,
+    "studio_sha": "bc22f248cda7894fe028210ffc7c1bdaa96d768e",
+    "artifact_run_id": 46853540230,
     "files_sha256": {
-      "publication_quality_gate.json": "d3b515c6a109581019d9a504e631e1f340ddde97d9409379b38cb53b9de50740",
-      "short_youtube.mp4": "e75a7562dbde6fcd3d275347d4c030a74a5b2c8b962db4e02dd1e1df4aaee768",
-      "preapproval_ai_audit.json": "23acd8fb954916b020f0696d2d7c465a37915c6ad34b2e3e5f91c80b08c4c4fb",
       "tiktok_caption.txt": "aef744b9c3e03b055b180fefa0cf7bbff7e27b8d9272cab2d5fe875d4fa5b651",
-      "job.json": "81be70310edfd3434f638342a9dc950c7696c32451f690246a2e957d001445e7",
-      "short_tiktok.mp4": "e75a7562dbde6fcd3d275347d4c030a74a5b2c8b962db4e02dd1e1df4aaee768",
-      "index.html": "0364b6dae0a9a873d09807a47f14801fac97de0b5119dc161a864ee8ddafaaa6"
+      "short_tiktok.mp4": "e6acdfbecb586edcdfcbdc32a7c1663306323bfe635f1847721329605dea367c",
+      "publication_quality_gate.json": "d942798e78df6e55eebab74d5f1e617073967e29d08f674f2ca5fd776f0df8b7",
+      "index.html": "0364b6dae0a9a873d09807a47f14801fac97de0b5119dc161a864ee8ddafaaa6",
+      "job.json": "4cf841cf0985bcf12f640fb9e39670e9de61fe8980a0457cb19185af965e7775",
+      "preapproval_ai_audit.json": "c11ed7ac04842c39015fe511f614d53435449593b527e5ed969efa8e5fff99c4",
+      "short_youtube.mp4": "e6acdfbecb586edcdfcbdc32a7c1663306323bfe635f1847721329605dea367c"
     },
     "platform_metadata": {
       "youtube": {
@@ -62,13 +62,13 @@
         ]
       }
     },
-    "decision_id": "554522074765179360",
-    "decided_at": "2026-12-02T08:24:48.487Z",
+    "decision_id": "554522075701368900",
+    "decided_at": "2026-12-02T11:15:02.185Z",
     "decided_via": "telegram_callback",
     "rejection_reason": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
     "rejection_reason_code": "voice",
     "followup_action": "auto",
-    "followup_requested_at": "2026-12-02T08:24:56.836Z",
+    "followup_requested_at": "2026-12-02T11:15:07.111Z",
     "rework": {
       "schema": "tayvoriq-story-rework-v1",
       "state": "QUALITY_REWORK_REQUESTED",
@@ -77,56 +77,15 @@
       "reference_required": false,
       "production_started": false,
       "publish_allowed": false,
-      "next_action": "Der Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.",
+      "next_action": "Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.",
       "acceptance_criteria": [
         "natural_german_narration",
         "verifiable_wording",
         "balanced_audio"
-      ],
-      "voice_feedback": "Die bisherige Stimme klingt künstlich. Gewünscht ist eine natürlich klingende deutsche Erzählerstimme mit lebendiger Betonung und sinnvollen Pausen.",
-      "voice_probe_run_id": 46841469982,
-      "execution": {
-        "schema": "tayvoriq-story-rework-task-v1",
-        "request_id": "story-garbo-voice-revision-20261202",
-        "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
-        "rejected_run_id": 46836872373,
-        "decision_id": "554522074765179360",
-        "feedback": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
-        "acceptance_criteria": [
-          "natural_german_narration",
-          "verifiable_wording",
-          "balanced_audio"
-        ],
-        "preserve": [
-          "topic",
-          "sources",
-          "claims",
-          "script",
-          "visuals"
-        ],
-        "replace": [
-          "voice",
-          "audio_mix",
-          "caption_timing",
-          "final_export"
-        ],
-        "production_started": false,
-        "publish_allowed": false,
-        "owner": "TAYVORIQ Story Watchdog",
-        "scope": "voice_only",
-        "state": "VOICE_VERIFICATION_REQUIRED",
-        "next_action": "VERIFY_GERMAN_NARRATOR",
-        "user_action_required": false
-      },
-      "voice_verification": {
-        "reference_sample_run_id": 46843536706,
-        "episode_verification_run_id": 46848768525,
-        "previous_verification_run_id": 46844005418,
-        "state": "WORDING_AND_TIMING_RECHECK"
-      }
+      ]
     },
-    "controller_run_id": 46836872373,
-    "worker_run_id": 46836918992
+    "controller_run_id": 46849576101,
+    "worker_run_id": 46849624688
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -139,27 +98,27 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-02T09:13:49.745740+00:00",
-  "orchestrator_run_id": 46848833501,
+  "checked_at": "2026-12-02T11:15:34.899940+00:00",
+  "orchestrator_run_id": 46869328349,
   "operator_event": {
-    "request_id": "story-garbo-voice-revision-20261202",
-    "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
-    "controller_run_id": 46836872373,
-    "worker_run_id": 46836918992,
+    "request_id": "story-garbo-natural-narrator-20261202",
+    "source_context_sha256": "373d86e3dc174adcff73e81d4f7b6b648778954e79f2314aacc54958f4e03794",
+    "controller_run_id": 46849576101,
+    "worker_run_id": 46849624688,
     "schema": "tayvoriq-contabo-operator-event-v1",
     "diagnostic_operation": "review_rework",
     "state": "QUALITY_REWORK_REQUESTED",
     "owner": "TAYVORIQ",
-    "happened_at": "2026-12-02T08:24:56.836Z",
+    "happened_at": "2026-12-02T11:15:07.111Z",
     "done": "Die Ablehnung wegen Stimme und Ton ist gespeichert.",
     "cause": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
-    "next": "Der Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.",
+    "next": "Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.",
     "next_proof": "Geprüfte deutsche Erzähleraufnahme und abspielbarer Export mit neuem Ton.",
     "decision_required": "TAYVORIQ prüft die Sprecheraufnahme und bestätigt den Export zur Videofreigabe.",
     "user_action_required": false,
     "next_check_at": null,
     "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
-    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\n27 Spione, die es nie gab\nDie Ablehnung wegen Stimme und Ton ist gespeichert.\nStimme, Aussprache oder Ton entspricht nicht der Freigabe.\nDer Name Garbo ist mit der neuen Stimme geprüft. Eine Wortkorrektur in Szene 3 und das Tempo der Gesamtaufnahme werden erneut geprüft.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
-    "id": "d2578b79c10389deea2e819c2cc7d56dcc0f667d05d6f86c61b28f1676e3e8e0"
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\n27 Spione, die es nie gab\nDie Ablehnung wegen Stimme und Ton ist gespeichert.\nStimme, Aussprache oder Ton entspricht nicht der Freigabe.\nEine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "f1d00e6d0fec2bfe51366029c1a8ef1d023a329ec08fe4235f7c190396d1e46d"
   }
 }
