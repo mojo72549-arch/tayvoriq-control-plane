@@ -82,6 +82,12 @@ def pending(directory, now):
 
 def stage(selection, audit, proof_path, directory, now):
     import tayvoriq_orchestration_contract as contract
+    from tayvoriq_autonomous_editorial import POLICY, load_policy
+    if (directory.parent / POLICY).is_file():
+        policy = load_policy(directory.parent)
+        if not (policy['authority'].get('topic_selection') is True and
+                policy['authority'].get('script_and_production') is True):
+            raise ValueError('AUTONOMOUS_REVIEW_AUTHORITY_DISABLED')
     slot = window(now)
     sid = f"{now.astimezone(ZONE):%Y%m%d}-{slot}-agentv2"
     proof = json.loads(proof_path.read_text())
