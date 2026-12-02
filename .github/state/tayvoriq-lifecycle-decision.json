@@ -77,14 +77,52 @@
       "reference_required": false,
       "production_started": false,
       "publish_allowed": false,
-      "next_action": "Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.",
+      "next_action": "Die Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.",
       "acceptance_criteria": [
         "natural_german_narration",
         "verifiable_wording",
         "balanced_audio"
       ],
       "voice_feedback": "Die bisherige Stimme klingt künstlich. Gewünscht ist eine natürlich klingende deutsche Erzählerstimme mit lebendiger Betonung und sinnvollen Pausen.",
-      "voice_probe_run_id": 46841469982
+      "voice_probe_run_id": 46841469982,
+      "execution": {
+        "schema": "tayvoriq-story-rework-task-v1",
+        "request_id": "story-garbo-voice-revision-20261202",
+        "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
+        "rejected_run_id": 46836872373,
+        "decision_id": "554522074765179360",
+        "feedback": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
+        "acceptance_criteria": [
+          "natural_german_narration",
+          "verifiable_wording",
+          "balanced_audio"
+        ],
+        "preserve": [
+          "topic",
+          "sources",
+          "claims",
+          "script",
+          "visuals"
+        ],
+        "replace": [
+          "voice",
+          "audio_mix",
+          "caption_timing",
+          "final_export"
+        ],
+        "production_started": false,
+        "publish_allowed": false,
+        "owner": "TAYVORIQ Story Watchdog",
+        "scope": "voice_only",
+        "state": "VOICE_VERIFICATION_REQUIRED",
+        "next_action": "VERIFY_GERMAN_NARRATOR",
+        "user_action_required": false
+      },
+      "voice_verification": {
+        "reference_sample_run_id": 46843536706,
+        "episode_verification_run_id": 46844005418,
+        "state": "EPISODE_VERIFICATION_RUNNING"
+      }
     },
     "controller_run_id": 46836872373,
     "worker_run_id": 46836918992
@@ -100,8 +138,8 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-02T08:31:21.071212+00:00",
-  "orchestrator_run_id": 46841998811,
+  "checked_at": "2026-12-02T08:47:28.100001+00:00",
+  "orchestrator_run_id": 46844537925,
   "operator_event": {
     "request_id": "story-garbo-voice-revision-20261202",
     "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
@@ -114,13 +152,13 @@
     "happened_at": "2026-12-02T08:24:56.836Z",
     "done": "Die Ablehnung wegen Stimme und Ton ist gespeichert.",
     "cause": "Stimme, Aussprache oder Ton entspricht nicht der Freigabe.",
-    "next": "Eine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.",
+    "next": "Die Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.",
     "next_proof": "Geprüfte deutsche Erzähleraufnahme und abspielbarer Export mit neuem Ton.",
     "decision_required": "TAYVORIQ prüft die Sprecheraufnahme und bestätigt den Export zur Videofreigabe.",
     "user_action_required": false,
     "next_check_at": null,
     "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
-    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\n27 Spione, die es nie gab\nDie Ablehnung wegen Stimme und Ton ist gespeichert.\nStimme, Aussprache oder Ton entspricht nicht der Freigabe.\nEine natürliche deutsche Erzähleraufnahme erstellen und den vollständigen Sprechertext prüfen.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
-    "id": "0e2e1666e59778d2768317ddeb5670c0c5b1353d2c1529d3b15dfb796e58bb85"
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\n27 Spione, die es nie gab\nDie Ablehnung wegen Stimme und Ton ist gespeichert.\nStimme, Aussprache oder Ton entspricht nicht der Freigabe.\nDie Stimmprobe für den Einstieg ist geprüft. Die Sprachprüfung für die vollständige Neufassung läuft auf Contabo.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "086c1464b21650a01a81ff038f5939216a7652b9062d8543fc6c1829fb722f70"
   }
 }
