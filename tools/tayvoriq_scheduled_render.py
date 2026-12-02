@@ -111,6 +111,16 @@ def stage(selection, audit, proof_path, directory, now):
                               message_id=None, payload_topic="", approved_at=now.isoformat(),
                               text_approval="", out_dir=directory)
     contract.create_review_request(args, scheduled_research=proof)
+    # This is recorded advice bound to the exact source context, not a second
+    # authority, a quality proof, or a change to the already ranked candidate.
+    from tayvoriq_editorial_council import validate_report
+    report = evidence.get('editorial_council')
+    path = directory / ('slot-' + sid.removesuffix('-agentv2') + '.json')
+    if report and path.is_file() and validate_report(report, packet):
+        request = json.loads(path.read_text())
+        if request.get('source_context_sha256') == report['source_context_sha256']:
+            request['editorial_council'] = report
+            path.write_text(json.dumps(request, ensure_ascii=False, indent=2)+'\n')
 
 
 def main():

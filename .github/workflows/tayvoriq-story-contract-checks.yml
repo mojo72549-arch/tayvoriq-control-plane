@@ -1,9 +1,9 @@
 name: TAYVORIQ Story Contract Checks
 on:
   push:
-    paths: [tools/tayvoriq_story*.py, tools/tayvoriq_orchestration_contract.py, tests/test_story*.py, config/story-episodes/**, .github/workflows/tayvoriq-story*.yml]
+    paths: [tools/tayvoriq_story*.py, tools/tayvoriq_editorial_council.py, tools/tayvoriq_research_observer.py, tools/tayvoriq_orchestration_contract.py, tests/test_story*.py, config/story-episodes/**, .github/workflows/tayvoriq-story*.yml]
   pull_request:
-    paths: [tools/tayvoriq_story*.py, tools/tayvoriq_orchestration_contract.py, tests/test_story*.py, config/story-episodes/**, .github/workflows/tayvoriq-story*.yml]
+    paths: [tools/tayvoriq_story*.py, tools/tayvoriq_editorial_council.py, tools/tayvoriq_research_observer.py, tools/tayvoriq_orchestration_contract.py, tests/test_story*.py, config/story-episodes/**, .github/workflows/tayvoriq-story*.yml]
 permissions:
   contents: read
 jobs:
@@ -17,5 +17,6 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_story_codefix_resume.py
       - run: python3 -m unittest discover -s tests -p test_story_series_progress.py
       - run: python3 -m unittest discover -s tests -p test_story_editorial_autonomy.py
+      - run: python3 -m unittest discover -s tests -p test_story_editorial_council.py
       - run: python3 tools/tayvoriq_orchestration_contract.py self-test
       - run: node --test tests/telegram-story.test.mjs tests/telegram-performance.test.mjs
