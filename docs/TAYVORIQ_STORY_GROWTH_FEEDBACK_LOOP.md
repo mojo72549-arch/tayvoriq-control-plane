@@ -22,3 +22,6 @@ Observe platform metrics at 24h, 72h and 168h, preserve actual observation times
 5. Analytics summary in Control Center archive plus Telegram. Tie observations to request/video IDs; compare within platform and age. Preserve editorial policy and quality gates.
 6. Apply measured lessons only after explicit bounded policy review and verify the actual ranking adapter consumes them.
 7. Test current worker and deployed dashboard end-to-end, including stale buttons, rejected videos, missing data, restart and concurrent start. Do not mark complete before observed runtime proof.
+
+## Public performance adapter
+The staged read-only collector queries YouTube videos.list every three hours, using only verified archive IDs and optional YOUTUBE_API_KEY. Actual views/likes/comments and publication age are recorded, missing values remain null, missed checkpoints are not backfilled, and API observations expire after 30 days. `/performance` reads the same state on Telegram. Private YouTube Analytics OAuth, TikTok Display access, proactive digest and ranking integration still require runtime verification. Public views alone cannot explain retention.
