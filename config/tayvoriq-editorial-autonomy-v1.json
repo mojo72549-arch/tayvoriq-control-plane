@@ -1,0 +1,39 @@
+{
+  "schema": "tayvoriq-editorial-autonomy-v1",
+  "enabled": true,
+  "authorization": "delegated_topic_selection_and_review_production_only",
+  "final_video_approval_required": true,
+  "additional_cost_budget_eur": 0,
+  "timezone": "Europe/Berlin",
+  "daily_target": 2,
+  "daily_ceiling": 4,
+  "active_slots": [
+    "morning",
+    "evening"
+  ],
+  "scale_up": {
+    "state": "CAPACITY_NOT_VERIFIED",
+    "requires_verified_sequential_capacity_and_review_delivery": true
+  },
+  "mix_target": {
+    "trend": 40,
+    "history_present": 30,
+    "true_story": 20,
+    "future_technology": 10
+  },
+  "learning_window": 20,
+  "automatic_weight_change": false,
+  "quality_reference": {
+    "episode_id": "garbo",
+    "review_id": "46871715159",
+    "youtube_video_id": "NqCXbm3oEm4",
+    "implementation_sha": "0d379bc1d3fa90bf27d24ec03fd8b27d59b9204f",
+    "narration_manifest_sha256": "20f29fff3c384081acf34f2d4b6bf74d7b807854ee8ee849246c1c8a1795ba38",
+    "user_approved": true,
+    "requires_new_plan_specific_quality_evidence": true
+  },
+  "fallback": "existing_verified_scheduled_trend",
+  "no_weak_fill": true,
+  "release_platform": "youtube",
+  "tiktok": "manual_until_verified_publish_route"
+}

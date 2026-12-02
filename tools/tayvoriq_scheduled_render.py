@@ -57,6 +57,10 @@ def owners(directory, sid):
     for path in sorted(directory.glob("*.json")):
         request = json.loads(path.read_text())
         selected = request.get("selection_id") or ""
+        if request.get("source") == "story_scheduled_review":
+            from tayvoriq_autonomous_editorial import authority
+            if authority(request):
+                selected = request["scheduled_story"]["selection_id"]
         if is_portfolio_research(directory.parent, selected):
             continue
         if (selected == sid or selected.startswith(sid + "-")) and request.get("status") not in {"EXPIRED", "REJECTED", "CANCELLED"}:

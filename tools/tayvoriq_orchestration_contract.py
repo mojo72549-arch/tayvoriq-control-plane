@@ -97,6 +97,8 @@ def contract_hash(data: dict) -> str:
         fields += ("source", "approved_via", "approved_at", "selection_id", "slot", "scheduled_research", "tiktok_delivery", "telegram_message_id")
     if data.get("production_profile"):
         fields += ("production_profile", "story_plan_sha256", "source", "approved_via", "approved_at")
+    if data.get("source") == "story_scheduled_review":
+        fields += ("scheduled_story", "slot", "telegram_message_id", "tiktok_delivery")
     payload = {k: data.get(k) for k in fields}
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -150,6 +152,10 @@ def validate(data: dict, *, require_claimable: bool = False) -> None:
             errors.append(str(error))
     if not approval_key:
         errors.append("missing approval_key")
+    if data.get('source') == 'story_scheduled_review':
+        from tayvoriq_autonomous_editorial import authority
+        if not authority(data):
+            errors.append('scheduled story authority invalid')
     if data.get('source') == SOURCE and not scheduled_authority(data):
         errors.append('scheduled review authority invalid')
     if data.get('source') == 'chat_direct_user_authorization' and not authorized_for_review(data):
