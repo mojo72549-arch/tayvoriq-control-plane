@@ -6,13 +6,13 @@
   "worker_run_id": 46849624688,
   "source_context_sha256": "373d86e3dc174adcff73e81d4f7b6b648778954e79f2314aacc54958f4e03794",
   "production_profile": "story_explainer_v1",
-  "updated_at": "2026-12-02T09:20:06.357930+00:00",
-  "observed_at": "2026-12-02T09:20:06.357930+00:00",
+  "updated_at": "2026-12-02T09:20:27.874961+00:00",
+  "observed_at": "2026-12-02T09:20:27.874961+00:00",
   "current": {
     "phase": "repair",
-    "at": "2026-12-02T09:19:12.927794+00:00",
+    "at": "2026-12-02T09:20:10.034038+00:00",
     "status": "started",
-    "scene": 2,
+    "scene": 3,
     "total": 8,
     "target": "voice"
   },
@@ -29,6 +29,11 @@
     {
       "phase": "repair",
       "at": "2026-12-02T09:19:12.927794+00:00",
+      "state": "VOICE_TIMING_RUNNING"
+    },
+    {
+      "phase": "repair",
+      "at": "2026-12-02T09:20:10.034038+00:00",
       "state": "VOICE_TIMING_RUNNING"
     }
   ]
