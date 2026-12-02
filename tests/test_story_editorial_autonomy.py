@@ -54,3 +54,28 @@ class AutonomyTests(unittest.TestCase):
         self.assertTrue(authority(request))
         for change in ({'allow_publish':True},{'telegram_message_id':123},{'approval_required_before_youtube_publish':False},{'slot':'morning'}):
             self.assertFalse(authority({**request,**change}))
+
+    def test_certified_unpublished_story_uses_the_existing_slot_and_requires_human_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            self.put(root,'config/tayvoriq-editorial-autonomy-v1.json',POLICY)
+            self.put(root,'config/tayvoriq-story-profile.json',{'enabled':True,'episodes':['episode-three'],'series':[]})
+            plan={'episode_id':'episode-three','editorial_format':'history_present'}
+            self.put(root,'config/story-episodes/episode-three.json',plan)
+            records=[]
+            for n in range(10):
+                records.append({'request_id':f'trend-{n}','run_id':n+1,'source_context_sha256':'a'*64,
+                    'platforms':{'youtube':{'status':'PUBLISHED','url':'https://www.youtube.com/watch?v=ABCDEFGHIJK'}}})
+            self.put(root,'state/tayvoriq-video-archive.json',{'schema':'tayvoriq-video-archive-v1','records':records})
+            pointer={'state':'COMPLETED','request_id':'trend-0','golden_path_run_id':1,'source_context_sha256':'a'*64}
+            self.put(root,'.github/state/tayvoriq-active-production-request.json',pointer)
+            with patch('tayvoriq_autonomous_editorial.quality_ready',return_value=True):
+                decision=plan_slot(root,NOW)
+                self.assertEqual(decision['selection'],'CERTIFIED_STORY')
+                self.assertTrue(decision['final_video_approval_required'])
+                payload={'episode_id':'episode-three','action_id':'auto-story-20261202-evening','requested_via':'editorial_scheduler'}
+                self.assertEqual(authorize_payload(payload,root,NOW),decision['scheduled_story'])
+                self.put(root,'.github/state/tayvoriq-active-production-request.json',{**pointer,'state':'ACTIVE'})
+                self.assertEqual(plan_slot(root,NOW)['reason'],'PREVIOUS_PUBLICATION_OR_REVIEW_NOT_RELEASED')
+                with self.assertRaisesRegex(ValueError,'NOT_AUTHORIZED'):
+                    authorize_payload(payload,root,NOW)
