@@ -1,0 +1,97 @@
+name: TAYVORIQ Explicit Multi-Agent Review Trial
+run-name: TAYVORIQ one-time delegated trial 20261202-d2a6e202
+on:
+  push:
+    branches: [main]
+    paths: ['state/editorial-trials/20261202-d2a6e202-intent.json']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: tayvoriq-agent-orchestrator-v2
+  cancel-in-progress: false
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STUDIO_RESEARCH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      STUDIO_RESEARCH_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TAYVORIQ_RESEARCH_SELECTION_ID: '20261202-evening-agentv2-cd2a6e202'
+      TAYVORIQ_CONTABO_RESEARCH_ORIGIN: verification
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify unchanged production authority and the multi-agent contract
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_story_editorial_council.py
+          python3 -m unittest discover -s tests -p test_explicit_editorial_trial.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_scheduled_render.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_research_observer.py
+          python3 tools/tayvoriq_orchestration_contract.py self-test
+          python3 tools/tayvoriq_explicit_editorial_trial.py check
+      - name: Confirm trial admission to Telegram
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          import os
+          from tayvoriq_research_terminal_notice import deliver
+          path=Path('state/editorial-trials/20261202-d2a6e202-started.json')
+          if not path.exists():
+              deliver(path,{'trial_id':'20261202-d2a6e202','run_id':int(os.environ['GITHUB_RUN_ID']),'state':'SENDING'},
+                'TAYVORIQ · Einmaliger autonomer Testlauf\nRecherche und Agentenaustausch werden auf Contabo geprüft. Das Thema wählt das System. Kein Upload ohne deine abschließende Videofreigabe.\nhttps://tayvoriq-control-center.vercel.app')
+          PY
+      - name: Run fresh bounded research and collaborating local agents
+        id: research
+        run: |
+          set -euo pipefail
+          export TAYVORIQ_CONTROL_REVISION="$GITHUB_SHA"
+          python3 tools/tayvoriq_contabo_research.py --slot evening \
+            --output "$RUNNER_TEMP/trial-selection.json" --audit-output "$RUNNER_TEMP/trial-audit.json" \
+            --scheduled-proof "$RUNNER_TEMP/trial-proof.json"
+      - name: Stage only the exact grounded candidate with four verified agent handoffs
+        id: reserve
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git pull --rebase origin main
+          python3 tools/tayvoriq_explicit_editorial_trial.py stage \
+            --selection "$RUNNER_TEMP/trial-selection.json" --audit "$RUNNER_TEMP/trial-audit.json" \
+            --proof "$RUNNER_TEMP/trial-proof.json"
+          python3 tools/tayvoriq_orchestration_contract.py validate "requests/trial-20261202-evening-d2a6e202.json" --require-claimable
+          git add "requests/trial-20261202-evening-d2a6e202.json"
+          git commit -m 'Reserve one user-delegated autonomous review trial'
+          git push origin HEAD:main
+      - name: Hand one review-only production to the canonical dispatcher
+        id: dispatch
+        run: |
+          gh workflow run tayvoriq-request-dispatch.yml --ref main -f source_request_id=trial-20261202-evening-d2a6e202
+      - name: Notify an actual unconfirmed or failed trial checkpoint
+        if: failure()
+        env:
+          RESEARCH: ${{ steps.research.outcome }}
+          RESERVE: ${{ steps.reserve.outcome }}
+          DISPATCH: ${{ steps.dispatch.outcome }}
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          import os
+          from tayvoriq_research_terminal_notice import deliver
+          path=Path('state/editorial-trials/20261202-d2a6e202-failure.json')
+          if not path.exists():
+              if os.environ.get('RESEARCH')=='failure':
+                  detail='Der gebundene Contabo-Recherchelauf ist nicht erfolgreich abgeschlossen. Es wurde kein neuer Produktionsauftrag reserviert.'
+              elif os.environ.get('RESERVE')=='failure':
+                  detail='Quellen-, Agenten- oder Auftragsprüfung nicht bestätigt. Kein ungesicherter Neustart.'
+              else:
+                  detail='Der Testlauf ist an einem technischen Prüfpunkt angehalten oder die Übergabe ist nicht bestätigt.'
+              deliver(path,{'trial_id':'20261202-d2a6e202','run_id':int(os.environ['GITHUB_RUN_ID']),'state':'SENDING'},
+                'TAYVORIQ · Autonomer Test nicht vollständig bestätigt\n'+detail+'\nKein automatischer Upload.\nhttps://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'])
+          PY

@@ -228,8 +228,15 @@ def create_from_telegram(args: argparse.Namespace) -> None:
     create_review_request(args)
 
 
-def create_review_request(args: argparse.Namespace, *, scheduled_research=None) -> None:
+def create_review_request(args: argparse.Namespace, *, scheduled_research=None, editorial_council=None) -> None:
     scheduled = scheduled_research is not None
+    trial = scheduled and bool(scheduled_research.get("trial_id"))
+    if trial:
+        from tayvoriq_explicit_editorial_trial import ACTOR, REQUEST_ID, TRIAL_ID, binding
+        if not binding(scheduled_research):
+            raise SystemExit("TRIAL_BINDING_INVALID")
+    elif editorial_council is not None:
+        raise SystemExit("UNEXPECTED_TRIAL_COUNCIL")
     trend_id = str(args.trend_id).strip()
     selection_id = str(args.selection_id).strip()
     message_id = str(args.message_id).strip()
@@ -360,6 +367,8 @@ def create_review_request(args: argparse.Namespace, *, scheduled_research=None) 
         request_id = "slot-" + selection_id.removesuffix("-agentv2")
         approval_key = f"schedule:{selection_id}:trend:{trend_id}"
         actor = "berlin_slot_scheduler"
+    if trial:
+        request_id, approval_key, actor = REQUEST_ID, f"trial:{TRIAL_ID}:trend:1", ACTOR
     path = Path(args.out_dir) / f"{request_id}.json"
     if path.exists():
         existing = read_json(path)
@@ -422,6 +431,8 @@ def create_review_request(args: argparse.Namespace, *, scheduled_research=None) 
     }
     if scheduled:
         data.update(slot=trend_request["slot"], scheduled_research=scheduled_research)
+    if trial:
+        data["editorial_council"] = editorial_council
     data["contract_sha256"] = contract_hash(data)
     validate(data, require_claimable=True)
     write_json(path, data)

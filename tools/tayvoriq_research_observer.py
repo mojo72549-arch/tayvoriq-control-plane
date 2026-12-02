@@ -384,6 +384,19 @@ def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped,
     def attempt(settings, until):
         return run(command, settings, until, observation, lambda: None, stopped=stopped, stop_interval=15)
     first = attempt(env, min(clock() + 410, deadline))
+    # The explicitly delegated verification run is separate from the exhausted
+    # scheduled slot. It may attach real local agent messages, never fake them.
+    if origin == 'verification' and env.get('TAYVORIQ_RESEARCH_SELECTION_ID') == '20261202-evening-agentv2-cd2a6e202' and first == 0 and not stopped():
+        from types import SimpleNamespace
+        selection = Path(command[command.index('--output')+1])
+        audit = Path(command[command.index('--audit-output')+1])
+        budget = min(125, max(0, deadline - clock() - 15))
+        if selection.is_file() and audit.is_file() and budget >= 5:
+            advisory = [sys.executable, 'tools/tayvoriq_editorial_council.py', '--selection', str(selection),
+                        '--audit', str(audit), '--budget', str(budget)]
+            run(advisory, env, min(clock()+budget+5,deadline), SimpleNamespace(event=lambda event: None),
+                lambda:None, stopped=stopped, stop_interval=15)
+        return first
     if (origin not in {'control_center', 'telegram_command', 'scheduled', 'review'} or first in {0, STOPPED}
             or not observation.pending_source_pairs or deadline - clock() < 200 or stopped()):
         return first

@@ -310,7 +310,8 @@ def main():
             (root / name).write_bytes(base64.b64decode(receipt['files'][name]))
         check_result(root, binding, receipt['worker_run_id'])
         if args.scheduled_proof:
-            if binding['origin'] != 'scheduled':
+            from tayvoriq_explicit_editorial_trial import binding as trial_binding
+            if binding['origin'] != 'scheduled' and not trial_binding(binding):
                 raise ValueError('SCHEDULED_PROOF_ORIGIN_INVALID')
             args.scheduled_proof.write_text(json.dumps({
                 **binding, 'worker_run_id': receipt['worker_run_id'],

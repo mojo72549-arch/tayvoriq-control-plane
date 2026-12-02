@@ -23,6 +23,9 @@ def window(now):
 
 def scheduled_authority(request):
     proof = request.get("scheduled_research")
+    if isinstance(proof,dict) and proof.get("trial_id"):
+        from tayvoriq_explicit_editorial_trial import authority
+        return authority(request)
     if request.get("source") != SOURCE or not isinstance(proof, dict):
         return False
     sid = request.get("selection_id") or ""
@@ -126,6 +129,11 @@ def main():
     else:
         row = json.loads(args.request.read_text())
         if row.get("source") == SOURCE:
+            if (row.get("scheduled_research") or {}).get("trial_id"):
+                from tayvoriq_explicit_editorial_trial import authority
+                if not authority(row) or now.strftime("%Y%m%d") != "20261202":
+                    print("held")
+                return
             bound = f"{now:%Y%m%d}-{window(now)}-agentv2" == row.get("selection_id")
             from tayvoriq_portfolio_slot import reserved
             if not bound or reserved(directory.parent, now) or any(r.get("source") != SOURCE for r in owners(directory, row["selection_id"])):

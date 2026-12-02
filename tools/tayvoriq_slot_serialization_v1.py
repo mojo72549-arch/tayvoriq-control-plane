@@ -435,6 +435,11 @@ def check_request(request_path: Path, requests_dir: Path, repo: str, token: str)
         except (ValueError, TypeError, AttributeError, OSError):
             result["reason"] = "ACTIVE_OWNER_POINTER_INVALID"
             return result
+    if completed_owner_verified and (request.get("scheduled_research") or {}).get("trial_id"):
+        from tayvoriq_explicit_editorial_trial import authority
+        if authority(request):
+            result.update(released=True, reason="EXPLICIT_REVIEW_TRIAL_AFTER_VERIFIED_OWNER")
+            return result
     if not parts or parts[1] != "e" or is_portfolio_research(requests_dir.parent, request.get("selection_id")):
         return result
     result["requires_serialization"] = True
