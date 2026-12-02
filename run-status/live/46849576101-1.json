@@ -6,19 +6,19 @@
   "worker_run_id": 46849624688,
   "source_context_sha256": "373d86e3dc174adcff73e81d4f7b6b648778954e79f2314aacc54958f4e03794",
   "production_profile": "story_explainer_v1",
-  "updated_at": "2026-12-02T09:23:21.614562+00:00",
-  "observed_at": "2026-12-02T09:23:21.614562+00:00",
+  "updated_at": "2026-12-02T09:23:43.353396+00:00",
+  "observed_at": "2026-12-02T09:23:43.353396+00:00",
   "current": {
-    "phase": "repair",
-    "at": "2026-12-02T09:22:53.677821+00:00",
+    "phase": "visuals",
+    "at": "2026-12-02T09:23:42.119533+00:00",
     "status": "started",
-    "scene": 8,
-    "total": 8,
-    "target": "voice"
+    "scene": 1,
+    "total": 8
   },
   "completed_phases": [
     "script",
-    "scenes"
+    "scenes",
+    "voice"
   ],
   "events": [
     {
@@ -60,6 +60,11 @@
       "phase": "repair",
       "at": "2026-12-02T09:22:53.677821+00:00",
       "state": "VOICE_TIMING_RUNNING"
+    },
+    {
+      "phase": "visuals",
+      "at": "2026-12-02T09:23:42.119533+00:00",
+      "state": "VISUAL_RUNNING"
     }
   ]
 }
