@@ -1,6 +1,7 @@
 import copy
 import base64
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -66,6 +67,45 @@ class StoryProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ACK_REQUIRED"):
                 dispatch.bind_dispatch(request, Path("request.json"), {}, "2026-11-30T12:01:00Z")
             run.assert_not_called()
+
+    def test_story_approval_is_read_from_the_push_in_a_shallow_checkout(self):
+        legacy = Path(".github/run-now/tayvoriq-story-start.json")
+        intent = Path("state/story-intents/garbo-approval.json")
+        garbo = {"episode_id": "garbo", "action_id": "garbo-approval", "requested_via": "control_center"}
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "origin"
+            clone = Path(directory) / "checkout"
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+            repo.mkdir()
+            git("init", "-q")
+            git("config", "user.name", "Story tests")
+            git("config", "user.email", "story-tests@example.invalid")
+            dispatch.write(repo / legacy, {"episode_id": "eisenbahn-uhrzeit"})
+            git("add", ".")
+            git("commit", "-qm", "Save the previous manual approval")
+            before = git("rev-parse", "HEAD")
+            dispatch.write(repo / intent, garbo)
+            git("add", str(intent))
+            git("commit", "-qm", "Approve GARBO")
+            after = git("rev-parse", "HEAD")
+            (repo / "status.json").write_text("{}\n")
+            git("add", "status.json")
+            git("commit", "-qm", "Record unrelated status")
+            unrelated = git("rev-parse", "HEAD")
+            subprocess.run(["git", "clone", "-q", "--depth=1", repo.as_uri(), str(clone)], check=True)
+
+            for start, end, expected in ((before, after, garbo), (after, unrelated, None)):
+                with self.subTest(start=start, end=end):
+                    result = subprocess.check_output([
+                        sys.executable, "-c", "import json,sys; from tayvoriq_story_dispatch import push_payload; "
+                        "print(json.dumps(push_payload(sys.argv[1], sys.argv[2])))",
+                        start, end,
+                    ], cwd=clone, env={**os.environ, "PYTHONPATH": str(Path(dispatch.__file__).parent)}, text=True)
+                    self.assertEqual(json.loads(result), expected)
 
     def test_receipt_route_requires_terminal_worker_with_the_exact_source_binding(self):
         pointer = dict(request_id='old-request', golden_path_run_id=10, execution_run_id=11,

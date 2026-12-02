@@ -27,6 +27,24 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
+def push_payload(before, after):
+    for revision in (before, after):
+        require(re.fullmatch(r"[0-9a-f]{40}", revision) and revision != "0" * 40,
+                "STORY_PUSH_REVISION_INVALID")
+    # Checkout follows main for writes. Read the approval from the exact push,
+    # which may have arrived before a newer commit or into a shallow checkout.
+    subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", before, after], check=True)
+    trigger = ".github/run-now/tayvoriq-story-start.json"
+    changed = subprocess.check_output([
+        "git", "diff", "--no-renames", "--diff-filter=AM", "--name-only", before, after, "--",
+        trigger, ":(glob)state/story-intents/*.json",
+    ], text=True).splitlines()
+    require(len(changed) <= 1, "STORY_ONE_APPROVAL_PER_CHANGE_REQUIRED")
+    if not changed:
+        return None
+    return json.loads(subprocess.check_output(["git", "show", f"{after}:{changed[0]}"], text=True))
+
+
 def api(path, *, private=False):
     env = dict(os.environ)
     if private:
@@ -393,9 +411,9 @@ if __name__ == "__main__":
     else:
         event = read(Path(os.environ["GITHUB_EVENT_PATH"]))
         payload = event.get("client_payload") or event.get("inputs")
-        if not payload:
-            changed = subprocess.check_output(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]], text=True).splitlines()
-            intents = [Path(p) for p in changed if re.fullmatch(r"state/story-intents/[-a-zA-Z0-9]{8,64}\.json", p)]
-            require(len(intents) <= 1, "STORY_ONE_APPROVAL_PER_CHANGE_REQUIRED")
-            payload = read(intents[0] if intents else Path(".github/run-now/tayvoriq-story-start.json"))
-        start(payload)
+        if os.environ.get("GITHUB_EVENT_NAME") == "push":
+            payload = push_payload(event["before"], os.environ["GITHUB_SHA"])
+            if payload is None:
+                print("STORY_PUSH_NO_APPROVAL_CHANGED")
+                raise SystemExit(0)
+        start(payload or {})
