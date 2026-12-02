@@ -15,5 +15,6 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_story_worker_binding.py
       - run: python3 -m unittest discover -s tests -p test_story_progress_bridge.py
       - run: python3 -m unittest discover -s tests -p test_story_codefix_resume.py
+      - run: python3 -m unittest discover -s tests -p test_story_series_progress.py
       - run: python3 tools/tayvoriq_orchestration_contract.py self-test
-      - run: node --test tests/telegram-story.test.mjs
+      - run: node --test tests/telegram-story.test.mjs tests/telegram-performance.test.mjs

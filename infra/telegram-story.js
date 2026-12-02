@@ -1,3 +1,4 @@
+import {projectStoryCatalog,seriesPilotAvailable} from './story-catalog-progress.js';
 const REPO='mojo72549-arch/tayvoriq-control-plane';
 
 async function telegram(env,method,body){
@@ -26,17 +27,32 @@ export async function storyTelegram(request,env){
   };
   try{
     const profile=await get('config/tayvoriq-story-profile.json');
-    if(!profile.enabled)throw Error('story_profile_not_ready');
+    const episodes=(await Promise.all(profile.episodes.map(id=>get('config/story-episodes/'+id+'.json'))))
+      .map(episode=>({...episode,production_available:profile.enabled===true||seriesPilotAvailable(episode)}));
+    const series=await Promise.all((profile.series||[]).filter(id=>/^[a-z0-9-]{3,60}$/.test(id))
+      .map(id=>get('config/story-series/'+id+'.json')));
+    const archive=series.length?await get('state/tayvoriq-video-archive.json').catch(()=>null):null;
+    const catalog=projectStoryCatalog(episodes,series,archive);
     if(command){
-      for(const id of profile.episodes){
-        const episode=await get('config/story-episodes/'+id+'.json');
-        await telegram(env,'sendMessage',{chat_id:chat,text:episode.title+'\n\n'+episode.question+
-          '\nGeplant etwa '+episode.target_duration+' Sekunden.\n\n'+episode.sources.map(s=>s.publisher+'\n'+s.url).join('\n\n'),
-          reply_markup:{inline_keyboard:[[{text:'Thema freigeben und produzieren',callback_data:'tayvoriq:story:'+id}]]}});
+      const available=catalog.episodes.filter(episode=>episode.production_available);
+      for(const episode of available){
+        const id=episode.episode_id;
+        await telegram(env,'sendMessage',{chat_id:chat,text:(episode.is_next?'Nächste Folge · ':'')+episode.title+'\n\n'+episode.question+
+          '\nGeplant etwa '+episode.target_duration+' Sekunden.\n\n'+(episode.sources||[]).map(s=>s.publisher+'\n'+s.url).join('\n\n'),
+          reply_markup:{inline_keyboard:[[{text:episode.is_next?'Nächste Folge starten':'Thema freigeben und produzieren',callback_data:'tayvoriq:story:'+id}]]}});
       }
+      const next=catalog.series.flatMap(s=>s.episodes).filter(e=>e.is_next&&!e.production_available);
+      for(const episode of next)await telegram(env,'sendMessage',{chat_id:chat,text:'Nächste Folge '+episode.episode_number+' · '+episode.title+'\nVorbereitung erforderlich: Quellen, Sprechertext, Visuals und Produktionsroute sind noch nicht vollständig bestätigt. Noch kein Start möglich.'});
+      if(series.length&&!catalog.archive_available)await telegram(env,'sendMessage',{chat_id:chat,text:'Veröffentlichungsarchiv derzeit nicht erreichbar. Serienstarts werden zum Schutz vor Doppelproduktion blockiert.'});
+      if(!available.length&&!next.length&&(!series.length||catalog.archive_available))
+        await telegram(env,'sendMessage',{chat_id:chat,text:'Zurzeit keine weitere startbereite Geschichte. Veröffentlichte Folgen findest du im Archiv.'});
       return new Response('story choices delivered');
     }
-    if(!profile.episodes.includes(match[1]))throw Error('story_episode_changed');
+    const selected=catalog.episodes.find(episode=>episode.episode_id===match[1]);
+    if(!selected?.production_available){
+      await telegram(env,'answerCallbackQuery',{callback_query_id:callback.id,text:selected?.publication_state==='ARCHIVED'?'Diese Folge ist bereits veröffentlicht und archiviert.':'Diese Geschichte ist noch nicht startbereit. Bitte /geschichte erneut öffnen.',show_alert:true});
+      return new Response('story unavailable');
+    }
     const id='telegram-story-'+message.message_id;
     const path='state/story-intents/'+id+'.json';
     const payload={action_id:id,episode_id:match[1],requested_via:'telegram_callback',
