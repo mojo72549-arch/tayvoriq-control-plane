@@ -1,13 +1,13 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
   "state": "ACTIVE",
-  "request_id": "story-56264fde-7711-4b45-8369-6b1090b526ea",
+  "request_id": "story-garbo-voice-revision-20261202",
   "selection_id": "garbo",
-  "approval_key": "story:control_center:56264fde-7711-4b45-8369-6b1090b526ea",
-  "approved_at": "2026-12-02T06:50:02Z",
-  "contract_sha256": "dd1a5e5477b27025546cad687cf5729b3d24b40040793a0d51227e5c328a3b84",
-  "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402",
-  "golden_path_run_id": 46828756626,
+  "approval_key": "story:chat_direct_user_authorization:garbo-voice-revision-20261202",
+  "approved_at": "2026-12-02T07:56:40Z",
+  "contract_sha256": "788434bed0539a4e33ce6a1188b15622f66874364ff6b864fe0e8c6a3ba3802a",
+  "source_context_sha256": "6661e508bb65e4d3aea95a62fc2a2b973c2813f4f04aa98e2622d92d1c91d53b",
+  "golden_path_run_id": 0,
   "recovery_generation": 0,
   "production_profile": "story_explainer_v1",
   "execution_backend": "contabo_private_runner",
@@ -15,7 +15,6 @@
   "allow_recovery": false,
   "allow_publish": false,
   "allow_notifications": true,
-  "reason": "contabo-controller-owns-private-computation",
-  "updated_at": "2026-12-02T06:58:08.279218+00:00",
-  "execution_run_id": 46828794214
+  "reason": "story-controller-dispatch-pending",
+  "updated_at": "2026-12-02T07:56:40Z"
 }
