@@ -4,9 +4,9 @@
   "source_context_sha256": "12219dc585d27184a1fc0e29e1745eb96509c804aa4fbf5a3236bf899187a402",
   "run_id": 46828756626,
   "code": "CONTABO_EXECUTION_STOPPED",
-  "cause": "In Szene 2 erkannten beide Sprachprüfungen am Satzende „Gabo“ statt „Garbo“. Auch die geprüften Varianten mit anderer Aussprache, weiteren Erzählerstimmen und separat eingesprochenem Namen sind am Sprachtest gescheitert.",
-  "action": "Die Produktion wartet auf eine korrigierte Sprecherfassung für Szene 2. Die Videofreigabe ist noch nicht verfügbar.",
-  "next_proof": "Bestandene unabhängige Sprachprüfung der vollständigen Szene 2 mit korrekt erkanntem Decknamen „Garbo“.",
+  "cause": "In der bisherigen Fassung erkannten die Sprachmodelle in Szene 2 „Gabo“ statt „Garbo“. Die buchstabierte Neufassung dieser Szene hat den Einzeltest bestanden.",
+  "action": "Die übrigen Stimmen und der Export der überarbeiteten Folge werden auf Contabo geprüft.",
+  "next_proof": "Bestandener Sprachtest für alle Szenen und ein geprüfter Archivexport der überarbeiteten Szene.",
   "user_action_required": false,
   "quality_gates_weakened": false,
   "voice_repair_evidence": {
@@ -18,6 +18,8 @@
       46830795020,
       46831206084
     ],
-    "state": "REPAIR_UNVERIFIED"
+    "state": "REVISED_SCENE_VOICE_VERIFIED",
+    "scene_verification_run_id": 46835051274,
+    "episode_verification_run_id": 46835345332
   }
 }
