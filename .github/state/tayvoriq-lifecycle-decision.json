@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "RUNNING",
-  "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
+  "state": "BLOCKED",
+  "reason": "CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47207436323",
   "generation": "0",
@@ -10,27 +10,10 @@
   "decision_key": "",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
-  "production_watchdog": {
-    "request_id": "telegram-4060-trend-1",
-    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47207436323,
-    "worker_run_id": 47207508402,
-    "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "voice",
-    "state": "RUNNING",
-    "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
-    "last_polled_at": "2026-12-03T21:47:27.587291+00:00",
-    "worker_heartbeat_at": "2026-12-03T21:46:59.969044+00:00",
-    "last_progress_at": "2026-12-03T21:34:54.060510+00:00",
-    "next_check_at": "2026-12-03T21:48:29.969044+00:00",
-    "phase_deadline_at": null,
-    "phase_started_at": "2026-12-03T21:34:54.062905+00:00",
-    "history": {},
-    "process_limit_seconds": null,
-    "deadline_basis": "heartbeat"
-  },
-  "next_check_at": "2026-12-03T21:48:29.969044+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 47207436323,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "a6d61d08726810300a012afab03c7d2002a3f4d3ffcef93070bbe85f1e13d78e",
     "request_id": "story-pilot-uhrzeit-20261130",
@@ -41,6 +24,6 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-03T21:47:27.648295+00:00",
-  "orchestrator_run_id": 47210368213
+  "checked_at": "2026-12-03T21:49:23.592652+00:00",
+  "orchestrator_run_id": 47210699421
 }
