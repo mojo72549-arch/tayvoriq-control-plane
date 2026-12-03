@@ -5,14 +5,15 @@
   "request_id": "telegram-4060-trend-1",
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "job_id": 144615770860,
-  "code": "other",
-  "started_at": "2026-12-03T21:31:58Z",
+  "code": "check_environment",
+  "started_at": "2026-12-03T21:32:12Z",
   "state": "running",
   "checked": [
     "validate_implementation",
     "load_implementation",
     "verify_implementation",
-    "check_production_contract"
+    "check_production_contract",
+    "load_dependencies"
   ],
-  "observed_at": "2026-12-03T21:32:00.227433+00:00"
+  "observed_at": "2026-12-03T21:32:21.919210+00:00"
 }
