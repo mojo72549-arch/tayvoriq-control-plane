@@ -61,6 +61,21 @@ class SourceEvidenceTests(unittest.TestCase):
         self.candidate["title"] = "Mercedes investiert 1000 Millionen in Stuttgart Werk"
         self.assertIn("source_1_missing_headline_number", validate_pair(self.candidate, self.records))
 
+    def test_ai_usage_survey_keeps_the_percentage_and_original_population(self):
+        title = '42 % der 16- bis 74-Jährigen in Deutschland nutzen 2026 generative KI-Tools'
+        official = {'url': 'https://www.destatis.de/presse/ki', 'title': title,
+                    'context': 'Die Befragten nutzten KI innerhalb der letzten drei Monate.'}
+        report = {'url': 'https://www.zdfheute.de/video/ki',
+                  'title': '42 Prozent der Deutschen nutzen generative KI',
+                  'context': 'In Deutschland waren es 2026 42 Prozent der 16- bis 74-Jährigen.'}
+        self.assertEqual(corroborated_headline(official, report), title)
+
+        other_share = {**report, 'title': report['title'].replace('42', '32')}
+        self.assertIn('usage_share_not_independently_confirmed', validate_pair({'title': title}, [official, other_share]))
+        self.assertEqual(corroborated_headline(official, other_share), '')
+        other_population = {**report, 'context': report['context'].replace('74', '64')}
+        self.assertEqual(corroborated_headline(official, other_population), '')
+
     def test_real_wage_headline_keeps_direction_quarter_and_numerical_support(self):
         official = {"url": "https://www.destatis.de/presse/loehne",
                     "title": "Reallöhne im 3. Quartal 2026 um 1,3 % höher als im Vorjahresquartal",

@@ -611,10 +611,13 @@ def _groq_source_records(records):
 def structure(prompt:str,token:str,records:list[dict[str,str]],source_label:str="independent-source-pool",*,provider_kind:str="huggingface",model_override:str="",allow_single: bool = False, rejected_titles=()):
     if provider_kind not in {"huggingface", "groq", "ollama"}: raise ValueError("UNSUPPORTED_SOURCE_STRUCTURE_PROVIDER")
     if provider_kind != 'ollama' and not token: raise RuntimeError(f"{provider_kind.upper()}_API_KEY_MISSING")
-    if len(records)<8 or len({r['domain'] for r in records})<2: raise RuntimeError("source pool too small for safe fallback")
-    source_bound = source_label in {'multi-publisher-rss', 'rss-article-context', 'rss-gdelt-context'}
+    source_bound = source_label in {'multi-publisher-rss', 'rss-article-context', 'rss-gdelt-context', 'rss-recovery'}
     if provider_kind == 'ollama' and not source_bound:
         raise ValueError('OLLAMA_REQUIRES_RETRIEVED_SOURCE_PAIRS')
+    minimum_records = (2 if allow_single else 4) if provider_kind == 'ollama' else 8
+    pool_error = InsufficientFeedEvidence if provider_kind == 'ollama' else RuntimeError
+    if len(records) < minimum_records or len({r['domain'] for r in records}) < 2:
+        raise pool_error('source pool too small for safe fallback')
     if source_bound:
         # Verification sees the full pool. Only the winning pairs go into the model budget.
         balanced = _balanced_compact_records(records)
@@ -623,7 +626,8 @@ def structure(prompt:str,token:str,records:list[dict[str,str]],source_label:str=
     else:
         balanced = (_groq_source_records(records) if provider_kind == 'groq'
                     else _balanced_compact_records(records))
-    if len(balanced)<8 or len({r['domain'] for r in balanced})<2: raise RuntimeError("balanced source pool too small for safe fallback")
+    if len(balanced) < minimum_records or len({r['domain'] for r in balanced}) < 2:
+        raise pool_error('balanced source pool too small for safe fallback')
     model=(base.clean(model_override or os.getenv("TAYVORIQ_GROQ_RSS_MODEL"),160) or "openai/gpt-oss-20b") if provider_kind=="groq" else (base.clean(os.getenv("TAYVORIQ_HF_MODEL"),160) or "openai/gpt-oss-120b:cheapest")
     if provider_kind == 'ollama':
         model = local.research_model()
@@ -758,7 +762,7 @@ def structure(prompt:str,token:str,records:list[dict[str,str]],source_label:str=
     if exact_titles:
         by_prompt_id = {item['source_id']: item for item in indexed}
         indexed = [by_prompt_id[sid] for pair in vetted_pairs for sid in pair]
-        if source_bound and source_label == 'multi-publisher-rss':
+        if source_bound and source_label in {'multi-publisher-rss', 'rss-recovery'}:
             originals = [by_id[item['source_id']] for item in indexed]
             enriched = rss.enrich_evidence(originals)
             enriched_count = 0

@@ -79,6 +79,9 @@ _EVENTS = {
 # Keep reported application volumes distinct from vacancies or hires.
 _APPLICATIONS = re.compile(r"\b(\d+(?:[.\s]\d{3})*)\s+bewerbungen\b", re.I)
 _FLIGHT_STOP = re.compile(r"\b(?:flugbetrieb|flugverkehr)\b[^.!?]{0,100}\b(?:gestoppt|eingestellt|unterbrochen)\b", re.I)
+_GEN_AI = re.compile(r"\bgenerativ\w*\s+(?:ki(?:-tools?)?|künstlich\w*\s+intelligenz)\b", re.I)
+_USE = re.compile(r"\b(?:nutz(?:en|t|ten)|verwend(?:en|et|eten))\b", re.I)
+_PERCENT = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|prozent\b)", re.I)
 
 
 def _normalize_quarters(text: str) -> str:
@@ -94,6 +97,8 @@ def _events(text: str) -> set[str]:
         events.add("flight_suspension")
     if "reallöhne" in text and _REAL_WAGE_RISE.search(_normalize_quarters(text)):
         events.add("real_wage_rise")
+    if _GEN_AI.search(text) and _USE.search(text) and _PERCENT.search(text):
+        events.add("generative_ai_usage")
     for name, direction in (("price_fall", _PRICE_DOWN), ("price_rise", _PRICE_UP)):
         if re.search(_PRICE + r".{0,45}" + direction + "|" + direction + r".{0,45}" + _PRICE, text):
             events.add(name)
@@ -172,6 +177,10 @@ def claim_terms(value: str) -> set[str]:
         value = re.sub(_PRICE_UP, "preiserhöhung", value)
     if "ticket_distribution" in events:
         value = re.sub(r"\b(?:buchbar|buchen|gebucht|verkauft|verkaufen)\b", "ticketkauf", value)
+    if "generative_ai_usage" in events:
+        value = _GEN_AI.sub("generative ki", value)
+        value = _USE.sub("nutzen", value)
+        value = re.sub(r"(?<=\d)\s*%(?!\w)", " prozent", value)
     return {forms.get(word, word) for word in _words(value)}
 
 
@@ -272,6 +281,13 @@ def validate_pair(candidate: dict, records: list[dict]) -> list[str]:
             counts = {re.sub(r"[.\s]", "", match[1]) for match in _APPLICATIONS.finditer(record["title"])}
             if volume not in counts:
                 reasons.append("application_volume_not_independently_confirmed")
+    if "generative_ai_usage" in event:
+        # A percentage elsewhere in the article may refer to another group or
+        # use case. Both publisher headlines must identify the same share.
+        shares = _numbers(' '.join(_PERCENT.findall(headline)))
+        if any(not shares <= _numbers(' '.join(_PERCENT.findall(str(record.get('title') or ''))))
+               for record in records):
+            reasons.append("usage_share_not_independently_confirmed")
     if "government_appointment" in event:
         appointees = {name.casefold() for name in _APPOINTMENT_SUBJECT.findall(headline)}
         if not appointees or any(
