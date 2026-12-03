@@ -2,6 +2,11 @@ name: TAYVORIQ Contabo Research Verification
 run-name: Verify complete platform ratings on live Contabo source pairs
 on:
   workflow_dispatch:
+    inputs:
+      simulate_timeout:
+        description: Simulate timeouts to exercise the local fallback
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -35,9 +40,13 @@ jobs:
           python3 -m unittest discover -s tests -p test_tayvoriq_local_research_article.py
           python3 -m unittest discover -s tests -p test_tayvoriq_local_video_treatment.py
       - name: Verify the live private research path without sending a selection
+        env:
+          SIMULATE_TIMEOUT: ${{ inputs.simulate_timeout || false }}
         run: |
           export TAYVORIQ_RESEARCH_SELECTION_ID TAYVORIQ_CONTROL_REVISION
-          TAYVORIQ_RESEARCH_SELECTION_ID="$(TZ=Europe/Berlin date +%Y%m%d)-evening-agentv2-r${GITHUB_SHA:0:8}"
+          selection_kind=c
+          if [ "$SIMULATE_TIMEOUT" = true ]; then selection_kind=r; fi
+          TAYVORIQ_RESEARCH_SELECTION_ID="$(TZ=Europe/Berlin date +%Y%m%d)-evening-agentv2-${selection_kind}${GITHUB_SHA:0:8}"
           TAYVORIQ_CONTROL_REVISION="$GITHUB_SHA"
           python3 tools/tayvoriq_contabo_research.py --slot evening \
             --output "$RUNNER_TEMP/researched-selection.json" --audit-output "$RUNNER_TEMP/researched-audit.json"
