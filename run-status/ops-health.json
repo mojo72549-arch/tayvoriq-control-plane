@@ -1,7 +1,7 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-03T21:30:26.850891Z",
-  "overall": "green",
+  "generated_at": "2026-12-03T21:49:37.571442Z",
+  "overall": "red",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
@@ -12,14 +12,14 @@
   "research": {},
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "story-garbo-approved-narrator-b-20261202",
-    "golden_path_run_id": 46871715159,
-    "pointer_updated_at": "2026-12-02T11:57:30.702822+00:00",
+    "request_id": "telegram-4060-trend-1",
+    "golden_path_run_id": 47207436323,
+    "pointer_updated_at": "2026-12-03T21:31:34.100927+00:00",
     "current_scope": "production"
   },
   "request": {
-    "request_id": "story-garbo-approved-narrator-b-20261202",
-    "topic": "27 Spione, die es nie gab",
+    "request_id": "telegram-4060-trend-1",
+    "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
     "trend_id": "1",
     "slot": null,
     "state": "DISPATCHED",
@@ -27,29 +27,36 @@
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
     "episode_number": null,
-    "cta_type": null,
-    "follow_reason": null,
-    "open_loop_status": null,
+    "cta_type": "EXPERTISE",
+    "follow_reason": "TAYVORIQ erklärt, wie sich die Zulassungszahlen und Förderbedingungen auf die Auswahl von Neuwagen auswirken.",
+    "open_loop_status": "NONE",
     "next_episode_candidate": null,
-    "follow_conversion_gate": null,
-    "return_viewer_gate": null,
-    "golden_path_v5_state": null,
-    "source_count": 2,
+    "follow_conversion_gate": {
+      "result": "PASS",
+      "repair": null,
+      "issues": []
+    },
+    "return_viewer_gate": {
+      "result": "PASS",
+      "issues": []
+    },
+    "golden_path_v5_state": "APPROVED",
+    "source_count": 3,
     "quality_gates_weakened": false,
-    "path": "requests/story-garbo-approved-narrator-b-20261202.json"
+    "path": "requests/telegram-4060-trend-1.json"
   },
   "run": {
-    "id": 46871715159,
+    "id": 47207436323,
     "historical": false,
     "status": "completed",
-    "conclusion": "success",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46871715159",
-    "created_at": "2026-12-02T11:29:30Z",
-    "updated_at": "2026-12-02T11:57:37Z",
+    "conclusion": "failure",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47207436323",
+    "created_at": "2026-12-03T21:30:56Z",
+    "updated_at": "2026-12-03T21:49:05Z",
     "attempt": 1,
-    "progress": 100,
+    "progress": 0,
     "current_step": null,
-    "last_successful_step": "Complete job",
+    "last_successful_step": null,
     "failed_step": null,
     "failed_step_number": null,
     "stages": [
@@ -109,23 +116,23 @@
       },
       {
         "label": "Review-Seite",
-        "status": "success",
-        "step_number": 18,
-        "step_name": "Publish review page"
+        "status": "pending",
+        "step_number": null,
+        "step_name": null
       },
       {
         "label": "Telegram Review",
-        "status": "success",
-        "step_number": 19,
-        "step_name": "Send Telegram review"
+        "status": "pending",
+        "step_number": null,
+        "step_name": null
       }
     ]
   },
   "healthchecks": [
     {
       "name": "Golden Path",
-      "status": "green",
-      "detail": "success"
+      "status": "red",
+      "detail": "failure"
     },
     {
       "name": "Production Green",
@@ -134,13 +141,13 @@
     },
     {
       "name": "Self-Heal",
-      "status": "green",
-      "detail": "REPLAY_DISPATCHED"
+      "status": "yellow",
+      "detail": "Recovery-Replay fehlgeschlagen · Delivery Watch klassifiziert den gebundenen Request"
     },
     {
       "name": "Telegram",
-      "status": "green",
-      "detail": "Telegram-Videoquittung bestätigt"
+      "status": "yellow",
+      "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run"
     },
     {
       "name": "Quality Gates",
@@ -148,37 +155,58 @@
       "detail": "Noch nicht erreicht"
     }
   ],
-  "incident": null,
+  "incident": {
+    "signature": "47207436323:none",
+    "severity": "critical",
+    "failure_state": null,
+    "failed_step": null,
+    "failed_step_number": null,
+    "self_heal_status": "RECOVERY_CLASSIFICATION_PENDING",
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false,
+    "user_action_required": false,
+    "recovery_replay_failed": true
+  },
   "telegram": {
-    "status": "green",
-    "detail": "Telegram-Videoquittung bestätigt",
-    "last_step": "Send Telegram review",
-    "message_id": 4051
+    "status": "yellow",
+    "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
+    "last_step": null,
+    "message_id": null
   },
   "recovery": {
-    "status": "REPLAY_DISPATCHED",
+    "status": "RECOVERY_CLASSIFICATION_PENDING",
     "source_status": "REPLAY_DISPATCHED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 46871715159,
+    "replay_run_id": 47207436323,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
     "same_generation_replay_required": true,
     "quality_gates_weakened": false,
-    "inferred_from_run_terminal_state": false,
+    "inferred_from_run_terminal_state": true,
     "needs_codefix": false
   },
   "events": [
     {
-      "at": "2026-12-02T11:29:24Z",
-      "title": "DISPATCHED",
-      "detail": "story-dispatcher"
+      "at": "2026-12-03T21:49:05Z",
+      "title": "Recovery-Replay wartet auf Klassifizierung",
+      "detail": "Run 47207436323 · Delivery Watch entscheidet den nächsten gebundenen Recovery-Schritt"
     },
     {
-      "at": "2026-12-02T11:29:24Z",
+      "at": "2026-12-03T21:31:03.895960+00:00",
+      "title": "DISPATCHED",
+      "detail": "request-dispatcher:47207364564"
+    },
+    {
+      "at": "2026-12-03T21:30:52.935369+00:00",
+      "title": "DISPATCHING",
+      "detail": "request-dispatcher:47207364564"
+    },
+    {
+      "at": "2026-12-03T21:30:30.305Z",
       "title": "APPROVED",
-      "detail": "chat_direct_user_authorization"
+      "detail": "telegram_callback"
     }
   ]
 }
