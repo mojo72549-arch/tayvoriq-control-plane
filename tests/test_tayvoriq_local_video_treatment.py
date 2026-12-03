@@ -81,8 +81,6 @@ class LocalVideoTreatmentTests(unittest.TestCase):
         released, candidate, treatment = example('3751-trend-1')
         pool = [{'url': s['url'], 'domain': hf.domain(s['url']), 'title': s['publisher_headline'],
                  'context': s['supports'], 'seen_date': s['source_date']} for s in candidate['sources']]
-        pool.extend({'url': f'https://example.org/archive/{i}', 'domain': 'example.org',
-                     'title': f'Archivmeldung {i}', 'context': '', 'seen_date': ''} for i in range(6))
         assessment = released['source_context']['regional_assessment']
         wire = {hf.local.WIRE_KEYS.get(key, key): value for key, value in candidate.items()
                 if key not in {'sources', 'title', '_retrieved_regional_assessment'}}

@@ -69,6 +69,7 @@ def local_grounded(prompt):
 
     for label, collect in (('multi-publisher-rss', rss_sources),
                            ('rss-article-context', article_sources),
+                           ('rss-recovery', rss.recovery_source_pool),
                            ('rss-gdelt-context', gdelt.source_pool)):
         discovered = {row['url']: row for row in collect() if row.get('url')}
         updated = {url: row for url, row in discovered.items()

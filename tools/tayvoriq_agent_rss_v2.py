@@ -61,6 +61,13 @@ FEEDS = [
     ("dw-en", "https://rss.dw.com/xml/rss-en-all"),
     ("aljazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
 ]
+RECOVERY_FEEDS = (
+    ("heise-technik", "https://www.heise.de/rss/heise-atom.xml"),
+    ("golem-technik", "https://www.golem.de/rss.php?feed=RSS2.0"),
+    ("faz-technik", "https://www.faz.net/rss/aktuell/technik-motor/"),
+    ("ntv-technik", "https://www.n-tv.de/technik/rss"),
+    ("tagesschau-inland", "https://www.tagesschau.de/inland/index~rss2.xml"),
+)
 TAG_RE = re.compile(r"<[^>]+>")
 SPACE_RE = re.compile(r"\s+")
 ARTICLE_DATA_RE = re.compile(
@@ -149,17 +156,31 @@ def _fetch_one(feed_name: str, url: str) -> list[dict[str, str]]:
     return records[:40]
 
 
-def source_pool(*, expanded: bool = False) -> list[dict[str, str]]:
+def _fetch_feeds(feeds) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
     records: list[dict[str, str]] = []
     failures: list[dict[str, str]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
-        futures = {executor.submit(_fetch_one, name, url): (name, url) for name, url in FEEDS}
+        futures = {executor.submit(_fetch_one, name, url): (name, url) for name, url in feeds}
         for future, meta in list(futures.items()):
             name, url = meta
             try:
                 records.extend(future.result(timeout=12))
             except Exception as exc:
                 failures.append({"feed": name, "url": url, "error": http.summary(exc)})
+    return records, failures
+
+
+def recovery_source_pool() -> list[dict[str, str]]:
+    """Find additional current publisher articles independently of GDELT."""
+    records, failures = _fetch_feeds(RECOVERY_FEEDS)
+    print(json.dumps({"event": "rss_recovery_pool", "records": len(records),
+                      "independent_publishers": len({record["domain"] for record in records}),
+                      "feed_failures": failures}, ensure_ascii=False), flush=True)
+    return records
+
+
+def source_pool(*, expanded: bool = False) -> list[dict[str, str]]:
+    records, failures = _fetch_feeds(FEEDS)
     dedup: dict[str, dict[str, str]] = {}
     for record in records:
         dedup.setdefault(record["url"], record)

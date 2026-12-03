@@ -139,6 +139,18 @@ class PersistentBudgetTests(unittest.TestCase):
         self.assertEqual(result['retry_phase'], 'REVIEW_FAST')
         self.assertEqual(result['valid_until_epoch'], NOW + 600)
 
+    def test_source_exhaustion_preserves_the_earlier_confirmed_model_timeout_in_the_notice(self):
+        retry.defer('evening', NOW + 30, path=self.queue, now=NOW, issue='OLLAMA_MODEL_TIMEOUT')
+        stored = read(self.queue)
+        stored['source_pair_timeouts'] = {'qwen3.5:4b': ['a' * 64]}
+        retry.write(self.queue, stored)
+        retry.defer('evening', NOW + 60, path=self.queue, now=NOW + 30, issue='OLLAMA_MODEL_TIMEOUT')
+        result = retry.defer('evening', NOW + 90, path=self.queue, now=NOW + 60, issue='SOURCE_MINIMUM_NOT_MET')
+        self.assertEqual(result['state'], 'EXHAUSTED')
+        self.assertEqual(result['last_issue'], 'SOURCE_MINIMUM_NOT_MET')
+        self.assertIn('Zeitlimit', result['status_detail'])
+        self.assertIn('Ausweichsuche', result['status_detail'])
+
     def test_pending_research_visible_and_cannot_override_active_production(self):
         retry.defer('morning', NOW + 120, path=self.queue, now=NOW)
         with patch.dict(os.environ, {'TAYVORIQ_RESEARCH_RETRY_FILE': str(self.queue)}), \

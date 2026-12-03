@@ -16,6 +16,11 @@ import tayvoriq_agent_research_resilience_v2 as resilience
 
 
 class LocalArticleResearchTests(unittest.TestCase):
+    def setUp(self):
+        recovery = patch.object(resilience.rss, 'recovery_source_pool', return_value=[])
+        self.recovery = recovery.start()
+        self.addCleanup(recovery.stop)
+
     def test_scheduled_contabo_retry_reads_count_from_the_bound_control_revision(self):
         now = datetime.now(hf.research_retry.ZONE)
         queue = {'state': 'WAITING', 'slot': 'morning', 'berlin_date': now.date().isoformat(), 'attempts': 1}
@@ -156,6 +161,44 @@ class LocalArticleResearchTests(unittest.TestCase):
              patch.object(resilience.gdelt, 'source_pool') as gdelt:
             self.assertEqual(resilience.local_grounded('editorial')[-1], 'ollama_rss')
         enrichment.assert_not_called()
+        self.recovery.assert_not_called()
+        gdelt.assert_not_called()
+
+    def test_direct_publishers_supply_a_new_verified_pair_after_model_timeouts(self):
+        old_pair = 'Mercedes eröffnet ein neues Werk in Stuttgart'
+        fresh_pair = 'Bosch eröffnet eine Halbleiterfabrik in Reutlingen'
+
+        def record(domain, story, title):
+            details = {'a': 'Der Betriebsrat berichtet von zusätzlicher Fertigung.',
+                       'b': 'Ein Sprecher bestätigt Investitionen in die neue Werkhalle.',
+                       'c': 'Die Redaktion beschreibt den Standort und seine technische Ausstattung.'}
+            return {'url': f'https://{domain}.example/{story}', 'domain': f'{domain}.example',
+                    'title': title, 'context': f'{title}. {details[domain]}',
+                    'seen_date': 'Thu, 03 Dec 2026 10:00:00 GMT', 'origin': domain}
+
+        exhausted = [record(domain, 'old', old_pair) for domain in ('a', 'b')]
+        new_sources = [record(domain, 'fresh', fresh_pair) for domain in ('a', 'c')]
+        self.recovery.return_value = new_sources[1:]
+        skip = hf.local.source_pair_key(row['url'] for row in exhausted)
+
+        def screen(lead, records, *_):
+            self.assertEqual(lead['title'], fresh_pair)
+            selected = [records[sid] for sid in lead['source_ids']]
+            self.assertEqual({row['url'] for row in selected}, {row['url'] for row in new_sources})
+            self.assertEqual(hf.validate_pair({'title': fresh_pair}, selected), [])
+            raise TimeoutError('Proved exact recovered pair reached the local model')
+
+        with patch.dict(os.environ, {'TAYVORIQ_RESEARCH_SELECTION_ID': '20261203-evening-agentv2',
+                                     'TAYVORIQ_RESEARCH_SKIP_PAIRS': json.dumps([skip])}), \
+             patch.object(resilience.rss, 'source_pool', return_value=[*exhausted, new_sources[0]]), \
+             patch.object(resilience.rss, 'enrich_evidence', side_effect=lambda rows: rows), \
+             patch.object(resilience.gdelt, 'source_pool') as gdelt, \
+             patch.object(hf, '_screen_local_pair', side_effect=screen) as local_model:
+            with self.assertRaises(TimeoutError):
+                resilience.local_grounded('editorial')
+
+        self.recovery.assert_called_once()
+        local_model.assert_called_once()
         gdelt.assert_not_called()
 
     def test_gdelt_context_search_uses_native_german_language_and_reports_non_json(self):

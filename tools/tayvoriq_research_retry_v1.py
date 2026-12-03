@@ -122,6 +122,11 @@ def defer(slot: str, next_at: float | None, *, path: Path | None = None, now: fl
     if issue in ISSUE_DETAILS:
         result['last_issue'] = issue
         result['status_detail'] = ISSUE_DETAILS[issue]
+        if issue == 'SOURCE_MINIMUM_NOT_MET' and result.get('source_pair_timeouts'):
+            result['status_detail'] = (
+                'Bei früheren Versuchen hat die lokale Themenbewertung ihr Zeitlimit erreicht. '
+                'Die Ausweichsuche hat keine weiteren ausreichend belegten Themen gefunden.'
+            )
     write(path, result)
     return result
 
