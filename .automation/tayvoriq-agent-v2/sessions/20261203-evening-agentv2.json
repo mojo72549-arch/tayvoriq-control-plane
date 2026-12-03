@@ -1,0 +1,40 @@
+{
+  "selection_id": "20261203-evening-agentv2",
+  "slot": "evening",
+  "provider": "editorial",
+  "model": "source-reviewed",
+  "grounding_chunks": [
+    {
+      "uri": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/11/PD26_418_63.html",
+      "title": "Statistisches Bundesamt"
+    },
+    {
+      "uri": "https://www.onvista.de/news/2026/12-02-gut-vier-von-zehn-menschen-in-deutschland-nutzen-generative-ki-0-20-26584655",
+      "title": "Reuters"
+    },
+    {
+      "uri": "https://www.tagesschau.de/wirtschaft/verbraucher/kba-neuzulassungen-boom-e-autos-deutschland-100.html",
+      "title": "tagesschau.de"
+    },
+    {
+      "uri": "https://de.marketscreener.com/boerse-nachrichten/elektroautos-boomen-in-deutschland-wie-lange-noch-ce7851dddd8cf521",
+      "title": "Reuters"
+    },
+    {
+      "uri": "https://ecomento.de/2026/12/03/elektroauto-hybridauto-neuzulassungen-november-2026/",
+      "title": "ecomento.de"
+    }
+  ],
+  "candidate_count": 2,
+  "valid_count": 2,
+  "selected_count": 2,
+  "series_candidate_injected": false,
+  "quality_gates_weakened": false,
+  "grounded_scan_count": 1,
+  "growth_rescan_used": false,
+  "max_grounded_scans": 2,
+  "candidate_count_policy": "quality_driven_2_to_5",
+  "candidate_minimum": 2,
+  "candidate_maximum": 5,
+  "weak_fill_allowed": false
+}
