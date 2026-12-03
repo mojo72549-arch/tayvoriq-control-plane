@@ -13,10 +13,12 @@ test('only the private owner command produces a grant, and GitHub only receives 
   });
   assert.equal(await controlAccess(update(message,'wrong'),env),null);
   assert.equal(await controlAccess(update({...message,text:'/help'}),env),null);
+  assert.equal(await controlAccess(update({...message,text:'/start something-else'}),env),null);
   for(const change of [{chat:{type:'group',id:42}},{from:{id:7,is_bot:false}},{chat:{type:'private',id:7}},{from:{id:42,is_bot:true}}])
-    assert.equal((await controlAccess(update({...message,...change}),env)).status,200);
+    for(const text of ['/control','/start control'])
+      assert.equal((await controlAccess(update({...message,...change,text}),env)).status,200);
   assert.equal(calls.length,0);
-  assert.equal((await controlAccess(update(message),env)).status,200);
+  assert.equal((await controlAccess(update({...message,text:'/start control'}),env)).status,200);
   assert.equal(calls.length,2);
   const [stored,sent]=calls, link=new URL(sent.body.reply_markup.inline_keyboard[0][0].url);
   const token=new URLSearchParams(link.hash.slice(1)).get('access');
@@ -27,4 +29,17 @@ test('only the private owner command produces a grant, and GitHub only receives 
   assert.ok(stored.url.endsWith(grant.token_sha256+'.json'));
   assert.ok(!JSON.stringify(grant).includes(token));
   assert.equal(Date.parse(grant.link_expires_at)-Date.parse(grant.issued_at),600000);
+});
+
+test('opening the sign-in link only resolves the bot and starts no private action',async t=>{
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    calls.push({url,method:options.method});
+    return Response.json({ok:true,result:{is_bot:true,username:'tayvoriq_test_bot'}});
+  });
+  const request=new Request('https://worker.example/control-login');
+  const response=await controlAccess(request,env);
+  assert.equal(response.status,302);
+  assert.equal(response.headers.get('Location'),'https://t.me/tayvoriq_test_bot?start=control');
+  assert.deepEqual(calls,[{url:'https://api.telegram.org/bottest/getMe',method:undefined}]);
 });
