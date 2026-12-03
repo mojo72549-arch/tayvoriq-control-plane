@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "BLOCKED",
-  "reason": "CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED",
+  "state": "REPAIR_REQUIRED",
+  "reason": "DIAGNOSTICS_REQUIRED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47207436323",
   "generation": "0",
@@ -10,10 +10,25 @@
   "decision_key": "",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
+  "contabo_repair": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47207436323,
+    "worker_run_id": 47207508402,
+    "state": "DIAGNOSTICS_REQUIRED",
+    "checked_at": "2026-12-03T21:59:36.040734+00:00",
+    "controller_ended_at": "2026-12-03T21:49:05Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "attempt_used": false,
+    "diagnostic_error_code": "DIAGNOSTIC_FETCH_OR_FORMAT_FAILED",
+    "diagnostic_error_files": [],
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "decision_required": "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
+  },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 47207436323,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "a6d61d08726810300a012afab03c7d2002a3f4d3ffcef93070bbe85f1e13d78e",
     "request_id": "story-pilot-uhrzeit-20261130",
@@ -24,6 +39,23 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-03T21:49:23.592652+00:00",
-  "orchestrator_run_id": 47210699421
+  "checked_at": "2026-12-03T21:59:36.646042+00:00",
+  "orchestrator_run_id": 47212535019,
+  "operator_event": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47207436323,
+    "worker_run_id": 47207508402,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "state": "DIAGNOSTICS_REQUIRED",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "user_action_required": false,
+    "happened_at": "2026-12-03T21:49:05Z",
+    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
+    "done": "Der Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet.",
+    "decision_required": "Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren.",
+    "id": "b45cd57bca8da7d716618993aa554cdafe32e00dd0ae001bb139be1447f69144",
+    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren.\nFür dich ist keine Aktion nötig."
+  }
 }
