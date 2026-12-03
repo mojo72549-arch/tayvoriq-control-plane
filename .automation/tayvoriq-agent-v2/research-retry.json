@@ -1,21 +1,40 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "EXHAUSTED",
-  "slot": "morning",
+  "state": "WAITING",
+  "slot": "evening",
   "berlin_date": "2026-12-03",
-  "first_deferred_at_epoch": 1796272518.0,
-  "attempts": 3,
-  "retry_at_epoch": 1796273256.318367,
+  "first_deferred_at_epoch": 1796321122.0,
+  "attempts": 1,
+  "retry_at_epoch": 1796321425.6174858,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1796273256.3183808,
-  "provider_retry_at_epoch": 1796273256.318367,
+  "last_deferred_at_epoch": 1796321425.617501,
+  "provider_retry_at_epoch": 1796321425.6174858,
   "max_attempts": 3,
   "sla_seconds": 600,
-  "valid_until_epoch": 1796273418.0,
-  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+  "valid_until_epoch": 1796322022.0,
+  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "47036945028.1",
+  "last_research_attempt": "47169768839.1",
   "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen."
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5",
+    "5698160a4a6010b3cd142bce432e9b431ed1714c4253aecd69a6a6ad575edd74"
+  ],
+  "resume_selection": "20261203-evening-agentv2",
+  "source_pair_timeouts": {
+    "qwen2.5:3b": [
+      "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5"
+    ],
+    "qwen3.5:4b": [
+      "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5",
+      "5698160a4a6010b3cd142bce432e9b431ed1714c4253aecd69a6a6ad575edd74"
+    ]
+  },
+  "fallback_source_pairs": [
+    "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5"
+  ],
+  "last_worker_run_id": 47169828717,
+  "last_research_route": "LOCAL_FALLBACK"
 }
