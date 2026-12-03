@@ -16,6 +16,7 @@ FALLBACK_MODEL = 'qwen2.5:3b'
 RESEARCH_MODELS = frozenset({MODEL, COMPACT_MODEL, FALLBACK_MODEL})
 ENDPOINT = 'http://127.0.0.1:11434/api/chat'
 TAGS_ENDPOINT = 'http://127.0.0.1:11434/api/tags'
+PULL_ENDPOINT = 'http://127.0.0.1:11434/api/pull'
 VALIDATION_RESERVE_SECONDS = 20
 MAXIMUM_CANDIDATE_SECONDS = 210
 MINIMUM_REPAIR_SECONDS = 25
@@ -56,6 +57,28 @@ def fallback_installed():
         isinstance(entry, dict) and (entry.get('name') or entry.get('model')) == FALLBACK_MODEL
         for entry in models
     )
+
+
+def provision_verification_fallback(seconds):
+    """Provision the fixed local alternate from the isolated maintenance probe."""
+    if fallback_installed():
+        return True
+    if seconds < 20:
+        return False
+    request = Request(PULL_ENDPOINT, data=json.dumps({'model': FALLBACK_MODEL, 'stream': True}).encode(),
+                      headers={'Content-Type': 'application/json'})
+    opener = build_opener(ProxyHandler({}))
+    try:
+        with completion_deadline(seconds), opener.open(request, timeout=min(30, seconds)) as response:
+            for line in response:
+                status = json.loads(line)
+                if not isinstance(status, dict) or status.get('error'):
+                    return False
+                if status.get('status') == 'success':
+                    return fallback_installed()
+    except (OSError, ValueError):
+        return False
+    return False
 
 
 def _shape(example):

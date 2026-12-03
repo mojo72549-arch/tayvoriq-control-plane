@@ -386,7 +386,8 @@ def run_child(command, env, deadline, observation, save, *, clock=time.time, sto
 
 
 def rank_with_timeout_routes(command, env, deadline, observation, *, attempt, stopped, clock, probe):
-    from tayvoriq_ollama_research import COMPACT_MODEL, FALLBACK_MODEL, fallback_installed
+    from tayvoriq_ollama_research import (COMPACT_MODEL, FALLBACK_MODEL, fallback_installed,
+                                         provision_verification_fallback)
     from tayvoriq_research_retry_v1 import scheduled_slot_retry, source_pair_hashes
 
     snapshot = Path(command[command.index('--output') + 1]).with_name('research-sources.json')
@@ -411,6 +412,11 @@ def rank_with_timeout_routes(command, env, deadline, observation, *, attempt, st
 
     if stopped():
         return STOPPED
+    probe_fallback_ready = False
+    if probe:
+        probe_fallback_ready = provision_verification_fallback(min(180, deadline - clock() - 300))
+        print(json.dumps({'event': 'research_fallback_setup', 'model': FALLBACK_MODEL,
+                          'available': probe_fallback_ready}), flush=True)
     now = clock()
     remaining = deadline - now
     if remaining <= 0:
@@ -435,7 +441,7 @@ def rank_with_timeout_routes(command, env, deadline, observation, *, attempt, st
         report('NEXT_SOURCE_PAIR', model=model, excluded_source_pairs=sorted(skipped), resumed=False)
         now = clock()
         # Reserve a separate window for the local alternate model and its gates.
-        result = primary(min(now + 180, deadline - 80))
+        result = primary(min(now + 180, deadline - 80), inject=probe_fallback_ready)
         if result in {0, STOPPED}:
             return result
         if stopped():
@@ -450,7 +456,7 @@ def rank_with_timeout_routes(command, env, deadline, observation, *, attempt, st
     if deadline - clock() < 70:
         report('FALLBACK_TIME_EXHAUSTED')
         return result
-    if not fallback_installed():
+    if not probe_fallback_ready and not fallback_installed():
         report('LOCAL_FALLBACK_UNAVAILABLE', model=FALLBACK_MODEL)
         return result
     if stopped():
