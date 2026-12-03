@@ -74,15 +74,40 @@ class ResearchObserverTests(unittest.TestCase):
                             'source_pair_hash': key})
             return 1
 
-        with patch.object(ollama, 'fallback_installed', return_value=False):
+        with patch.object(ollama, 'provision_verification_fallback', return_value=False) as setup, \
+                patch.object(ollama, 'fallback_installed', return_value=False):
             result = observer.run_bound_ranking(['rank', '--output', '/private/selection.json'],
                        {'TAYVORIQ_LOCAL_RESEARCH': 'true'}, 1760, note, origin='verification',
                        stopped=lambda: False, clock=lambda: 1000, run=rank)
         self.assertEqual(result, 1)
         self.assertEqual(len(calls), 2)
+        setup.assert_called_once_with(180)
         self.assertEqual(calls[0]['TAYVORIQ_RESEARCH_TIMEOUT_PROBE'], 'true')
         self.assertNotIn('TAYVORIQ_RESEARCH_TIMEOUT_PROBE', calls[1])
         self.assertEqual(note.data['history'][-1]['route'], 'LOCAL_FALLBACK_UNAVAILABLE')
+
+    def test_isolated_probe_provisions_alternate_then_runs_its_real_inference(self):
+        note = observer.Observation('20261203-evening-agentv2-rabcdef12', 'evening', 125, 1)
+        calls = []
+
+        def rank(command, settings, deadline, note, save, **options):
+            calls.append(settings)
+            if settings.get('TAYVORIQ_RESEARCH_TIMEOUT_PROBE') == 'true':
+                key = str(len(calls)) * 64
+                note.event({'event': 'source_pair_timed_out', 'model': ollama.COMPACT_MODEL,
+                            'source_pair_hash': key})
+                return 1
+            return 0
+
+        with patch.object(ollama, 'provision_verification_fallback', return_value=True) as setup:
+            result = observer.run_bound_ranking(['rank', '--output', '/private/selection.json'],
+                       {'TAYVORIQ_LOCAL_RESEARCH': 'true'}, 1760, note, origin='verification',
+                       stopped=lambda: False, clock=lambda: 1000, run=rank)
+        self.assertEqual(result, 0)
+        self.assertEqual(len(calls), 3)
+        setup.assert_called_once_with(180)
+        self.assertEqual(calls[-1]['TAYVORIQ_RESEARCH_MODEL'], ollama.FALLBACK_MODEL)
+        self.assertNotIn('TAYVORIQ_RESEARCH_TIMEOUT_PROBE', calls[-1])
 
     def test_operator_retry_uses_only_unfinished_source_pairs_in_the_original_queue_window(self):
         ob = observer

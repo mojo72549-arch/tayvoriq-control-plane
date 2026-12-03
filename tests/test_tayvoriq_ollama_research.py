@@ -325,6 +325,16 @@ class OllamaResearchTests(unittest.TestCase):
             opener.open.return_value = io.BytesIO(b'{"models": 1}')
             self.assertFalse(ollama.fallback_installed())
 
+    def test_verification_provisioning_is_fixed_and_requires_the_model_in_inventory(self):
+        opener = Mock()
+        opener.open.return_value = io.BytesIO(b'{"status":"downloading"}\n{"status":"success"}\n')
+        with patch.object(ollama, 'build_opener', return_value=opener), \
+                patch.object(ollama, 'fallback_installed', side_effect=[False, True]):
+            self.assertTrue(ollama.provision_verification_fallback(90))
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, 'http://127.0.0.1:11434/api/pull')
+        self.assertEqual(json.loads(request.data), {'model': ollama.FALLBACK_MODEL, 'stream': True})
+
     def test_wire_schema_requires_one_decision_per_pair_and_one_literal_scope(self):
         example = '''{"candidates":[{"source_pair_id":"<listed source_pair_id>",
             "trend_scope":"technology_ai|business_economy","regional_relevance":"local|germany",
