@@ -122,6 +122,15 @@ def test_saved_mietspiegel_audit_routes_only_scene_three_in_both_platforms_witho
     assert lifecycle["request_id"] == REQUEST and lifecycle["run_id"] == str(CONTROLLER)
 
 
+def test_direct_delivery_wrapper_reaches_recovery_only_with_bound_worker_receipt():
+    pointer, request, run, green, receipt = bound_request()
+    run["path"] = ".github/workflows/tayvoriq-deliver-video-now.yml"
+    proof = contabo_decision(pointer, request, run, green, receipt, diagnostics=lambda _: None)
+    assert proof["state"] == "DIAGNOSTICS_REQUIRED"
+    wrong_worker = {**receipt, "worker_run_id": WORKER + 1}
+    assert contabo_decision(pointer, request, run, green, wrong_worker, diagnostics=lambda _: None) is None
+
+
 def test_present_incomplete_report_uses_the_same_independent_proof():
     args = bound_request()
     files = evidence_files(args[1])
