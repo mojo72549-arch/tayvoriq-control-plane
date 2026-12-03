@@ -1,0 +1,21 @@
+{
+  "schema": "tayvoriq-public-performance-v1",
+  "source": "YouTube Data API videos.list (public statistics)",
+  "status": "API_KEY_REQUIRED",
+  "checked_at": "2026-12-03T19:36:04.176934+00:00",
+  "verified_video_count": 41,
+  "fresh_video_count": 0,
+  "records": {},
+  "matched_windows": {
+    "24": {},
+    "72": {},
+    "168": {}
+  },
+  "checkpoint_tolerance_hours": 4,
+  "learning": {
+    "status": "OBSERVATION_ONLY",
+    "minimum_review_sample": 20,
+    "auto_ranking_changes": false,
+    "note": "Raw public views are not engaged views. Different publication ages and platforms must not be mixed. TikTok and retention require verified separate access."
+  }
+}
