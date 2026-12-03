@@ -64,6 +64,38 @@ def example(key):
 
 
 class LocalVideoTreatmentTests(unittest.TestCase):
+    def test_bound_fallback_evaluates_both_eligible_pairs_when_the_first_times_out(self):
+        _, candidate, _ = example('3751-trend-1')
+        first = [{'url': s['url'], 'domain': hf.domain(s['url']), 'title': s['publisher_headline'],
+                  'context': s['supports'], 'seen_date': s['source_date']} for s in candidate['sources']]
+        second = [{'url': f'https://{domain}.example/factory', 'domain': f'{domain}.example',
+                   'title': 'Bosch investiert in ein Werk in Stuttgart', 'context': context,
+                   'seen_date': 'Thu, 03 Dec 2026 10:00:00 GMT'} for domain, context in
+                  [('regional', 'Der Betriebsrat spricht von zusätzlicher Fertigung.'),
+                   ('business', 'Das Unternehmen hat die Investition in Stuttgart bestätigt.')]]
+        pool = first + second
+        hashes = [hf.local.source_pair_key(row['url'] for row in pair) for pair in (first, second)]
+        titles = {hf.corroborated_headline(*pair) for pair in (first, second)}
+        self.assertNotIn('', titles)
+
+        budgets = []
+
+        def score(lead, records, sources, form, seconds):
+            budgets.append((lead['title'], seconds))
+            raise TimeoutError('No complete scorecard for this pair')
+
+        with patch.dict(os.environ, {'TAYVORIQ_RESEARCH_SELECTION_ID': '20261203-evening-agentv2',
+                                     'TAYVORIQ_OPERATOR_RESUME_PAIRS': json.dumps(hashes)}), \
+             patch.object(hf.rss, 'enrich_evidence', side_effect=lambda rows: rows), \
+             patch.object(hf.local, 'remaining_research_seconds', return_value=360), \
+             patch.object(hf, '_screen_local_pair', side_effect=score):
+            with self.assertRaises(TimeoutError):
+                hf.structure('test', '', pool, 'multi-publisher-rss', provider_kind='ollama', allow_single=True)
+
+        self.assertEqual({title for title, _ in budgets}, titles)
+        self.assertEqual(len(budgets), 2)
+        self.assertLess(budgets[0][1], 150)
+
     def test_research_skips_the_timed_out_source_pair_before_calling_ollama(self):
         _, candidate, _ = example('3751-trend-1')
         pool = [{'url': s['url'], 'domain': hf.domain(s['url']), 'title': s['publisher_headline'],
@@ -94,6 +126,10 @@ class LocalVideoTreatmentTests(unittest.TestCase):
                 row = treatment
             elif payload['format']['properties'][pair].get('required') == ['card']:
                 phases.append('screen')
+                evidence = payload['format']['properties'][pair]['properties']['card']['properties']['evidence']
+                for sid, properties in evidence['properties'].items():
+                    self.assertIn(sid + ':title', properties['enum'])
+                    self.assertTrue(all(ref.startswith(sid + ':') for ref in properties['enum']))
                 ratings = {k: dict(zip(('y', 't', 'why'), values)) for k, values in assessment['ratings'].items()}
                 row = {'card': {'ratings': ratings, 'platform_fit': assessment['platform_fit'],
                        'evidence': {sid: sid + ':title' for sid in pair.split('+')}}}
