@@ -1,6 +1,6 @@
 {
   "request_id": "telegram-4060-trend-1",
-  "status": "DISPATCHING",
+  "status": "DISPATCHED",
   "source": "telegram_trend_approval",
   "approved_via": "telegram_callback",
   "trend_id": "1",
@@ -162,9 +162,15 @@
       "state": "DISPATCHING",
       "at": "2026-12-03T21:30:52.935369+00:00",
       "actor": "request-dispatcher:47207364564"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-03T21:31:03.895960+00:00",
+      "actor": "request-dispatcher:47207364564"
     }
   ],
   "contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
   "dispatch_claim_run_id": 47207364564,
-  "dispatch_contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd"
+  "dispatch_contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
+  "golden_path_run_id": 47207436323
 }
