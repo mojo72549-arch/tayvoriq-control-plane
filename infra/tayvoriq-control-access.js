@@ -1,6 +1,30 @@
 // The private Telegram conversation is the existing operator identity.
 const host = 'tayvoriq-control-center.vercel.app';
 const repo = 'mojo72549-arch/tayvoriq-control-plane';
+let cachedBot;
+
+async function openTelegramLogin(env) {
+  try {
+    if (!env.TELEGRAM_BOT_TOKEN) throw Error('bot unavailable');
+    let username = cachedBot?.username;
+    if (!username || cachedBot.expires <= Date.now()) {
+      const response = await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/getMe',
+        {signal:AbortSignal.timeout(6000)});
+      const data = await response.json();
+      username = data.result?.username;
+      if (!response.ok || data.ok !== true || data.result?.is_bot !== true ||
+          typeof username !== 'string' || !/^[A-Za-z0-9_]{5,32}$/.test(username)) throw Error('bot unavailable');
+      cachedBot = {username,expires:Date.now()+3600000};
+    }
+    return new Response(null,{status:302,headers:{
+      Location:'https://t.me/'+username+'?start=control',
+      'Cache-Control':'public, max-age=300',
+    }});
+  } catch {
+    return new Response('Telegram-Anmeldung ist vorübergehend nicht erreichbar.',{status:503,
+      headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+  }
+}
 
 export async function createControlLink(env) {
   const bytes=crypto.getRandomValues(new Uint8Array(32));
@@ -20,11 +44,13 @@ export async function createControlLink(env) {
 }
 
 export async function controlAccess(request, env) {
+  if(request.method==='GET'&&new URL(request.url).pathname==='/control-login')return openTelegramLogin(env);
   if (request.method !== 'POST' || !env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.TELEGRAM_WEBHOOK_SECRET) return null;
   let message;
   try { ({message} = await request.clone().json()); } catch { return null; }
-  if (!/^\/control(?:@\w+)?$/i.test(message?.text?.trim()||'')) return null;
+  const command=message?.text?.trim()||'';
+  if (!/^\/(?:control(?:@\w+)?|start(?:@\w+)?\s+control)$/i.test(command)) return null;
   const owner = String(env.TELEGRAM_CHAT_ID || '');
   if (!owner || message.chat?.type !== 'private' || message.from?.is_bot !== false ||
       String(message.chat.id) !== owner || String(message.from.id) !== owner) return new Response('ignored');
