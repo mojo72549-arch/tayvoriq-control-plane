@@ -10,6 +10,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 from urllib.parse import quote, urlparse
 
 import tayvoriq_agent_trend_provider_v3 as provider
@@ -260,7 +261,7 @@ def enrich_article(record):
     url = record["url"]
     parsed = urlparse(url)
     publisher = _domain(url)
-    feed_publishers = {_domain(feed_url) for _, feed_url in FEEDS} | {
+    feed_publishers = {_domain(feed_url) for _, feed_url in (*FEEDS, *RECOVERY_FEEDS)} | {
         "handelsblatt.com", "sportschau.de", "sueddeutsche.de", "zdfheute.de",
     }
     if (parsed.scheme != "https" or parsed.username or parsed.password or publisher not in feed_publishers
@@ -281,6 +282,10 @@ def enrich_article(record):
             if response.headers.get_content_type() != "text/html":
                 return record
             document = response.read(650_000).decode(response.headers.get_content_charset() or "utf-8", "replace")
+    except HTTPException as error:
+        print(json.dumps({"event": "rss_article_enrichment_unavailable", "publisher": publisher,
+                          "error": type(error).__name__}), flush=True)
+        return record
     except (OSError, ValueError, LookupError):
         return record
     context = article_context(document, record["title"])

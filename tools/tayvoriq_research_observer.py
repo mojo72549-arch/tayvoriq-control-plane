@@ -424,7 +424,10 @@ def rank_with_timeout_routes(command, env, deadline, observation, *, attempt, st
     if skipped:
         report('NEXT_SOURCE_PAIR', model=model, excluded_source_pairs=sorted(skipped), resumed=True)
     if remaining >= 315:
-        first_deadline = min(now + 180, deadline - 175)
+        # A cold screen often spends more than 50 seconds waiting for the first
+        # response. Leave time to finish the original candidate and retain a
+        # separate window for the local alternate inside the same queue claim.
+        first_deadline = min(now + 300, deadline - 145)
     elif skipped and remaining >= 170:
         first_deadline = deadline - 85
     else:
