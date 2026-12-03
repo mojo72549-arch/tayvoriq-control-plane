@@ -4,13 +4,13 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47207436323,
   "run_attempt": 1,
-  "updated_at": "2026-12-03T21:32:37.314608+00:00",
-  "observed_at": "2026-12-03T21:34:15.244188+00:00",
+  "updated_at": "2026-12-03T21:34:54.062905+00:00",
+  "observed_at": "2026-12-03T21:34:54.084642+00:00",
   "current": {
-    "phase": "script",
+    "phase": "voice",
     "status": "started",
-    "at": "2026-12-03T21:32:37.314608+00:00",
-    "call_id": "68e9ae6a8d454d89bd0561fa7f00446e",
+    "at": "2026-12-03T21:34:54.062905+00:00",
+    "call_id": "ee98dcd8df24489ca3837978202bd520",
     "platform": "youtube_shorts",
     "round": null,
     "target": null
@@ -33,6 +33,52 @@
       "status": "started",
       "at": "2026-12-03T21:32:37.314608+00:00",
       "call_id": "68e9ae6a8d454d89bd0561fa7f00446e",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "script",
+      "status": "completed",
+      "at": "2026-12-03T21:34:53.968765+00:00",
+      "call_id": "68e9ae6a8d454d89bd0561fa7f00446e",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "script",
+      "status": "started",
+      "at": "2026-12-03T21:34:53.969322+00:00",
+      "call_id": "543fa0590c9649b29159e4adb6e4e8a4",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "script",
+      "status": "completed",
+      "at": "2026-12-03T21:34:54.032851+00:00",
+      "call_id": "543fa0590c9649b29159e4adb6e4e8a4",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "started",
+      "at": "2026-12-03T21:34:54.060029+00:00",
+      "call_id": "fd243941a0fa4d1191eb640988f9cd55",
+      "platform": "youtube_shorts",
+      "total": 7
+    },
+    {
+      "phase": "scenes",
+      "status": "completed",
+      "at": "2026-12-03T21:34:54.060510+00:00",
+      "call_id": "fd243941a0fa4d1191eb640988f9cd55",
+      "platform": "youtube_shorts",
+      "total": 7
+    },
+    {
+      "phase": "voice",
+      "status": "started",
+      "at": "2026-12-03T21:34:54.062905+00:00",
+      "call_id": "ee98dcd8df24489ca3837978202bd520",
       "platform": "youtube_shorts"
     }
   ],
