@@ -1,15 +1,35 @@
 {
   "action": "NONE",
-  "state": "STORY_WATCHDOG_OWNED",
-  "reason": "STORY_PROFILE_RECOVERY_OWNER",
-  "request_id": "story-garbo-approved-narrator-b-20261202",
-  "run_id": "46871715159",
+  "state": "WAITING",
+  "reason": "PRODUCER_HANDOFF_AWAITED",
+  "request_id": "telegram-4060-trend-1",
+  "run_id": "47207436323",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
   "decision_key": "",
   "dispatch_verified": false,
-  "topic": "27 Spione, die es nie gab",
+  "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
+  "production_watchdog": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47207436323,
+    "worker_run_id": null,
+    "owner": "tayvoriq-agent-orchestrator-v2",
+    "phase": "dispatch",
+    "state": "WAITING",
+    "reason": "PRODUCER_HANDOFF_AWAITED",
+    "last_polled_at": "2026-12-03T21:31:16.377951+00:00",
+    "worker_heartbeat_at": null,
+    "last_progress_at": null,
+    "next_check_at": "2026-12-03T21:35:00+00:00",
+    "phase_deadline_at": "2026-12-03T21:35:56+00:00",
+    "phase_started_at": "2026-12-03T21:30:56+00:00",
+    "history": {},
+    "process_limit_seconds": null,
+    "deadline_basis": "handoff"
+  },
+  "next_check_at": "2026-12-03T21:35:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "a6d61d08726810300a012afab03c7d2002a3f4d3ffcef93070bbe85f1e13d78e",
@@ -21,6 +41,6 @@
     "executor_run_id": 46453858071,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-02T13:48:58.643374+00:00",
-  "orchestrator_run_id": 46895488756
+  "checked_at": "2026-12-03T21:31:16.450126+00:00",
+  "orchestrator_run_id": 47207364564
 }
