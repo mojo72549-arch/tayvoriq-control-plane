@@ -1,55 +1,21 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-03T18:53:22.087614Z",
-  "overall": "yellow",
+  "generated_at": "2026-12-03T21:30:26.850891Z",
+  "overall": "green",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
-    "telegram_notify_allowed": false,
-    "reason": "INTERNAL_RESEARCH_STATE_NO_USER_ACTION"
+    "telegram_notify_allowed": true,
+    "reason": "VERIFIED_STATE_TRANSITION"
   },
   "api_error": null,
-  "research": {
-    "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "evening",
-    "berlin_date": "2026-12-03",
-    "first_deferred_at_epoch": 1796321122.0,
-    "attempts": 3,
-    "retry_at_epoch": 1796321794.4895616,
-    "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1796321794.4895813,
-    "provider_retry_at_epoch": 1796321794.4895616,
-    "max_attempts": 3,
-    "sla_seconds": 600,
-    "valid_until_epoch": 1796322022.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
-    "quality_gates_weakened": false,
-    "production_started": false,
-    "last_research_attempt": "47171674185.1",
-    "source_pair_timeouts": {
-      "qwen2.5:3b": [
-        "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5",
-        "5698160a4a6010b3cd142bce432e9b431ed1714c4253aecd69a6a6ad575edd74"
-      ],
-      "qwen3.5:4b": [
-        "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5",
-        "5698160a4a6010b3cd142bce432e9b431ed1714c4253aecd69a6a6ad575edd74"
-      ]
-    },
-    "fallback_source_pairs": [
-      "44584c399f0302cacc4049c32de60c98a63e02cc3d6ff9f6fbaa28c3798642b5",
-      "5698160a4a6010b3cd142bce432e9b431ed1714c4253aecd69a6a6ad575edd74"
-    ],
-    "last_issue": "SOURCE_MINIMUM_NOT_MET",
-    "status_detail": "Die Recherche hat zu wenige aktuelle Themen mit unabhängigen Belegen gefunden."
-  },
+  "research": {},
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "story-garbo-approved-narrator-b-20261202",
     "golden_path_run_id": 46871715159,
     "pointer_updated_at": "2026-12-02T11:57:30.702822+00:00",
-    "current_scope": "research"
+    "current_scope": "production"
   },
   "request": {
     "request_id": "story-garbo-approved-narrator-b-20261202",
@@ -74,7 +40,7 @@
   },
   "run": {
     "id": 46871715159,
-    "historical": true,
+    "historical": false,
     "status": "completed",
     "conclusion": "success",
     "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/46871715159",
@@ -158,8 +124,8 @@
   "healthchecks": [
     {
       "name": "Golden Path",
-      "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "status": "green",
+      "detail": "success"
     },
     {
       "name": "Production Green",
@@ -168,30 +134,30 @@
     },
     {
       "name": "Self-Heal",
-      "status": "yellow",
-      "detail": "EXHAUSTED"
+      "status": "green",
+      "detail": "REPLAY_DISPATCHED"
     },
     {
       "name": "Telegram",
-      "status": "yellow",
-      "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot"
+      "status": "green",
+      "detail": "Telegram-Videoquittung bestätigt"
     },
     {
       "name": "Quality Gates",
       "status": "yellow",
-      "detail": "Historischer Qualitätslauf · aktueller Recherche-Slot ohne Produktion"
+      "detail": "Noch nicht erreicht"
     }
   ],
   "incident": null,
   "telegram": {
-    "status": "yellow",
-    "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
+    "status": "green",
+    "detail": "Telegram-Videoquittung bestätigt",
     "last_step": "Send Telegram review",
     "message_id": 4051
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "REPLAY_DISPATCHED",
+    "source_status": "REPLAY_DISPATCHED",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 46871715159,
