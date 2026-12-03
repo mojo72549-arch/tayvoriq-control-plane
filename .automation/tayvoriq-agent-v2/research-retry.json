@@ -1,25 +1,21 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "WAITING",
+  "state": "EXHAUSTED",
   "slot": "morning",
   "berlin_date": "2026-12-03",
   "first_deferred_at_epoch": 1796272518.0,
-  "attempts": 2,
-  "retry_at_epoch": 1796273103.1788702,
+  "attempts": 3,
+  "retry_at_epoch": 1796273256.318367,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1796273103.1788905,
-  "provider_retry_at_epoch": 1796273103.1788702,
+  "last_deferred_at_epoch": 1796273256.3183808,
+  "provider_retry_at_epoch": 1796273256.318367,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1796273418.0,
-  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
+  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "47036804453.1",
+  "last_research_attempt": "47036945028.1",
   "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen.",
-  "pending_source_pairs": [
-    "5698160a4a6010b3cd142bce432e9b431ed1714c4253aecd69a6a6ad575edd74"
-  ],
-  "resume_selection": "20261203-morning-agentv2"
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen."
 }
