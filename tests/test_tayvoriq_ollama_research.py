@@ -289,6 +289,42 @@ class OllamaResearchTests(unittest.TestCase):
                 ollama.complete({'messages': []}, opener=opener)
         self.assertEqual(json.loads(opener.open.call_args.args[0].data)['model'], ollama.COMPACT_MODEL)
 
+    def test_retry_evidence_preserves_pair_model_and_worker_after_the_slot_exhausts(self):
+        import tayvoriq_research_retry_v1 as retry
+
+        key = 'b' * 64
+        selection = '20261203-morning-agentv2'
+        binding = {'selection': selection, 'controller': '123', 'attempt': '1'}
+        events = [
+            {'event': 'source_pair_timed_out', 'source_pair_hash': key, 'model': ollama.COMPACT_MODEL},
+            {'event': 'research_timeout_route', 'route': 'LOCAL_FALLBACK'},
+            {'event': 'source_pair_timed_out', 'source_pair_hash': key, 'model': ollama.FALLBACK_MODEL},
+        ]
+        with TemporaryDirectory() as tmp:
+            path, proof = Path(tmp) / 'retry.json', Path(tmp) / 'proof.json'
+            path.write_text(json.dumps({'state': 'EXHAUSTED', 'slot': 'morning', 'berlin_date': '2026-12-03',
+                                       'last_issue': 'OLLAMA_MODEL_TIMEOUT', 'last_research_attempt': '123.1'}))
+            proof.write_text(json.dumps(transport.retry_evidence(binding, 456, events)))
+            retry.attach_pending_pairs(path, proof, selection, '123.1')
+            state = json.loads(path.read_text())
+        self.assertEqual(state['state'], 'EXHAUSTED')
+        self.assertEqual(state['last_worker_run_id'], 456)
+        self.assertEqual(state['source_pair_timeouts'], {ollama.COMPACT_MODEL: [key], ollama.FALLBACK_MODEL: [key]})
+        self.assertEqual(state['fallback_source_pairs'], [key])
+        self.assertEqual(state['last_research_route'], 'LOCAL_FALLBACK')
+        self.assertIn('Ersatzmodell', state['status_detail'])
+
+    def test_fallback_inventory_is_read_only_on_loopback(self):
+        with patch.object(ollama, 'build_opener') as build:
+            opener = build.return_value
+            opener.open.return_value = io.BytesIO(json.dumps({
+                'models': [{'name': ollama.COMPACT_MODEL}, {'name': ollama.FALLBACK_MODEL}],
+            }).encode())
+            self.assertTrue(ollama.fallback_installed())
+            opener.open.assert_called_once_with('http://127.0.0.1:11434/api/tags', timeout=3)
+            opener.open.return_value = io.BytesIO(b'{"models": 1}')
+            self.assertFalse(ollama.fallback_installed())
+
     def test_wire_schema_requires_one_decision_per_pair_and_one_literal_scope(self):
         example = '''{"candidates":[{"source_pair_id":"<listed source_pair_id>",
             "trend_scope":"technology_ai|business_economy","regional_relevance":"local|germany",

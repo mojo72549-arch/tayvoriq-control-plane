@@ -318,10 +318,7 @@ def _research_retry_attempt() -> int:
             and os.getenv('TAYVORIQ_RESEARCH_SELECTION_ID') == f'{now:%Y%m%d}-{slot}-agentv2'):
         # The worker's retry file is local to this execution. For a scheduled
         # retry, recover the counter from the control revision bound in its queue.
-        state = research_retry.current(Path('.automation/tayvoriq-agent-v2/research-retry.json'),
-                                       now=now.timestamp())
-        if state.get('state') != 'WAITING':
-            return 0
+        state = research_retry.scheduled_slot_retry(slot, os.getenv('TAYVORIQ_RESEARCH_SELECTION_ID'))
     if state.get("slot") == slot and state.get("berlin_date") == now.date().isoformat():
         return int(state.get("attempts") or 0)
     return 0
@@ -698,6 +695,11 @@ def structure(prompt:str,token:str,records:list[dict[str,str]],source_label:str=
             vetted_pairs = {pair: title for pair, title in vetted_pairs.items()
                             if matches_required and len(topic_terms & _words(title)) >= matches_required}
         ranked = _rank_corroborated_pairs(vetted_pairs.items(), previous, _research_retry_attempt(), by_id)
+        skipped_keys = os.getenv('TAYVORIQ_RESEARCH_SKIP_PAIRS') if provider_kind == 'ollama' else None
+        if skipped_keys is not None:
+            excluded_pairs = set(research_retry.source_pair_hashes(json.loads(skipped_keys)))
+            ranked = {pair: title for pair, title in ranked.items()
+                      if local.source_pair_key(by_id[sid]['url'] for sid in pair) not in excluded_pairs}
         selected_pairs = _independent_headline_pairs(ranked)
         recovery_pair = None
         if provider_kind == 'ollama' and allow_single and not rescan_marker:
@@ -711,9 +713,9 @@ def structure(prompt:str,token:str,records:list[dict[str,str]],source_label:str=
                         isinstance(key, str) and re.fullmatch('[a-f0-9]{64}', key) for key in keys):
                     raise ValueError('Invalid operator research recovery receipt')
                 pending = keys
-            elif slot in {'morning','evening'} and selection == f'{datetime.now(research_retry.ZONE):%Y%m%d}-{slot}-agentv2':
-                state = research_retry.current(Path('.automation/tayvoriq-agent-v2/research-retry.json'))
-                if state.get('state') == 'WAITING' and state.get('resume_selection') == selection:
+            elif skipped_keys is None and slot in {'morning', 'evening'}:
+                state = research_retry.scheduled_slot_retry(slot, selection)
+                if state.get('resume_selection') == selection:
                     pending = state.get('pending_source_pairs') or []
             if pending:
                 recovery_pair = next((pair for pair in ranked if local.source_pair_key(
@@ -932,6 +934,10 @@ Antwortfelder: {local_keys}, card=regional_scorecard.'''
             separate = allow_single and interactive
             card = None
             try:
+                if os.getenv('TAYVORIQ_RESEARCH_TIMEOUT_PROBE') == 'true':
+                    print(json.dumps({'event': 'research_timeout_injected', 'source_pair_hash': pair_hash,
+                                      'model': model}), flush=True)
+                    raise TimeoutError('Injected timeout for the bound research verification')
                 if separate:
                     source_issues = validate_pair({'title': lead['title']}, [by_id[sid] for sid in pair])
                     if source_issues:
@@ -956,8 +962,11 @@ Antwortfelder: {local_keys}, card=regional_scorecard.'''
                     request['messages'][-1] = {'role': 'user', 'content': draft_prompt}
                 raw = local.complete(request, time_limit=max(0, deadline - time.monotonic()) if separate else budget)
             except TimeoutError:
-                print(json.dumps({'event':'source_pair_timed_out', 'source_pair_hash':pair_hash}), flush=True)
+                print(json.dumps({'event': 'source_pair_timed_out', 'source_pair_hash': pair_hash,
+                                  'model': model}), flush=True)
                 timed_out = True
+                if os.getenv('TAYVORIQ_RESEARCH_TIMEOUT_PROBE') == 'true':
+                    break
                 continue
             reply = base.extract_json(provider.content_of(raw))
             if separate and isinstance(reply.get(lead['source_pair_id']), dict):

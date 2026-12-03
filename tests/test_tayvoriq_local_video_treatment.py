@@ -64,6 +64,19 @@ def example(key):
 
 
 class LocalVideoTreatmentTests(unittest.TestCase):
+    def test_research_skips_the_timed_out_source_pair_before_calling_ollama(self):
+        _, candidate, _ = example('3751-trend-1')
+        pool = [{'url': s['url'], 'domain': hf.domain(s['url']), 'title': s['publisher_headline'],
+                 'context': s['supports'], 'seen_date': s['source_date']} for s in candidate['sources']]
+        skipped = hf.local.source_pair_key(record['url'] for record in pool)
+        pool.extend({'url': f'https://example.org/archive/{i}', 'domain': 'example.org',
+                     'title': f'Archivmeldung {i}', 'context': '', 'seen_date': ''} for i in range(6))
+        with patch.dict(os.environ, {'TAYVORIQ_RESEARCH_SKIP_PAIRS': json.dumps([skipped])}), \
+                patch.object(hf.local, 'complete') as complete:
+            with self.assertRaises(hf.InsufficientFeedEvidence):
+                hf.structure('test', '', pool, 'multi-publisher-rss', provider_kind='ollama', allow_single=True)
+        complete.assert_not_called()
+
     def test_local_ranking_adds_treatment_only_after_the_sources_and_platforms_pass(self):
         released, candidate, treatment = example('3751-trend-1')
         pool = [{'url': s['url'], 'domain': hf.domain(s['url']), 'title': s['publisher_headline'],

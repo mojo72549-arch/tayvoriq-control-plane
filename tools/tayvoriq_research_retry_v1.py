@@ -113,6 +113,10 @@ def defer(slot: str, next_at: float | None, *, path: Path | None = None, now: fl
         result["last_research_attempt"] = run_key
     if local_attempt is not None:
         result["last_local_attempt"] = local_attempt
+    if same and previous.get("source_pair_timeouts"):
+        result["source_pair_timeouts"] = previous["source_pair_timeouts"]
+    if same and previous.get("fallback_source_pairs"):
+        result["fallback_source_pairs"] = previous["fallback_source_pairs"]
     if status == 'EXHAUSTED':
         result['reason'] = 'RESEARCH_RETRY_BUDGET_EXHAUSTED'
     if issue in ISSUE_DETAILS:
@@ -125,13 +129,57 @@ def defer(slot: str, next_at: float | None, *, path: Path | None = None, now: fl
 def attach_pending_pairs(path, proof_path, selection, run_key):
     proof = read(proof_path)
     state = read(path)
-    if not (proof and state.get('state') == 'WAITING' and state.get('last_issue') in {'OLLAMA_MODEL_TIMEOUT', 'EDITORIAL_MINIMUM_NOT_MET'}
+    if not (proof and state.get('state') in {'WAITING', 'EXHAUSTED'}
             and proof.get('run_key') == state.get('last_research_attempt') == run_key
             and selection == proof.get('selection') == f"{state['berlin_date'].replace('-', '')}-{state['slot']}-agentv2"):
         return
+    from tayvoriq_ollama_research import RESEARCH_MODELS
+
     pairs = proof.get('pending_source_pairs')
-    if isinstance(pairs, list) and 1 <= len(pairs) <= 2 and all(re.fullmatch('[a-f0-9]{64}', str(key)) for key in pairs):
-        write(path, {**state, 'pending_source_pairs': pairs, 'resume_selection': selection})
+    if state['state'] == 'WAITING' and pairs == source_pair_hashes(pairs) and 1 <= len(pairs) <= 2:
+        state.update(pending_source_pairs=pairs, resume_selection=selection)
+    history = proof.get('source_pair_timeouts')
+    if isinstance(history, dict):
+        merged = dict(state.get('source_pair_timeouts') or {})
+        for model in RESEARCH_MODELS:
+            keys = source_pair_hashes(history.get(model))
+            if keys:
+                merged[model] = list(dict.fromkeys(source_pair_hashes(merged.get(model)) + keys))[-12:]
+        if merged:
+            state['source_pair_timeouts'] = merged
+    fallback_pairs = source_pair_hashes(proof.get('fallback_source_pairs'))
+    if fallback_pairs:
+        state['fallback_source_pairs'] = list(dict.fromkeys(
+            source_pair_hashes(state.get('fallback_source_pairs')) + fallback_pairs))[-12:]
+    worker = proof.get('worker_run_id')
+    if type(worker) is int and worker > 0:
+        state['last_worker_run_id'] = worker
+    if state.get('last_issue') == 'OLLAMA_MODEL_TIMEOUT':
+        route = proof.get('last_route')
+        route_details = {
+            'NEXT_SOURCE_PAIR': 'Auch die weitere Themenbewertung wurde nicht rechtzeitig abgeschlossen.',
+            'LOCAL_FALLBACK': 'Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.',
+            'LOCAL_FALLBACK_UNAVAILABLE': 'Das lokale Ersatzmodell war auf Contabo nicht verfügbar.',
+            'FALLBACK_TIME_EXHAUSTED': 'Für einen weiteren Ausweichweg reichte das Zeitbudget nicht mehr.',
+        }
+        if isinstance(route, str) and route in route_details:
+            state['last_research_route'] = route
+            state['status_detail'] = ISSUE_DETAILS['OLLAMA_MODEL_TIMEOUT'] + ' ' + route_details[route]
+    write(path, state)
+
+
+def source_pair_hashes(values):
+    if not isinstance(values, list):
+        return []
+    return [key for key in values[-12:] if isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key)]
+
+
+def scheduled_slot_retry(slot, selection):
+    now = datetime.now(ZONE)
+    if selection != f'{now:%Y%m%d}-{slot}-agentv2':
+        return {}
+    state = current(Path('.automation/tayvoriq-agent-v2/research-retry.json'), now=now.timestamp())
+    return state if state.get('slot') == slot and state.get('state') == 'WAITING' else {}
 
 
 def current(path: Path | None = None, *, now: float | None = None) -> dict:

@@ -3,7 +3,12 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).parents[1] / 'tools'))
+
+import tayvoriq_ollama_research as ollama
+import tayvoriq_research_retry_v1 as retry
 
 spec = importlib.util.spec_from_file_location('observer', Path(__file__).parents[1] / 'tools/tayvoriq_research_observer.py')
 observer = importlib.util.module_from_spec(spec)
@@ -11,6 +16,74 @@ spec.loader.exec_module(observer)
 
 
 class ResearchObserverTests(unittest.TestCase):
+    def test_scheduled_timeouts_rotate_pair_then_use_only_an_installed_local_alternate(self):
+        first, second = '1' * 64, '2' * 64
+        command = ['rank', '--output', '/private/selection.json']
+        note = observer.Observation('20261203-morning-agentv2', 'morning', 123, 1)
+        calls = []
+        now = [1000]
+
+        def rank(command, settings, deadline, note, save, **options):
+            calls.append((settings, deadline))
+            if len(calls) <= 2:
+                note.event({'event': 'source_pair_timed_out', 'model': ollama.COMPACT_MODEL,
+                            'source_pair_hash': (first, second)[len(calls) - 1]})
+                now[0] = deadline
+                return 1
+            return 0
+
+        with patch.object(retry, 'scheduled_slot_retry', return_value={}), \
+                patch.object(ollama, 'fallback_installed', return_value=True) as installed:
+            result = observer.run_bound_ranking(command, {'TAYVORIQ_LOCAL_RESEARCH': 'true'}, 1390, note,
+                       origin='scheduled', stopped=lambda: False, clock=lambda: now[0], run=rank)
+        self.assertEqual(result, 0)
+        installed.assert_called_once_with()
+        self.assertEqual(len(calls), 3)
+        self.assertEqual([deadline for _, deadline in calls], [1180, 1300, 1380])
+        self.assertEqual(json.loads(calls[1][0]['TAYVORIQ_RESEARCH_SKIP_PAIRS']), [first])
+        self.assertEqual(calls[2][0]['TAYVORIQ_RESEARCH_MODEL'], ollama.FALLBACK_MODEL)
+        self.assertEqual(json.loads(calls[2][0]['TAYVORIQ_OPERATOR_RESUME_PAIRS']), [first, second])
+        self.assertEqual({settings['TAYVORIQ_RESEARCH_SOURCE_SNAPSHOT'] for settings, _ in calls},
+                         {'/private/research-sources.json'})
+        self.assertTrue(all('TAYVORIQ_RESEARCH_TIMEOUT_PROBE' not in settings for settings, _ in calls))
+
+    def test_scheduled_followup_excludes_persisted_pairs_and_does_not_repeat_the_alternate(self):
+        key = 'a' * 64
+        previous = {'source_pair_timeouts': {ollama.COMPACT_MODEL: [key]}, 'fallback_source_pairs': [key]}
+        note = observer.Observation('20261203-morning-agentv2', 'morning', 124, 1)
+        rank = Mock(return_value=1)
+        with patch.object(retry, 'scheduled_slot_retry', return_value=previous), \
+                patch.object(ollama, 'fallback_installed') as installed:
+            result = observer.run_bound_ranking(['rank', '--output', '/private/selection.json'],
+                       {'TAYVORIQ_LOCAL_RESEARCH': 'true'}, 1370, note,
+                       origin='scheduled', stopped=lambda: False, clock=lambda: 1000, run=rank)
+        self.assertEqual(result, 1)
+        rank.assert_called_once()
+        installed.assert_not_called()
+        self.assertEqual(json.loads(rank.call_args.args[1]['TAYVORIQ_RESEARCH_SKIP_PAIRS']), [key])
+
+    def test_bound_verification_injects_only_the_initial_timeout_and_reports_missing_alternate(self):
+        note = observer.Observation('20261203-evening-agentv2-rabcdef12', 'evening', 125, 1)
+        key = 'b' * 64
+        calls = []
+
+        def rank(command, settings, deadline, note, save, **options):
+            calls.append(settings)
+            if len(calls) == 1:
+                note.event({'event': 'source_pair_timed_out', 'model': ollama.COMPACT_MODEL,
+                            'source_pair_hash': key})
+            return 1
+
+        with patch.object(ollama, 'fallback_installed', return_value=False):
+            result = observer.run_bound_ranking(['rank', '--output', '/private/selection.json'],
+                       {'TAYVORIQ_LOCAL_RESEARCH': 'true'}, 1760, note, origin='verification',
+                       stopped=lambda: False, clock=lambda: 1000, run=rank)
+        self.assertEqual(result, 1)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0]['TAYVORIQ_RESEARCH_TIMEOUT_PROBE'], 'true')
+        self.assertNotIn('TAYVORIQ_RESEARCH_TIMEOUT_PROBE', calls[1])
+        self.assertEqual(note.data['history'][-1]['route'], 'LOCAL_FALLBACK_UNAVAILABLE')
+
     def test_operator_retry_uses_only_unfinished_source_pairs_in_the_original_queue_window(self):
         ob = observer
         note = ob.Observation('20261128-morning-agentv2-c12345678','morning',123,1)

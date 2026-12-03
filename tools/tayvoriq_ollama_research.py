@@ -12,7 +12,10 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 MODEL = 'qwen3.5:9b'
 COMPACT_MODEL = 'qwen3.5:4b'
+FALLBACK_MODEL = 'qwen2.5:3b'
+RESEARCH_MODELS = frozenset({MODEL, COMPACT_MODEL, FALLBACK_MODEL})
 ENDPOINT = 'http://127.0.0.1:11434/api/chat'
+TAGS_ENDPOINT = 'http://127.0.0.1:11434/api/tags'
 VALIDATION_RESERVE_SECONDS = 20
 MAXIMUM_CANDIDATE_SECONDS = 210
 MINIMUM_REPAIR_SECONDS = 25
@@ -35,9 +38,24 @@ INTERNAL_KEYS = {wire: field for field, wire in WIRE_KEYS.items()}
 
 def research_model():
     model = os.getenv('TAYVORIQ_RESEARCH_MODEL', COMPACT_MODEL)
-    if model not in {MODEL, COMPACT_MODEL}:
+    if model not in RESEARCH_MODELS:
         raise ValueError('Unsupported local research model')
     return model
+
+
+def fallback_installed():
+    """Only use a model already installed on the bound worker."""
+    try:
+        opener = build_opener(ProxyHandler({}))
+        with opener.open(TAGS_ENDPOINT, timeout=3) as response:
+            data = json.load(response)
+    except (OSError, ValueError):
+        return False
+    models = data.get('models') if isinstance(data, dict) else None
+    return isinstance(models, list) and any(
+        isinstance(entry, dict) and (entry.get('name') or entry.get('model')) == FALLBACK_MODEL
+        for entry in models
+    )
 
 
 def _shape(example):
@@ -215,8 +233,10 @@ def complete(payload, *, opener=None, time_limit=None, purpose='research'):
     options = {'temperature': 0, 'num_ctx': 8192, 'num_thread': 8,
                'num_predict': payload.get('max_completion_tokens', 2900)}
     local = {'model': model, 'messages': payload['messages'], 'stream': True,
-             'think': False, 'format': payload.get('format', 'json'),
-             'keep_alive': '4m' if model == COMPACT_MODEL else '45s', 'options': options}
+             'format': payload.get('format', 'json'),
+             'keep_alive': '45s' if model == MODEL else '4m', 'options': options}
+    if model != FALLBACK_MODEL:
+        local['think'] = False
     request = Request(ENDPOINT, data=json.dumps(local).encode(), headers={'Content-Type': 'application/json'})
     opener = opener or build_opener(ProxyHandler({}))
     fragments = []
