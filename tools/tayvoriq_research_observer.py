@@ -54,6 +54,7 @@ class Observation:
             raise ValueError('Invalid run binding')
         self.saved, self.rejected = set(), 0
         self.pending_source_pairs = set()
+        self.source_pair_timeouts = {}
         self.data = {'schema': 'tayvoriq-research-observation-v1', 'selection_id': selection,
                      'slot': slot, 'run_id': int(run_id), 'run_attempt': int(attempt),
                      'state': 'SEARCHING', 'started_at': stamp(), 'updated_at': stamp(),
@@ -78,6 +79,8 @@ class Observation:
         if isinstance(pair_key, str) and re.fullmatch(r'[0-9a-f]{64}', pair_key):
             if event in {'source_pair_timed_out', 'source_pair_deferred'}:
                 self.pending_source_pairs.add(pair_key)
+                if event == 'source_pair_timed_out' and isinstance(row.get('model'), str):
+                    self.source_pair_timeouts.setdefault(row['model'], set()).add(pair_key)
             elif event == 'provider_success' and row.get('provider') == 'ollama':
                 self.pending_source_pairs.discard(pair_key)
         if event == 'contabo_worker_wakeup' and row.get('wake_attempt') in (1, 2):
@@ -153,6 +156,10 @@ class Observation:
         elif event == 'research_deadline_reached':
             self.issue('Research timeout', self.data.get('provider'))
             self.record(event)
+        elif event == 'research_timeout_route' and row.get('route') in {
+            'NEXT_SOURCE_PAIR', 'LOCAL_FALLBACK', 'LOCAL_FALLBACK_UNAVAILABLE', 'FALLBACK_TIME_EXHAUSTED'
+        }:
+            self.record(event, route=row['route'])
         elif event in {'provider_attempt_started', 'provider_success', 'provider_attempt_failed'}:
             provider = next((p for p in PROVIDERS if str(row.get('provider', '')).lower().startswith(p)), None)
             if provider:
@@ -378,6 +385,82 @@ def run_child(command, env, deadline, observation, save, *, clock=time.time, sto
         child.stdout.close()
 
 
+def rank_with_timeout_routes(command, env, deadline, observation, *, attempt, stopped, clock, probe):
+    from tayvoriq_ollama_research import COMPACT_MODEL, FALLBACK_MODEL, fallback_installed
+    from tayvoriq_research_retry_v1 import scheduled_slot_retry, source_pair_hashes
+
+    snapshot = Path(command[command.index('--output') + 1]).with_name('research-sources.json')
+    env = {**env, 'TAYVORIQ_RESEARCH_SOURCE_SNAPSHOT': str(snapshot)}
+    env.pop('TAYVORIQ_RESEARCH_TIMEOUT_PROBE', None)
+    env.pop('TAYVORIQ_OPERATOR_RESUME_PAIRS', None)
+    model = env.get('TAYVORIQ_RESEARCH_MODEL', COMPACT_MODEL)
+    previous = scheduled_slot_retry(observation.data['slot'], observation.data['selection_id'])
+    history = previous.get('source_pair_timeouts') or {}
+    skipped = set(source_pair_hashes(history.get(model)))
+
+    def report(route, **details):
+        event = {'event': 'research_timeout_route', 'route': route, **details}
+        observation.event(event)
+        print(json.dumps(event), flush=True)
+
+    def primary(until, *, inject=False):
+        settings = {**env, 'TAYVORIQ_RESEARCH_SKIP_PAIRS': json.dumps(sorted(skipped)[-12:])}
+        if inject:
+            settings['TAYVORIQ_RESEARCH_TIMEOUT_PROBE'] = 'true'
+        return attempt(settings, until)
+
+    if stopped():
+        return STOPPED
+    now = clock()
+    remaining = deadline - now
+    if remaining <= 0:
+        return 124
+    if skipped:
+        report('NEXT_SOURCE_PAIR', model=model, excluded_source_pairs=sorted(skipped), resumed=True)
+    if remaining >= 315:
+        first_deadline = min(now + 180, deadline - 175)
+    elif skipped and remaining >= 170:
+        first_deadline = deadline - 85
+    else:
+        first_deadline = min(now + 410, deadline)
+    result = primary(first_deadline, inject=probe)
+    if result in {0, STOPPED}:
+        return result
+    if stopped():
+        return STOPPED
+
+    timed_out = observation.source_pair_timeouts.get(model, set())
+    if timed_out - skipped and deadline - clock() >= 175:
+        skipped.update(timed_out)
+        report('NEXT_SOURCE_PAIR', model=model, excluded_source_pairs=sorted(skipped), resumed=False)
+        now = clock()
+        # Reserve a separate window for the local alternate model and its gates.
+        result = primary(min(now + 180, deadline - 80))
+        if result in {0, STOPPED}:
+            return result
+        if stopped():
+            return STOPPED
+
+    eligible = (observation.source_pair_timeouts.get(model, set()) & observation.pending_source_pairs
+                | set(source_pair_hashes(history.get(model))))
+    eligible.difference_update(source_pair_hashes(previous.get('fallback_source_pairs')))
+    eligible.difference_update(source_pair_hashes(history.get(FALLBACK_MODEL)))
+    if not eligible or model == FALLBACK_MODEL:
+        return result
+    if deadline - clock() < 70:
+        report('FALLBACK_TIME_EXHAUSTED')
+        return result
+    if not fallback_installed():
+        report('LOCAL_FALLBACK_UNAVAILABLE', model=FALLBACK_MODEL)
+        return result
+    if stopped():
+        return STOPPED
+    pairs = sorted(eligible)[:2]
+    report('LOCAL_FALLBACK', model=FALLBACK_MODEL, source_pairs=pairs)
+    return attempt({**env, 'TAYVORIQ_RESEARCH_MODEL': FALLBACK_MODEL,
+                    'TAYVORIQ_OPERATOR_RESUME_PAIRS': json.dumps(pairs)}, deadline)
+
+
 def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped, clock=time.time, run=run_child):
     # The original queue claim remains authoritative across both attempts.
     deadline = expires_at - 10
@@ -386,11 +469,20 @@ def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped,
              and observation.data['selection_id'] == env.get('TAYVORIQ_RESEARCH_SELECTION_ID'))
     def attempt(settings, until):
         return run(command, settings, until, observation, lambda: None, stopped=stopped, stop_interval=15)
-    result = attempt(env, min(clock() + 410, deadline))
+    routed = env.get('TAYVORIQ_LOCAL_RESEARCH') == 'true' and origin in {
+        'scheduled', 'control_center', 'telegram_command', 'review', 'verification'
+    }
+    if routed:
+        # The existing verification workflow is isolated from editorial delivery.
+        probe = origin == 'verification' and bool(re.search(r'-r[0-9a-f]{8}$', observation.data['selection_id']))
+        result = rank_with_timeout_routes(command, env, deadline - (140 if trial else 0), observation,
+                                          attempt=attempt, stopped=stopped, clock=clock, probe=probe)
+    else:
+        result = attempt(env, min(clock() + 410, deadline))
     # Preserve a bounded council window for the delegated test, including after
     # a targeted retry. Other verification requests remain read-only probes.
     if trial:
-        if result not in {0, STOPPED} and observation.pending_source_pairs and not stopped():
+        if not routed and result not in {0, STOPPED} and observation.pending_source_pairs and not stopped():
             retry_deadline = deadline - 140
             if retry_deadline - clock() >= 200:
                 pairs = sorted(observation.pending_source_pairs)[:2]
@@ -412,7 +504,8 @@ def run_bound_ranking(command, env, expires_at, observation, *, origin, stopped,
         print(json.dumps({'event':'editorial_council_budget_unavailable',
                           'selection':observation.data['selection_id']}), flush=True)
         return 1
-    if (origin not in {'control_center', 'telegram_command', 'scheduled', 'review'} or result in {0, STOPPED}
+    if (routed and observation.source_pair_timeouts
+            or origin not in {'control_center', 'telegram_command', 'scheduled', 'review'} or result in {0, STOPPED}
             or not observation.pending_source_pairs or deadline - clock() < 200 or stopped()):
         return result
     pairs = sorted(observation.pending_source_pairs)[:2]

@@ -264,6 +264,28 @@ def worker_failure_code(events):
     return 1
 
 
+def retry_evidence(binding, worker, events):
+    from tayvoriq_ollama_research import FALLBACK_MODEL
+    from tayvoriq_research_retry_v1 import source_pair_hashes
+
+    timeouts = {}
+    fallback_pairs = []
+    route = None
+    for event in events:
+        keys = source_pair_hashes([event.get('source_pair_hash')])
+        model = event.get('model')
+        name = event.get('event')
+        if name == 'source_pair_timed_out' and isinstance(model, str) and keys:
+            timeouts.setdefault(model, []).extend(keys)
+        if model == FALLBACK_MODEL and name in {'source_pair_timed_out', 'provider_success'}:
+            fallback_pairs.extend(keys)
+        if name == 'research_timeout_route':
+            route = event.get('route')
+    return {'selection': binding['selection'], 'run_key': f"{binding['controller']}.{binding['attempt']}",
+            'worker_run_id': worker, 'pending_source_pairs': pending_pairs(events)[:2],
+            'source_pair_timeouts': timeouts, 'fallback_source_pairs': fallback_pairs, 'last_route': route}
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument('--slot', choices=['morning', 'evening'], required=True)
@@ -294,10 +316,8 @@ def main():
     if receipt['status'] != 'SUCCEEDED':
         events = list(receipt_events(receipt.get('events', [])))
         code = worker_failure_code(events)
-        pending = pending_pairs(events)
-        if args.retry_proof and pending and binding['origin'] == 'scheduled':
-            args.retry_proof.write_text(json.dumps({'selection': binding['selection'],
-                'run_key': f"{binding['controller']}.{binding['attempt']}", 'pending_source_pairs': pending[:2]}))
+        if args.retry_proof and binding['origin'] == 'scheduled':
+            args.retry_proof.write_text(json.dumps(retry_evidence(binding, receipt['worker_run_id'], events)))
         if code in (OLLAMA_MODEL_TIMEOUT, SOURCE_MINIMUM_NOT_MET) or (
             code == 65 and binding['origin'] in {'scheduled', 'review'}
         ):

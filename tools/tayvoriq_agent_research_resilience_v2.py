@@ -6,7 +6,7 @@ import tayvoriq_agent_research_http_v2 as http
 import tayvoriq_agent_rss_v2 as rss
 import tayvoriq_agent_gdelt_v2 as gdelt
 import tayvoriq_agent_hf_v2 as hf
-from tayvoriq_provider_health_v1 import ProviderHealth, http_failure
+from tayvoriq_provider_health_v1 import ProviderHealth, http_failure, write
 import tayvoriq_research_retry_v1 as research_retry
 base=provider.base
 MARKER=Path('/tmp/tayvoriq-research-deferred.json')
@@ -43,6 +43,17 @@ def local_grounded(prompt):
     records = {}
     rejected_titles = []
     last_error = None
+    snapshot = os.getenv('TAYVORIQ_RESEARCH_SOURCE_SNAPSHOT')
+
+    def rss_sources():
+        path = Path(snapshot) if snapshot else None
+        if path and path.is_file():
+            return json.loads(path.read_text(encoding='utf-8'))['records']
+        rows = rss.source_pool(expanded=True)
+        if path and rows:
+            write(path, {'records': rows})
+        return rows
+
     def article_sources():
         if not isinstance(last_error, (hf.InsufficientFeedEvidence, hf.RejectedSourceHeadline)):
             return []
@@ -56,7 +67,7 @@ def local_grounded(prompt):
                 if after.get('url') == before['url'] and after.get('context')
                 and after['context'] != before.get('context')]
 
-    for label, collect in (('multi-publisher-rss', lambda: rss.source_pool(expanded=True)),
+    for label, collect in (('multi-publisher-rss', rss_sources),
                            ('rss-article-context', article_sources),
                            ('rss-gdelt-context', gdelt.source_pool)):
         discovered = {row['url']: row for row in collect() if row.get('url')}
