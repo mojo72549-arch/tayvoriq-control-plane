@@ -6,6 +6,7 @@ import json
 import sys
 import unittest
 from email.message import Message
+from http.client import IncompleteRead
 from unittest.mock import Mock, patch
 from pathlib import Path
 
@@ -121,6 +122,23 @@ def response():
 
 
 class ArticleRequestUrlTests(unittest.TestCase):
+    def test_incomplete_download_preserves_rss_evidence_and_other_publishers(self):
+        first = record('https://www.heise.de/news/technik')
+        second = record()
+        interrupted = Mock(headers=response().headers)
+        interrupted.__enter__ = Mock(return_value=interrupted)
+        interrupted.__exit__ = Mock(return_value=False)
+        interrupted.read.side_effect = IncompleteRead(b'<html>unfinished')
+
+        def open_article(request, timeout):
+            return interrupted if request.host == 'www.heise.de' else response()
+
+        with patch.object(rss.urllib.request, 'build_opener', return_value=Mock(open=open_article)):
+            original, enriched = rss.enrich_evidence([first, second])
+
+        self.assertIs(original, first)
+        self.assert_preserved_provenance(second, enriched)
+
     def assert_preserved_provenance(self, before, after):
         self.assertEqual({k: v for k, v in after.items() if k != "context"},
                          {k: v for k, v in before.items() if k != "context"})

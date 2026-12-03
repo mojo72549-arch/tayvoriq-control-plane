@@ -28,7 +28,7 @@ class ResearchObserverTests(unittest.TestCase):
             if len(calls) <= 2:
                 note.event({'event': 'source_pair_timed_out', 'model': ollama.COMPACT_MODEL,
                             'source_pair_hash': (first, second)[len(calls) - 1]})
-                now[0] = deadline
+                now[0] = min(deadline, 1180) if len(calls) == 1 else deadline
                 return 1
             return 0
 
@@ -39,13 +39,36 @@ class ResearchObserverTests(unittest.TestCase):
         self.assertEqual(result, 0)
         installed.assert_called_once_with()
         self.assertEqual(len(calls), 3)
-        self.assertEqual([deadline for _, deadline in calls], [1180, 1300, 1380])
+        self.assertEqual([deadline for _, deadline in calls], [1235, 1300, 1380])
         self.assertEqual(json.loads(calls[1][0]['TAYVORIQ_RESEARCH_SKIP_PAIRS']), [first])
         self.assertEqual(calls[2][0]['TAYVORIQ_RESEARCH_MODEL'], ollama.FALLBACK_MODEL)
         self.assertEqual(json.loads(calls[2][0]['TAYVORIQ_OPERATOR_RESUME_PAIRS']), [first, second])
         self.assertEqual({settings['TAYVORIQ_RESEARCH_SOURCE_SNAPSHOT'] for settings, _ in calls},
                          {'/private/research-sources.json'})
         self.assertTrue(all('TAYVORIQ_RESEARCH_TIMEOUT_PROBE' not in settings for settings, _ in calls))
+
+    def test_long_primary_completion_keeps_time_for_the_local_alternate(self):
+        note = observer.Observation('20261203-evening-agentv2', 'evening', 125, 1)
+        attempts, now = [], [1000]
+
+        def rank(command, settings, deadline, note, save, **options):
+            attempts.append((settings, deadline))
+            if len(attempts) == 1:
+                now[0] = deadline
+                note.event({'event': 'source_pair_timed_out', 'model': ollama.COMPACT_MODEL,
+                            'source_pair_hash': 'a' * 64})
+                return 1
+            return 0
+
+        with patch.object(retry, 'scheduled_slot_retry', return_value={}), \
+                patch.object(ollama, 'fallback_installed', return_value=True):
+            result = observer.run_bound_ranking(['rank', '--output', '/private/selection.json'],
+                {'TAYVORIQ_LOCAL_RESEARCH': 'true'}, 1390, note,
+                origin='scheduled', stopped=lambda: False, clock=lambda: now[0], run=rank)
+
+        self.assertEqual(result, 0)
+        self.assertEqual([deadline for _, deadline in attempts], [1235, 1380])
+        self.assertEqual(attempts[1][0]['TAYVORIQ_RESEARCH_MODEL'], ollama.FALLBACK_MODEL)
 
     def test_scheduled_followup_excludes_persisted_pairs_and_does_not_repeat_the_alternate(self):
         key = 'a' * 64
