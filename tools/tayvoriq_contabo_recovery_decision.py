@@ -32,6 +32,7 @@ VOICE_PLAN = "ISOLATE_PLATFORM_VOICE_CHECKPOINTS"
 EDITORIAL_CONTRACT_FILES = ("tayvoriq_spoken_claim_contract_v1.py", "tayvoriq_editorial_duration_v1.py",
                             "tayvoriq_editorial_retention_v1.py", "tayvoriq_editorial_cpu_continuation.py")
 CONTROLLER_WORKFLOWS = {".github/workflows/tayvoriq-contabo-controller.yml",
+                        ".github/workflows/tayvoriq-deliver-video-now.yml",
                         ".github/workflows/tayvoriq-golden-path.yml"}
 
 
