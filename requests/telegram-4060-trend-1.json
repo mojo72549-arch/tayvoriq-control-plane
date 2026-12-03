@@ -173,5 +173,27 @@
   "dispatch_claim_run_id": 47207364564,
   "dispatch_contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
   "golden_path_run_id": 47207436323,
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 47207436323,
+    "replay_implementation_sha": "e2f53025d6b105079e4eb8132f1a2782aefb4672",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 47207436323,
+    "worker_run_id": 47207508402,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
+    "quality_gates_weakened": false
+  }
 }
