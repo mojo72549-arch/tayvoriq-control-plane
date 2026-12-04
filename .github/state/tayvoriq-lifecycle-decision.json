@@ -19,10 +19,10 @@
     "phase": "voice",
     "state": "BLOCKED",
     "reason": "PHASE_FAILURE_REPORTED",
-    "last_polled_at": "2026-12-04T14:37:29.479924+00:00",
+    "last_polled_at": "2026-12-04T14:38:26.788022+00:00",
     "worker_heartbeat_at": "2026-12-04T14:36:12.744549+00:00",
     "last_progress_at": "2026-12-04T14:26:29.838026+00:00",
-    "next_check_at": "2026-12-04T14:37:42.744549+00:00",
+    "next_check_at": "2026-12-04T14:40:00+00:00",
     "phase_deadline_at": null,
     "phase_started_at": "2026-12-04T14:36:09.204722+00:00",
     "history": {},
@@ -30,7 +30,7 @@
     "deadline_basis": "heartbeat",
     "direct_check": "PRIVATE_EVIDENCE_UNAVAILABLE"
   },
-  "next_check_at": "2026-12-04T14:37:42.744549+00:00",
+  "next_check_at": "2026-12-04T14:40:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "f10a163232d04a3c4d442db99a94e53713d7c0a8f14f13311ed97831bd24b42b",
@@ -42,8 +42,8 @@
     "executor_run_id": 47348385433,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T14:37:30.357426+00:00",
-  "orchestrator_run_id": 47355870095,
+  "checked_at": "2026-12-04T14:38:27.383352+00:00",
+  "orchestrator_run_id": 47356042115,
   "operator_event": {
     "schema": "tayvoriq-contabo-operator-event-v1",
     "diagnostic_operation": "production_watchdog",
@@ -66,7 +66,7 @@
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "id": "72312b80da3927f98e0812d48d7078288518d02879d42835a0741df06a5b190e",
-    "next_check_at": "2026-12-04T14:37:42.744549+00:00",
+    "next_check_at": "2026-12-04T14:40:00+00:00",
     "text": "TAYVORIQ · Produktionsüberwachung\nE-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden\nSprecheraufnahme · Der Worker hat einen fehlgeschlagenen Schritt gemeldet. Eine erfolgreiche Fortsetzung ist noch offen.\nDer Orchestrator gleicht Worker und Ergebnisbeleg direkt mit dem privaten Lauf ab.\nErreichbarer privater Worker mit auftragsgebundenem Beleg\nFür die Review-Prognose fehlt ein bestätigter Abschluss dieses Schritts.\nNächste Nachricht spätestens 04.12. 16:06 Uhr.\nFür die Fortsetzung fehlt der Zugriff auf den privaten Worker oder seinen Ergebnisbeleg."
   }
 }
