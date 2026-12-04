@@ -19,6 +19,7 @@ CALIBRATED = "contabo-chatterbox-v3-de-cfg030"
 PLAIN = "contabo-chatterbox-v3-de-plain-cta"
 REJECTED_CTA = "Folge dem Kanal für verifizierte Einordnung und konkrete Schritte."
 PLAIN_CTA = "Folge uns für Fakten und Tipps."
+RESTART = "PRE_VOICE_CTA_RESTART"
 QUEUE = ".automation/tiktok-cta-repairs/"
 RECEIPTS = "run-status/tiktok-cta-repairs/"
 FIELDS = ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id",
@@ -84,7 +85,9 @@ def observe(job, read):
                     "CTA_REPAIR_PLAIN_TEXT_HASH_CHANGED")
     return {"status": result["status"], "executor_run_id": result["executor_run_id"],
             "next_check_at": next_tick(datetime.now(timezone.utc)) if result["status"] == "RUNNING" else None,
-            **({"error": result.get("error")} if result["status"] == "FAILED" else {})}
+            **({"error": result.get("error")} if result["status"] == "FAILED" else {}),
+            **({key: result[key] for key in ("result_artifact_id", "audio_sha256", "text_sha256")}
+               if result["status"] == "SUCCEEDED" else {})}
 
 
 def enqueue(job, read, create):

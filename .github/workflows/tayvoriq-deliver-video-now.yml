@@ -927,6 +927,17 @@ jobs:
           assert len(request_raw) < 1024 * 1024, 'REQUEST_CONTENTS_TRANSPORT_TOO_LARGE'
           request = json.loads(request_raw)
           repair = request.get('quality_recovery') or {}
+          if repair.get('repair_kind') == 'PRE_VOICE_CTA_RESTART' and str(repair.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
+              import sys
+              sys.path.insert(0, str(Path('..', 'tools').resolve()))
+              from tayvoriq_pre_voice_restart import materialize
+              path = Path('out/control-plane/pre-voice-resume.json')
+              sha = materialize(request, os.environ['GH_TOKEN'], path)
+              with open(os.environ['GITHUB_ENV'], 'a') as env:
+                  env.write(f'TAYVORIQ_PRE_VOICE_RESUME_INPUT={path.resolve()}\n')
+                  env.write(f'TAYVORIQ_PRE_VOICE_RESUME_SHA256={sha}\n')
+              print('pre-voice')
+              raise SystemExit(0)
           technical_path = Path('out/control-plane/editorial-cpu-continuation.json')
           technical_path.unlink(missing_ok=True)
           calibrated_path = Path('out/control-plane/calibrated-native-delivery.json')
@@ -1098,6 +1109,11 @@ jobs:
               print(f"{scope} {repair['parent_run_id']}")
           SCENE
             )
+            if [ "$scope" = 'pre-voice' ]; then
+              echo 'restored=false' >> "$GITHUB_OUTPUT"
+              echo 'The checked YouTube and TikTok plans were bound to this production worker.'
+              exit 0
+            fi
             if [ -n "$scope" ]; then
               read -r single_scene parent_run <<< "$scope"
               if [ "$single_scene" = editorial ]; then

@@ -148,6 +148,7 @@ jobs:
           from tayvoriq_native_completeness_repair_v1 import KIND as NATIVE_COMPLETENESS_REPAIR, CLAIM_FIELD as COMPLETENESS_FIELD, PRESERVED_FIELDS as COMPLETENESS_PARENTS
           from tayvoriq_contabo_recovery_decision import private_native_completeness_failure, private_native_completeness_worker_contract
           from tayvoriq_contabo_terminal_failure import read_terminal_failure
+          from tayvoriq_tiktok_cta_repair import RESTART as TIKTOK_CTA_RESTART
 
           parent = int(os.environ['QUALITY_PARENT_RUN_ID'])
           controller = int(os.environ['GITHUB_RUN_ID'])
@@ -268,8 +269,14 @@ jobs:
           allowed_next = ((new_kind == EDITORIAL_RECOVERY and previous_kind != EDITORIAL_RECOVERY and not request.get('editorial_recovery'))
                           or (new_kind == VOICE_RECOVERY and previous_kind not in {VOICE_RECOVERY, SCENE_RECOVERY})
                           or (new_kind == SCENE_RECOVERY and previous_kind not in {SCENE_RECOVERY, PADDING_RECOVERY})
-                          or (new_kind == PADDING_RECOVERY and previous_kind == SCENE_RECOVERY))
+                          or (new_kind == PADDING_RECOVERY and previous_kind == SCENE_RECOVERY)
+                          or (new_kind == TIKTOK_CTA_RESTART and previous_kind == 'PRE_VOICE_RESTART'))
           assert not previous or (previous.get('controller_run_id') == parent and allowed_next), 'QUALITY_REPAIR_ALREADY_USED'
+          if new_kind == TIKTOK_CTA_RESTART:
+              assert not request.get('tiktok_cta_restart_used'), 'TIKTOK_CTA_RESTART_ALREADY_USED'
+              if previous:
+                  request.setdefault('quality_recovery_history', []).append(previous)
+              request['tiktok_cta_restart_used'] = plan['decision_key']
           prepare(request, pointer, controller)
           request['quality_recovery'] = {**plan, 'parent_run_id': parent, 'controller_run_id': controller}
           if new_kind == EDITORIAL_RECOVERY:

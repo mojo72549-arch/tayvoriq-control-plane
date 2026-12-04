@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from tayvoriq_contabo_observation import CONTROL, api, mirror
-from tayvoriq_tiktok_cta_repair import CALIBRATED, PLAIN
+from tayvoriq_tiktok_cta_repair import CALIBRATED, PLAIN, RESTART
 
 OWNER = "TAYVORIQ-Produktionstechnik"
 
@@ -165,11 +165,18 @@ def build_event(result, dispatch_outcome=None):
                     event["next"] = "Contabo nimmt den TikTok-Schlusssatz mit dem kalibrierten Chatterbox-Profil neu auf und prüft ihn unabhängig."
             if task.get("profile") == PLAIN and task["status"] in {"QUEUED", "RUNNING"}:
                 event["next"] = "Contabo prüft eine kürzere TikTok-Schlussformulierung für den Wiederanlauf der Videoproduktion."
+            if task.get("profile") == PLAIN and task["status"] == "SUCCEEDED":
+                event["next"] = "Die kürzere TikTok-Schlussformulierung ist unabhängig bestätigt. Der Orchestrator wartet auf die geprüfte Produktionsversion für die Fortsetzung."
             if task["status"] == "FAILED" and task.get("error") == "CTA_REPAIR_WORDING_NOT_VERIFIED":
                 event["next"] = "Die unabhängige Sprachprüfung hat den vollständigen TikTok-Schlusssatz auch im Ausweichversuch nicht bestätigt."
             if task["status"] == "FAILED" and task.get("error") == "CTA_REPAIR_SYNTHESIS_UNAVAILABLE":
                 event["next"] = "Contabo konnte im Ausweichversuch keine Sprecheraufnahme für die Sprachprüfung erzeugen."
             event.pop("decision_required")
+    if repair.get("repair_kind") == RESTART:
+        event["cause"] = "Die kürzere TikTok-Schlussformulierung hat die unabhängige Sprachprüfung bestanden."
+        event["done"] = "Die geprüften Produktionspläne für YouTube und TikTok liegen vor."
+        event["decision_required"] = "Der Orchestrator setzt den freigegebenen Auftrag aus den gesicherten Produktionsplänen fort."
+        event["next"] = event["decision_required"]
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:

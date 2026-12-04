@@ -19,6 +19,7 @@ from tayvoriq_contabo_handoff import STUDIO, identity, verify
 from tayvoriq_editorial_recovery_plan import EDITORIAL_RECOVERY
 from tayvoriq_editorial_cpu_continuation import KIND as EDITORIAL_CPU_RECOVERY
 from tayvoriq_calibrated_native_delivery_v1 import KIND as CALIBRATED_NATIVE_DELIVERY
+import tayvoriq_tiktok_cta_repair as cta_repair
 
 ARTIFACT_LIMIT = 5 * 1024 * 1024
 FILES = ("control-plane/production-manifest.json", "recovery-checkpoint-meta.json",
@@ -172,6 +173,50 @@ def private_pre_voice_checkpoint_ready(token, implementation):
             and "save_pre_voice_checkpoint(package, tts_text, quality, target_duration, variant_dir)" in renderer)
 
 
+def private_pre_voice_cta_ready(token, implementation):
+    def contents(path):
+        response = subprocess.check_output(
+            ["gh", "api", f"repos/{STUDIO}/contents/tools/{path}.py?ref={implementation}"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=15, stderr=subprocess.DEVNULL)
+        return base64.b64decode(json.loads(response)["content"]).decode()
+
+    try:
+        return ("load_pre_voice_resume(args)" in contents("tayvoriq_dual_platform_render_v2")
+                and cta_repair.PLAIN_CTA in contents("tayvoriq_pre_voice_checkpoint")
+                and cta_repair.PLAIN_CTA.rstrip(".").casefold() in contents("tayvoriq_dual_platform_render_v7"))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return False
+
+
+def cta_restart(decision, pointer, request, green, checked_inputs):
+    previous = request.get("quality_recovery") or {}
+    if previous.get("repair_kind") == cta_repair.RESTART or request.get("tiktok_cta_restart_used"):
+        return
+    checkpoints = {row["platform"]: row["checkpoint_sha256"] for row in checked_inputs}
+    if len(checked_inputs) != 2 or set(checkpoints) != set(PLATFORMS):
+        return
+    token = os.environ.get("STUDIO_READ_TOKEN") or os.environ.get("GH_TOKEN")
+    revision = green.get("implementation_sha") or ""
+    if (not token or pointer.get("recovery_generation", 0) != 0
+            or green.get("schema") != "tayvoriq-production-green-v1" or green.get("implementation_repository") != STUDIO
+            or green.get("full_preflight_passed") is not True or green.get("quality_gates_weakened") is not False
+            or not re.fullmatch(r"[a-f0-9]{40}", revision) or revision == decision["implementation_sha"]):
+        return
+    try:
+        read, _ = cta_repair.client(token)
+        job = cta_repair.build_job(decision, cta_repair.PLAIN)
+        result = cta_repair.observe(job, read)
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    if result["status"] != "SUCCEEDED" or not private_pre_voice_cta_ready(token, revision):
+        return
+    evidence = {key: result[key] for key in ("executor_run_id", "result_artifact_id", "audio_sha256", "text_sha256")}
+    decision.update(state="RETRY_ELIGIBLE", repair_kind=cta_repair.RESTART, planned_attempts=1,
+                    next_implementation_sha=revision, pre_voice_checkpoints=checkpoints, plain_cta_evidence=evidence,
+                    decision_key=content_digest([job["decision_key"], checkpoints, evidence, revision, cta_repair.RESTART]),
+                    decision_required="CONTINUE_CHECKED_PLANS_WITH_VERIFIED_TIKTOK_CTA")
+
+
 def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkpoint_ready):
     worker = proof.get("worker") or {}
     timeout = proof.get("voice_timeout_seconds")
@@ -220,6 +265,7 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
                         platform="tiktok", required_cta=proof["required_cta"], recognized_cta=proof["recognized_cta"],
                         checked_pre_voice_platforms=platforms, checkpoint_available=False,
                         decision_required="VERIFY_TARGETED_TIKTOK_CTA_CORRECTION")
+        cta_restart(decision, pointer, request, green, checked_inputs)
         return decision
     decision.update(state="AWAITING_VERIFIED_PRE_VOICE_RESTART", artifact_id=artifact,
                     stopped_at=worker.get("updated_at"), implementation_sha=implementation, repair_kind=PRE_VOICE_RESTART,
