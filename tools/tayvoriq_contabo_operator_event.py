@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from tayvoriq_contabo_observation import CONTROL, api, mirror
+from tayvoriq_tiktok_cta_repair import CALIBRATED
 
 OWNER = "TAYVORIQ-Produktionstechnik"
 
@@ -153,10 +154,19 @@ def build_event(result, dispatch_outcome=None):
             event["next"] = {
                 "QUEUED": "Die Neuaufnahme des TikTok-Schlusssatzes ist eingeplant. Contabo übernimmt den Auftrag.",
                 "RUNNING": "Contabo nimmt den TikTok-Schlusssatz neu auf und prüft die Aufnahme unabhängig.",
-                "SUCCEEDED": "Der TikTok-Schlusssatz ist neu aufgenommen und geprüft. Er muss noch in den vollständigen Videoexport übernommen werden.",
+                "SUCCEEDED": "Der TikTok-Schlusssatz ist neu aufgenommen und unabhängig bestätigt. Für die Freigabe fehlen eine geprüfte durchgehende Sprecheraufnahme und der vollständige Videoexport.",
                 "FAILED": "Die gezielte Neuaufnahme konnte nicht bestätigt werden. Der Worker hat den Fehlernachweis gespeichert.",
                 "UNCONFIRMED": "Der Orchestrator kann die Einplanung des Sprachreparaturjobs gerade nicht bestätigen.",
             }[task["status"]]
+            if task.get("profile") == CALIBRATED:
+                if task["status"] == "QUEUED":
+                    event["next"] = "Der Orchestrator hat die Neuaufnahme mit dem kalibrierten Chatterbox-Profil eingeplant."
+                elif task["status"] == "RUNNING":
+                    event["next"] = "Contabo nimmt den TikTok-Schlusssatz mit dem kalibrierten Chatterbox-Profil neu auf und prüft ihn unabhängig."
+            if task["status"] == "FAILED" and task.get("error") == "CTA_REPAIR_WORDING_NOT_VERIFIED":
+                event["next"] = "Die unabhängige Sprachprüfung hat den vollständigen TikTok-Schlusssatz auch im Ausweichversuch nicht bestätigt."
+            if task["status"] == "FAILED" and task.get("error") == "CTA_REPAIR_SYNTHESIS_UNAVAILABLE":
+                event["next"] = "Contabo konnte im Ausweichversuch keine Sprecheraufnahme für die Sprachprüfung erzeugen."
             event.pop("decision_required")
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
