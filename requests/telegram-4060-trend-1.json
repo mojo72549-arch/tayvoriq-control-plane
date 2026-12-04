@@ -172,7 +172,7 @@
   "contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
   "dispatch_claim_run_id": 47207364564,
   "dispatch_contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
-  "golden_path_run_id": 47207436323,
+  "golden_path_run_id": 47348385433,
   "execution_backend": "contabo_private_runner",
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
@@ -195,5 +195,35 @@
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
     "quality_gates_weakened": false
+  },
+  "previous_golden_path_run_ids": [
+    47207436323
+  ],
+  "quality_recovery": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47348385433,
+    "worker_run_id": 47207508402,
+    "state": "RETRY_ELIGIBLE",
+    "checked_at": "2026-12-04T13:54:40.884469+00:00",
+    "controller_ended_at": "2026-12-03T21:49:05Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "attempt_used": false,
+    "artifact_id": 15775308503,
+    "stopped_at": "2026-12-03T21:48:52Z",
+    "implementation_sha": "e2f53025d6b105079e4eb8132f1a2782aefb4672",
+    "repair_kind": "PRE_VOICE_RESTART",
+    "failure_code": "VOICE_SYNTHESIS_TIMEOUT",
+    "voice_timeout_seconds": 240,
+    "voice_timeout_attempts": 3,
+    "checkpoint_available": false,
+    "planned_attempts": 1,
+    "next_implementation_sha": "69e92bbfbbf564a36c03018e44a0486a2c5f63a9",
+    "decision_key": "f10a163232d04a3c4d442db99a94e53713d7c0a8f14f13311ed97831bd24b42b",
+    "decision_required": "REBUILD_FROM_APPROVED_INPUT",
+    "parent_run_id": 47207436323
   }
 }
