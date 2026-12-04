@@ -871,7 +871,7 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         except NativeCompletenessError as error:
             diagnostic_failure(decision, str(error))
         return decision
-    if receipt.get("failed_step") != "Assert publishable production output":
+    if receipt.get("failed_step") != "Assert publishable production output" and not pending_ev_receipt:
         decision["state"] = "TECHNICAL_REPAIR_REQUIRED"
         return decision
     previous = request.get("quality_recovery") or {}
@@ -1022,6 +1022,7 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                                     "\n".join(blockers), re.MULTILINE)))
     visual_retry = dict(decision, artifact_id=artifact, implementation_sha=implementation, stopped_at=worker_ended_at)
     if ev_visual_retry(visual_retry, request, green, checkpoint, report, audit, scenes):
+        visual_retry["failed_step"] = "Assert publishable production output"
         visual_retry["scenes"] = [{"platform": p, "scene": int(n)} for p, n in scenes]
         return visual_retry
     if pending_ev_receipt:
