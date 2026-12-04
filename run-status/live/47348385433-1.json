@@ -4,25 +4,18 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47348385433,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T14:26:29.930781+00:00",
-  "observed_at": "2026-12-04T14:35:33.417751+00:00",
+  "updated_at": "2026-12-04T14:36:09.204722+00:00",
+  "observed_at": "2026-12-04T14:36:12.744549+00:00",
   "current": {
     "phase": "voice",
-    "status": "started",
-    "at": "2026-12-04T14:26:29.930781+00:00",
+    "status": "failed",
+    "at": "2026-12-04T14:36:09.204722+00:00",
     "call_id": "9e0725e99767481d8cc7a5df89b7a6ce",
     "platform": "tiktok",
     "round": null,
     "target": null
   },
   "events": [
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T14:17:29.930798+00:00",
-      "call_id": "d8ed39e2dca147e69d541d9883f4a649",
-      "platform": "youtube_shorts"
-    },
     {
       "phase": "visuals",
       "status": "completed",
@@ -140,6 +133,13 @@
       "phase": "voice",
       "status": "started",
       "at": "2026-12-04T14:26:29.930781+00:00",
+      "call_id": "9e0725e99767481d8cc7a5df89b7a6ce",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "voice",
+      "status": "failed",
+      "at": "2026-12-04T14:36:09.204722+00:00",
       "call_id": "9e0725e99767481d8cc7a5df89b7a6ce",
       "platform": "tiktok"
     }
