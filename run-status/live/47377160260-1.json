@@ -4,124 +4,20 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47377160260,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T17:03:47.436289+00:00",
-  "observed_at": "2026-12-04T17:11:41.444154+00:00",
+  "updated_at": "2026-12-04T17:12:03.787550+00:00",
+  "observed_at": "2026-12-04T17:12:04.750202+00:00",
   "current": {
-    "phase": "render",
+    "phase": "visuals",
     "status": "started",
-    "at": "2026-12-04T17:03:33.304580+00:00",
-    "call_id": "eaff47fb8aa24751b0519dcc248e623c",
-    "platform": "youtube_shorts",
+    "at": "2026-12-04T17:12:03.787550+00:00",
+    "call_id": "917409a8580743f1aa4212f565b451c8",
+    "platform": "tiktok",
+    "scene": 3,
     "total": 6,
     "round": 1,
     "target": "visuals"
   },
   "events": [
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T17:03:37.267674+00:00",
-      "call_id": "7160fa4a053d4928a20f86a16e86869b",
-      "platform": "youtube_shorts",
-      "scene": 3,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T17:03:38.658495+00:00",
-      "call_id": "d408e10af8b74a1a8f33e0bc3e862ea0",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T17:03:38.742693+00:00",
-      "call_id": "d408e10af8b74a1a8f33e0bc3e862ea0",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T17:03:38.831945+00:00",
-      "call_id": "7160fa4a053d4928a20f86a16e86869b",
-      "platform": "youtube_shorts",
-      "scene": 3,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T17:03:38.832300+00:00",
-      "call_id": "3aa5e46eb0894fdbb4e1987fde54ad52",
-      "platform": "youtube_shorts",
-      "scene": 4,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T17:03:41.427081+00:00",
-      "call_id": "44948fb0a332454bb88a1037d99b2a0f",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T17:03:41.497378+00:00",
-      "call_id": "44948fb0a332454bb88a1037d99b2a0f",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T17:03:41.600811+00:00",
-      "call_id": "3aa5e46eb0894fdbb4e1987fde54ad52",
-      "platform": "youtube_shorts",
-      "scene": 4,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T17:03:41.601241+00:00",
-      "call_id": "d29efc568f994529a8f19c3a5078bf96",
-      "platform": "youtube_shorts",
-      "scene": 5,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T17:03:43.621431+00:00",
-      "call_id": "f489f426dd764ca98f231297968358ae",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T17:03:43.697788+00:00",
-      "call_id": "f489f426dd764ca98f231297968358ae",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T17:03:43.782102+00:00",
-      "call_id": "d29efc568f994529a8f19c3a5078bf96",
-      "platform": "youtube_shorts",
-      "scene": 5,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T17:03:43.782528+00:00",
-      "call_id": "37700abe3c8a414ab2d229bd62bee60d",
-      "platform": "youtube_shorts",
-      "scene": 6,
-      "total": 6
-    },
     {
       "phase": "captions",
       "status": "started",
@@ -144,10 +40,116 @@
       "platform": "youtube_shorts",
       "scene": 6,
       "total": 6
+    },
+    {
+      "phase": "render",
+      "status": "completed",
+      "at": "2026-12-04T17:11:56.429536+00:00",
+      "call_id": "eaff47fb8aa24751b0519dcc248e623c",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "started",
+      "at": "2026-12-04T17:11:56.436955+00:00",
+      "call_id": "537d28e08f464bfabc6864184ffb6f26",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "completed",
+      "at": "2026-12-04T17:11:56.437711+00:00",
+      "call_id": "537d28e08f464bfabc6864184ffb6f26",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "render",
+      "status": "started",
+      "at": "2026-12-04T17:11:56.437925+00:00",
+      "call_id": "207155ffca194e8cb3b4af209f995b0b",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T17:11:56.438267+00:00",
+      "call_id": "0429d60ee4c140dead8d1fd7291cbdda",
+      "platform": "tiktok",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T17:11:59.527414+00:00",
+      "call_id": "fa67b8bcbc494f58acf952bf261f2431",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T17:11:59.598435+00:00",
+      "call_id": "fa67b8bcbc494f58acf952bf261f2431",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T17:11:59.861261+00:00",
+      "call_id": "0429d60ee4c140dead8d1fd7291cbdda",
+      "platform": "tiktok",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T17:11:59.861600+00:00",
+      "call_id": "73341d6570524b55aa7e55dc20a42ceb",
+      "platform": "tiktok",
+      "scene": 2,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T17:12:03.563605+00:00",
+      "call_id": "42621a2ba3464a709fe3db46f9129c39",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T17:12:03.634849+00:00",
+      "call_id": "42621a2ba3464a709fe3db46f9129c39",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T17:12:03.787219+00:00",
+      "call_id": "73341d6570524b55aa7e55dc20a42ceb",
+      "platform": "tiktok",
+      "scene": 2,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T17:12:03.787550+00:00",
+      "call_id": "917409a8580743f1aa4212f565b451c8",
+      "platform": "tiktok",
+      "scene": 3,
+      "total": 6
     }
   ],
   "completed_phases": [
-    "scenes"
+    "scenes",
+    "render"
   ],
   "findings": [
     "YouTube · Szene 2: Motiv passt nicht zur Aussage",
