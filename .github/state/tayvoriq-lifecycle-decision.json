@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "REPAIR_RUNNING",
-  "reason": "CTA_REPAIR_RUNNING",
+  "state": "REPAIR_FAILED",
+  "reason": "CTA_REPAIR_FAILED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47348385433",
   "generation": "0",
@@ -17,7 +17,7 @@
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "state": "QUALITY_REPAIR_REQUIRED",
-    "checked_at": "2026-12-04T15:50:05.838624+00:00",
+    "checked_at": "2026-12-04T15:55:52.011817+00:00",
     "controller_ended_at": "2026-12-04T14:40:48Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -57,12 +57,13 @@
     "decision_key": "a4eb3cb85b1a16fd0408479fa7a0a8fcc9b6fd4de5409fb5eadaed1d2fe119db"
   },
   "tiktok_cta_repair": {
-    "status": "RUNNING",
+    "status": "FAILED",
     "executor_run_id": 47369058762,
-    "next_check_at": "2026-12-04T15:55:00+00:00",
+    "next_check_at": null,
+    "error": "CTA_REPAIR_WORDING_NOT_VERIFIED",
     "profile": "contabo-chatterbox-v3-de-cfg030"
   },
-  "next_check_at": "2026-12-04T15:55:00+00:00",
+  "next_check_at": null,
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "f10a163232d04a3c4d442db99a94e53713d7c0a8f14f13311ed97831bd24b42b",
@@ -74,24 +75,23 @@
     "executor_run_id": 47348385433,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T15:50:07.413365+00:00",
-  "orchestrator_run_id": 47369127573,
+  "checked_at": "2026-12-04T15:55:53.237455+00:00",
+  "orchestrator_run_id": 47370205399,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "REPAIR_RUNNING",
+    "state": "REPAIR_FAILED",
     "owner": "Sprachreparatur auf Contabo",
     "user_action_required": false,
     "happened_at": "2026-12-04T14:40:31Z",
     "cause": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.",
     "done": "Die geprüften Produktionspläne für YouTube und TikTok liegen vor.",
     "executor_run_id": 47369058762,
-    "next_check_at": "2026-12-04T15:55:00+00:00",
-    "next": "Contabo nimmt den TikTok-Schlusssatz neu auf und prüft die Aufnahme unabhängig.",
-    "id": "5ad4407428619be789c5b7e69f62fb0317d665555fd384ef3e3024353a0dcbad",
-    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nContabo nimmt den TikTok-Schlusssatz neu auf und prüft die Aufnahme unabhängig.\nFür dich ist keine Aktion nötig."
+    "next": "Die unabhängige Sprachprüfung hat den vollständigen TikTok-Schlusssatz auch im Ausweichversuch nicht bestätigt.",
+    "id": "9589723e1f6adc99bef8d9e8cec5cdcd08d7506d86bfe2a3916bee27cc76f266",
+    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nDie unabhängige Sprachprüfung hat den vollständigen TikTok-Schlusssatz auch im Ausweichversuch nicht bestätigt.\nFür dich ist keine Aktion nötig."
   }
 }
