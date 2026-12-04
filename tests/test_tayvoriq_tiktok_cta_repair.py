@@ -1,4 +1,5 @@
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import tayvoriq_tiktok_cta_repair as cta
 from tayvoriq_contabo_operator_event import build_event
+import tayvoriq_contabo_recovery_decision as recovery
 from tayvoriq_lifecycle_controller_v1 import decide
 from tayvoriq_tiktok_cta_worker import receipt
 
@@ -83,3 +85,27 @@ def test_rejected_narration_selects_one_bound_calibrated_repair(monkeypatch):
     assert cta.observe_repair(data, state.get) == {"status": "NOT_QUEUED", "next_check_at": None, "profile": cta.PLAIN}
     failure["error"] = "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"
     assert cta.observe_repair(data, state.get)["error"] == "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"
+
+
+def test_plain_cta_restarts_only_with_both_checked_plans_and_a_verified_implementation(monkeypatch):
+    monkeypatch.setenv("STUDIO_READ_TOKEN", "test-local-fixture")
+    monkeypatch.setattr(recovery, "private_pre_voice_cta_ready", lambda token, revision: True)
+    data = repair()
+    job = cta.build_job(data, cta.PLAIN)
+    key = job["decision_key"]
+    result = dict(schema=cta.RESULT, job=job, status="SUCCEEDED", executor_run_id=13, result_artifact_id=44,
+                  independently_verified=True, audio_sha256="1" * 64, text_sha256=sha256(cta.PLAIN_CTA.encode()).hexdigest())
+    state = {cta.QUEUE + key + ".json": {"document": job}, cta.RECEIPTS + key + ".json": {"document": result}}
+    monkeypatch.setattr(cta, "client", lambda _: (state.get, None))
+    green = dict(schema="tayvoriq-production-green-v1", implementation_repository=recovery.STUDIO,
+                 full_preflight_passed=True, quality_gates_weakened=False, implementation_sha="f" * 40)
+    inputs = [{"platform": "tiktok", "checkpoint_sha256": data["input_checkpoint_sha256"]},
+              {"platform": "youtube_shorts", "checkpoint_sha256": "0" * 64}]
+    failed = dict(data)
+    recovery.cta_restart(failed, {}, {}, green, inputs[:1])
+    assert failed == data
+    recovery.cta_restart(failed, {}, {}, {**green, "full_preflight_passed": False}, inputs)
+    assert failed == data
+    recovery.cta_restart(failed, {}, {}, green, inputs)
+    assert failed["state"] == "RETRY_ELIGIBLE" and failed["repair_kind"] == cta.RESTART
+    assert failed["plain_cta_evidence"]["result_artifact_id"] == 44
