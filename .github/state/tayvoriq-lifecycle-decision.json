@@ -1,83 +1,36 @@
 {
-  "action": "CONTABO_QUALITY_RECOVERY",
-  "state": "RECOVERY_DISPATCHED",
-  "reason": "RETRY_ELIGIBLE",
+  "action": "NONE",
+  "state": "BLOCKED",
+  "reason": "PRODUCER_HEARTBEAT_MISSING",
   "request_id": "telegram-4060-trend-1",
-  "run_id": "47377160260",
+  "run_id": "47392293559",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c",
-  "dispatch_verified": true,
+  "decision_key": "",
+  "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
-  "contabo_repair": {
-    "schema": "tayvoriq-contabo-quality-decision-v1",
+  "production_watchdog": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47377160260,
-    "worker_run_id": 47377250198,
-    "state": "RETRY_ELIGIBLE",
-    "checked_at": "2026-12-04T17:55:49.425468+00:00",
-    "controller_ended_at": "2026-12-04T17:48:53Z",
-    "failed_step": "Assert publishable production output",
-    "user_action_required": false,
-    "quality_gates_weakened": false,
-    "attempt_used": true,
-    "artifact_id": 15869217039,
-    "implementation_sha": "d9d5c7939b95ca7aefd1248599873ac2d8da4b36",
-    "stopped_at": "2026-12-04T17:31:11Z",
-    "repair_kind": "EV_VISUAL_CHECKPOINT_RECOVERY",
-    "voice_export_reaudit_required": true,
-    "previous_visual_timeout_seconds": 900,
-    "decision_required": "CONTINUE_BOUND_VISUAL_CHECKPOINT",
-    "next_implementation_sha": "ee51d6794c60b19d2b2e04d04ddf5dcd788e4fc3",
-    "planned_attempts": 1,
-    "visual_timeout_seconds": 1200,
-    "checkpoint_content_sha256": "673b1955c49361305b0fff0c4b0de3b9dd26f58990137f8424ae8e08b2ad2504",
-    "decision_key": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c",
-    "scenes": [
-      {
-        "platform": "tiktok",
-        "scene": 1
-      },
-      {
-        "platform": "tiktok",
-        "scene": 2
-      },
-      {
-        "platform": "tiktok",
-        "scene": 3
-      },
-      {
-        "platform": "tiktok",
-        "scene": 4
-      },
-      {
-        "platform": "tiktok",
-        "scene": 5
-      },
-      {
-        "platform": "tiktok",
-        "scene": 6
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 2
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 3
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 4
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 6
-      }
-    ]
+    "controller_run_id": 47392293559,
+    "worker_run_id": null,
+    "owner": "tayvoriq-agent-orchestrator-v2",
+    "phase": "dispatch",
+    "state": "BLOCKED",
+    "reason": "PRODUCER_HEARTBEAT_MISSING",
+    "last_polled_at": "2026-12-04T18:05:35.837039+00:00",
+    "worker_heartbeat_at": null,
+    "last_progress_at": null,
+    "next_check_at": "2026-12-04T18:10:00+00:00",
+    "phase_deadline_at": "2026-12-04T18:00:58+00:00",
+    "phase_started_at": "2026-12-04T17:55:58+00:00",
+    "history": {},
+    "process_limit_seconds": null,
+    "deadline_basis": "handoff",
+    "direct_check": "PRIVATE_EVIDENCE_UNAVAILABLE"
   },
+  "next_check_at": "2026-12-04T18:10:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c",
@@ -89,25 +42,31 @@
     "executor_run_id": 47392293559,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T17:56:04.035415+00:00",
-  "orchestrator_run_id": 47392197181,
-  "executor_run_id": 47392293559,
-  "executor_workflow": "tayvoriq-contabo-controller.yml",
+  "checked_at": "2026-12-04T18:05:36.155559+00:00",
+  "orchestrator_run_id": 47393935636,
   "operator_event": {
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "diagnostic_operation": "production_watchdog",
+    "state": "BLOCKED",
+    "owner": "tayvoriq-agent-orchestrator-v2",
+    "reason": "PRODUCER_HEARTBEAT_MISSING",
+    "happened_at": "2026-12-04T17:55:58+00:00",
+    "next_info_at": "2026-12-04T18:25:58+00:00",
+    "user_action_required": false,
+    "cause": "Die bestätigte Worker-Aktivität ist überfällig.",
+    "done": "Der Auftrag und der letzte bestätigte Fortschritt sind gebunden.",
+    "worker_heartbeat_at": null,
+    "last_progress_at": null,
+    "next": "Der Orchestrator gleicht Worker und Ergebnisbeleg direkt mit dem privaten Lauf ab.",
+    "next_proof": "Erreichbarer privater Worker mit auftragsgebundenem Beleg",
+    "review_forecast": "Für die Review-Prognose fehlt ein bestätigter Abschluss dieses Schritts.",
+    "decision_required": "Für die Fortsetzung fehlt der Zugriff auf den privaten Worker oder seinen Ergebnisbeleg.",
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47377160260,
-    "worker_run_id": 47377250198,
-    "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_DISPATCHED",
-    "owner": "TAYVORIQ-Produktionstechnik",
-    "user_action_required": false,
-    "happened_at": "2026-12-04T17:31:11Z",
-    "cause": "Die Bildkorrektur für beide Plattformfassungen hat ihr Zeitlimit von 15 Minuten erreicht.",
-    "done": "Die beiden Videozwischenstände und die Sprecheraufnahmen sind gesichert.",
-    "next": "Ein gezielter Reparaturlauf ist eingeplant (Run 47392293559).",
-    "executor_run_id": 47392293559,
-    "id": "b631ffaa8efa978a2e45496ed40db826c8a6b521bac3135846623a9f6b7fd8c7",
-    "text": "Die Bildkorrektur für beide Plattformfassungen hat ihr Zeitlimit von 15 Minuten erreicht.\nDie beiden Videozwischenstände und die Sprecheraufnahmen sind gesichert.\nEin gezielter Reparaturlauf ist eingeplant (Run 47392293559).\nFür dich ist keine Aktion nötig."
+    "controller_run_id": 47392293559,
+    "worker_run_id": null,
+    "id": "b544ee36c87793402c624a95b55735854d819f86c2433835239d318aef25efd3",
+    "next_check_at": "2026-12-04T18:10:00+00:00",
+    "text": "TAYVORIQ · Produktionsüberwachung\nE-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden\nWorker-Übernahme · Die bestätigte Worker-Aktivität ist überfällig.\nDer Orchestrator gleicht Worker und Ergebnisbeleg direkt mit dem privaten Lauf ab.\nErreichbarer privater Worker mit auftragsgebundenem Beleg\nFür die Review-Prognose fehlt ein bestätigter Abschluss dieses Schritts.\nNächste Nachricht spätestens 04.12. 19:25 Uhr.\nFür die Fortsetzung fehlt der Zugriff auf den privaten Worker oder seinen Ergebnisbeleg."
   }
 }
