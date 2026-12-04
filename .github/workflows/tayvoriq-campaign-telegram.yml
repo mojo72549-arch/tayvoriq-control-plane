@@ -1,0 +1,38 @@
+name: TAYVORIQ private campaign review in Telegram
+on:
+  workflow_dispatch:
+    inputs:
+      clip_id:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      title:
+        required: true
+        type: string
+      seconds:
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: telegram-campaign-${{ inputs.clip_id }}-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  deliver-review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: infra
+      - name: Send the verified Control Center master to the private operator chat
+        env:
+          CAMPAIGN_INPUT: ${{ toJSON(inputs) }}
+          GIT_GRANT_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node infra/campaign-telegram.mjs
