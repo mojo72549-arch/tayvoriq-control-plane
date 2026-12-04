@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "RUNNING",
-  "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
+  "state": "REPAIR_REQUIRED",
+  "reason": "TECHNICAL_REPAIR_REQUIRED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47392293559",
   "generation": "0",
@@ -10,27 +10,50 @@
   "decision_key": "",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
-  "production_watchdog": {
+  "contabo_repair": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47392293559,
     "worker_run_id": 47392352545,
-    "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "render",
-    "state": "RUNNING",
-    "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
-    "last_polled_at": "2026-12-04T18:32:26.341057+00:00",
-    "worker_heartbeat_at": "2026-12-04T18:31:55.996747+00:00",
-    "last_progress_at": "2026-12-04T18:28:39.300030+00:00",
-    "next_check_at": "2026-12-04T18:33:25.996747+00:00",
-    "phase_deadline_at": null,
-    "phase_started_at": "2026-12-04T18:28:21.803012+00:00",
-    "history": {},
-    "process_limit_seconds": null,
-    "deadline_basis": "heartbeat"
+    "state": "TECHNICAL_REPAIR_REQUIRED",
+    "checked_at": "2026-12-04T18:33:50.869405+00:00",
+    "controller_ended_at": "2026-12-04T18:33:36Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "attempt_used": true,
+    "artifact_id": 15873708408,
+    "implementation_sha": "ee51d6794c60b19d2b2e04d04ddf5dcd788e4fc3",
+    "stopped_at": "2026-12-04T18:33:19Z",
+    "budget_seconds": 1500,
+    "deadline_exceeded": true,
+    "voice_blocked": false,
+    "scenes": [
+      {
+        "platform": "tiktok",
+        "scene": 1
+      },
+      {
+        "platform": "tiktok",
+        "scene": 3
+      }
+    ],
+    "timeout": {
+      "kind": "LOCAL_REPAIR_WALL",
+      "seconds": 1500,
+      "execution_run_id": 47392352545,
+      "process_exit": 124,
+      "at": "2026-12-04T18:32:16.211110+00:00"
+    },
+    "completion_report_missing": false,
+    "diagnostic_evidence": "HASH_BOUND_CHECKPOINT_AUDIT_AND_VOICE",
+    "voice_platforms_passed": false
   },
-  "next_check_at": "2026-12-04T18:33:25.996747+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 47392293559,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c",
     "request_id": "telegram-4060-trend-1",
@@ -41,6 +64,23 @@
     "executor_run_id": 47392293559,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T18:32:26.414842+00:00",
-  "orchestrator_run_id": 47398766232
+  "checked_at": "2026-12-04T18:33:51.483105+00:00",
+  "orchestrator_run_id": 47399008371,
+  "operator_event": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47392293559,
+    "worker_run_id": 47392352545,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "state": "TECHNICAL_REPAIR_REQUIRED",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "user_action_required": false,
+    "happened_at": "2026-12-04T18:32:16.211110+00:00",
+    "cause": "Die Reparatur wurde nach 25 Minuten vom Gesamtlimit gestoppt.",
+    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.",
+    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "id": "f1ec17bb48f958324ad55833aab6359850354cb8982c88b4bf356697fbee606e",
+    "text": "Die Reparatur wurde nach 25 Minuten vom Gesamtlimit gestoppt.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.\nFür dich ist keine Aktion nötig."
+  }
 }
