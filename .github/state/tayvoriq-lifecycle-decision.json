@@ -1,13 +1,13 @@
 {
   "action": "NONE",
-  "state": "REPAIR_FAILED",
-  "reason": "CTA_REPAIR_FAILED",
+  "state": "REPAIR_QUEUED",
+  "reason": "CTA_REPAIR_QUEUED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47348385433",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "688e3f448277adaa83b8e576d4869021256972c314f892daa5b9fe333d8b992b",
+  "decision_key": "a4eb3cb85b1a16fd0408479fa7a0a8fcc9b6fd4de5409fb5eadaed1d2fe119db",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
   "contabo_repair": {
@@ -17,7 +17,7 @@
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "state": "QUALITY_REPAIR_REQUIRED",
-    "checked_at": "2026-12-04T15:46:35.535719+00:00",
+    "checked_at": "2026-12-04T15:49:20.976263+00:00",
     "controller_ended_at": "2026-12-04T14:40:48Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -53,16 +53,15 @@
     "platform": "tiktok",
     "scope": "closing_sentence",
     "quality_gates_weakened": false,
-    "runtime_profile": "contabo-python-3.11.18",
-    "decision_key": "688e3f448277adaa83b8e576d4869021256972c314f892daa5b9fe333d8b992b"
+    "runtime_profile": "contabo-chatterbox-v3-de-cfg030",
+    "decision_key": "a4eb3cb85b1a16fd0408479fa7a0a8fcc9b6fd4de5409fb5eadaed1d2fe119db"
   },
   "tiktok_cta_repair": {
-    "status": "FAILED",
-    "executor_run_id": 47367662348,
-    "next_check_at": null,
-    "error": "CTA_REPAIR_AUDIO_NOT_VERIFIED"
+    "status": "QUEUED",
+    "next_check_at": "2026-12-04T15:50:00+00:00",
+    "profile": "contabo-chatterbox-v3-de-cfg030"
   },
-  "next_check_at": null,
+  "next_check_at": "2026-12-04T15:50:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "f10a163232d04a3c4d442db99a94e53713d7c0a8f14f13311ed97831bd24b42b",
@@ -74,23 +73,23 @@
     "executor_run_id": 47348385433,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T15:46:36.859218+00:00",
-  "orchestrator_run_id": 47368479416,
+  "checked_at": "2026-12-04T15:49:25.129800+00:00",
+  "orchestrator_run_id": 47368987563,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "REPAIR_FAILED",
+    "state": "REPAIR_QUEUED",
     "owner": "Sprachreparatur auf Contabo",
     "user_action_required": false,
     "happened_at": "2026-12-04T14:40:31Z",
     "cause": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.",
     "done": "Die geprüften Produktionspläne für YouTube und TikTok liegen vor.",
-    "executor_run_id": 47367662348,
-    "next": "Die gezielte Neuaufnahme konnte nicht bestätigt werden. Der Worker hat den Fehlernachweis gespeichert.",
-    "id": "5969d8ac163d41a0b0d5449cbe0a44e0615f6da085913e875a1c8a91e89f904e",
-    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nDie gezielte Neuaufnahme konnte nicht bestätigt werden. Der Worker hat den Fehlernachweis gespeichert.\nFür dich ist keine Aktion nötig."
+    "next_check_at": "2026-12-04T15:50:00+00:00",
+    "next": "Die Neuaufnahme des TikTok-Schlusssatzes ist eingeplant. Contabo übernimmt den Auftrag.",
+    "id": "4ffdfa79a96545c90e65377a4c22fa21bb40c7c4e543170283a0ec6c9e543984",
+    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nDie Neuaufnahme des TikTok-Schlusssatzes ist eingeplant. Contabo übernimmt den Auftrag.\nFür dich ist keine Aktion nötig."
   }
 }
