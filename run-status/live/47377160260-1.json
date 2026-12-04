@@ -4,73 +4,20 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47377160260,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T16:52:43.339675+00:00",
-  "observed_at": "2026-12-04T17:01:45.527442+00:00",
+  "updated_at": "2026-12-04T17:02:09.484954+00:00",
+  "observed_at": "2026-12-04T17:02:09.791043+00:00",
   "current": {
-    "phase": "voice",
+    "phase": "visuals",
     "status": "started",
-    "at": "2026-12-04T16:52:43.339675+00:00",
-    "call_id": "4584ec38d5c94dd39e45448e010c8b61",
+    "at": "2026-12-04T17:02:09.484954+00:00",
+    "call_id": "e46637d5b15a46ac97c48fee5912ad40",
     "platform": "tiktok",
+    "scene": 2,
+    "total": 6,
     "round": null,
     "target": null
   },
   "events": [
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T16:45:19.447931+00:00",
-      "call_id": "1c50b5ce83aa42f7949af5ebcdc70565",
-      "platform": "tiktok",
-      "scene": 4,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T16:45:21.292636+00:00",
-      "call_id": "595d86346e324fbaa8c50794838f7edf",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T16:45:21.380289+00:00",
-      "call_id": "595d86346e324fbaa8c50794838f7edf",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T16:45:21.479785+00:00",
-      "call_id": "1c50b5ce83aa42f7949af5ebcdc70565",
-      "platform": "tiktok",
-      "scene": 4,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T16:45:21.480108+00:00",
-      "call_id": "841105301eac47d1b40ba326dccc8a0c",
-      "platform": "tiktok",
-      "scene": 5,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T16:45:22.584209+00:00",
-      "call_id": "f2bf7f3611cc49a6a591495e58a3bd6c",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T16:45:22.670774+00:00",
-      "call_id": "f2bf7f3611cc49a6a591495e58a3bd6c",
-      "platform": "tiktok"
-    },
     {
       "phase": "visuals",
       "status": "completed",
@@ -142,6 +89,62 @@
       "at": "2026-12-04T16:52:43.339675+00:00",
       "call_id": "4584ec38d5c94dd39e45448e010c8b61",
       "platform": "tiktok"
+    },
+    {
+      "phase": "voice",
+      "status": "completed",
+      "at": "2026-12-04T17:02:01.603509+00:00",
+      "call_id": "4584ec38d5c94dd39e45448e010c8b61",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "render",
+      "status": "started",
+      "at": "2026-12-04T17:02:01.604373+00:00",
+      "call_id": "1faa3e8a4844416a925c7c7e9e3935ee",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T17:02:01.605083+00:00",
+      "call_id": "eb09f721655646e5beb57338716e3d3b",
+      "platform": "tiktok",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T17:02:09.182083+00:00",
+      "call_id": "dbda009dd09d44739de77158a33a1d9c",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T17:02:09.257827+00:00",
+      "call_id": "dbda009dd09d44739de77158a33a1d9c",
+      "platform": "tiktok"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T17:02:09.484568+00:00",
+      "call_id": "eb09f721655646e5beb57338716e3d3b",
+      "platform": "tiktok",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T17:02:09.484954+00:00",
+      "call_id": "e46637d5b15a46ac97c48fee5912ad40",
+      "platform": "tiktok",
+      "scene": 2,
+      "total": 6
     }
   ],
   "completed_phases": [],
