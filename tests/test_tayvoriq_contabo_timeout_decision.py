@@ -13,7 +13,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tayvoriq_contabo_operator_event import build_event, notify
 from tayvoriq_contabo_recovery_decision import (
-    PADDING_RECOVERY, PRE_VOICE_RESTART, PRE_VOICE_TIMEOUT_SCHEMA, SCENE_RECOVERY, contabo_decision, private_diagnostics,
+    PADDING_RECOVERY, PRE_VOICE_CTA_SCHEMA, PRE_VOICE_RESTART, PRE_VOICE_TIMEOUT_SCHEMA, SCENE_RECOVERY,
+    contabo_decision, private_diagnostics,
 )
 from tayvoriq_lifecycle_dispatch_v1 import dispatch_verified
 
@@ -122,6 +123,13 @@ def test_pre_voice_restart_requires_exact_timeout_and_a_new_verified_checkpoint_
     stopped = classify(evidence=saved)
     assert stopped["checked_pre_voice_platforms"] == ["youtube_shorts"]
     assert "Produktionsplan vor der Sprachaufnahme" in build_event({"contabo_repair": stopped})["done"]
+    cta = {**proof, "schema": PRE_VOICE_CTA_SCHEMA, "failure_code": "VOICE_CTA_MORPHOLOGY",
+           "platform": "tiktok", "required_cta": "Folge dem Kanal", "recognized_cta": "Folge den Kanal",
+           "checked_pre_voice_inputs": [*saved["checked_pre_voice_inputs"],
+                                        {"platform": "tiktok", "checkpoint_sha256": "e" * 64}]}
+    diagnosis = classify(evidence=cta)
+    assert diagnosis["state"] == "QUALITY_REPAIR_REQUIRED" and "decision_key" not in diagnosis
+    assert "Folge den Kanal" in build_event({"contabo_repair": diagnosis})["cause"]
 
 
 def test_single_scene_timeout_requires_promoted_fix_and_executable_worker_pin():

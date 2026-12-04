@@ -31,6 +31,7 @@ SCENE_RECOVERY = "SINGLE_SCENE_CHECKPOINT_REPAIR"
 PADDING_RECOVERY = "TERMINAL_PADDING_CHECKPOINT_REPAIR"
 VOICE_PLAN = "ISOLATE_PLATFORM_VOICE_CHECKPOINTS"
 PRE_VOICE_TIMEOUT_SCHEMA = "tayvoriq-contabo-pre-voice-timeout-v1"
+PRE_VOICE_CTA_SCHEMA = "tayvoriq-contabo-pre-voice-cta-v1"
 PRE_VOICE_RESTART = "PRE_VOICE_RESTART"
 EDITORIAL_CONTRACT_FILES = ("tayvoriq_spoken_claim_contract_v1.py", "tayvoriq_editorial_duration_v1.py",
                             "tayvoriq_editorial_retention_v1.py", "tayvoriq_editorial_cpu_continuation.py")
@@ -134,7 +135,7 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
         except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
             pass
         else:
-            if not isinstance(proof, dict) or proof.get("schema") != PRE_VOICE_TIMEOUT_SCHEMA:
+            if not isinstance(proof, dict) or proof.get("schema") not in (PRE_VOICE_TIMEOUT_SCHEMA, PRE_VOICE_CTA_SCHEMA):
                 raise DiagnosticEvidenceError("PRE_VOICE_TIMEOUT_PROOF_INVALID")
             return proof
 
@@ -177,11 +178,18 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
     implementation = proof.get("implementation_sha", "")
     artifact = proof.get("artifact_id")
     checked_inputs = proof.get("checked_pre_voice_inputs", [])
-    if (proof.get("schema") != PRE_VOICE_TIMEOUT_SCHEMA
+    timeout_verified = (proof.get("schema") == PRE_VOICE_TIMEOUT_SCHEMA
+                        and proof.get("failure_code") == "VOICE_SYNTHESIS_TIMEOUT"
+                        and type(timeout) is int and 60 <= timeout <= 900 and proof.get("voice_timeout_attempts") == 3)
+    cta_verified = (proof.get("schema") == PRE_VOICE_CTA_SCHEMA
+                    and proof.get("failure_code") == "VOICE_CTA_MORPHOLOGY"
+                    and proof.get("platform") == "tiktok"
+                    and proof.get("required_cta") == "Folge dem Kanal"
+                    and proof.get("recognized_cta") == "Folge den Kanal")
+    if (not (timeout_verified or cta_verified)
             or proof.get("proof_source") != "verified-diagnostic-artifact"
             or any(proof.get(key) != decision[key] for key in
                    ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id"))
-            or proof.get("failure_code") != "VOICE_SYNTHESIS_TIMEOUT"
             or proof.get("checkpoint_available") is not False or proof.get("publish_started") is not False
             or proof.get("quality_gates_weakened") is not False
             or not isinstance(checked_inputs, list)
@@ -191,7 +199,6 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
             or type(artifact) is not int or artifact <= 0
             or not re.fullmatch(r"sha256:[a-f0-9]{64}", str(proof.get("artifact_digest") or ""))
             or not re.fullmatch(r"[a-f0-9]{40}", str(implementation))
-            or type(timeout) is not int or not 60 <= timeout <= 900 or proof.get("voice_timeout_attempts") != 3
             or worker.get("id") != decision["worker_run_id"]
             or worker.get("run_attempt") != proof.get("run_attempt")
             or worker.get("run_attempt") != receipt.get("worker_run_attempt", 1)
@@ -199,13 +206,24 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
             or worker.get("head_branch") != "main"
             or str(worker.get("path", "")).split("@")[0] != STUDIO_WORKFLOW
             or (request.get("codefix_recovery") or {}).get("replay_implementation_sha") != implementation):
-        return diagnostic_failure(decision, "PRE_VOICE_TIMEOUT_PROOF_INVALID")
+        return diagnostic_failure(decision, "PRE_VOICE_PROOF_INVALID")
 
+    platforms = sorted({item["platform"] for item in checked_inputs})
+    if cta_verified:
+        if "tiktok" not in platforms:
+            return diagnostic_failure(decision, "PRE_VOICE_CTA_INPUT_NOT_VERIFIED")
+        decision.update(state="QUALITY_REPAIR_REQUIRED", artifact_id=artifact,
+                        stopped_at=worker.get("updated_at"), implementation_sha=implementation,
+                        repair_kind="PRE_VOICE_CTA_REPAIR", failure_code=proof["failure_code"],
+                        platform="tiktok", required_cta=proof["required_cta"], recognized_cta=proof["recognized_cta"],
+                        checked_pre_voice_platforms=platforms, checkpoint_available=False,
+                        decision_required="VERIFY_TARGETED_TIKTOK_CTA_CORRECTION")
+        return decision
     decision.update(state="AWAITING_VERIFIED_PRE_VOICE_RESTART", artifact_id=artifact,
                     stopped_at=worker.get("updated_at"), implementation_sha=implementation, repair_kind=PRE_VOICE_RESTART,
                     failure_code="VOICE_SYNTHESIS_TIMEOUT", voice_timeout_seconds=timeout,
                     voice_timeout_attempts=proof["voice_timeout_attempts"], checkpoint_available=False,
-                    checked_pre_voice_platforms=sorted({item["platform"] for item in checked_inputs}))
+                    checked_pre_voice_platforms=platforms)
     if request.get("quality_recovery"):
         decision.update(state="RECOVERY_EXHAUSTED", attempt_used=True)
         return decision
