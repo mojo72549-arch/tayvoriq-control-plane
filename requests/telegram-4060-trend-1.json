@@ -192,7 +192,7 @@
   "contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
   "dispatch_claim_run_id": 47207364564,
   "dispatch_contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
-  "golden_path_run_id": 47377160260,
+  "golden_path_run_id": 47392293559,
   "execution_backend": "contabo_private_runner",
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
@@ -218,51 +218,77 @@
   },
   "previous_golden_path_run_ids": [
     47207436323,
-    47348385433
+    47348385433,
+    47377160260
   ],
   "quality_recovery": {
     "schema": "tayvoriq-contabo-quality-decision-v1",
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47377160260,
-    "worker_run_id": 47348450969,
+    "controller_run_id": 47392293559,
+    "worker_run_id": 47377250198,
     "state": "RETRY_ELIGIBLE",
-    "checked_at": "2026-12-04T16:33:06.880853+00:00",
-    "controller_ended_at": "2026-12-04T14:40:48Z",
+    "checked_at": "2026-12-04T17:56:09.352860+00:00",
+    "controller_ended_at": "2026-12-04T17:48:53Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
     "attempt_used": true,
-    "artifact_id": 15851257056,
-    "artifact_digest": "sha256:82a42ff5e40200da2178b66d7b992c98f746f6b42b0dfa11a019b36f0ba6bfa8",
-    "input_checkpoint_sha256": "27d3fdce6b813a169076fed3987186b631a0d6a19bf2731571bbd7ca85284484",
-    "stopped_at": "2026-12-04T14:40:31Z",
-    "implementation_sha": "69e92bbfbbf564a36c03018e44a0486a2c5f63a9",
-    "repair_kind": "PRE_VOICE_CTA_RESTART",
-    "failure_code": "VOICE_CTA_MORPHOLOGY",
-    "platform": "tiktok",
-    "required_cta": "Folge dem Kanal",
-    "recognized_cta": "Folge den Kanal",
-    "checked_pre_voice_platforms": [
-      "tiktok",
-      "youtube_shorts"
-    ],
-    "checkpoint_available": false,
-    "decision_required": "CONTINUE_CHECKED_PLANS_WITH_VERIFIED_TIKTOK_CTA",
+    "artifact_id": 15869217039,
+    "implementation_sha": "d9d5c7939b95ca7aefd1248599873ac2d8da4b36",
+    "stopped_at": "2026-12-04T17:31:11Z",
+    "repair_kind": "EV_VISUAL_CHECKPOINT_RECOVERY",
+    "voice_export_reaudit_required": true,
+    "previous_visual_timeout_seconds": 900,
+    "decision_required": "CONTINUE_BOUND_VISUAL_CHECKPOINT",
+    "next_implementation_sha": "ee51d6794c60b19d2b2e04d04ddf5dcd788e4fc3",
     "planned_attempts": 1,
-    "next_implementation_sha": "d9d5c7939b95ca7aefd1248599873ac2d8da4b36",
-    "pre_voice_checkpoints": {
-      "tiktok": "27d3fdce6b813a169076fed3987186b631a0d6a19bf2731571bbd7ca85284484",
-      "youtube_shorts": "a04f9282a35553380be2cd36b27730e8bfa09d56ba2695eb1718c5e0aafaed4f"
-    },
-    "plain_cta_evidence": {
-      "executor_run_id": 47374201871,
-      "result_artifact_id": 15860971462,
-      "audio_sha256": "bcfceeeabfe4c57cea6c38e36eacff198f387cd17a04eb6763dabfb3753dac87",
-      "text_sha256": "281453f21d6d4ca4bd8702a05d2f7fb9f983c503f9e47300f106f69d00bb7c86"
-    },
-    "decision_key": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924",
-    "parent_run_id": 47348385433
+    "visual_timeout_seconds": 1200,
+    "checkpoint_content_sha256": "673b1955c49361305b0fff0c4b0de3b9dd26f58990137f8424ae8e08b2ad2504",
+    "decision_key": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c",
+    "scenes": [
+      {
+        "platform": "tiktok",
+        "scene": 1
+      },
+      {
+        "platform": "tiktok",
+        "scene": 2
+      },
+      {
+        "platform": "tiktok",
+        "scene": 3
+      },
+      {
+        "platform": "tiktok",
+        "scene": 4
+      },
+      {
+        "platform": "tiktok",
+        "scene": 5
+      },
+      {
+        "platform": "tiktok",
+        "scene": 6
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 2
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 3
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 4
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 6
+      }
+    ],
+    "parent_run_id": 47377160260
   },
   "quality_recovery_history": [
     {
@@ -291,7 +317,52 @@
       "decision_key": "f10a163232d04a3c4d442db99a94e53713d7c0a8f14f13311ed97831bd24b42b",
       "decision_required": "REBUILD_FROM_APPROVED_INPUT",
       "parent_run_id": 47207436323
+    },
+    {
+      "schema": "tayvoriq-contabo-quality-decision-v1",
+      "request_id": "telegram-4060-trend-1",
+      "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+      "controller_run_id": 47377160260,
+      "worker_run_id": 47348450969,
+      "state": "RETRY_ELIGIBLE",
+      "checked_at": "2026-12-04T16:33:06.880853+00:00",
+      "controller_ended_at": "2026-12-04T14:40:48Z",
+      "failed_step": "Assert publishable production output",
+      "user_action_required": false,
+      "quality_gates_weakened": false,
+      "attempt_used": true,
+      "artifact_id": 15851257056,
+      "artifact_digest": "sha256:82a42ff5e40200da2178b66d7b992c98f746f6b42b0dfa11a019b36f0ba6bfa8",
+      "input_checkpoint_sha256": "27d3fdce6b813a169076fed3987186b631a0d6a19bf2731571bbd7ca85284484",
+      "stopped_at": "2026-12-04T14:40:31Z",
+      "implementation_sha": "69e92bbfbbf564a36c03018e44a0486a2c5f63a9",
+      "repair_kind": "PRE_VOICE_CTA_RESTART",
+      "failure_code": "VOICE_CTA_MORPHOLOGY",
+      "platform": "tiktok",
+      "required_cta": "Folge dem Kanal",
+      "recognized_cta": "Folge den Kanal",
+      "checked_pre_voice_platforms": [
+        "tiktok",
+        "youtube_shorts"
+      ],
+      "checkpoint_available": false,
+      "decision_required": "CONTINUE_CHECKED_PLANS_WITH_VERIFIED_TIKTOK_CTA",
+      "planned_attempts": 1,
+      "next_implementation_sha": "d9d5c7939b95ca7aefd1248599873ac2d8da4b36",
+      "pre_voice_checkpoints": {
+        "tiktok": "27d3fdce6b813a169076fed3987186b631a0d6a19bf2731571bbd7ca85284484",
+        "youtube_shorts": "a04f9282a35553380be2cd36b27730e8bfa09d56ba2695eb1718c5e0aafaed4f"
+      },
+      "plain_cta_evidence": {
+        "executor_run_id": 47374201871,
+        "result_artifact_id": 15860971462,
+        "audio_sha256": "bcfceeeabfe4c57cea6c38e36eacff198f387cd17a04eb6763dabfb3753dac87",
+        "text_sha256": "281453f21d6d4ca4bd8702a05d2f7fb9f983c503f9e47300f106f69d00bb7c86"
+      },
+      "decision_key": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924",
+      "parent_run_id": 47348385433
     }
   ],
-  "tiktok_cta_restart_used": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924"
+  "tiktok_cta_restart_used": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924",
+  "ev_visual_recovery_used": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c"
 }
