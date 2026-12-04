@@ -29,6 +29,7 @@ PLATFORMS = ("tiktok", "youtube_shorts")
 STUDIO_WORKFLOW = ".github/workflows/tayvoriq-contabo-produce.yml"
 VOICE_RECOVERY = "VOICE_CHECKPOINT_ISOLATION"
 SCENE_RECOVERY = "SINGLE_SCENE_CHECKPOINT_REPAIR"
+EV_VISUAL_RECOVERY = "EV_VISUAL_CHECKPOINT_RECOVERY"
 PADDING_RECOVERY = "TERMINAL_PADDING_CHECKPOINT_REPAIR"
 VOICE_PLAN = "ISOLATE_PLATFORM_VOICE_CHECKPOINTS"
 PRE_VOICE_TIMEOUT_SCHEMA = "tayvoriq-contabo-pre-voice-timeout-v1"
@@ -215,6 +216,67 @@ def cta_restart(decision, pointer, request, green, checked_inputs):
                     next_implementation_sha=revision, pre_voice_checkpoints=checkpoints, plain_cta_evidence=evidence,
                     decision_key=content_digest([job["decision_key"], checkpoints, evidence, revision, cta_repair.RESTART]),
                     decision_required="CONTINUE_CHECKED_PLANS_WITH_VERIFIED_TIKTOK_CTA")
+
+
+def private_ev_visual_ready(token, implementation):
+    try:
+        response = subprocess.check_output(
+            ["gh", "api", f"repos/{STUDIO}/contents/tools/tayvoriq_visual_only_repair_v1.py?ref={implementation}"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=15, stderr=subprocess.DEVNULL)
+        source = base64.b64decode(json.loads(response)["content"]).decode()
+        return ("v1-electric-car-registration-moving-assets" in source
+                and "_is_ev_registration_comparison, EV_REGISTRATION_SCENE_QUERIES, EV_REGISTRATION_PROFILE" in source)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return False
+
+
+def ev_visual_retry(decision, request, green, checkpoint, report, audit, scenes):
+    previous = request.get("quality_recovery") or {}
+    topic = str(request.get("topic") or "").casefold()
+    if (previous.get("repair_kind") != cta_repair.RESTART or request.get("ev_visual_recovery_used")
+            or not all(term in topic for term in ("e-autos", "neuzulassungen", "hybrid"))
+            or len(scenes) < 3 or {platform for platform, _ in scenes} != set(PLATFORMS)
+            or report.get("state") != "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+            or report.get("repair_target_stages") != ["VISUALS"]
+            or "CHECKPOINT_STAGE_TIMEOUT:VISUAL_REPAIR_TOPIC_AWARE_V3_R1:900s" not in str(report.get("reason") or "")
+            or checkpoint.get("controller_state") != "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+            or audit.get("passed") is not False):
+        return False
+    audio = audit.get("audio_reports")
+    hashes = checkpoint.get("files_sha256") or {}
+    certificate = report.get("checkpoint_audit_evidence") or {}
+    voices = certificate.get("voice_evidence") or {}
+    if (certificate.get("audit_content_sha256") != content_digest(audit)
+            or certificate.get("audit_file_sha256") != hashes.get("preapproval_ai_audit.json")
+            or not isinstance(audio, dict) or set(audio) != set(PLATFORMS) or set(voices) != set(PLATFORMS)
+            or not all(re.fullmatch(r"[a-f0-9]{64}", str(hashes.get(name) or "")) for name in
+                       ("preapproval_ai_audit.json", "short_youtube.mp4", "short_tiktok.mp4",
+                        "tiktok/voice.mp3", "youtube_shorts/voice.mp3"))):
+        return False
+    for platform, evidence in voices.items():
+        voice, transcript = evidence.get("report") or {}, audio[platform]
+        if (evidence.get("file_sha256") != hashes.get(f"{platform}/audio_report.json")
+                or not re.fullmatch(r"[a-f0-9]{64}", str(evidence.get("file_sha256") or ""))
+                or evidence.get("content_sha256") != content_digest(voice)
+                or transcript.get("platform") != platform or transcript.get("passed") is not True
+                or transcript.get("blockers") != [] or not human_voice_reusable(voice, transcript)):
+            return False
+    decision.update(state="AWAITING_VERIFIED_EV_VISUAL_FIX", repair_kind=EV_VISUAL_RECOVERY,
+                    voice_export_reaudit_required=True, previous_visual_timeout_seconds=900,
+                    decision_required="VERIFY_ELECTRIC_CAR_FOOTAGE_AND_CHECKPOINT_RUNTIME")
+    candidate = str(green.get("implementation_sha") or "")
+    token = os.environ.get("STUDIO_READ_TOKEN") or os.environ.get("GH_TOKEN")
+    if (token and green.get("schema") == "tayvoriq-production-green-v1" and green.get("implementation_repository") == STUDIO
+            and green.get("full_preflight_passed") is True and green.get("quality_gates_weakened") is False
+            and re.fullmatch(r"[a-f0-9]{40}", candidate) and candidate != decision["implementation_sha"]
+            and private_ev_visual_ready(token, candidate)):
+        checkpoint_sha = content_digest(checkpoint)
+        key = [EV_VISUAL_RECOVERY, decision["request_id"], decision["controller_run_id"], decision["worker_run_id"],
+               decision["artifact_id"], checkpoint_sha, candidate, 1200]
+        decision.update(state="RETRY_ELIGIBLE", next_implementation_sha=candidate, planned_attempts=1,
+                        visual_timeout_seconds=1200, checkpoint_content_sha256=checkpoint_sha,
+                        decision_key=content_digest(key), decision_required="CONTINUE_BOUND_VISUAL_CHECKPOINT")
+    return True
 
 
 def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkpoint_ready):
@@ -934,6 +996,16 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile):
         return diagnostic_failure(decision, "DIAGNOSTIC_FETCH_OR_FORMAT_FAILED")
     certificate = report if report.get("schema") == REPORTLESS_SCHEMA else report.get("checkpoint_audit_evidence")
+    # A timed-out picture repair can replace one MP4 before it finishes the
+    # other. Its previous frame audit may therefore no longer match the
+    # checkpoint. This route can only re-audit and repair, never approve it.
+    blockers = [v for v in audit.get("blockers") or [] if isinstance(v, str)]
+    scenes = sorted(set(re.findall(r"^visual_agent:scene_off_topic:(tiktok|youtube_shorts):([1-9][0-9]?)$",
+                                    "\n".join(blockers), re.MULTILINE)))
+    visual_retry = dict(decision, artifact_id=artifact, implementation_sha=implementation, stopped_at=worker_ended_at)
+    if ev_visual_retry(visual_retry, request, green, checkpoint, report, audit, scenes):
+        visual_retry["scenes"] = [{"platform": p, "scene": int(n)} for p, n in scenes]
+        return visual_retry
     authenticated_voices_passed = None
     if certificate:
         try:
@@ -1009,9 +1081,6 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                 decision.update(state="RETRY_ELIGIBLE", next_implementation_sha=candidate, planned_attempts=1,
                                 repair_kind=PADDING_RECOVERY, decision_key=hashlib.sha256(json.dumps(key).encode()).hexdigest())
         return decision
-    blockers = [v for v in audit.get("blockers") or [] if isinstance(v, str)]
-    scenes = sorted(set(re.findall(r"^visual_agent:scene_off_topic:(tiktok|youtube_shorts):([1-9][0-9]?)$",
-                                    "\n".join(blockers), re.MULTILINE)))
     voice = any(v.startswith("pronunciation_interpretation:") for v in blockers)
     budget = report.get("runtime_budget_seconds")
     decision.update(artifact_id=artifact, implementation_sha=implementation, stopped_at=worker_ended_at,

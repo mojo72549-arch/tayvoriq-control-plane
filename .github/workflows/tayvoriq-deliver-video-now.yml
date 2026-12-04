@@ -915,6 +915,7 @@ jobs:
           set -euo pipefail
           restored=false
           single_scene=''
+          visual_checkpoint_parent=''
           single_scene_args=()
           if [ "$TAYVORIQ_EXECUTION_BACKEND" = "contabo_private_runner" ]; then
             scope=$(python - <<'SCENE'
@@ -927,6 +928,22 @@ jobs:
           assert len(request_raw) < 1024 * 1024, 'REQUEST_CONTENTS_TRANSPORT_TOO_LARGE'
           request = json.loads(request_raw)
           repair = request.get('quality_recovery') or {}
+          if repair.get('repair_kind') == 'EV_VISUAL_CHECKPOINT_RECOVERY' and str(repair.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
+              import hashlib
+              metadata = json.loads(Path('out/recovery-checkpoint/meta.json').read_text())
+              checkpoint_hash = hashlib.sha256(json.dumps(metadata, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+              assert checkpoint_hash == repair['checkpoint_content_sha256'], 'EV_VISUAL_CHECKPOINT_HASH_CHANGED'
+              assert str(metadata['run_id']) == str(repair['parent_run_id'])
+              assert metadata['source_request_id'] == request['request_id'] == os.environ['SOURCE_REQUEST_ID_PIN']
+              assert metadata['source_context_sha256'] == request['source_context_sha256'] == os.environ['SOURCE_CONTEXT_SHA256']
+              assert metadata['implementation_sha'] == repair['implementation_sha']
+              assert metadata['quality_gates_weakened'] is False and repair['quality_gates_weakened'] is False
+              assert request['ev_visual_recovery_used'] == repair['decision_key'] and repair['visual_timeout_seconds'] == 1200
+              assert os.environ['TAYVORIQ_IMPLEMENTATION_SHA'] == repair['next_implementation_sha']
+              with open(os.environ['GITHUB_ENV'], 'a') as env:
+                  env.write('TAYVORIQ_VISUAL_REPAIR_TIMEOUT_SECONDS=1200\n')
+              print(f"ev-visual-checkpoint {repair['parent_run_id']}")
+              raise SystemExit(0)
           if repair.get('repair_kind') == 'PRE_VOICE_CTA_RESTART' and str(repair.get('controller_run_id')) == os.environ['TAYVORIQ_PRODUCTION_RUN_ID']:
               import sys
               sys.path.insert(0, str(Path('..', 'tools').resolve()))
@@ -1116,7 +1133,10 @@ jobs:
             fi
             if [ -n "$scope" ]; then
               read -r single_scene parent_run <<< "$scope"
-              if [ "$single_scene" = editorial ]; then
+              if [ "$single_scene" = ev-visual-checkpoint ]; then
+                visual_checkpoint_parent="$parent_run"
+                single_scene=''
+              elif [ "$single_scene" = editorial ]; then
                 python -S - <<'EDITORIAL'
           import hashlib, json, os
           from pathlib import Path
@@ -1148,12 +1168,13 @@ jobs:
                 echo 'restored=false' >> "$GITHUB_OUTPUT"
                 echo 'Editorial parent retained unchanged; dependent media will be rebuilt after preflight.'
                 exit 0
+              else
+                single_scene_args=(--single-scene-parent-run "$parent_run")
+                if [[ "$single_scene" == padding:* ]]; then
+                  single_scene_args+=(--keep-passing-audit)
+                fi
+                echo "TAYVORIQ_AUTHORIZED_SINGLE_SCENE=$single_scene" >> "$GITHUB_ENV"
               fi
-              single_scene_args=(--single-scene-parent-run "$parent_run")
-              if [[ "$single_scene" == padding:* ]]; then
-                single_scene_args+=(--keep-passing-audit)
-              fi
-              echo "TAYVORIQ_AUTHORIZED_SINGLE_SCENE=$single_scene" >> "$GITHUB_ENV"
             fi
           fi
           if [ -n "$REVIEW_REPAIR_OF" ]; then
@@ -1211,6 +1232,10 @@ jobs:
           fi
           if [ -n "$single_scene" ] && [ "$restored" != "true" ]; then
             echo 'SINGLE_SCENE_CHECKPOINT_REQUIRED: recovery stopped before any fresh rendering'
+            exit 1
+          fi
+          if [ -n "$visual_checkpoint_parent" ] && [ "$restored" != "true" ]; then
+            echo "EV_VISUAL_CHECKPOINT_HYDRATION_FAILED:$visual_checkpoint_parent"
             exit 1
           fi
           if [ "$TAYVORIQ_EXECUTION_BACKEND" = "contabo_private_runner" ] && [ "$restored" != "true" ]; then

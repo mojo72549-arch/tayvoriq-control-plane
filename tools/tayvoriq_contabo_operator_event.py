@@ -177,6 +177,13 @@ def build_event(result, dispatch_outcome=None):
         event["done"] = "Die geprüften Produktionspläne für YouTube und TikTok liegen vor."
         event["decision_required"] = "Der Orchestrator setzt den freigegebenen Auftrag aus den gesicherten Produktionsplänen fort."
         event["next"] = event["decision_required"]
+    if repair.get("repair_kind") == "EV_VISUAL_CHECKPOINT_RECOVERY":
+        event["cause"] = "Die Bildkorrektur für beide Plattformfassungen hat ihr Zeitlimit von 15 Minuten erreicht."
+        event["done"] = "Die beiden Videozwischenstände und die Sprecheraufnahmen sind gesichert."
+        event["decision_required"] = "Der Orchestrator wartet auf die geprüfte Fassung der Bildkorrektur für Elektroautos, Hybride und Ladepunkte."
+        if state == "RETRY_ELIGIBLE":
+            event["decision_required"] = "Der Orchestrator führt die Bildkorrektur am gesicherten Stand mit mehr Renderzeit fort und prüft beide Exporte erneut."
+        event["next"] = event["decision_required"]
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:
