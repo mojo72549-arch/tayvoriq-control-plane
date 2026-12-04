@@ -78,7 +78,8 @@ def bind(request, pointer, controller, worker, release):
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=production_pin(request)
     repair = request.get('quality_recovery') or {}
-    if repair.get('repair_kind') in {'PRE_VOICE_RESTART', 'PRE_VOICE_CTA_RESTART', 'EV_VISUAL_CHECKPOINT_RECOVERY'} and repair.get('controller_run_id') == controller:
+    pinned_retry = repair.get('repair_kind') in {'PRE_VOICE_RESTART', 'PRE_VOICE_CTA_RESTART', 'EV_VISUAL_CHECKPOINT_RECOVERY'}
+    if (pinned_retry or repair.get('ev_two_scene_plan_verified') is True) and repair.get('controller_run_id') == controller:
         assert repair['next_implementation_sha'] == green['implementation_sha'], 'PRE_VOICE_RESTART_PIN_CHANGED'
     completeness = request.get('native_speech_completeness_repair') or {}
     if completeness.get('controller_run_id') == controller:

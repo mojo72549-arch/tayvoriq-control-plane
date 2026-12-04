@@ -260,6 +260,17 @@ def private_ev_visual_ready(token, implementation):
         return False
 
 
+def private_ev_scoped_scenes_ready(token, implementation):
+    try:
+        response = subprocess.check_output(
+            ["gh", "api", f"repos/{STUDIO}/contents/tools/tayvoriq_visual_only_repair_v1.py?ref={implementation}"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=15, stderr=subprocess.DEVNULL)
+        source = base64.b64decode(json.loads(response)["content"]).decode()
+        return "EV_SCOPED_TIKTOK_REPLACEMENTS" in source and "ev-tiktok-two-audited-scenes-v1" in source
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return False
+
+
 def ev_visual_retry(decision, request, green, checkpoint, report, audit, scenes):
     previous = request.get("quality_recovery") or {}
     topic = str(request.get("topic") or "").casefold()
@@ -1140,6 +1151,29 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
             # A legacy report's broad voice-pass flag must not override richer
             # checkpoint-bound evidence that fails the human-voice contract.
             decision["state"] = "QUALITY_REPAIR_REQUIRED"
+            return decision
+        if (previous.get("repair_kind") == EV_VISUAL_RECOVERY
+                and scenes == [("tiktok", "1"), ("tiktok", "3")]
+                and report.get("state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+                and report.get("deadline_exceeded") is True
+                and checkpoint.get("controller_state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"
+                and audit.get("passed") is False):
+            decision.update(state="AWAITING_VERIFIED_SCENE_FIX", repair_kind=SCENE_RECOVERY,
+                            ev_two_scene_plan_verified=False, voice_platforms_passed=True,
+                            decision_required="VERIFY_TIKTOK_SCENES_1_AND_3")
+            candidate = str(green.get("implementation_sha") or "")
+            token = os.environ.get("STUDIO_READ_TOKEN") or os.environ.get("GH_TOKEN")
+            if (token and green.get("schema") == "tayvoriq-production-green-v1" and green.get("implementation_repository") == STUDIO
+                    and green.get("full_preflight_passed") is True and green.get("quality_gates_weakened") is False
+                    and green.get("single_scene_checkpoint_repair_verified") is True
+                    and re.fullmatch(r"[a-f0-9]{40}", candidate) and candidate != implementation
+                    and private_ev_scoped_scenes_ready(token, candidate)):
+                checkpoint_sha = content_digest(checkpoint)
+                key = [request["request_id"], controller, worker, artifact, checkpoint_sha, SCENE_RECOVERY, scenes, candidate]
+                decision.update(state="RETRY_ELIGIBLE", next_implementation_sha=candidate, planned_attempts=1,
+                                ev_two_scene_plan_verified=True, scoped_scene_plan_verified=True,
+                                checkpoint_content_sha256=checkpoint_sha, decision_key=content_digest(key),
+                                decision_required="REPLACE_ONLY_TIKTOK_SCENES_1_AND_3")
             return decision
         if (not voice and authenticated_voices_passed is True and one_story_scene(scenes, audit)
                 and checkpoint.get("controller_state") == "PUBLISHABLE_OUTPUT_RETRY_REQUIRED"):

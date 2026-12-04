@@ -184,6 +184,13 @@ def build_event(result, dispatch_outcome=None):
         if state == "RETRY_ELIGIBLE":
             event["decision_required"] = "Der Orchestrator führt die Bildkorrektur am gesicherten Stand mit mehr Renderzeit fort und prüft beide Exporte erneut."
         event["next"] = event["decision_required"]
+    if "ev_two_scene_plan_verified" in repair:
+        event["cause"] = "Die Prüfung der gesicherten Exporte hat zwei unpassende TikTok-Motive gefunden."
+        event["done"] = "Die Sprecheraufnahmen beider Fassungen haben ihre Prüfung bestanden."
+        event["decision_required"] = "Der Orchestrator wartet auf die geprüfte Korrektur für die TikTok-Szenen 1 und 3."
+        if repair["ev_two_scene_plan_verified"]:
+            event["decision_required"] = "Der Orchestrator lässt die TikTok-Szenen 1 und 3 ersetzen und beide Exporte erneut prüfen."
+        event["next"] = event["decision_required"]
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:
