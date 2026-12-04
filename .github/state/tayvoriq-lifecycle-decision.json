@@ -1,13 +1,13 @@
 {
   "action": "NONE",
-  "state": "REPAIR_REQUIRED",
-  "reason": "QUALITY_REPAIR_REQUIRED",
+  "state": "REPAIR_QUEUED",
+  "reason": "CTA_REPAIR_QUEUED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47348385433",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "",
+  "decision_key": "359b972915204e797b2b86b67d5e4538313e6e938c498241e9f7a78398ccdb2e",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
   "contabo_repair": {
@@ -17,13 +17,15 @@
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "state": "QUALITY_REPAIR_REQUIRED",
-    "checked_at": "2026-12-04T14:41:39.473294+00:00",
+    "checked_at": "2026-12-04T15:34:56.474510+00:00",
     "controller_ended_at": "2026-12-04T14:40:48Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
     "attempt_used": true,
     "artifact_id": 15851257056,
+    "artifact_digest": "sha256:82a42ff5e40200da2178b66d7b992c98f746f6b42b0dfa11a019b36f0ba6bfa8",
+    "input_checkpoint_sha256": "27d3fdce6b813a169076fed3987186b631a0d6a19bf2731571bbd7ca85284484",
     "stopped_at": "2026-12-04T14:40:31Z",
     "implementation_sha": "69e92bbfbbf564a36c03018e44a0486a2c5f63a9",
     "repair_kind": "PRE_VOICE_CTA_REPAIR",
@@ -38,6 +40,26 @@
     "checkpoint_available": false,
     "decision_required": "VERIFY_TARGETED_TIKTOK_CTA_CORRECTION"
   },
+  "tiktok_cta_repair_job": {
+    "schema": "tayvoriq-tiktok-cta-repair-v1",
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47348385433,
+    "worker_run_id": 47348450969,
+    "implementation_sha": "69e92bbfbbf564a36c03018e44a0486a2c5f63a9",
+    "artifact_id": 15851257056,
+    "artifact_digest": "sha256:82a42ff5e40200da2178b66d7b992c98f746f6b42b0dfa11a019b36f0ba6bfa8",
+    "input_checkpoint_sha256": "27d3fdce6b813a169076fed3987186b631a0d6a19bf2731571bbd7ca85284484",
+    "platform": "tiktok",
+    "scope": "closing_sentence",
+    "quality_gates_weakened": false,
+    "decision_key": "359b972915204e797b2b86b67d5e4538313e6e938c498241e9f7a78398ccdb2e"
+  },
+  "tiktok_cta_repair": {
+    "status": "QUEUED",
+    "next_check_at": "2026-12-04T15:35:00+00:00"
+  },
+  "next_check_at": "2026-12-04T15:35:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "f10a163232d04a3c4d442db99a94e53713d7c0a8f14f13311ed97831bd24b42b",
@@ -49,23 +71,23 @@
     "executor_run_id": 47348385433,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T14:41:39.968096+00:00",
-  "orchestrator_run_id": 47356556290,
+  "checked_at": "2026-12-04T15:34:59.623970+00:00",
+  "orchestrator_run_id": 47366339875,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "QUALITY_REPAIR_REQUIRED",
-    "owner": "TAYVORIQ-Produktionstechnik",
+    "state": "REPAIR_QUEUED",
+    "owner": "Sprachreparatur auf Contabo",
     "user_action_required": false,
     "happened_at": "2026-12-04T14:40:31Z",
     "cause": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.",
     "done": "Die geprüften Produktionspläne für YouTube und TikTok liegen vor.",
-    "decision_required": "Die Produktionstechnik muss den TikTok-Schlusssatz gezielt neu aufnehmen und prüfen.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den TikTok-Schlusssatz gezielt neu aufnehmen und prüfen.",
-    "id": "244fd17dd8a0f7d4c9b69a70bc53f37ce20d992dfe30e97f0b327721f6d3df88",
-    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den TikTok-Schlusssatz gezielt neu aufnehmen und prüfen.\nFür dich ist keine Aktion nötig."
+    "next_check_at": "2026-12-04T15:35:00+00:00",
+    "next": "Die Neuaufnahme des TikTok-Schlusssatzes ist eingeplant. Contabo übernimmt den Auftrag.",
+    "id": "4ffdfa79a96545c90e65377a4c22fa21bb40c7c4e543170283a0ec6c9e543984",
+    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nDie Neuaufnahme des TikTok-Schlusssatzes ist eingeplant. Contabo übernimmt den Auftrag.\nFür dich ist keine Aktion nötig."
   }
 }
