@@ -18,7 +18,7 @@ from zipfile import ZipFile
 from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_HASHES, LOCAL_CTA_MODEL_REVISION, VOICE_PROFILE
 from tayvoriq_native_voice_diagnostic_job import client, digest, require
 from tayvoriq_segmented_voice import surface
-from tayvoriq_tiktok_cta_repair import CALIBRATED, QUEUE, RECEIPTS, RESULT, validate
+from tayvoriq_tiktok_cta_repair import CALIBRATED, PLAIN, PLAIN_CTA, QUEUE, RECEIPTS, REJECTED_CTA, RESULT, validate
 
 STUDIO = "mojo72549-arch/shorts-agent-studio"
 CONTROL = "https://raw.githubusercontent.com/mojo72549-arch/tayvoriq-control-plane/main/"
@@ -99,10 +99,13 @@ def extract_sentence(job, raw):
                     and row.get("required_cta") == "folge dem kanal"
                     and str(row.get("expected_spoken_contract", "")).strip().endswith(sentence) for row in failures),
                 "CTA_REPAIR_SENTENCE_NOT_IN_DIAGNOSIS")
+    if job.get("runtime_profile") == PLAIN:
+        require(sentence == REJECTED_CTA, "CTA_REPAIR_PLAIN_REWRITE_OUTSIDE_SCOPE")
+        return PLAIN_CTA
     return sentence
 
 
-def run_speech(sentence, output, *, calibrated):
+def run_speech(sentence, output, *, profile):
     model = CACHE / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION
     for name, expected in LOCAL_CTA_MODEL_HASHES.items():
         with (model / name).open("rb") as stream:
@@ -128,6 +131,8 @@ def run_speech(sentence, output, *, calibrated):
     implementation = Path(os.environ["IMPLEMENTATION_PATH"])
     asr_entry = Path(__file__).with_name("tayvoriq_segmented_voice.py")
     recognized_audio = False
+    calibrated = profile in {CALIBRATED, PLAIN}
+    seed = {CALIBRATED: 422, PLAIN: 424}.get(profile, 420)
     for take in (1, 2):
         folder = output / f"take-{take}"
         folder.mkdir()
@@ -137,7 +142,7 @@ def run_speech(sentence, output, *, calibrated):
         command = [synthesis, "-c",
                    "import runpy,sys,torch; seed=sys.argv.pop(1); script=sys.argv.pop(1); sys.argv[0]=script;"
                    "torch.manual_seed(int(seed)); runpy.run_path(script,run_name='__main__')",
-                   str((422 if calibrated else 420) + take), str(implementation / "tools/tayvoriq_chatterbox_worker.py"),
+                   str(seed + take), str(implementation / "tools/tayvoriq_chatterbox_worker.py"),
                    "--text-file", str(phrase), "--output", str(wav), "--report", str(report), "--language", "de",
                    "--model-version", "v3", "--exaggeration", "0.50", "--cfg-weight",
                    str(VOICE_PROFILE["cfg_weight"]) if calibrated else "0.47", "--pause-ms", "120",
@@ -196,7 +201,7 @@ def main(operation):
         artifact = f"https://api.github.com/repos/{STUDIO}/actions/artifacts/{job['artifact_id']}/zip"
         sentence = extract_sentence(job, read_url(artifact, token=os.environ["GH_TOKEN"], limit=5 * 1024 * 1024))
         try:
-            wavefile, recognized, take = run_speech(sentence, output, calibrated=job.get("runtime_profile") == CALIBRATED)
+            wavefile, recognized, take = run_speech(sentence, output, profile=job.get("runtime_profile"))
         except ValueError as error:
             if str(error) in {"CTA_REPAIR_WORDING_NOT_VERIFIED", "CTA_REPAIR_SYNTHESIS_UNAVAILABLE",
                               "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"}:

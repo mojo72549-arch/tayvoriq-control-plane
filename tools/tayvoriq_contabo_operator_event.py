@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from tayvoriq_contabo_observation import CONTROL, api, mirror
-from tayvoriq_tiktok_cta_repair import CALIBRATED
+from tayvoriq_tiktok_cta_repair import CALIBRATED, PLAIN
 
 OWNER = "TAYVORIQ-Produktionstechnik"
 
@@ -163,6 +163,8 @@ def build_event(result, dispatch_outcome=None):
                     event["next"] = "Der Orchestrator hat die Neuaufnahme mit dem kalibrierten Chatterbox-Profil eingeplant."
                 elif task["status"] == "RUNNING":
                     event["next"] = "Contabo nimmt den TikTok-Schlusssatz mit dem kalibrierten Chatterbox-Profil neu auf und prüft ihn unabhängig."
+            if task.get("profile") == PLAIN and task["status"] in {"QUEUED", "RUNNING"}:
+                event["next"] = "Contabo prüft eine kürzere TikTok-Schlussformulierung für den Wiederanlauf der Videoproduktion."
             if task["status"] == "FAILED" and task.get("error") == "CTA_REPAIR_WORDING_NOT_VERIFIED":
                 event["next"] = "Die unabhängige Sprachprüfung hat den vollständigen TikTok-Schlusssatz auch im Ausweichversuch nicht bestätigt."
             if task["status"] == "FAILED" and task.get("error") == "CTA_REPAIR_SYNTHESIS_UNAVAILABLE":

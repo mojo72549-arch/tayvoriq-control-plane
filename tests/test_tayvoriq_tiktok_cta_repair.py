@@ -79,5 +79,7 @@ def test_rejected_narration_selects_one_bound_calibrated_repair(monkeypatch):
     assert cta.observe_repair(data, state.get)["profile"] == cta.CALIBRATED
     state[cta.RECEIPTS + alternate["decision_key"] + ".json"] = {"document": receipt(alternate, "FAILED")}
     assert cta.observe_repair(data, state.get)["status"] == "FAILED"
+    state[cta.RECEIPTS + alternate["decision_key"] + ".json"]["document"]["error"] = "CTA_REPAIR_WORDING_NOT_VERIFIED"
+    assert cta.observe_repair(data, state.get) == {"status": "NOT_QUEUED", "next_check_at": None, "profile": cta.PLAIN}
     failure["error"] = "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"
     assert cta.observe_repair(data, state.get)["error"] == "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"

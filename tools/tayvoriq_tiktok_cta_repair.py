@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,9 @@ SCHEMA = "tayvoriq-tiktok-cta-repair-v1"
 RESULT = "tayvoriq-tiktok-cta-repair-result-v1"
 RUNTIME = "contabo-python-3.11.18"
 CALIBRATED = "contabo-chatterbox-v3-de-cfg030"
+PLAIN = "contabo-chatterbox-v3-de-plain-cta"
+REJECTED_CTA = "Folge dem Kanal für verifizierte Einordnung und konkrete Schritte."
+PLAIN_CTA = "Folge uns für Fakten und Tipps."
 QUEUE = ".automation/tiktok-cta-repairs/"
 RECEIPTS = "run-status/tiktok-cta-repairs/"
 FIELDS = ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id",
@@ -39,7 +43,7 @@ def build_job(repair, profile=RUNTIME):
 def validate(job):
     keys = {*FIELDS, "schema", "platform", "scope", "quality_gates_weakened", "decision_key"}
     require(isinstance(job, dict) and (set(job) == keys or
-            (set(job) == keys | {"runtime_profile"} and job["runtime_profile"] in {RUNTIME, CALIBRATED})),
+            (set(job) == keys | {"runtime_profile"} and job["runtime_profile"] in {RUNTIME, CALIBRATED, PLAIN})),
             "CTA_REPAIR_JOB_INVALID")
     require(job["schema"] == SCHEMA and job["scope"] == "closing_sentence" and job["platform"] == "tiktok"
             and job["quality_gates_weakened"] is False, "CTA_REPAIR_SCOPE_INVALID")
@@ -75,6 +79,9 @@ def observe(job, read):
                 and re.fullmatch(r"[a-f0-9]{64}", str(result.get("text_sha256") or ""))
                 and type(result.get("result_artifact_id")) is int and result["result_artifact_id"] > 0,
                 "CTA_REPAIR_AUDIO_PROOF_MISSING")
+        if job.get("runtime_profile") == PLAIN:
+            require(result["text_sha256"] == hashlib.sha256(PLAIN_CTA.encode()).hexdigest(),
+                    "CTA_REPAIR_PLAIN_TEXT_HASH_CHANGED")
     return {"status": result["status"], "executor_run_id": result["executor_run_id"],
             "next_check_at": next_tick(datetime.now(timezone.utc)) if result["status"] == "RUNNING" else None,
             **({"error": result.get("error")} if result["status"] == "FAILED" else {})}
@@ -97,7 +104,10 @@ def enqueue(job, read, create):
 def observe_repair(repair, read):
     primary = observe(build_job(repair), read)
     if primary.get("error") in {"CTA_REPAIR_WORDING_NOT_VERIFIED", "CTA_REPAIR_AUDIO_NOT_VERIFIED"}:
-        return {**observe(build_job(repair, CALIBRATED), read), "profile": CALIBRATED}
+        alternate = observe(build_job(repair, CALIBRATED), read)
+        if alternate.get("error") == "CTA_REPAIR_WORDING_NOT_VERIFIED":
+            return {**observe(build_job(repair, PLAIN), read), "profile": PLAIN}
+        return {**alternate, "profile": CALIBRATED}
     return primary
 
 
