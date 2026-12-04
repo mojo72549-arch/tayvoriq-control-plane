@@ -4,14 +4,16 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47348385433,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T14:06:30.237473+00:00",
-  "observed_at": "2026-12-04T14:17:06.086995+00:00",
+  "updated_at": "2026-12-04T14:17:17.426318+00:00",
+  "observed_at": "2026-12-04T14:17:21.054489+00:00",
   "current": {
-    "phase": "voice",
+    "phase": "visuals",
     "status": "started",
-    "at": "2026-12-04T14:06:30.237473+00:00",
-    "call_id": "fe2e3eb3c706410686eeb06b1d2716dd",
+    "at": "2026-12-04T14:17:17.426318+00:00",
+    "call_id": "763a426239444ac8a7823c5425aa9999",
     "platform": "youtube_shorts",
+    "scene": 2,
+    "total": 6,
     "round": null,
     "target": null
   },
@@ -80,6 +82,62 @@
       "at": "2026-12-04T14:06:30.237473+00:00",
       "call_id": "fe2e3eb3c706410686eeb06b1d2716dd",
       "platform": "youtube_shorts"
+    },
+    {
+      "phase": "voice",
+      "status": "completed",
+      "at": "2026-12-04T14:17:12.972639+00:00",
+      "call_id": "fe2e3eb3c706410686eeb06b1d2716dd",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "render",
+      "status": "started",
+      "at": "2026-12-04T14:17:12.974667+00:00",
+      "call_id": "fadd92d2c2bc4c37a0458cff34601b51",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T14:17:12.975552+00:00",
+      "call_id": "6f5277072f6444f9b094818fdece529b",
+      "platform": "youtube_shorts",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T14:17:17.069308+00:00",
+      "call_id": "6b5ea356e200422682ccc61959264d35",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T14:17:17.233167+00:00",
+      "call_id": "6b5ea356e200422682ccc61959264d35",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T14:17:17.425855+00:00",
+      "call_id": "6f5277072f6444f9b094818fdece529b",
+      "platform": "youtube_shorts",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T14:17:17.426318+00:00",
+      "call_id": "763a426239444ac8a7823c5425aa9999",
+      "platform": "youtube_shorts",
+      "scene": 2,
+      "total": 6
     }
   ],
   "completed_phases": [],
