@@ -36,6 +36,22 @@ def test_cta_repair_wakes_orchestrator_only_for_bound_verified_result():
     assert run() == "DISPATCHED"
     assert run() == "ALREADY_DISPATCHED"
     assert dispatches == [observer.DISPATCH]
+    result_path = cta.RECEIPTS + key + ".json"
+    claim_path = cta.RECEIPTS + key + "-claim.json"
+    private[claim_path] = {"document": {**result, "status": "RUNNING"}}
+    private.pop(result_path)
+    public.pop(observer.RECEIPTS + key + "-cta-result.json")
+    state.update(state="REPAIR_QUEUED", tiktok_cta_repair={"status": "QUEUED"})
+    dispatches.clear()
+
+    def dispatch(payload):
+        dispatches.append(payload)
+        state.update(state="REPAIR_RUNNING", tiktok_cta_repair={"status": "RUNNING", "executor_run_id": 22})
+        private[result_path] = {"document": result}
+
+    assert observer.follow_cta(public.get, private.get, save, dispatch, observer.cta_target(public.get),
+                               observer_run_id=23, deadline=time.monotonic() + 5) == "DISPATCHED"
+    assert dispatches == [observer.DISPATCH, observer.DISPATCH]
     pointer["execution_run_id"] += 1
     assert observer.cta_target(public.get) is None
 

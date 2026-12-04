@@ -65,6 +65,25 @@ def observe_cta(read_public, read_private, save_receipt, dispatch, target, *, ob
     return "TIMED_OUT" if cta_target(read_public) == target else "SUPERSEDED"
 
 
+def follow_cta(read_public, read_private, save_receipt, dispatch, target, *, observer_run_id,
+               deadline, clock=time.monotonic, pause=time.sleep):
+    def observe(expected):
+        return observe_cta(read_public, read_private, save_receipt, dispatch, expected,
+                           observer_run_id=observer_run_id, deadline=deadline, clock=clock, pause=pause)
+
+    state = observe(target)
+    if target[1] != "QUEUED" or state not in {"DISPATCHED", "ALREADY_DISPATCHED"}:
+        return state
+    while clock() < deadline:
+        current = cta_target(read_public)
+        if current is None or current[0] != target[0]:
+            return state
+        if current[1] == "RUNNING":
+            return observe(current)
+        pause(min(5, max(0, deadline - clock())))
+    return "TIMED_OUT"
+
+
 def candidate_target(read_public):
     row = read_public(LIFECYCLE)
     state = row["document"] if row else {}
@@ -278,8 +297,8 @@ def main():
         cta_repair = cta_target(public.file)
         target = candidate_target(public.file)
         if cta_repair:
-            state = observe_cta(public.file, private.file, public.save_receipt, public.dispatch, cta_repair,
-                                observer_run_id=run, deadline=deadline - 15)
+            state = follow_cta(public.file, private.file, public.save_receipt, public.dispatch, cta_repair,
+                               observer_run_id=run, deadline=deadline - 15)
         elif target:
             state = follow_candidate(public.file, private.file, public.save_receipt, public.dispatch, target,
                                       observer_run_id=run, deadline=deadline - 30)
