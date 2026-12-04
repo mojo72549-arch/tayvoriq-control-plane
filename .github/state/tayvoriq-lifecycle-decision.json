@@ -1,7 +1,7 @@
 {
   "action": "NONE",
   "state": "REPAIR_REQUIRED",
-  "reason": "TECHNICAL_REPAIR_REQUIRED",
+  "reason": "DIAGNOSTICS_REQUIRED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47377160260",
   "generation": "0",
@@ -16,17 +16,19 @@
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47377160260,
     "worker_run_id": 47377250198,
-    "state": "TECHNICAL_REPAIR_REQUIRED",
-    "checked_at": "2026-12-04T17:50:20.965305+00:00",
+    "state": "DIAGNOSTICS_REQUIRED",
+    "checked_at": "2026-12-04T17:50:59.322308+00:00",
     "controller_ended_at": "2026-12-04T17:48:53Z",
     "failed_step": null,
     "user_action_required": false,
-    "quality_gates_weakened": false
+    "quality_gates_weakened": false,
+    "attempt_used": true,
+    "diagnostic_error_code": "DIAGNOSTIC_FETCH_OR_FORMAT_FAILED",
+    "diagnostic_error_files": [],
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "decision_required": "RESTORE_VERIFIED_DIAGNOSTIC_EVIDENCE"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 47391111897,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924",
     "request_id": "telegram-4060-trend-1",
@@ -37,23 +39,23 @@
     "executor_run_id": 47377160260,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T17:50:21.038035+00:00",
-  "orchestrator_run_id": 47391151129,
+  "checked_at": "2026-12-04T17:50:59.906340+00:00",
+  "orchestrator_run_id": 47391344472,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47377160260,
     "worker_run_id": 47377250198,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "TECHNICAL_REPAIR_REQUIRED",
+    "state": "DIAGNOSTICS_REQUIRED",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-12-04T17:48:53Z",
     "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
-    "done": "Der Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "id": "9a06a2c12b70959e49f49f59e5ae44e7764940f453a958fcb80f7553d2c16359",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.\nFür dich ist keine Aktion nötig."
+    "done": "Der Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet. Der einmal zugelassene Wiederanlauf wurde ausgeführt.",
+    "decision_required": "Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren.",
+    "id": "09b3e22dbc56cb46cc900a62121dc7c05cc2c5c78606da8377e8d7d429796c44",
+    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet. Der einmal zugelassene Wiederanlauf wurde ausgeführt.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren.\nFür dich ist keine Aktion nötig."
   }
 }
