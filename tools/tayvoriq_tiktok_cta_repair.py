@@ -13,6 +13,7 @@ from tayvoriq_native_voice_diagnostic_job import client, digest, next_tick, requ
 ACTION = "CONTABO_TIKTOK_CTA_REPAIR"
 SCHEMA = "tayvoriq-tiktok-cta-repair-v1"
 RESULT = "tayvoriq-tiktok-cta-repair-result-v1"
+RUNTIME = "contabo-python-3.11.18"
 QUEUE = ".automation/tiktok-cta-repairs/"
 RECEIPTS = "run-status/tiktok-cta-repairs/"
 FIELDS = ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id",
@@ -27,15 +28,18 @@ def build_job(repair):
             and repair.get("quality_gates_weakened") is False
             and repair.get("platform") == "tiktok", "CTA_REPAIR_SCOPE_INVALID")
     core = {"schema": SCHEMA, **{key: repair.get(key) for key in FIELDS},
-            "platform": "tiktok", "scope": "closing_sentence", "quality_gates_weakened": False}
+            "platform": "tiktok", "scope": "closing_sentence", "quality_gates_weakened": False,
+            "runtime_profile": RUNTIME}
     job = {**core, "decision_key": digest(core)}
     validate(job)
     return job
 
 
 def validate(job):
-    require(isinstance(job, dict) and set(job) == {*FIELDS, "schema", "platform", "scope",
-            "quality_gates_weakened", "decision_key"}, "CTA_REPAIR_JOB_INVALID")
+    keys = {*FIELDS, "schema", "platform", "scope", "quality_gates_weakened", "decision_key"}
+    require(isinstance(job, dict) and (set(job) == keys or
+            (set(job) == keys | {"runtime_profile"} and job["runtime_profile"] == RUNTIME)),
+            "CTA_REPAIR_JOB_INVALID")
     require(job["schema"] == SCHEMA and job["scope"] == "closing_sentence" and job["platform"] == "tiktok"
             and job["quality_gates_weakened"] is False, "CTA_REPAIR_SCOPE_INVALID")
     require(all(type(job[key]) is int and job[key] > 0 for key in ("controller_run_id", "worker_run_id", "artifact_id")),

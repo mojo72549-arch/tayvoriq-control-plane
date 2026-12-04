@@ -23,6 +23,7 @@ from tayvoriq_tiktok_cta_repair import FIELDS, QUEUE, RECEIPTS, RESULT, validate
 STUDIO = "mojo72549-arch/shorts-agent-studio"
 CONTROL = "https://raw.githubusercontent.com/mojo72549-arch/tayvoriq-control-plane/main/"
 CACHE = Path("/var/cache/tayvoriq")
+PYTHON_LIBRARY = CACHE / "github-tools/Python/3.11.18/x64/lib"
 REFERENCE_URL = ("https://raw.githubusercontent.com/mojo72549-arch/mind-reset-daily/"
                  "08e2dada47d4e823ae139d1151a07fea1ff5d92c/tayvoriq/voice-samples/30580946038/voice-sample.mp4")
 REFERENCE_SHA = "8e808b1748d68c2fbf879382453fc43b1e7427b90856a31f3ca21b002567452e"
@@ -115,16 +116,24 @@ def run_speech(sentence, output):
                     "-ar", "24000", "-c:a", "pcm_s16le", str(reference_wav)], check=True, timeout=30)
     phrase = output / "sentence.txt"
     phrase.write_text(sentence + "\n", encoding="utf-8")
-    safe_env = {key: os.environ[key] for key in ("PATH", "LANG", "LD_LIBRARY_PATH") if key in os.environ}
+    require((PYTHON_LIBRARY / "libpython3.11.so.1.0").is_file(), "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE")
+    safe_env = {key: os.environ[key] for key in ("PATH", "LANG") if key in os.environ}
+    safe_env["LD_LIBRARY_PATH"] = str(PYTHON_LIBRARY)
     safe_env.update(HF_HOME=str(CACHE / "huggingface"), TORCH_HOME=str(CACHE / "torch"), HOME=os.environ["HOME"],
                     HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
+    synthesis = str(CACHE / "venv/bin/python")
+    recognition = str(CACHE / "native-asr-1.2.1/bin/python")
+    for executable in (synthesis, recognition):
+        require(subprocess.run([executable, "--version"], env=safe_env, timeout=10).returncode == 0,
+                "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE")
     implementation = Path(os.environ["IMPLEMENTATION_PATH"])
     asr_entry = Path(__file__).with_name("tayvoriq_segmented_voice.py")
+    recognized_audio = False
     for take in (1, 2):
         folder = output / f"take-{take}"
         folder.mkdir()
         wav, report = folder / "0.wav", folder / "worker.json"
-        command = [str(CACHE / "venv/bin/python"), "-c",
+        command = [synthesis, "-c",
                    "import runpy,sys,torch; seed=sys.argv.pop(1); script=sys.argv.pop(1); sys.argv[0]=script;"
                    "torch.manual_seed(int(seed)); runpy.run_path(script,run_name='__main__')",
                    str(420 + take), str(implementation / "tools/tayvoriq_chatterbox_worker.py"),
@@ -142,12 +151,14 @@ def run_speech(sentence, output):
         with wave.open(str(wav), "rb") as clip:
             require(1 <= clip.getnframes() / clip.getframerate() <= 14, "CTA_REPAIR_AUDIO_DURATION_INVALID")
         transcript = folder / "audit.jsonl"
-        subprocess.run([str(CACHE / "native-asr-1.2.1/bin/python"), str(asr_entry), str(folder), str(model),
+        subprocess.run([recognition, str(asr_entry), str(folder), str(model),
                         str(transcript), "false", "true"], env=safe_env, check=True, timeout=65)
         recognized = " ".join(row["text"] for row in json.loads(transcript.read_text())["items"])
         if surface(recognized) == surface(sentence):
             return wav, recognized, take
-    raise ValueError("CTA_REPAIR_WORDING_NOT_VERIFIED")
+        recognized_audio = True
+        print(f"CTA repair take {take} transcript: {recognized}", flush=True)
+    raise ValueError("CTA_REPAIR_WORDING_NOT_VERIFIED" if recognized_audio else "CTA_REPAIR_SYNTHESIS_UNAVAILABLE")
 
 
 def load_job(key):
