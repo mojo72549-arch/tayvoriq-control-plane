@@ -15,10 +15,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import wave
 from zipfile import ZipFile
 
-from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_HASHES, LOCAL_CTA_MODEL_REVISION
+from tayvoriq_calibrated_native_delivery_v1 import LOCAL_CTA_MODEL_HASHES, LOCAL_CTA_MODEL_REVISION, VOICE_PROFILE
 from tayvoriq_native_voice_diagnostic_job import client, digest, require
 from tayvoriq_segmented_voice import surface
-from tayvoriq_tiktok_cta_repair import FIELDS, QUEUE, RECEIPTS, RESULT, validate
+from tayvoriq_tiktok_cta_repair import CALIBRATED, QUEUE, RECEIPTS, RESULT, validate
 
 STUDIO = "mojo72549-arch/shorts-agent-studio"
 CONTROL = "https://raw.githubusercontent.com/mojo72549-arch/tayvoriq-control-plane/main/"
@@ -102,7 +102,7 @@ def extract_sentence(job, raw):
     return sentence
 
 
-def run_speech(sentence, output):
+def run_speech(sentence, output, *, calibrated):
     model = CACHE / "huggingface/hub/models--Systran--faster-whisper-small/snapshots" / LOCAL_CTA_MODEL_REVISION
     for name, expected in LOCAL_CTA_MODEL_HASHES.items():
         with (model / name).open("rb") as stream:
@@ -115,7 +115,6 @@ def run_speech(sentence, output):
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(reference), "-vn", "-ac", "1",
                     "-ar", "24000", "-c:a", "pcm_s16le", str(reference_wav)], check=True, timeout=30)
     phrase = output / "sentence.txt"
-    phrase.write_text(sentence + "\n", encoding="utf-8")
     require((PYTHON_LIBRARY / "libpython3.11.so.1.0").is_file(), "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE")
     safe_env = {key: os.environ[key] for key in ("PATH", "LANG") if key in os.environ}
     safe_env["LD_LIBRARY_PATH"] = str(PYTHON_LIBRARY)
@@ -133,21 +132,24 @@ def run_speech(sentence, output):
         folder = output / f"take-{take}"
         folder.mkdir()
         wav, report = folder / "0.wav", folder / "worker.json"
+        synthesis_text = sentence.replace("Kanal für", "Kanal, für", 1) if calibrated and take == 2 else sentence
+        phrase.write_text(synthesis_text + "\n", encoding="utf-8")
         command = [synthesis, "-c",
                    "import runpy,sys,torch; seed=sys.argv.pop(1); script=sys.argv.pop(1); sys.argv[0]=script;"
                    "torch.manual_seed(int(seed)); runpy.run_path(script,run_name='__main__')",
-                   str(420 + take), str(implementation / "tools/tayvoriq_chatterbox_worker.py"),
+                   str((422 if calibrated else 420) + take), str(implementation / "tools/tayvoriq_chatterbox_worker.py"),
                    "--text-file", str(phrase), "--output", str(wav), "--report", str(report), "--language", "de",
-                   "--model-version", "v3", "--exaggeration", "0.50", "--cfg-weight", "0.47", "--pause-ms", "120",
+                   "--model-version", "v3", "--exaggeration", "0.50", "--cfg-weight",
+                   str(VOICE_PROFILE["cfg_weight"]) if calibrated else "0.47", "--pause-ms", "120",
                    "--reference-audio", str(reference_wav)]
         try:
-            subprocess.run(command, env=safe_env, check=True, timeout=130)
+            subprocess.run(command, env=safe_env, check=True, timeout=185 if calibrated else 130)
         except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
             continue
         meta = json.loads(report.read_text())
         require(meta.get("passed") is True and meta.get("language_id") == "de"
                 and meta.get("model_version") == "v3" and meta.get("reference_audio_used") is True
-                and meta.get("chunks") == [sentence], "CTA_REPAIR_GENERATION_UNVERIFIED")
+                and meta.get("chunks") == [synthesis_text], "CTA_REPAIR_GENERATION_UNVERIFIED")
         with wave.open(str(wav), "rb") as clip:
             require(1 <= clip.getnframes() / clip.getframerate() <= 14, "CTA_REPAIR_AUDIO_DURATION_INVALID")
         transcript = folder / "audit.jsonl"
@@ -193,7 +195,13 @@ def main(operation):
         output.mkdir(exist_ok=True)
         artifact = f"https://api.github.com/repos/{STUDIO}/actions/artifacts/{job['artifact_id']}/zip"
         sentence = extract_sentence(job, read_url(artifact, token=os.environ["GH_TOKEN"], limit=5 * 1024 * 1024))
-        wavefile, recognized, take = run_speech(sentence, output)
+        try:
+            wavefile, recognized, take = run_speech(sentence, output, calibrated=job.get("runtime_profile") == CALIBRATED)
+        except ValueError as error:
+            if str(error) in {"CTA_REPAIR_WORDING_NOT_VERIFIED", "CTA_REPAIR_SYNTHESIS_UNAVAILABLE",
+                              "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"}:
+                (output / "error.txt").write_text(str(error))
+            raise
         active(job)
         deliverable = output / "verified"
         deliverable.mkdir()
@@ -217,7 +225,8 @@ def main(operation):
             proof.pop("recognized")
             create(path, {**proof, "result_artifact_id": int(artifact_id)})
         else:
-            create(path, receipt(job, "FAILED", error="CTA_REPAIR_AUDIO_NOT_VERIFIED"))
+            error = output / "error.txt"
+            create(path, receipt(job, "FAILED", error=error.read_text() if error.is_file() else "CTA_REPAIR_AUDIO_NOT_VERIFIED"))
     else:
         raise ValueError("CTA_REPAIR_OPERATION_INVALID")
 

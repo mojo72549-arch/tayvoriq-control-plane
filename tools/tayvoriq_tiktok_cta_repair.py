@@ -14,6 +14,7 @@ ACTION = "CONTABO_TIKTOK_CTA_REPAIR"
 SCHEMA = "tayvoriq-tiktok-cta-repair-v1"
 RESULT = "tayvoriq-tiktok-cta-repair-result-v1"
 RUNTIME = "contabo-python-3.11.18"
+CALIBRATED = "contabo-chatterbox-v3-de-cfg030"
 QUEUE = ".automation/tiktok-cta-repairs/"
 RECEIPTS = "run-status/tiktok-cta-repairs/"
 FIELDS = ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id",
@@ -21,7 +22,7 @@ FIELDS = ("request_id", "source_context_sha256", "controller_run_id", "worker_ru
 STATUSES = ("RUNNING", "SUCCEEDED", "FAILED")
 
 
-def build_job(repair):
+def build_job(repair, profile=RUNTIME):
     if repair.get("repair_kind") != "PRE_VOICE_CTA_REPAIR" or repair.get("state") != "QUALITY_REPAIR_REQUIRED":
         return None
     require(repair.get("failure_code") == "VOICE_CTA_MORPHOLOGY"
@@ -29,7 +30,7 @@ def build_job(repair):
             and repair.get("platform") == "tiktok", "CTA_REPAIR_SCOPE_INVALID")
     core = {"schema": SCHEMA, **{key: repair.get(key) for key in FIELDS},
             "platform": "tiktok", "scope": "closing_sentence", "quality_gates_weakened": False,
-            "runtime_profile": RUNTIME}
+            "runtime_profile": profile}
     job = {**core, "decision_key": digest(core)}
     validate(job)
     return job
@@ -38,7 +39,7 @@ def build_job(repair):
 def validate(job):
     keys = {*FIELDS, "schema", "platform", "scope", "quality_gates_weakened", "decision_key"}
     require(isinstance(job, dict) and (set(job) == keys or
-            (set(job) == keys | {"runtime_profile"} and job["runtime_profile"] == RUNTIME)),
+            (set(job) == keys | {"runtime_profile"} and job["runtime_profile"] in {RUNTIME, CALIBRATED})),
             "CTA_REPAIR_JOB_INVALID")
     require(job["schema"] == SCHEMA and job["scope"] == "closing_sentence" and job["platform"] == "tiktok"
             and job["quality_gates_weakened"] is False, "CTA_REPAIR_SCOPE_INVALID")
@@ -93,10 +94,18 @@ def enqueue(job, read, create):
     return result
 
 
+def observe_repair(repair, read):
+    primary = observe(build_job(repair), read)
+    if primary.get("error") in {"CTA_REPAIR_WORDING_NOT_VERIFIED", "CTA_REPAIR_AUDIO_NOT_VERIFIED"}:
+        return {**observe(build_job(repair, CALIBRATED), read), "profile": CALIBRATED}
+    return primary
+
+
 def main():
     path = Path("/tmp/tayvoriq-lifecycle-decision.json")
     decision = json.loads(path.read_text())
-    job = build_job(decision["contabo_repair"])
+    profile = decision["tiktok_cta_repair"].get("profile", RUNTIME)
+    job = build_job(decision["contabo_repair"], profile)
     require(decision["action"] == ACTION and job == decision["tiktok_cta_repair_job"], "CTA_REPAIR_DISPATCH_CHANGED")
     try:
         result = enqueue(job, *client(os.environ.get("GH_TOKEN", "")))
@@ -105,7 +114,7 @@ def main():
                         action="NONE", state="REPAIR_REQUIRED", reason="CTA_REPAIR_QUEUE_UNCONFIRMED")
         path.write_text(json.dumps(decision, ensure_ascii=False))
         raise
-    decision.update(tiktok_cta_repair=result, action="NONE", state="REPAIR_" + result["status"],
+    decision.update(tiktok_cta_repair={**result, "profile": profile}, action="NONE", state="REPAIR_" + result["status"],
                     reason="CTA_REPAIR_" + result["status"], next_check_at=result["next_check_at"])
     path.write_text(json.dumps(decision, ensure_ascii=False))
     print("CTA_REPAIR_QUEUE_CONFIRMED", job["decision_key"])

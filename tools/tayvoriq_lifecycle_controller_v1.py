@@ -106,9 +106,9 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
     if pointer.get('execution_backend') == 'contabo_private_runner' and pointer.get('state') == 'ACTIVE':
         if contabo:
             result['contabo_repair'] = contabo
-            cta_job = cta_repair.build_job(contabo)
+            status = tiktok_cta_repair or {"status": "UNCONFIRMED", "next_check_at": None}
+            cta_job = cta_repair.build_job(contabo, status.get("profile", cta_repair.RUNTIME))
             if cta_job:
-                status = tiktok_cta_repair or {"status": "UNCONFIRMED", "next_check_at": None}
                 result.update(tiktok_cta_repair_job=cta_job, tiktok_cta_repair=status,
                               decision_key=cta_job["decision_key"], next_check_at=status.get("next_check_at"))
                 if status["status"] == "NOT_QUEUED":
@@ -372,10 +372,8 @@ def main():
     cta_observation = None
     if terminal and terminal.get("repair_kind") == "PRE_VOICE_CTA_REPAIR":
         try:
-            cta_job = cta_repair.build_job(terminal)
-            if cta_job:
-                read_cta, _ = diagnostic_client(os.environ.get("STUDIO_READ_TOKEN", ""))
-                cta_observation = cta_repair.observe(cta_job, read_cta)
+            read_cta, _ = diagnostic_client(os.environ.get("STUDIO_READ_TOKEN", ""))
+            cta_observation = cta_repair.observe_repair(terminal, read_cta)
         except (OSError, KeyError, TypeError, ValueError):
             cta_observation = {"status": "UNCONFIRMED", "next_check_at": None}
     diagnostic_job = None

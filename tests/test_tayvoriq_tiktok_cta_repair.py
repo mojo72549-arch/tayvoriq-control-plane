@@ -63,3 +63,21 @@ def test_worker_claim_supplies_the_queue_key_to_the_receipt_writer(monkeypatch):
     job = cta.build_job(repair())
     claim = receipt(job, "RUNNING")
     assert claim["decision_key"] == job["decision_key"] and claim["job"] == job
+
+
+def test_rejected_narration_selects_one_bound_calibrated_repair(monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "13")
+    data = repair()
+    primary = cta.build_job(data)
+    alternate = cta.build_job(data, cta.CALIBRATED)
+    state = {}
+    for job in (primary, alternate):
+        state[cta.QUEUE + job["decision_key"] + ".json"] = {"document": job}
+    failure = receipt(primary, "FAILED", error="CTA_REPAIR_WORDING_NOT_VERIFIED")
+    state[cta.RECEIPTS + primary["decision_key"] + ".json"] = {"document": failure}
+    assert cta.observe_repair(data, state.get)["status"] == "QUEUED"
+    assert cta.observe_repair(data, state.get)["profile"] == cta.CALIBRATED
+    state[cta.RECEIPTS + alternate["decision_key"] + ".json"] = {"document": receipt(alternate, "FAILED")}
+    assert cta.observe_repair(data, state.get)["status"] == "FAILED"
+    failure["error"] = "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"
+    assert cta.observe_repair(data, state.get)["error"] == "CTA_REPAIR_PYTHON_RUNTIME_UNAVAILABLE"
