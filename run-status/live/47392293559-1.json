@@ -4,131 +4,20 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47392293559,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T18:20:50.726056+00:00",
-  "observed_at": "2026-12-04T18:20:54.729518+00:00",
+  "updated_at": "2026-12-04T18:21:34.012091+00:00",
+  "observed_at": "2026-12-04T18:21:34.071442+00:00",
   "current": {
-    "phase": "quality",
+    "phase": "visuals",
     "status": "started",
-    "at": "2026-12-04T18:20:50.726056+00:00",
-    "call_id": "checkpoint-QUALITY_AUDIT_1",
-    "round": 1,
-    "timeout_seconds": 420,
-    "target": null
+    "at": "2026-12-04T18:21:34.012091+00:00",
+    "call_id": "53a156fa5fb8413ca4fd076f9442b4f9",
+    "platform": "youtube_shorts",
+    "scene": 3,
+    "total": 6,
+    "round": 2,
+    "target": "visuals"
   },
   "events": [
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T18:14:44.051394+00:00",
-      "call_id": "708e6383e1524db7b8414fdc6ec31c74",
-      "platform": "tiktok",
-      "scene": 3,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T18:14:44.051722+00:00",
-      "call_id": "60dc87178a03444b8beef2410683a176",
-      "platform": "tiktok",
-      "scene": 4,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T18:14:45.296004+00:00",
-      "call_id": "85c990adc2de47ba883f42bd09f41a7d",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T18:14:45.380666+00:00",
-      "call_id": "85c990adc2de47ba883f42bd09f41a7d",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T18:14:45.454619+00:00",
-      "call_id": "60dc87178a03444b8beef2410683a176",
-      "platform": "tiktok",
-      "scene": 4,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T18:14:45.455205+00:00",
-      "call_id": "9621cc3e09cb4bea99a66349abbf096d",
-      "platform": "tiktok",
-      "scene": 5,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T18:14:46.729140+00:00",
-      "call_id": "047dddf48726464bb3f9936f501241ec",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T18:14:46.793849+00:00",
-      "call_id": "047dddf48726464bb3f9936f501241ec",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T18:14:46.864340+00:00",
-      "call_id": "9621cc3e09cb4bea99a66349abbf096d",
-      "platform": "tiktok",
-      "scene": 5,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T18:14:46.864639+00:00",
-      "call_id": "db021a4096e746b3923f9d5103dba586",
-      "platform": "tiktok",
-      "scene": 6,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T18:14:50.233702+00:00",
-      "call_id": "3936c3f60af64d838a81e061718ae249",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T18:14:50.329921+00:00",
-      "call_id": "3936c3f60af64d838a81e061718ae249",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T18:14:50.429538+00:00",
-      "call_id": "db021a4096e746b3923f9d5103dba586",
-      "platform": "tiktok",
-      "scene": 6,
-      "total": 6
-    },
-    {
-      "phase": "render",
-      "status": "completed",
-      "at": "2026-12-04T18:20:43.742620+00:00",
-      "call_id": "1f330c4235cc436881b2f14590f96e6a",
-      "platform": "tiktok",
-      "total": 6
-    },
     {
       "phase": "repair",
       "status": "completed",
@@ -144,11 +33,133 @@
       "call_id": "checkpoint-QUALITY_AUDIT_1",
       "round": 1,
       "timeout_seconds": 420
+    },
+    {
+      "phase": "scenes",
+      "status": "started",
+      "at": "2026-12-04T18:21:31.148959+00:00",
+      "call_id": "be9dcc89c3ca404e84f744dd619f8777",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "completed",
+      "at": "2026-12-04T18:21:31.149549+00:00",
+      "call_id": "be9dcc89c3ca404e84f744dd619f8777",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "render",
+      "status": "started",
+      "at": "2026-12-04T18:21:31.149728+00:00",
+      "call_id": "4151d5a47bae46099ad58bee6b24f432",
+      "platform": "youtube_shorts",
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T18:21:31.150310+00:00",
+      "call_id": "1899f1ea77a841e1933995460efb0055",
+      "platform": "youtube_shorts",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "quality",
+      "status": "failed",
+      "at": "2026-12-04T18:21:32.068194+00:00",
+      "call_id": "checkpoint-QUALITY_AUDIT_1",
+      "round": 1
+    },
+    {
+      "phase": "repair",
+      "status": "started",
+      "at": "2026-12-04T18:21:32.068346+00:00",
+      "call_id": "checkpoint-VISUAL_REPAIR_TOPIC_AWARE_V3_R2",
+      "target": "visuals",
+      "round": 2,
+      "timeout_seconds": 1200
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T18:21:32.270626+00:00",
+      "call_id": "302814180aba4bd5ab952937ba2422c6",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T18:21:32.356461+00:00",
+      "call_id": "302814180aba4bd5ab952937ba2422c6",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T18:21:32.452094+00:00",
+      "call_id": "1899f1ea77a841e1933995460efb0055",
+      "platform": "youtube_shorts",
+      "scene": 1,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T18:21:32.452421+00:00",
+      "call_id": "24a3e635816940b1a14a17f090e5b8af",
+      "platform": "youtube_shorts",
+      "scene": 2,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T18:21:33.863665+00:00",
+      "call_id": "fe92248a28fa4e37ab51839c55699c7b",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T18:21:33.928061+00:00",
+      "call_id": "fe92248a28fa4e37ab51839c55699c7b",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T18:21:34.011721+00:00",
+      "call_id": "24a3e635816940b1a14a17f090e5b8af",
+      "platform": "youtube_shorts",
+      "scene": 2,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T18:21:34.012091+00:00",
+      "call_id": "53a156fa5fb8413ca4fd076f9442b4f9",
+      "platform": "youtube_shorts",
+      "scene": 3,
+      "total": 6
     }
   ],
   "completed_phases": [
     "scenes",
     "render"
   ],
-  "findings": []
+  "findings": [
+    "TikTok · Szene 1: Motiv passt nicht zur Aussage",
+    "TikTok · Szene 3: Motiv passt nicht zur Aussage",
+    "score_below_threshold:visual:45<78",
+    "visual_agent:TikTok Szene 1: Luftaufnahme eines Schrottplatzes mit Altfahrzeugen ist für das Thema Neuzulassungen irreführend.",
+    "visual_agent:TikTok Szene 3: Älterer Verbrenner-PKW im Straßenverkehr hat keinen Bezug zu Hybriden oder Neuzulassungen.",
+    "visual_agent:scene_off_topic:tiktok:1",
+    "visual_agent:scene_off_topic:tiktok:3",
+    "visual_agent_recommendation_block"
+  ]
 }
