@@ -4,140 +4,18 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47392293559,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T18:21:34.012091+00:00",
-  "observed_at": "2026-12-04T18:21:34.071442+00:00",
+  "updated_at": "2026-12-04T18:21:44.648968+00:00",
+  "observed_at": "2026-12-04T18:21:49.097817+00:00",
   "current": {
-    "phase": "visuals",
+    "phase": "repair",
     "status": "started",
-    "at": "2026-12-04T18:21:34.012091+00:00",
-    "call_id": "53a156fa5fb8413ca4fd076f9442b4f9",
-    "platform": "youtube_shorts",
-    "scene": 3,
-    "total": 6,
+    "at": "2026-12-04T18:21:32.068346+00:00",
+    "call_id": "checkpoint-VISUAL_REPAIR_TOPIC_AWARE_V3_R2",
+    "target": "visuals",
     "round": 2,
-    "target": "visuals"
+    "timeout_seconds": 1200
   },
   "events": [
-    {
-      "phase": "repair",
-      "status": "completed",
-      "at": "2026-12-04T18:20:50.725660+00:00",
-      "call_id": "checkpoint-VISUAL_REPAIR_TOPIC_AWARE_V3_R1",
-      "target": "visuals",
-      "round": 1
-    },
-    {
-      "phase": "quality",
-      "status": "started",
-      "at": "2026-12-04T18:20:50.726056+00:00",
-      "call_id": "checkpoint-QUALITY_AUDIT_1",
-      "round": 1,
-      "timeout_seconds": 420
-    },
-    {
-      "phase": "scenes",
-      "status": "started",
-      "at": "2026-12-04T18:21:31.148959+00:00",
-      "call_id": "be9dcc89c3ca404e84f744dd619f8777",
-      "platform": "youtube_shorts",
-      "total": 6
-    },
-    {
-      "phase": "scenes",
-      "status": "completed",
-      "at": "2026-12-04T18:21:31.149549+00:00",
-      "call_id": "be9dcc89c3ca404e84f744dd619f8777",
-      "platform": "youtube_shorts",
-      "total": 6
-    },
-    {
-      "phase": "render",
-      "status": "started",
-      "at": "2026-12-04T18:21:31.149728+00:00",
-      "call_id": "4151d5a47bae46099ad58bee6b24f432",
-      "platform": "youtube_shorts",
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T18:21:31.150310+00:00",
-      "call_id": "1899f1ea77a841e1933995460efb0055",
-      "platform": "youtube_shorts",
-      "scene": 1,
-      "total": 6
-    },
-    {
-      "phase": "quality",
-      "status": "failed",
-      "at": "2026-12-04T18:21:32.068194+00:00",
-      "call_id": "checkpoint-QUALITY_AUDIT_1",
-      "round": 1
-    },
-    {
-      "phase": "repair",
-      "status": "started",
-      "at": "2026-12-04T18:21:32.068346+00:00",
-      "call_id": "checkpoint-VISUAL_REPAIR_TOPIC_AWARE_V3_R2",
-      "target": "visuals",
-      "round": 2,
-      "timeout_seconds": 1200
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T18:21:32.270626+00:00",
-      "call_id": "302814180aba4bd5ab952937ba2422c6",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T18:21:32.356461+00:00",
-      "call_id": "302814180aba4bd5ab952937ba2422c6",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T18:21:32.452094+00:00",
-      "call_id": "1899f1ea77a841e1933995460efb0055",
-      "platform": "youtube_shorts",
-      "scene": 1,
-      "total": 6
-    },
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T18:21:32.452421+00:00",
-      "call_id": "24a3e635816940b1a14a17f090e5b8af",
-      "platform": "youtube_shorts",
-      "scene": 2,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T18:21:33.863665+00:00",
-      "call_id": "fe92248a28fa4e37ab51839c55699c7b",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T18:21:33.928061+00:00",
-      "call_id": "fe92248a28fa4e37ab51839c55699c7b",
-      "platform": "youtube_shorts"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T18:21:34.011721+00:00",
-      "call_id": "24a3e635816940b1a14a17f090e5b8af",
-      "platform": "youtube_shorts",
-      "scene": 2,
-      "total": 6
-    },
     {
       "phase": "visuals",
       "status": "started",
@@ -145,6 +23,125 @@
       "call_id": "53a156fa5fb8413ca4fd076f9442b4f9",
       "platform": "youtube_shorts",
       "scene": 3,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T18:21:38.302432+00:00",
+      "call_id": "94d9cee8d0514e31a739adc4124bd920",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T18:21:38.380375+00:00",
+      "call_id": "94d9cee8d0514e31a739adc4124bd920",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T18:21:38.574399+00:00",
+      "call_id": "53a156fa5fb8413ca4fd076f9442b4f9",
+      "platform": "youtube_shorts",
+      "scene": 3,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T18:21:38.574752+00:00",
+      "call_id": "f14fcdcab94347e68f2a770e68d8fb51",
+      "platform": "youtube_shorts",
+      "scene": 4,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T18:21:40.084555+00:00",
+      "call_id": "f200bc8a668042648daf7aff969dbe02",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T18:21:40.184626+00:00",
+      "call_id": "f200bc8a668042648daf7aff969dbe02",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T18:21:40.268131+00:00",
+      "call_id": "f14fcdcab94347e68f2a770e68d8fb51",
+      "platform": "youtube_shorts",
+      "scene": 4,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T18:21:40.268488+00:00",
+      "call_id": "17390b21debe4e688cf869e8885e8ecc",
+      "platform": "youtube_shorts",
+      "scene": 5,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T18:21:41.656591+00:00",
+      "call_id": "1df73c8bc3744114920450707d299341",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T18:21:41.733212+00:00",
+      "call_id": "1df73c8bc3744114920450707d299341",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T18:21:41.816103+00:00",
+      "call_id": "17390b21debe4e688cf869e8885e8ecc",
+      "platform": "youtube_shorts",
+      "scene": 5,
+      "total": 6
+    },
+    {
+      "phase": "visuals",
+      "status": "started",
+      "at": "2026-12-04T18:21:41.816433+00:00",
+      "call_id": "3af4c666c7ac40febc0e7b460e876292",
+      "platform": "youtube_shorts",
+      "scene": 6,
+      "total": 6
+    },
+    {
+      "phase": "captions",
+      "status": "started",
+      "at": "2026-12-04T18:21:44.453781+00:00",
+      "call_id": "7a15d9bc195a4d1abf025205968cdaa9",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "captions",
+      "status": "completed",
+      "at": "2026-12-04T18:21:44.533246+00:00",
+      "call_id": "7a15d9bc195a4d1abf025205968cdaa9",
+      "platform": "youtube_shorts"
+    },
+    {
+      "phase": "visuals",
+      "status": "completed",
+      "at": "2026-12-04T18:21:44.648968+00:00",
+      "call_id": "3af4c666c7ac40febc0e7b460e876292",
+      "platform": "youtube_shorts",
+      "scene": 6,
       "total": 6
     }
   ],
