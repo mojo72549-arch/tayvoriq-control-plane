@@ -1,7 +1,7 @@
 {
   "action": "NONE",
   "state": "REPAIR_REQUIRED",
-  "reason": "TECHNICAL_REPAIR_REQUIRED",
+  "reason": "AWAITING_VERIFIED_SCENE_FIX",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47392293559",
   "generation": "0",
@@ -16,8 +16,8 @@
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47392293559,
     "worker_run_id": 47392352545,
-    "state": "TECHNICAL_REPAIR_REQUIRED",
-    "checked_at": "2026-12-04T18:33:50.869405+00:00",
+    "state": "AWAITING_VERIFIED_SCENE_FIX",
+    "checked_at": "2026-12-04T19:16:35.150340+00:00",
     "controller_ended_at": "2026-12-04T18:33:36Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -48,12 +48,12 @@
     },
     "completion_report_missing": false,
     "diagnostic_evidence": "HASH_BOUND_CHECKPOINT_AUDIT_AND_VOICE",
-    "voice_platforms_passed": false
+    "voice_platforms_passed": true,
+    "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
+    "ev_two_scene_plan_verified": false,
+    "decision_required": "VERIFY_TIKTOK_SCENES_1_AND_3"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 47392293559,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "cad4cccf5e0656ab4fd2e715ef3a415865f156b4b036592600581f615c71a46c",
     "request_id": "telegram-4060-trend-1",
@@ -64,23 +64,23 @@
     "executor_run_id": 47392293559,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T18:33:51.483105+00:00",
-  "orchestrator_run_id": 47399008371,
+  "checked_at": "2026-12-04T19:16:35.875321+00:00",
+  "orchestrator_run_id": 47406512616,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47392293559,
     "worker_run_id": 47392352545,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "TECHNICAL_REPAIR_REQUIRED",
+    "state": "AWAITING_VERIFIED_SCENE_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-12-04T18:32:16.211110+00:00",
-    "cause": "Die Reparatur wurde nach 25 Minuten vom Gesamtlimit gestoppt.",
-    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "id": "f1ec17bb48f958324ad55833aab6359850354cb8982c88b4bf356697fbee606e",
-    "text": "Die Reparatur wurde nach 25 Minuten vom Gesamtlimit gestoppt.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.\nFür dich ist keine Aktion nötig."
+    "cause": "Die Prüfung der gesicherten Exporte hat zwei unpassende TikTok-Motive gefunden.",
+    "done": "Die Sprecheraufnahmen beider Fassungen haben ihre Prüfung bestanden.",
+    "decision_required": "Der Orchestrator wartet auf die geprüfte Korrektur für die TikTok-Szenen 1 und 3.",
+    "next": "Der Orchestrator wartet auf die geprüfte Korrektur für die TikTok-Szenen 1 und 3.",
+    "id": "b43bd51d7cfae713f24e84c344566773a7c09440a6789f4f4cdd7c3c0e8c8ed8",
+    "text": "Die Prüfung der gesicherten Exporte hat zwei unpassende TikTok-Motive gefunden.\nDie Sprecheraufnahmen beider Fassungen haben ihre Prüfung bestanden.\nDer Orchestrator wartet auf die geprüfte Korrektur für die TikTok-Szenen 1 und 3.\nFür dich ist keine Aktion nötig."
   }
 }
