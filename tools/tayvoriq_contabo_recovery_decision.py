@@ -141,7 +141,10 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False, fi
                 raise DiagnosticEvidenceError("PRE_VOICE_TIMEOUT_PROOF_INVALID")
             return proof
 
-    run = json.loads(api(f"/actions/runs/{worker}"))
+    try:
+        run = json.loads(api(f"/actions/runs/{worker}"))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise DiagnosticEvidenceError("DIAGNOSTIC_WORKER_API_READ_FAILED") from error
     if (run.get("id") != worker or run.get("head_branch") != "main"
             or str(run.get("path", "")).split("@")[0] != STUDIO_WORKFLOW):
         raise DiagnosticEvidenceError("DIAGNOSTIC_WORKER_IDENTITY_UNVERIFIED")
@@ -149,7 +152,10 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False, fi
     if run.get("status") != "completed" or run.get("conclusion") != "failure":
         if not finished_ev_producer or run.get("status") != "in_progress":
             raise DiagnosticEvidenceError("DIAGNOSTIC_WORKER_IDENTITY_UNVERIFIED")
-        jobs = json.loads(api(f"/actions/runs/{worker}/attempts/{int(run['run_attempt'])}/jobs"))["jobs"]
+        try:
+            jobs = json.loads(api(f"/actions/runs/{worker}/jobs?filter=latest&per_page=100"))["jobs"]
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            raise DiagnosticEvidenceError("DIAGNOSTIC_PRODUCTION_JOBS_UNAVAILABLE") from error
         candidates = [job for job in jobs if job.get("name") == "produce / orchestrate" and job.get("run_id") == worker]
         if len(candidates) != 1 or candidates[0].get("status") != "completed" or candidates[0].get("conclusion") != "failure":
             raise DiagnosticEvidenceError("DIAGNOSTIC_PRODUCTION_JOB_UNVERIFIED")
@@ -159,13 +165,24 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False, fi
             raise DiagnosticEvidenceError("DIAGNOSTIC_ARTIFACT_UNCONFIRMED")
         stopped_at = producer.get("completed_at")
     expected = f"tayvoriq-x-diagnostics-{worker}-attempt-{int(run['run_attempt'])}"
-    artifacts = json.loads(api(f"/actions/runs/{worker}/artifacts?name={expected}"))["artifacts"]
+    try:
+        artifacts = json.loads(api(f"/actions/runs/{worker}/artifacts?name={expected}"))["artifacts"]
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        raise DiagnosticEvidenceError("DIAGNOSTIC_ARTIFACT_LIST_UNAVAILABLE") from error
     matches = [a for a in artifacts if a.get("name") == expected and a.get("expired") is False
                and (a.get("workflow_run") or {}).get("id") == worker and 0 < a.get("size_in_bytes", 0) <= ARTIFACT_LIMIT]
     if len(matches) != 1:
         raise DiagnosticEvidenceError("DIAGNOSTIC_ARTIFACT_UNAVAILABLE_OR_AMBIGUOUS")
     artifact = matches[0]
-    payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip")
+    if finished_ev_producer:
+        from tayvoriq_tiktok_cta_worker import read_url
+        try:
+            payload = read_url(f"https://api.github.com/repos/{STUDIO}/actions/artifacts/{int(artifact['id'])}/zip",
+                               token=token, limit=ARTIFACT_LIMIT)
+        except (OSError, ValueError) as error:
+            raise DiagnosticEvidenceError("DIAGNOSTIC_SIGNED_ARCHIVE_UNAVAILABLE") from error
+    else:
+        payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip")
     names = (*FILES, "job/publication_quality_gate.json") if include_mix else FILES
     return int(artifact["id"]), stopped_at, unpack(payload, artifact.get("digest"), files=names)
 
