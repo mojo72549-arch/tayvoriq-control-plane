@@ -16,23 +16,20 @@
     "controller_run_id": 47377160260,
     "worker_run_id": 47377250198,
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "quality",
+    "phase": "render",
     "state": "RUNNING",
     "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
-    "last_polled_at": "2026-12-04T17:15:30.970353+00:00",
-    "worker_heartbeat_at": "2026-12-04T17:14:52.608750+00:00",
-    "last_progress_at": "2026-12-04T17:12:16.056823+00:00",
-    "next_check_at": "2026-12-04T17:16:22.608750+00:00",
-    "phase_deadline_at": "2026-12-04T17:21:48.597047+00:00",
-    "phase_started_at": "2026-12-04T17:14:48.597047+00:00",
-    "history": {
-      "samples": 15,
-      "p95_seconds": 231
-    },
-    "process_limit_seconds": 420,
-    "deadline_basis": "declared"
+    "last_polled_at": "2026-12-04T17:17:30.129302+00:00",
+    "worker_heartbeat_at": "2026-12-04T17:17:03.807674+00:00",
+    "last_progress_at": "2026-12-04T17:15:53.806738+00:00",
+    "next_check_at": "2026-12-04T17:18:33.807674+00:00",
+    "phase_deadline_at": null,
+    "phase_started_at": "2026-12-04T17:15:37.812022+00:00",
+    "history": {},
+    "process_limit_seconds": null,
+    "deadline_basis": "heartbeat"
   },
-  "next_check_at": "2026-12-04T17:16:22.608750+00:00",
+  "next_check_at": "2026-12-04T17:18:33.807674+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924",
@@ -44,6 +41,6 @@
     "executor_run_id": 47377160260,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T17:15:31.043482+00:00",
-  "orchestrator_run_id": 47384965833
+  "checked_at": "2026-12-04T17:17:30.213682+00:00",
+  "orchestrator_run_id": 47385332618
 }
