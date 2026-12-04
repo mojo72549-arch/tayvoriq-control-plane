@@ -4,28 +4,18 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47377160260,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T17:12:16.056823+00:00",
-  "observed_at": "2026-12-04T17:13:54.644379+00:00",
+  "updated_at": "2026-12-04T17:14:48.597047+00:00",
+  "observed_at": "2026-12-04T17:14:52.608750+00:00",
   "current": {
-    "phase": "render",
+    "phase": "quality",
     "status": "started",
-    "at": "2026-12-04T17:11:56.437925+00:00",
-    "call_id": "207155ffca194e8cb3b4af209f995b0b",
-    "platform": "tiktok",
-    "total": 6,
-    "round": 1,
-    "target": "visuals"
+    "at": "2026-12-04T17:14:48.597047+00:00",
+    "call_id": "checkpoint-QUALITY_AUDIT_1",
+    "timeout_seconds": 420,
+    "round": null,
+    "target": null
   },
   "events": [
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T17:12:03.787550+00:00",
-      "call_id": "917409a8580743f1aa4212f565b451c8",
-      "platform": "tiktok",
-      "scene": 3,
-      "total": 6
-    },
     {
       "phase": "captions",
       "status": "started",
@@ -144,20 +134,18 @@
       "platform": "tiktok",
       "scene": 6,
       "total": 6
+    },
+    {
+      "phase": "quality",
+      "status": "started",
+      "at": "2026-12-04T17:14:48.597047+00:00",
+      "call_id": "checkpoint-QUALITY_AUDIT_1",
+      "timeout_seconds": 420
     }
   ],
   "completed_phases": [
     "scenes",
     "render"
   ],
-  "findings": [
-    "YouTube · Szene 2: Motiv passt nicht zur Aussage",
-    "YouTube · Szene 3: Motiv passt nicht zur Aussage",
-    "YouTube · Szene 4: Motiv passt nicht zur Aussage",
-    "YouTube · Szene 6: Motiv passt nicht zur Aussage",
-    "TikTok · Szene 1: Motiv passt nicht zur Aussage",
-    "TikTok · Szene 2: Motiv passt nicht zur Aussage",
-    "TikTok · Szene 3: Motiv passt nicht zur Aussage",
-    "TikTok · Szene 4: Motiv passt nicht zur Aussage"
-  ]
+  "findings": []
 }
