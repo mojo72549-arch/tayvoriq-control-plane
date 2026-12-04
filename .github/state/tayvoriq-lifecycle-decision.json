@@ -17,7 +17,7 @@
     "controller_run_id": 47348385433,
     "worker_run_id": 47348450969,
     "state": "QUALITY_REPAIR_REQUIRED",
-    "checked_at": "2026-12-04T16:19:48.545466+00:00",
+    "checked_at": "2026-12-04T16:23:59.458517+00:00",
     "controller_ended_at": "2026-12-04T14:40:48Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -60,6 +60,9 @@
     "status": "SUCCEEDED",
     "executor_run_id": 47374201871,
     "next_check_at": null,
+    "result_artifact_id": 15860971462,
+    "audio_sha256": "bcfceeeabfe4c57cea6c38e36eacff198f387cd17a04eb6763dabfb3753dac87",
+    "text_sha256": "281453f21d6d4ca4bd8702a05d2f7fb9f983c503f9e47300f106f69d00bb7c86",
     "profile": "contabo-chatterbox-v3-de-plain-cta"
   },
   "next_check_at": null,
@@ -74,8 +77,8 @@
     "executor_run_id": 47348385433,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T16:19:50.033213+00:00",
-  "orchestrator_run_id": 47374637179,
+  "checked_at": "2026-12-04T16:24:02.175546+00:00",
+  "orchestrator_run_id": 47375426652,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
@@ -89,8 +92,8 @@
     "cause": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.",
     "done": "Die geprüften Produktionspläne für YouTube und TikTok liegen vor.",
     "executor_run_id": 47374201871,
-    "next": "Der TikTok-Schlusssatz ist neu aufgenommen und unabhängig bestätigt. Für die Freigabe fehlen eine geprüfte durchgehende Sprecheraufnahme und der vollständige Videoexport.",
-    "id": "666e50ac75feb09685f99764020ea8a8cb573475f4948eee9a6c467a94b0cbe5",
-    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nDer TikTok-Schlusssatz ist neu aufgenommen und unabhängig bestätigt. Für die Freigabe fehlen eine geprüfte durchgehende Sprecheraufnahme und der vollständige Videoexport.\nFür dich ist keine Aktion nötig."
+    "next": "Die kürzere TikTok-Schlussformulierung ist unabhängig bestätigt. Der Orchestrator wartet auf die geprüfte Produktionsversion für die Fortsetzung.",
+    "id": "1e9b6304f689e6e2a9cd8279a13fb8103178c444fb3d91ce91d75824732ce63a",
+    "text": "Die Sprachprüfung für TikTok erkannte „Folge den Kanal“ statt „Folge dem Kanal“.\nDie geprüften Produktionspläne für YouTube und TikTok liegen vor.\nDie kürzere TikTok-Schlussformulierung ist unabhängig bestätigt. Der Orchestrator wartet auf die geprüfte Produktionsversion für die Fortsetzung.\nFür dich ist keine Aktion nötig."
   }
 }
