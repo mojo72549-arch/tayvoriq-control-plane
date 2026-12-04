@@ -1,0 +1,57 @@
+{
+  "schema": "tayvoriq-production-progress-v1",
+  "request_id": "telegram-4060-trend-1",
+  "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+  "run_id": 47377160260,
+  "run_attempt": 1,
+  "updated_at": "2026-12-04T16:35:08.456272+00:00",
+  "observed_at": "2026-12-04T16:35:08.519690+00:00",
+  "current": {
+    "phase": "voice",
+    "status": "started",
+    "at": "2026-12-04T16:35:08.456272+00:00",
+    "call_id": "852a3b279a904cfb958ee07a88edcb3a",
+    "platform": "tiktok",
+    "round": null,
+    "target": null
+  },
+  "events": [
+    {
+      "phase": "preflight",
+      "status": "started",
+      "at": "2026-12-04T16:34:54.315774+00:00",
+      "call_id": "internal-preflight"
+    },
+    {
+      "phase": "preflight",
+      "status": "completed",
+      "at": "2026-12-04T16:35:03.189971+00:00",
+      "call_id": "internal-preflight"
+    },
+    {
+      "phase": "scenes",
+      "status": "started",
+      "at": "2026-12-04T16:35:08.348425+00:00",
+      "call_id": "ce780b36b5dc41c0b8218c2e93b03512",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "completed",
+      "at": "2026-12-04T16:35:08.348984+00:00",
+      "call_id": "ce780b36b5dc41c0b8218c2e93b03512",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "voice",
+      "status": "started",
+      "at": "2026-12-04T16:35:08.456272+00:00",
+      "call_id": "852a3b279a904cfb958ee07a88edcb3a",
+      "platform": "tiktok"
+    }
+  ],
+  "completed_phases": [],
+  "findings": []
+}
