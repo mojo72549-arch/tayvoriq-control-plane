@@ -88,7 +88,7 @@ def exhausted_diagnostics(decision, request, receipt, lookup, *, claim_field):
     return decision
 
 
-def private_diagnostics(worker, token, *, controller=None, include_mix=False):
+def private_diagnostics(worker, token, *, controller=None, include_mix=False, finished_ev_producer=False):
     def api(path, limit=ARTIFACT_LIMIT):
         content = subprocess.check_output(["gh", "api", "repos/" + STUDIO + path],
                                           env={**os.environ, "GH_TOKEN": token}, timeout=20, stderr=subprocess.DEVNULL)
@@ -142,9 +142,22 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
             return proof
 
     run = json.loads(api(f"/actions/runs/{worker}"))
-    if (run.get("id") != worker or run.get("head_branch") != "main" or run.get("status") != "completed"
-            or run.get("conclusion") != "failure" or str(run.get("path", "")).split("@")[0] != STUDIO_WORKFLOW):
+    if (run.get("id") != worker or run.get("head_branch") != "main"
+            or str(run.get("path", "")).split("@")[0] != STUDIO_WORKFLOW):
         raise DiagnosticEvidenceError("DIAGNOSTIC_WORKER_IDENTITY_UNVERIFIED")
+    stopped_at = run.get("updated_at")
+    if run.get("status") != "completed" or run.get("conclusion") != "failure":
+        if not finished_ev_producer or run.get("status") != "in_progress":
+            raise DiagnosticEvidenceError("DIAGNOSTIC_WORKER_IDENTITY_UNVERIFIED")
+        jobs = json.loads(api(f"/actions/runs/{worker}/attempts/{int(run['run_attempt'])}/jobs"))["jobs"]
+        candidates = [job for job in jobs if job.get("name") == "produce / orchestrate" and job.get("run_id") == worker]
+        if len(candidates) != 1 or candidates[0].get("status") != "completed" or candidates[0].get("conclusion") != "failure":
+            raise DiagnosticEvidenceError("DIAGNOSTIC_PRODUCTION_JOB_UNVERIFIED")
+        producer = candidates[0]
+        steps = {step.get("name"): step.get("conclusion") for step in producer.get("steps") or []}
+        if steps.get("Assert publishable production output") != "failure" or steps.get("Upload lean diagnostics") != "success":
+            raise DiagnosticEvidenceError("DIAGNOSTIC_ARTIFACT_UNCONFIRMED")
+        stopped_at = producer.get("completed_at")
     expected = f"tayvoriq-x-diagnostics-{worker}-attempt-{int(run['run_attempt'])}"
     artifacts = json.loads(api(f"/actions/runs/{worker}/artifacts?name={expected}"))["artifacts"]
     matches = [a for a in artifacts if a.get("name") == expected and a.get("expired") is False
@@ -154,7 +167,7 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
     artifact = matches[0]
     payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip")
     names = (*FILES, "job/publication_quality_gate.json") if include_mix else FILES
-    return int(artifact["id"]), run.get("updated_at"), unpack(payload, artifact.get("digest"), files=names)
+    return int(artifact["id"]), stopped_at, unpack(payload, artifact.get("digest"), files=names)
 
 
 def private_pre_voice_checkpoint_ready(token, implementation):
@@ -795,7 +808,10 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     if type(worker) is not int or worker <= 0:
         return None
     verify(request, pointer, controller, worker)
-    if (receipt.get("schema") != "tayvoriq-contabo-worker-v1" or receipt.get("status") != "FAILED"
+    pending_ev_receipt = (receipt.get("status") == "RUNNING"
+                          and (request.get("quality_recovery") or {}).get("repair_kind") == cta_repair.RESTART
+                          and not request.get("ev_visual_recovery_used"))
+    if (receipt.get("schema") != "tayvoriq-contabo-worker-v1" or (receipt.get("status") != "FAILED" and not pending_ev_receipt)
             or receipt.get("controller_run_id") != controller or receipt.get("worker_run_id") != worker
             or receipt.get("request_id") != request["request_id"]
             or receipt.get("source_context_sha256") != request["source_context_sha256"]):
@@ -976,6 +992,8 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     try:
         evidence = diagnostics(worker)
         if isinstance(evidence, dict):
+            if pending_ev_receipt:
+                return None
             return pre_voice_decision(decision, pointer, request, receipt, green, evidence, pre_voice_checkpoint_ready)
         artifact, worker_ended_at, (manifest, checkpoint, report, audit, *publication) = evidence
         if not all(isinstance(value, dict) for value in (manifest, checkpoint, report, audit)):
@@ -1006,6 +1024,8 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     if ev_visual_retry(visual_retry, request, green, checkpoint, report, audit, scenes):
         visual_retry["scenes"] = [{"platform": p, "scene": int(n)} for p, n in scenes]
         return visual_retry
+    if pending_ev_receipt:
+        return None
     authenticated_voices_passed = None
     if certificate:
         try:

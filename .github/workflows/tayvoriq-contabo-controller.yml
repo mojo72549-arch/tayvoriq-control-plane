@@ -196,7 +196,8 @@ jobs:
           include_mix = previous.get('repair_kind') == SCENE_RECOVERY
           plan = contabo_decision(pointer, request, run, read('.github/state/tayvoriq-production-green.json'),
               read(Path('run-status/contabo') / f'{parent}.json'),
-              diagnostics=lambda worker: private_diagnostics(worker, os.environ['GH_TOKEN'], controller=parent, include_mix=include_mix),
+              diagnostics=lambda worker: private_diagnostics(worker, os.environ['GH_TOKEN'], controller=parent, include_mix=include_mix,
+                  finished_ev_producer=previous.get('repair_kind') == TIKTOK_CTA_RESTART),
               technical_lookup=lambda controller: private_technical_case(controller, os.environ['GH_TOKEN']),
               scoped_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], padding=include_mix),
               editorial_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial=True),
