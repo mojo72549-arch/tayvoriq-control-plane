@@ -4,33 +4,18 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47377160260,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T16:51:57.622339+00:00",
-  "observed_at": "2026-12-04T16:52:42.104500+00:00",
-  "current": null,
+  "updated_at": "2026-12-04T16:52:43.339675+00:00",
+  "observed_at": "2026-12-04T16:52:49.568533+00:00",
+  "current": {
+    "phase": "voice",
+    "status": "started",
+    "at": "2026-12-04T16:52:43.339675+00:00",
+    "call_id": "4584ec38d5c94dd39e45448e010c8b61",
+    "platform": "tiktok",
+    "round": null,
+    "target": null
+  },
   "events": [
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T16:45:19.236322+00:00",
-      "call_id": "d73de18a5f0e4acc8711f9880dfe1383",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T16:45:19.321177+00:00",
-      "call_id": "d73de18a5f0e4acc8711f9880dfe1383",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "visuals",
-      "status": "completed",
-      "at": "2026-12-04T16:45:19.447580+00:00",
-      "call_id": "7e663f9ad14144feabda54de500b0f77",
-      "platform": "tiktok",
-      "scene": 3,
-      "total": 6
-    },
     {
       "phase": "visuals",
       "status": "started",
@@ -134,6 +119,29 @@
       "call_id": "d96fbf05bf9c46e7bd0ee76d2ea34c01",
       "platform": "tiktok",
       "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "started",
+      "at": "2026-12-04T16:52:43.240735+00:00",
+      "call_id": "7363e16c103b4388ac5db81ae42c19ca",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "scenes",
+      "status": "completed",
+      "at": "2026-12-04T16:52:43.241075+00:00",
+      "call_id": "7363e16c103b4388ac5db81ae42c19ca",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "voice",
+      "status": "started",
+      "at": "2026-12-04T16:52:43.339675+00:00",
+      "call_id": "4584ec38d5c94dd39e45448e010c8b61",
+      "platform": "tiktok"
     }
   ],
   "completed_phases": [],
