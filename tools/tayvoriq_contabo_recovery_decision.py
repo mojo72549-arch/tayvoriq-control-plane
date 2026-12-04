@@ -11,6 +11,7 @@ import re
 import subprocess
 import zipfile
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -29,6 +30,8 @@ VOICE_RECOVERY = "VOICE_CHECKPOINT_ISOLATION"
 SCENE_RECOVERY = "SINGLE_SCENE_CHECKPOINT_REPAIR"
 PADDING_RECOVERY = "TERMINAL_PADDING_CHECKPOINT_REPAIR"
 VOICE_PLAN = "ISOLATE_PLATFORM_VOICE_CHECKPOINTS"
+PRE_VOICE_TIMEOUT_SCHEMA = "tayvoriq-contabo-pre-voice-timeout-v1"
+PRE_VOICE_RESTART = "PRE_VOICE_RESTART"
 EDITORIAL_CONTRACT_FILES = ("tayvoriq_spoken_claim_contract_v1.py", "tayvoriq_editorial_duration_v1.py",
                             "tayvoriq_editorial_retention_v1.py", "tayvoriq_editorial_cpu_continuation.py")
 CONTROLLER_WORKFLOWS = {".github/workflows/tayvoriq-contabo-controller.yml",
@@ -125,6 +128,15 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
             raise
         except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
             pass
+        try:
+            file = json.loads(api(f"/contents/run-status/contabo/pre-voice-timeout/{controller}.json?ref=main"))
+            proof = json.loads(base64.b64decode(file["content"]))
+        except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
+            pass
+        else:
+            if not isinstance(proof, dict) or proof.get("schema") != PRE_VOICE_TIMEOUT_SCHEMA:
+                raise DiagnosticEvidenceError("PRE_VOICE_TIMEOUT_PROOF_INVALID")
+            return proof
 
     run = json.loads(api(f"/actions/runs/{worker}"))
     if (run.get("id") != worker or run.get("head_branch") != "main" or run.get("status") != "completed"
@@ -140,6 +152,76 @@ def private_diagnostics(worker, token, *, controller=None, include_mix=False):
     payload = api(f"/actions/artifacts/{int(artifact['id'])}/zip")
     names = (*FILES, "job/publication_quality_gate.json") if include_mix else FILES
     return int(artifact["id"]), run.get("updated_at"), unpack(payload, artifact.get("digest"), files=names)
+
+
+def private_pre_voice_checkpoint_ready(token, implementation):
+    """Verify that the immutable Green implementation saves the accepted input at the voice boundary."""
+    def contents(path):
+        response = subprocess.check_output(
+            ["gh", "api", f"repos/{STUDIO}/contents/{path}?ref={implementation}"],
+            env={**os.environ, "GH_TOKEN": token}, timeout=15, stderr=subprocess.DEVNULL)
+        return base64.b64decode(json.loads(response)["content"]).decode()
+
+    try:
+        checkpoint = contents("tools/tayvoriq_pre_voice_checkpoint.py")
+        renderer = contents("tools/tayvoriq_dual_platform_render_v20.py")
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return False
+    return ('"tayvoriq-pre-voice-checkpoint-v1"' in checkpoint
+            and "save_pre_voice_checkpoint(package, tts_text, quality, target_duration, variant_dir)" in renderer)
+
+
+def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkpoint_ready):
+    worker = proof.get("worker") or {}
+    timeout = proof.get("voice_timeout_seconds")
+    implementation = proof.get("implementation_sha", "")
+    artifact = proof.get("artifact_id")
+    if (proof.get("schema") != PRE_VOICE_TIMEOUT_SCHEMA
+            or proof.get("proof_source") != "verified-diagnostic-artifact"
+            or any(proof.get(key) != decision[key] for key in
+                   ("request_id", "source_context_sha256", "controller_run_id", "worker_run_id"))
+            or proof.get("failure_code") != "VOICE_SYNTHESIS_TIMEOUT"
+            or proof.get("checkpoint_available") is not False or proof.get("publish_started") is not False
+            or proof.get("quality_gates_weakened") is not False
+            or type(artifact) is not int or artifact <= 0
+            or not re.fullmatch(r"sha256:[a-f0-9]{64}", str(proof.get("artifact_digest") or ""))
+            or not re.fullmatch(r"[a-f0-9]{40}", str(implementation))
+            or type(timeout) is not int or not 60 <= timeout <= 900 or proof.get("voice_timeout_attempts") != 3
+            or worker.get("id") != decision["worker_run_id"]
+            or worker.get("run_attempt") != proof.get("run_attempt")
+            or worker.get("run_attempt") != receipt.get("worker_run_attempt", 1)
+            or worker.get("status") != "completed" or worker.get("conclusion") != "failure"
+            or worker.get("head_branch") != "main"
+            or str(worker.get("path", "")).split("@")[0] != STUDIO_WORKFLOW
+            or (request.get("codefix_recovery") or {}).get("replay_implementation_sha") != implementation):
+        return diagnostic_failure(decision, "PRE_VOICE_TIMEOUT_PROOF_INVALID")
+
+    decision.update(state="AWAITING_VERIFIED_PRE_VOICE_RESTART", artifact_id=artifact,
+                    stopped_at=worker.get("updated_at"), implementation_sha=implementation, repair_kind=PRE_VOICE_RESTART,
+                    failure_code="VOICE_SYNTHESIS_TIMEOUT", voice_timeout_seconds=timeout,
+                    voice_timeout_attempts=proof["voice_timeout_attempts"], checkpoint_available=False)
+    if request.get("quality_recovery"):
+        decision.update(state="RECOVERY_EXHAUSTED", attempt_used=True)
+        return decision
+    # The existing private worker permits fresh rendering only in generation zero.
+    # Reuse the approved request, and keep the failed full-checkpoint absence explicit.
+    if checkpoint_ready is None:
+        token = os.environ.get("STUDIO_READ_TOKEN") or os.environ.get("GH_TOKEN")
+        if token:
+            checkpoint_ready = partial(private_pre_voice_checkpoint_ready, token)
+    candidate = str(green.get("implementation_sha") or "")
+    if (pointer.get("recovery_generation", 0) == 0
+            and green.get("schema") == "tayvoriq-production-green-v1"
+            and green.get("implementation_repository") == STUDIO
+            and green.get("full_preflight_passed") is True
+            and green.get("quality_gates_weakened") is False
+            and re.fullmatch(r"[a-f0-9]{40}", candidate) and candidate != implementation
+            and checkpoint_ready and checkpoint_ready(candidate)):
+        key = [decision["request_id"], decision["controller_run_id"], decision["worker_run_id"],
+               artifact, proof["artifact_digest"], candidate, PRE_VOICE_RESTART]
+        decision.update(state="RETRY_ELIGIBLE", planned_attempts=1, next_implementation_sha=candidate,
+                        decision_key=content_digest(key), decision_required="REBUILD_FROM_APPROVED_INPUT")
+    return decision
 
 
 def unpack(payload, digest, *, files=FILES):
@@ -564,7 +646,7 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                      editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
                      native_rate_lookup=None, calibrated_native_worker_ready=None,
                      terminal_failure_lookup=None, bootstrap_worker_contract=None,
-                     completeness_lookup=None, completeness_worker_contract=None, now=None):
+                     completeness_lookup=None, completeness_worker_contract=None, pre_voice_checkpoint_ready=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -755,7 +837,10 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                             decision_required="REVIEW_FAILED_EDITORIAL_ATTEMPT")
         return decision
     try:
-        artifact, worker_ended_at, (manifest, checkpoint, report, audit, *publication) = diagnostics(worker)
+        evidence = diagnostics(worker)
+        if isinstance(evidence, dict):
+            return pre_voice_decision(decision, pointer, request, receipt, green, evidence, pre_voice_checkpoint_ready)
+        artifact, worker_ended_at, (manifest, checkpoint, report, audit, *publication) = evidence
         if not all(isinstance(value, dict) for value in (manifest, checkpoint, report, audit)):
             raise DiagnosticEvidenceError("DIAGNOSTIC_FILE_INVALID_OBJECT")
         implementation = manifest["implementation_sha"]

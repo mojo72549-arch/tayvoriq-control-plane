@@ -17,7 +17,7 @@ from tayvoriq_scheduled_render import scheduled_authority
 from tayvoriq_chat_direct_approval_v1 import authorized_for_review
 from tayvoriq_contabo_recovery_decision import SCENE_RECOVERY, contabo_decision, private_diagnostics, private_editorial_cpu_stop, private_native_rate_measurement, private_scene_worker_ready, private_technical_case, private_bootstrap_worker_contract
 from tayvoriq_contabo_terminal_failure import read_terminal_failure
-from tayvoriq_contabo_recovery_decision import private_native_completeness_failure, private_native_completeness_worker_contract
+from tayvoriq_contabo_recovery_decision import private_native_completeness_failure, private_native_completeness_worker_contract, private_pre_voice_checkpoint_ready
 from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
 from tayvoriq_native_voice_diagnostic_job import ACTION as VOICE_DIAGNOSTIC, build_job, client as diagnostic_client, observe as observe_diagnostic, retain_queue_time
 import tayvoriq_native_voice_corroboration_job as corroboration
@@ -355,6 +355,7 @@ def main():
                 bootstrap_worker_contract=lambda: private_bootstrap_worker_contract(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY']),
                 completeness_lookup=lambda controller: private_native_completeness_failure(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
                 completeness_worker_contract=lambda: private_native_completeness_worker_contract(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY']),
+                pre_voice_checkpoint_ready=lambda sha: private_pre_voice_checkpoint_ready(os.environ.get('STUDIO_READ_TOKEN', ''), sha),
                 calibrated_native_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], calibrated_native=True))
         except (AssertionError, KeyError, ValueError, TypeError):
             pass

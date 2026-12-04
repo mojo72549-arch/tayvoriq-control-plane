@@ -126,6 +126,14 @@ def build_event(result, dispatch_outcome=None):
             event["failure_evidence"] = repair.get("failure_evidence")
         elif repair.get("diagnostic_error_code"):
             event["decision_required"] = "Die Produktionstechnik muss den fehlenden oder ungültigen Fehlernachweis des neuen Versuchs wiederherstellen."
+    if repair.get("repair_kind") == "PRE_VOICE_RESTART":
+        event["cause"] = f"Die Sprecheraufnahme hat dreimal das Zeitlimit von {repair['voice_timeout_seconds']} Sekunden erreicht."
+        event["done"] = "Thema und Quellen sind bestätigt. Für den gestoppten Versuch fehlt ein vollständiger Produktionszwischenstand."
+        event["decision_required"] = "Der Orchestrator prüft eine Version, die den geprüften Produktionsplan vor der Sprachaufnahme sichert."
+        if state == "RETRY_ELIGIBLE":
+            event["decision_required"] = "Der Orchestrator übergibt den freigegebenen Auftrag einmalig an die verifizierte Produktionsversion."
+        if state == "RECOVERY_EXHAUSTED":
+            event["decision_required"] = "Die Produktionstechnik prüft den erneuten Sprachfehler anhand des Diagnosepakets."
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:

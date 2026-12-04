@@ -12,7 +12,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tayvoriq_contabo_operator_event import build_event, notify
-from tayvoriq_contabo_recovery_decision import PADDING_RECOVERY, SCENE_RECOVERY, contabo_decision, private_diagnostics
+from tayvoriq_contabo_recovery_decision import (
+    PADDING_RECOVERY, PRE_VOICE_RESTART, PRE_VOICE_TIMEOUT_SCHEMA, SCENE_RECOVERY, contabo_decision, private_diagnostics,
+)
 from tayvoriq_lifecycle_dispatch_v1 import dispatch_verified
 
 REQUEST = "telegram-3821-trend-1-content-repair-v1"
@@ -83,6 +85,38 @@ def test_missing_diagnostics_stays_concrete_and_never_dispatches():
     assert proof["state"] == "DIAGNOSTICS_REQUIRED"
     assert "Diagnoseartefakt" in event["decision_required"]
     assert "decision_key" not in proof
+
+
+def test_pre_voice_restart_requires_exact_timeout_and_a_new_verified_checkpoint_writer():
+    pointer, request, run, _, receipt = stopped_request()
+    request.pop("quality_recovery")
+    request["codefix_recovery"] = {"replay_implementation_sha": "a" * 40}
+    green = {"schema": "tayvoriq-production-green-v1", "implementation_repository": "mojo72549-arch/shorts-agent-studio",
+             "implementation_sha": "b" * 40, "full_preflight_passed": True, "quality_gates_weakened": False}
+    proof = {**{key: receipt[key] for key in ("controller_run_id", "worker_run_id", "request_id", "source_context_sha256")},
+             "schema": PRE_VOICE_TIMEOUT_SCHEMA, "proof_source": "verified-diagnostic-artifact",
+             "implementation_sha": "a" * 40, "artifact_id": ARTIFACT, "artifact_digest": "sha256:" + "c" * 64,
+             "run_attempt": 1, "voice_timeout_seconds": 240, "voice_timeout_attempts": 3,
+             "failure_code": "VOICE_SYNTHESIS_TIMEOUT", "checkpoint_available": False,
+             "publish_started": False, "quality_gates_weakened": False,
+             "worker": {"id": WORKER, "run_attempt": 1, "status": "completed", "conclusion": "failure",
+                        "head_branch": "main", "path": ".github/workflows/tayvoriq-contabo-produce.yml",
+                        "updated_at": "2026-11-27T11:40:26Z"}}
+
+    def classify(ready=True, evidence=proof):
+        return contabo_decision(pointer, request, run, green, receipt, diagnostics=lambda _: evidence,
+                                pre_voice_checkpoint_ready=lambda sha: ready and sha == "b" * 40)
+
+    assert classify(False)["state"] == "AWAITING_VERIFIED_PRE_VOICE_RESTART"
+    accepted = classify()
+    assert (accepted["state"], accepted["repair_kind"], accepted["planned_attempts"]) == (
+        "RETRY_ELIGIBLE", PRE_VOICE_RESTART, 1)
+    assert accepted["decision_key"] == classify()["decision_key"]
+    assert "Produktionszwischenstand" in build_event({"contabo_repair": accepted})["done"]
+    assert classify(evidence={**proof, "checkpoint_available": True})["state"] == "DIAGNOSTICS_REQUIRED"
+    assert classify(evidence={**proof, "worker_run_id": WORKER + 1})["state"] == "DIAGNOSTICS_REQUIRED"
+    request["quality_recovery"] = accepted
+    assert classify()["state"] == "RECOVERY_EXHAUSTED"
 
 
 def test_single_scene_timeout_requires_promoted_fix_and_executable_worker_pin():

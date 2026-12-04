@@ -77,6 +77,9 @@ def bind(request, pointer, controller, worker, release):
         assert meta['source_context_sha256']==request['source_context_sha256']
         handoff['checkpoint_parent']=dict(run_id=int(meta['run_id']),run_attempt=int(meta['run_attempt']),source_request_id=request['request_id'],source_context_sha256=meta['source_context_sha256'],verified_recovery=True)
     green=production_pin(request)
+    repair = request.get('quality_recovery') or {}
+    if repair.get('repair_kind') == 'PRE_VOICE_RESTART' and repair.get('controller_run_id') == controller:
+        assert repair['next_implementation_sha'] == green['implementation_sha'], 'PRE_VOICE_RESTART_PIN_CHANGED'
     completeness = request.get('native_speech_completeness_repair') or {}
     if completeness.get('controller_run_id') == controller:
         from tayvoriq_native_completeness_repair_v1 import PRESERVED_FIELDS, verify_runtime_completeness, digest
