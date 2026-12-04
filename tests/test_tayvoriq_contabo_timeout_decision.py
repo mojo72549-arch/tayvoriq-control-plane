@@ -115,8 +115,13 @@ def test_pre_voice_restart_requires_exact_timeout_and_a_new_verified_checkpoint_
     assert "Produktionszwischenstand" in build_event({"contabo_repair": accepted})["done"]
     assert classify(evidence={**proof, "checkpoint_available": True})["state"] == "DIAGNOSTICS_REQUIRED"
     assert classify(evidence={**proof, "worker_run_id": WORKER + 1})["state"] == "DIAGNOSTICS_REQUIRED"
+    saved = {**proof, "checked_pre_voice_inputs": [{"platform": "youtube_shorts", "checkpoint_sha256": "d" * 64}]}
+    assert classify(evidence=saved)["decision_required"] == "RESUME_USING_CHECKED_PRE_VOICE_INPUT"
     request["quality_recovery"] = accepted
     assert classify()["state"] == "RECOVERY_EXHAUSTED"
+    stopped = classify(evidence=saved)
+    assert stopped["checked_pre_voice_platforms"] == ["youtube_shorts"]
+    assert "Produktionsplan vor der Sprachaufnahme" in build_event({"contabo_repair": stopped})["done"]
 
 
 def test_single_scene_timeout_requires_promoted_fix_and_executable_worker_pin():

@@ -176,6 +176,7 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
     timeout = proof.get("voice_timeout_seconds")
     implementation = proof.get("implementation_sha", "")
     artifact = proof.get("artifact_id")
+    checked_inputs = proof.get("checked_pre_voice_inputs", [])
     if (proof.get("schema") != PRE_VOICE_TIMEOUT_SCHEMA
             or proof.get("proof_source") != "verified-diagnostic-artifact"
             or any(proof.get(key) != decision[key] for key in
@@ -183,6 +184,10 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
             or proof.get("failure_code") != "VOICE_SYNTHESIS_TIMEOUT"
             or proof.get("checkpoint_available") is not False or proof.get("publish_started") is not False
             or proof.get("quality_gates_weakened") is not False
+            or not isinstance(checked_inputs, list)
+            or any(not isinstance(item, dict) or item.get("platform") not in PLATFORMS
+                   or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("checkpoint_sha256") or ""))
+                   for item in checked_inputs)
             or type(artifact) is not int or artifact <= 0
             or not re.fullmatch(r"sha256:[a-f0-9]{64}", str(proof.get("artifact_digest") or ""))
             or not re.fullmatch(r"[a-f0-9]{40}", str(implementation))
@@ -199,9 +204,13 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
     decision.update(state="AWAITING_VERIFIED_PRE_VOICE_RESTART", artifact_id=artifact,
                     stopped_at=worker.get("updated_at"), implementation_sha=implementation, repair_kind=PRE_VOICE_RESTART,
                     failure_code="VOICE_SYNTHESIS_TIMEOUT", voice_timeout_seconds=timeout,
-                    voice_timeout_attempts=proof["voice_timeout_attempts"], checkpoint_available=False)
+                    voice_timeout_attempts=proof["voice_timeout_attempts"], checkpoint_available=False,
+                    checked_pre_voice_platforms=sorted({item["platform"] for item in checked_inputs}))
     if request.get("quality_recovery"):
         decision.update(state="RECOVERY_EXHAUSTED", attempt_used=True)
+        return decision
+    if checked_inputs:
+        decision["decision_required"] = "RESUME_USING_CHECKED_PRE_VOICE_INPUT"
         return decision
     # The existing private worker permits fresh rendering only in generation zero.
     # Reuse the approved request, and keep the failed full-checkpoint absence explicit.
