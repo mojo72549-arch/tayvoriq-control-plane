@@ -19,7 +19,7 @@
     "phase": "repair",
     "state": "BLOCKED",
     "reason": "PHASE_FAILURE_REPORTED",
-    "last_polled_at": "2026-12-04T17:45:30.810573+00:00",
+    "last_polled_at": "2026-12-04T17:48:25.063915+00:00",
     "worker_heartbeat_at": "2026-12-04T17:30:38.642622+00:00",
     "last_progress_at": "2026-12-04T17:24:28.645416+00:00",
     "next_check_at": "2026-12-04T17:50:00+00:00",
@@ -35,6 +35,9 @@
   },
   "next_check_at": "2026-12-04T17:50:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 47390134599,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "486f2ff29993984db86b24fb592efe0134d03d2b8689f60298780909c4202924",
     "request_id": "telegram-4060-trend-1",
@@ -45,8 +48,8 @@
     "executor_run_id": 47377160260,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-04T17:45:31.386451+00:00",
-  "orchestrator_run_id": 47390376636,
+  "checked_at": "2026-12-04T17:48:25.867455+00:00",
+  "orchestrator_run_id": 47390899081,
   "operator_event": {
     "schema": "tayvoriq-contabo-operator-event-v1",
     "diagnostic_operation": "production_watchdog",
