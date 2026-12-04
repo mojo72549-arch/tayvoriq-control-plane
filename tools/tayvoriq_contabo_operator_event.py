@@ -142,6 +142,22 @@ def build_event(result, dispatch_outcome=None):
         event["cause"] = f'Die Sprachprüfung für TikTok erkannte „{repair["recognized_cta"]}“ statt „{repair["required_cta"]}“.'
         event["done"] = "Die geprüften Produktionspläne für YouTube und TikTok liegen vor."
         event["decision_required"] = "Die Produktionstechnik muss den TikTok-Schlusssatz gezielt neu aufnehmen und prüfen."
+        task = result.get("tiktok_cta_repair") or {}
+        if task.get("executor_run_id"):
+            event["executor_run_id"] = task["executor_run_id"]
+        if task.get("next_check_at"):
+            event["next_check_at"] = task["next_check_at"]
+        if task.get("status") in {"QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "UNCONFIRMED"}:
+            event["owner"] = "Sprachreparatur auf Contabo"
+            event["state"] = result["state"]
+            event["next"] = {
+                "QUEUED": "Die Neuaufnahme des TikTok-Schlusssatzes ist eingeplant. Contabo übernimmt den Auftrag.",
+                "RUNNING": "Contabo nimmt den TikTok-Schlusssatz neu auf und prüft die Aufnahme unabhängig.",
+                "SUCCEEDED": "Der TikTok-Schlusssatz ist neu aufgenommen und geprüft. Er muss noch in den vollständigen Videoexport übernommen werden.",
+                "FAILED": "Die gezielte Neuaufnahme konnte nicht bestätigt werden. Der Worker hat den Fehlernachweis gespeichert.",
+                "UNCONFIRMED": "Der Orchestrator kann die Einplanung des Sprachreparaturjobs gerade nicht bestätigen.",
+            }[task["status"]]
+            event.pop("decision_required")
     if result.get("dispatch_verified") or result.get("reason") == "CONTABO_REPAIR_RUN_DISPATCHED":
         executor = result.get("executor_run_id") or (result.get("last_dispatch") or {}).get("executor_run_id")
         if executor:

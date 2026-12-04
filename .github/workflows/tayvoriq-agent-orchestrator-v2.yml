@@ -59,6 +59,7 @@ on:
       - "tools/tayvoriq_native_voice_corroboration_job.py"
       - "tools/tayvoriq_native_audio_adjudication_v1.py"
       - "tools/tayvoriq_native_voice_adjudication_job.py"
+      - "tools/tayvoriq_tiktok_cta_repair.py"
       - "tools/tayvoriq_voice_engineering_review.py"
       - "tools/tayvoriq_rejected_review_repair.py"
       - "tools/tayvoriq_review_trend_status.py"
@@ -1019,7 +1020,7 @@ jobs:
           set -euo pipefail
           if [ "$ACTION" = "CODEFIX_CONTINUITY" ]; then
             workflow='tayvoriq-deterministic-codefix-continuity.yml'
-          elif [ "$ACTION" = "CONTABO_REVIEW_DELIVERY" ] || [ "$ACTION" = "CONTABO_VOICE_DIAGNOSTIC" ] || [ "$ACTION" = "CONTABO_VOICE_CORROBORATION" ] || [ "$ACTION" = "CONTABO_VOICE_ADJUDICATION" ]; then
+          elif [ "$ACTION" = "CONTABO_REVIEW_DELIVERY" ] || [ "$ACTION" = "CONTABO_VOICE_DIAGNOSTIC" ] || [ "$ACTION" = "CONTABO_VOICE_CORROBORATION" ] || [ "$ACTION" = "CONTABO_VOICE_ADJUDICATION" ] || [ "$ACTION" = "CONTABO_TIKTOK_CTA_REPAIR" ]; then
             # The immutable private queue is claimed by its serialized consumer.
             echo 'dispatch=true' >> "$GITHUB_OUTPUT"
             exit 0
@@ -1085,6 +1086,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
         run: python -S tools/tayvoriq_native_voice_diagnostic_job.py
+
+      - name: Queue the verified TikTok closing sentence repair
+        if: steps.decision.outputs.action == 'CONTABO_TIKTOK_CTA_REPAIR' && steps.guard.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
+        run: python -S tools/tayvoriq_tiktok_cta_repair.py
 
       - name: Queue one independent full-recording speech check
         if: steps.decision.outputs.action == 'CONTABO_VOICE_CORROBORATION' && steps.guard.outputs.dispatch == 'true'

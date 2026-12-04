@@ -210,9 +210,11 @@ def pre_voice_decision(decision, pointer, request, receipt, green, proof, checkp
 
     platforms = sorted({item["platform"] for item in checked_inputs})
     if cta_verified:
-        if "tiktok" not in platforms:
+        tiktok_inputs = {item["checkpoint_sha256"] for item in checked_inputs if item["platform"] == "tiktok"}
+        if len(tiktok_inputs) != 1:
             return diagnostic_failure(decision, "PRE_VOICE_CTA_INPUT_NOT_VERIFIED")
         decision.update(state="QUALITY_REPAIR_REQUIRED", artifact_id=artifact,
+                        artifact_digest=proof["artifact_digest"], input_checkpoint_sha256=next(iter(tiktok_inputs)),
                         stopped_at=worker.get("updated_at"), implementation_sha=implementation,
                         repair_kind="PRE_VOICE_CTA_REPAIR", failure_code=proof["failure_code"],
                         platform="tiktok", required_cta=proof["required_cta"], recognized_cta=proof["recognized_cta"],

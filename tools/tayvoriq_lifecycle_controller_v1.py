@@ -22,6 +22,7 @@ from tayvoriq_slot_serialization_v1 import is_verified_cta_content_repair
 from tayvoriq_native_voice_diagnostic_job import ACTION as VOICE_DIAGNOSTIC, build_job, client as diagnostic_client, observe as observe_diagnostic, retain_queue_time
 import tayvoriq_native_voice_corroboration_job as corroboration
 import tayvoriq_native_voice_adjudication_job as adjudication
+import tayvoriq_tiktok_cta_repair as cta_repair
 
 ACTIVE = {'queued', 'in_progress', 'waiting', 'requested', 'pending'}
 EXECUTORS = ('tayvoriq-deterministic-codefix-continuity.yml',
@@ -46,7 +47,7 @@ def review_message_id(request, run_id):
 def decide(pointer, request, run, *, event_name='', event_run=0,
            revision='', green='', previous=None, review_followup=None, approved_parent=None,
            contabo=None, native_diagnostic=None, native_corroboration_job=None, native_corroboration=None,
-           native_adjudication_job=None, native_adjudication=None):
+           native_adjudication_job=None, native_adjudication=None, tiktok_cta_repair=None):
     result = dict(action='NONE', state='IDLE', reason='NO_ACTIVE_REQUEST',
                   request_id='', run_id='0', generation='0', request_status='',
                   request_substate='', decision_key='', dispatch_verified=False)
@@ -105,6 +106,14 @@ def decide(pointer, request, run, *, event_name='', event_run=0,
     if pointer.get('execution_backend') == 'contabo_private_runner' and pointer.get('state') == 'ACTIVE':
         if contabo:
             result['contabo_repair'] = contabo
+            cta_job = cta_repair.build_job(contabo)
+            if cta_job:
+                status = tiktok_cta_repair or {"status": "UNCONFIRMED", "next_check_at": None}
+                result.update(tiktok_cta_repair_job=cta_job, tiktok_cta_repair=status,
+                              decision_key=cta_job["decision_key"], next_check_at=status.get("next_check_at"))
+                if status["status"] == "NOT_QUEUED":
+                    return finish("REPAIR_PENDING", "CTA_REPAIR_REQUIRED", cta_repair.ACTION)
+                return finish("REPAIR_" + status["status"], "CTA_REPAIR_" + status["status"])
             try:
                 diagnostic_job = build_job(contabo)
             except (KeyError, TypeError, ValueError):
@@ -360,6 +369,15 @@ def main():
         except (AssertionError, KeyError, ValueError, TypeError):
             pass
     native_diagnostic = None
+    cta_observation = None
+    if terminal and terminal.get("repair_kind") == "PRE_VOICE_CTA_REPAIR":
+        try:
+            cta_job = cta_repair.build_job(terminal)
+            if cta_job:
+                read_cta, _ = diagnostic_client(os.environ.get("STUDIO_READ_TOKEN", ""))
+                cta_observation = cta_repair.observe(cta_job, read_cta)
+        except (OSError, KeyError, TypeError, ValueError):
+            cta_observation = {"status": "UNCONFIRMED", "next_check_at": None}
     diagnostic_job = None
     try:
         diagnostic_job = build_job(terminal or {})
@@ -407,7 +425,8 @@ def main():
                     green=green, previous=previous.get('last_dispatch'), review_followup=followup(),
                     approved_parent=parent, contabo=terminal, native_diagnostic=native_diagnostic,
                     native_corroboration_job=corroboration_job, native_corroboration=native_corroboration,
-                    native_adjudication_job=adjudication_job, native_adjudication=native_adjudication)
+                    native_adjudication_job=adjudication_job, native_adjudication=native_adjudication,
+                    tiktok_cta_repair=cta_observation)
     from tayvoriq_review_rework import reconcile as reconcile_review_rework
     reconcile_review_rework(result, pointer, request,
         read(Path('.automation/tayvoriq-artifact-decisions') / (str(run_id) + '.json')))
