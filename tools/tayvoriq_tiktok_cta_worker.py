@@ -159,7 +159,8 @@ def load_job(key):
 
 
 def receipt(job, status, **data):
-    return {"schema": RESULT, "job": job, "status": status, "executor_run_id": int(os.environ["GITHUB_RUN_ID"]), **data}
+    return {"schema": RESULT, "decision_key": job["decision_key"], "job": job, "status": status,
+            "executor_run_id": int(os.environ["GITHUB_RUN_ID"]), **data}
 
 
 def main(operation):

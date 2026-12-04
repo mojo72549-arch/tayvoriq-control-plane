@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import tayvoriq_tiktok_cta_repair as cta
 from tayvoriq_contabo_operator_event import build_event
 from tayvoriq_lifecycle_controller_v1 import decide
+from tayvoriq_tiktok_cta_worker import receipt
 
 
 def repair():
@@ -55,3 +56,10 @@ def test_rejects_an_unbound_source_or_unrelated_platform():
         cta.build_job({**data, "platform": "youtube_shorts"})
     with pytest.raises(ValueError, match="BINDING_INVALID"):
         cta.build_job({**data, "input_checkpoint_sha256": ""})
+
+
+def test_worker_claim_supplies_the_queue_key_to_the_receipt_writer(monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "13")
+    job = cta.build_job(repair())
+    claim = receipt(job, "RUNNING")
+    assert claim["decision_key"] == job["decision_key"] and claim["job"] == job
