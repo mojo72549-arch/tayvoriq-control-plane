@@ -4,42 +4,18 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47392293559,
   "run_attempt": 1,
-  "updated_at": "2026-12-04T18:14:50.429538+00:00",
-  "observed_at": "2026-12-04T18:20:38.267486+00:00",
+  "updated_at": "2026-12-04T18:20:50.726056+00:00",
+  "observed_at": "2026-12-04T18:20:54.729518+00:00",
   "current": {
-    "phase": "render",
+    "phase": "quality",
     "status": "started",
-    "at": "2026-12-04T18:14:34.073841+00:00",
-    "call_id": "1f330c4235cc436881b2f14590f96e6a",
-    "platform": "tiktok",
-    "total": 6,
+    "at": "2026-12-04T18:20:50.726056+00:00",
+    "call_id": "checkpoint-QUALITY_AUDIT_1",
     "round": 1,
-    "target": "visuals"
+    "timeout_seconds": 420,
+    "target": null
   },
   "events": [
-    {
-      "phase": "visuals",
-      "status": "started",
-      "at": "2026-12-04T18:14:42.590408+00:00",
-      "call_id": "708e6383e1524db7b8414fdc6ec31c74",
-      "platform": "tiktok",
-      "scene": 3,
-      "total": 6
-    },
-    {
-      "phase": "captions",
-      "status": "started",
-      "at": "2026-12-04T18:14:43.909389+00:00",
-      "call_id": "2dd214d8e6ce4d06ba413751e65470d7",
-      "platform": "tiktok"
-    },
-    {
-      "phase": "captions",
-      "status": "completed",
-      "at": "2026-12-04T18:14:43.973047+00:00",
-      "call_id": "2dd214d8e6ce4d06ba413751e65470d7",
-      "platform": "tiktok"
-    },
     {
       "phase": "visuals",
       "status": "completed",
@@ -144,10 +120,35 @@
       "platform": "tiktok",
       "scene": 6,
       "total": 6
+    },
+    {
+      "phase": "render",
+      "status": "completed",
+      "at": "2026-12-04T18:20:43.742620+00:00",
+      "call_id": "1f330c4235cc436881b2f14590f96e6a",
+      "platform": "tiktok",
+      "total": 6
+    },
+    {
+      "phase": "repair",
+      "status": "completed",
+      "at": "2026-12-04T18:20:50.725660+00:00",
+      "call_id": "checkpoint-VISUAL_REPAIR_TOPIC_AWARE_V3_R1",
+      "target": "visuals",
+      "round": 1
+    },
+    {
+      "phase": "quality",
+      "status": "started",
+      "at": "2026-12-04T18:20:50.726056+00:00",
+      "call_id": "checkpoint-QUALITY_AUDIT_1",
+      "round": 1,
+      "timeout_seconds": 420
     }
   ],
   "completed_phases": [
-    "scenes"
+    "scenes",
+    "render"
   ],
   "findings": []
 }
