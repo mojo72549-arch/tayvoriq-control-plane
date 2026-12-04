@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 import tayvoriq_native_voice_diagnostic_job as diagnostic
 import tayvoriq_native_voice_corroboration_job as corroboration
 import tayvoriq_native_voice_adjudication_job as adjudication
+import tayvoriq_tiktok_cta_repair as cta
 
 CONTROL = "mojo72549-arch/tayvoriq-control-plane"
 STUDIO = "mojo72549-arch/shorts-agent-studio"
@@ -22,6 +23,46 @@ RECEIPTS = ".github/state/native-voice-completion-wakeups/"
 MODULES = {"diagnostic": diagnostic, "corroboration": corroboration, "adjudication": adjudication}
 DISPATCH = {"ref": "main", "inputs": {"reconcile_only": "true"}}
 require = diagnostic.require
+
+
+def cta_target(read_public):
+    state = (read_public(LIFECYCLE) or {}).get("document") or {}
+    observation = state.get("tiktok_cta_repair") or {}
+    status = observation.get("status")
+    if status not in {"QUEUED", "RUNNING"} or state.get("state") != "REPAIR_" + status or state.get("action") != "NONE":
+        return None
+    job = state["tiktok_cta_repair_job"]
+    cta.validate(job)
+    pointer = (read_public(POINTER) or {}).get("document") or {}
+    if (pointer.get("state") != "ACTIVE" or pointer.get("request_id") != job["request_id"]
+            or pointer.get("source_context_sha256") != job["source_context_sha256"]
+            or pointer.get("golden_path_run_id") != job["controller_run_id"]
+            or pointer.get("execution_run_id") != job["worker_run_id"]
+            or state.get("request_id") != job["request_id"] or state.get("decision_key") != job["decision_key"]):
+        return None
+    return job, status, observation.get("executor_run_id")
+
+
+def observe_cta(read_public, read_private, save_receipt, dispatch, target, *, observer_run_id,
+                deadline, clock=time.monotonic, pause=time.sleep):
+    job, status, executor = target
+    while clock() < deadline and cta_target(read_public) == target:
+        observed = cta.observe(job, read_private)
+        observed_status = observed["status"]
+        if observed_status in {"RUNNING", "SUCCEEDED", "FAILED"} and observed_status != status:
+            require(executor is None or observed["executor_run_id"] == executor, "CTA_COMPLETION_EXECUTOR_CHANGED")
+            phase = "claim" if observed_status == "RUNNING" else "result"
+            path = RECEIPTS + job["decision_key"] + "-cta-" + phase + ".json"
+            if read_public(path):
+                return "ALREADY_DISPATCHED"
+            if cta_target(read_public) != target or clock() >= deadline:
+                return "SUPERSEDED"
+            dispatch(DISPATCH)
+            save_receipt(path, dict(schema="tayvoriq-tiktok-cta-wakeup-v1", status="DISPATCHED", kind=phase,
+                                   decision_key=job["decision_key"], observer_run_id=observer_run_id))
+            return "DISPATCHED"
+        pause(min(15, max(0, deadline - clock())))
+    return "TIMED_OUT" if cta_target(read_public) == target else "SUPERSEDED"
 
 
 def candidate_target(read_public):
@@ -234,8 +275,12 @@ def main():
         public = GitHub(CONTROL, os.environ.get("CONTROL_TOKEN", ""), deadline)
         private = GitHub(STUDIO, os.environ.get("STUDIO_READ_TOKEN", ""), deadline)
         run = int(os.environ["GITHUB_RUN_ID"]); require(run > 0, "COMPLETION_OBSERVER_RUN_INVALID")
+        cta_repair = cta_target(public.file)
         target = candidate_target(public.file)
-        if target:
+        if cta_repair:
+            state = observe_cta(public.file, private.file, public.save_receipt, public.dispatch, cta_repair,
+                                observer_run_id=run, deadline=deadline - 15)
+        elif target:
             state = follow_candidate(public.file, private.file, public.save_receipt, public.dispatch, target,
                                       observer_run_id=run, deadline=deadline - 30)
             current = candidate_target(public.file)

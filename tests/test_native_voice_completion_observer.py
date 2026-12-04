@@ -10,6 +10,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import tayvoriq_native_voice_completion_observer as observer
 
 
+def test_cta_repair_wakes_orchestrator_only_for_bound_verified_result():
+    from test_tayvoriq_tiktok_cta_repair import repair
+
+    cta = observer.cta
+    job = cta.build_job(repair())
+    key = job["decision_key"]
+    pointer = dict(state="ACTIVE", request_id=job["request_id"], source_context_sha256=job["source_context_sha256"],
+                   golden_path_run_id=job["controller_run_id"], execution_run_id=job["worker_run_id"])
+    state = dict(state="REPAIR_RUNNING", action="NONE", request_id=job["request_id"], decision_key=key,
+                 tiktok_cta_repair_job=job, tiktok_cta_repair=dict(status="RUNNING", executor_run_id=22))
+    public = {observer.LIFECYCLE: {"document": state}, observer.POINTER: {"document": pointer}}
+    result = dict(schema=cta.RESULT, job=job, status="SUCCEEDED", executor_run_id=22, independently_verified=True,
+                  result_artifact_id=44, audio_sha256="1" * 64, text_sha256="2" * 64)
+    private = {cta.QUEUE + key + ".json": {"document": job}, cta.RECEIPTS + key + ".json": {"document": result}}
+    dispatches = []
+
+    def save(path, document):
+        public[path] = {"document": document}
+
+    def run():
+        return observer.observe_cta(public.get, private.get, save, dispatches.append, observer.cta_target(public.get),
+                                    observer_run_id=23, deadline=time.monotonic() + 5)
+
+    assert run() == "DISPATCHED"
+    assert run() == "ALREADY_DISPATCHED"
+    assert dispatches == [observer.DISPATCH]
+    pointer["execution_run_id"] += 1
+    assert observer.cta_target(public.get) is None
+
+
 @pytest.mark.parametrize("status,phase,result_status", [("QUEUED", "claim", "RUNNING"), ("RUNNING", "result", "CANDIDATE_REJECTED")])
 def test_candidate_observer_reconciles_only_the_bound_claim_or_result(status, phase, result_status):
     key = "a" * 64
