@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-05T02:21:52.675663Z",
+  "generated_at": "2026-12-05T02:27:32.865915Z",
   "overall": "red",
   "intervention_count": 0,
   "user_action_required": false,
@@ -13,8 +13,8 @@
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "telegram-4060-trend-1",
-    "golden_path_run_id": 47463338258,
-    "pointer_updated_at": "2026-12-05T01:45:39.199502+00:00",
+    "golden_path_run_id": 47467093298,
+    "pointer_updated_at": "2026-12-05T02:23:34.000941+00:00",
     "current_scope": "production"
   },
   "request": {
@@ -46,13 +46,13 @@
     "path": "requests/telegram-4060-trend-1.json"
   },
   "run": {
-    "id": 47463338258,
+    "id": 47467093298,
     "historical": false,
     "status": "completed",
     "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47463338258",
-    "created_at": "2026-12-05T01:45:08Z",
-    "updated_at": "2026-12-05T01:50:16Z",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47467093298",
+    "created_at": "2026-12-05T02:22:01Z",
+    "updated_at": "2026-12-05T02:26:49Z",
     "attempt": 1,
     "progress": 0,
     "current_step": null,
@@ -156,7 +156,7 @@
     }
   ],
   "incident": {
-    "signature": "47463338258:none",
+    "signature": "47467093298:none",
     "severity": "critical",
     "failure_state": null,
     "failed_step": "Monitor the private worker receipt",
@@ -178,7 +178,7 @@
     "source_status": "REPLAY_DISPATCHED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 47463338258,
+    "replay_run_id": 47467093298,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -189,14 +189,19 @@
   },
   "events": [
     {
-      "at": "2026-12-05T01:50:16Z",
+      "at": "2026-12-05T02:26:49Z",
       "title": "Recovery-Replay wartet auf Klassifizierung",
-      "detail": "Run 47463338258 · Delivery Watch entscheidet den nächsten gebundenen Recovery-Schritt"
+      "detail": "Run 47467093298 · Delivery Watch entscheidet den nächsten gebundenen Recovery-Schritt"
     },
     {
-      "at": "2026-12-05T01:50:16Z",
+      "at": "2026-12-05T02:26:49Z",
       "title": "Workflow-Fehler",
       "detail": "Monitor the private worker receipt"
+    },
+    {
+      "at": "2026-12-05T02:23:34.000922+00:00",
+      "title": "CHECKPOINT_PROVENANCE_RECORDED",
+      "detail": "contabo-controller"
     },
     {
       "at": "2026-12-05T01:45:39.199477+00:00",
@@ -220,11 +225,6 @@
     },
     {
       "at": "2026-12-04T16:33:42.495448+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-04T14:03:14.386337+00:00",
       "title": "CHECKPOINT_PROVENANCE_RECORDED",
       "detail": "contabo-controller"
     }
