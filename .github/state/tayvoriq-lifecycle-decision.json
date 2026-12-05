@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "WAITING",
-  "reason": "PRODUCER_HANDOFF_AWAITED",
+  "state": "RUNNING",
+  "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47459818256",
   "generation": "0",
@@ -16,20 +16,23 @@
     "controller_run_id": 47459818256,
     "worker_run_id": 47459855409,
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "dispatch",
-    "state": "WAITING",
-    "reason": "PRODUCER_HANDOFF_AWAITED",
-    "last_polled_at": "2026-12-05T01:15:28.153791+00:00",
-    "worker_heartbeat_at": "2026-12-05T01:15:00.563690+00:00",
+    "phase": "quality",
+    "state": "RUNNING",
+    "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
+    "last_polled_at": "2026-12-05T01:17:28.251905+00:00",
+    "worker_heartbeat_at": "2026-12-05T01:16:59.398806+00:00",
     "last_progress_at": null,
-    "next_check_at": "2026-12-05T01:16:30.563690+00:00",
-    "phase_deadline_at": "2026-12-05T01:17:42+00:00",
-    "phase_started_at": "2026-12-05T01:12:42+00:00",
-    "history": {},
-    "process_limit_seconds": null,
-    "deadline_basis": "handoff"
+    "next_check_at": "2026-12-05T01:18:29.398806+00:00",
+    "phase_deadline_at": "2026-12-05T01:23:59.398118+00:00",
+    "phase_started_at": "2026-12-05T01:16:59.398118+00:00",
+    "history": {
+      "samples": 15,
+      "p95_seconds": 231
+    },
+    "process_limit_seconds": 420,
+    "deadline_basis": "declared"
   },
-  "next_check_at": "2026-12-05T01:16:30.563690+00:00",
+  "next_check_at": "2026-12-05T01:18:29.398806+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "b335c92370a3bec7080a4e8de8a4865293875f13b993ac43fe7c9940abf76e83",
@@ -41,6 +44,6 @@
     "executor_run_id": 47459818256,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T01:15:28.229103+00:00",
-  "orchestrator_run_id": 47460097100
+  "checked_at": "2026-12-05T01:17:28.319308+00:00",
+  "orchestrator_run_id": 47460322848
 }
