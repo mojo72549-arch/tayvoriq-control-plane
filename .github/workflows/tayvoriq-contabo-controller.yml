@@ -546,8 +546,10 @@ jobs:
           assert (root/'short_tiktok.mp4').stat().st_size>500000
           PY
       - name: Verify both final platform masters locally
+        id: review_media
         env:
           PYTHONPATH: tools
+          DELIVERY_ONLY: ${{ steps.request.outputs.delivery_only }}
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get -qq update
@@ -557,21 +559,34 @@ jobs:
           python3 - <<'PYMEDIA'
           import base64, json, os
           from pathlib import Path
+          from urllib.error import URLError
           from tayvoriq_review_bundle_seal import verify_seal
-          from tayvoriq_review_delivery_guard import verify_media
+          from tayvoriq_review_delivery_guard import verify_media, verify_public
           rid=os.environ['REVIEW_RUN_ID']
           request=json.loads((Path('requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
           receipt=json.loads(base64.b64decode(Path('/tmp/contabo-delivery-receipt').read_bytes()))
           sealed = verify_seal(Path('returned'),request['request_id'],rid,receipt['worker_run_id'],receipt.get('media_seal_sha256'))
-          verify_media(Path('returned/site/tayvoriq/runs')/rid,request,rid,seal_verified=sealed)
+          root=Path('returned/site/tayvoriq/runs')/rid
+          verify_media(root,request,rid,seal_verified=sealed)
+          if os.environ['DELIVERY_ONLY'] == 'true':
+              url=f'https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/{rid}/'
+              try:
+                  verify_public(root,url)
+              except (URLError,TimeoutError,ValueError):
+                  pass
+              else:
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+                      out.write('review_already_public=true\n')
           PYMEDIA
       - name: Checkout review pages
+        if: steps.review_media.outputs.review_already_public != 'true'
         uses: actions/checkout@v4
         with:
           repository: mojo72549-arch/mind-reset-daily
           token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
           path: pages-worktree
       - name: Publish review page
+        if: steps.review_media.outputs.review_already_public != 'true'
         run: |
           mkdir -p pages-worktree/tayvoriq
           rsync -a returned/site/tayvoriq/ pages-worktree/tayvoriq/
@@ -628,7 +643,7 @@ jobs:
             --field review_id="$REVIEW_RUN_ID"
 
       - name: Explain a verified stop in both control channels
-        if: failure() && ((env.VISUAL_PARENT_RUN_ID == '' && env.QUALITY_PARENT_RUN_ID == '') || steps.worker.outcome == 'success' || steps.worker.outcome == 'failure')
+        if: failure() && steps.request.outputs.delivery_only != 'true' && ((env.VISUAL_PARENT_RUN_ID == '' && env.QUALITY_PARENT_RUN_ID == '') || steps.worker.outcome == 'success' || steps.worker.outcome == 'failure')
         env:
           TRANSFER_OUTCOME: ${{ steps.transfer.outcome }}
           WORKER_OUTCOME: ${{ steps.worker.outcome }}
