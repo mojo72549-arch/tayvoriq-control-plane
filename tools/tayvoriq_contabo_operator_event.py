@@ -53,6 +53,9 @@ def build_event(result, dispatch_outcome=None):
     if repair.get('failure_code') == 'REPEATED_SCENE_MOTIF':
         event['cause'] = 'Die Qualitätsprüfung beanstandet eine Bildwiederholung in TikTok-Szene 3.'
         event['decision_required'] = 'Die Clip-Auswahl muss bereits verwendetes Material ausschließen; nur Szene 3 benötigt eine neue Fassung.'
+    if repair.get('failure_code') == 'VISUAL_SCORE_EXPLANATION_MISSING':
+        event['cause'] = f"Die Bildprüfung nennt keine Mängel und meldet bestanden, vergibt aber nur {repair.get('visual_score')} von mindestens 78 Punkten."
+        event['decision_required'] = 'Eine vollständige Prüfung mit begründetem Score muss die unveränderten Exporte bewerten; die widersprüchliche Antwort bleibt gesichert.'
     engineering = result.get('recovery_engineering') or {}
     if engineering.get('state') == 'ESCALATED' and engineering.get('issue_url'):
         event.update(state='TECHNICAL_ESCALATION', task_url=engineering['issue_url'],
