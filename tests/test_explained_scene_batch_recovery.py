@@ -37,7 +37,7 @@ def test_only_the_three_explicit_failed_scenes_are_admitted_once():
     assert classify(args,files)['state']=='AWAITING_VERIFIED_SCENE_FIX'
 
 
-@pytest.mark.parametrize('fault',['old_pin','same_code','missing_defect','bad_other_scene','unverified','missing_new_green'])
+@pytest.mark.parametrize('fault',['old_pin','same_code','missing_defect','bad_other_scene','unverified','missing_new_green','nonvisual_failure'])
 def test_missing_proof_or_wrong_scope_cannot_run(fault):
     args,files=fixture()
     if fault=='same_code':args[3]['implementation_sha']='a'*40
@@ -45,6 +45,7 @@ def test_missing_proof_or_wrong_scope_cannot_run(fault):
     if fault=='bad_other_scene':files['job/preapproval_ai_audit.json']['visual_review']['scene_checks'][0]['relevant']=False
     if fault=='unverified':args[3]['full_preflight_passed']=False
     if fault=='missing_new_green':args[3]['explained_scene_batch_verified']=False
+    if fault=='nonvisual_failure':files['job/preapproval_ai_audit.json']['blockers'].append('score_below_threshold:factual_accuracy:40<85')
     assert classify(args,files,ready=fault!='old_pin')['state']!='RETRY_ELIGIBLE'
 
 

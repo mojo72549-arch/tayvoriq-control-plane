@@ -1144,7 +1144,9 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
             except (KeyError,TypeError):complete=False
             candidate = str(green.get('implementation_sha') or '')
             history = [previous, *(request.get('quality_recovery_history') or [])]
-            if (complete and authenticated_voices_passed is True
+            only_visual = all(v.startswith(('score_below_threshold:visual:', 'visual_agent:'))
+                              or v == 'visual_agent_recommendation_block' for v in blockers)
+            if (complete and only_visual and authenticated_voices_passed is True
                     and not any(r.get('explained_scene_plan_verified') is True for r in history)
                     and green.get('schema') == 'tayvoriq-production-green-v1'
                     and green.get('implementation_repository') == STUDIO and green.get('full_preflight_passed') is True
