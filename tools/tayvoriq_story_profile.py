@@ -13,6 +13,7 @@ PROFILE = "story_explainer_v1"
 MIN_SECONDS, MAX_SECONDS = 90, 150
 BEATS = {"hook", "setup", "obstacle", "turn", "answer", "present", "closing"}
 VISUALS = {"clocks", "railway", "sun", "timeline", "route", "document", "archive"}
+LOCAL_ILLUSTRATIONS = {'coast', 'objective', 'identity', 'pockets', 'letters', 'diversion', 'landing', 'radar'}
 
 
 def digest(value):
@@ -150,7 +151,7 @@ def approved_story(request):
 
 
 def verified_series_pilot(request):
-    """Admit the verified archival episodes while the drawing route is paused."""
+    """Admit a series episode through its own verified media route."""
     plan=validate_request(request)
     route=request.get('series_pilot_route') or {}
     receipt=route.get('verification_receipt') or {}
@@ -158,19 +159,34 @@ def verified_series_pilot(request):
     original_pilot = episode_id == 'geisterarmee' and episode_number == 1
     follow_up = (type(episode_number) is int and episode_number > 1
                  and bool(re.fullmatch(r'[a-z0-9-]{3,40}', str(episode_id or ''))))
+    scenes = plan['scenes']
+    archival = (route.get('schema') == 'tayvoriq-archival-pilot-route-v1'
+                and route.get('state') == 'ARCHIVAL_PIPELINE_VERIFIED'
+                and all(scene['visual'] == 'archive' for scene in scenes))
+    manifest = (plan.get('recorded_narration') or {}).get('manifest_sha256', '')
+    illustrated = (follow_up and route.get('schema') == 'tayvoriq-local-illustration-route-v1'
+                   and route.get('state') == 'LOCAL_ILLUSTRATION_PIPELINE_VERIFIED'
+                   and receipt.get('schema') == 'tayvoriq-local-illustration-verification-v1'
+                   and plan.get('narration_profile') == 'de-recorded-narrator-v1'
+                   and isinstance(manifest, str)
+                   and bool(re.fullmatch(r'[a-f0-9]{64}', manifest))
+                   and receipt.get('recording_manifest_sha256') == manifest
+                   and receipt.get('verified_visual_scenes') == len(scenes)
+                   and all(isinstance(scene.get('local_illustration'), str)
+                           and scene['local_illustration'] in LOCAL_ILLUSTRATIONS
+                           and scene['visual'] != 'archive' and not scene.get('pexels_queries')
+                           for scene in scenes))
     require(plan.get('production_route')==route and plan.get('series_id')=='unglaublich-aber-passiert'
         and (original_pilot or follow_up)
         and approved_story(request)
-        and route.get('schema')=='tayvoriq-archival-pilot-route-v1'
-        and route.get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
+        and (archival or illustrated)
         and route.get('contract_tests_passed') is True and route.get('ffmpeg_smoke_passed') is True
         and route.get('additional_cost_budget_eur')==0
         and re.fullmatch('[a-f0-9]{40}',route.get('implementation_sha',''))
         and type(route.get('verification_run_id')) is int and route['verification_run_id']>0
-        and receipt.get('state')=='ARCHIVAL_PIPELINE_VERIFIED'
+        and receipt.get('state')==route.get('state')
         and receipt.get('tested_sha')==route['implementation_sha']
-        and receipt.get('run_id')==route['verification_run_id']
-        and all(scene['visual']=='archive' for scene in plan['scenes']), 'STORY_SERIES_PILOT_NOT_VERIFIED')
+        and receipt.get('run_id')==route['verification_run_id'], 'STORY_SERIES_PILOT_NOT_VERIFIED')
     if not original_pilot:
         require(receipt.get('episode_id')==episode_id
             and receipt.get('quality_gates_weakened') is False

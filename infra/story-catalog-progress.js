@@ -42,9 +42,18 @@ export function seriesPilotAvailable(episode){
   const followUp=Number.isSafeInteger(episode?.episode_number)&&episode.episode_number>1
     &&/^[a-z0-9-]{3,40}$/.test(episode.episode_id||'')
     &&proof?.episode_id===episode.episode_id&&/^[a-f0-9]{64}$/.test(proof.plan_sha256||'');
+  const archival=route?.schema==='tayvoriq-archival-pilot-route-v1'
+    &&route.state==='ARCHIVAL_PIPELINE_VERIFIED';
+  const manifest=episode?.recorded_narration?.manifest_sha256;
+  const illustrated=followUp&&route?.schema==='tayvoriq-local-illustration-route-v1'
+    &&route.state==='LOCAL_ILLUSTRATION_PIPELINE_VERIFIED'
+    &&proof?.schema==='tayvoriq-local-illustration-verification-v1'
+    &&episode.narration_profile==='de-recorded-narrator-v1'&&/^[a-f0-9]{64}$/.test(manifest||'')
+    &&proof.recording_manifest_sha256===manifest&&Array.isArray(episode.scenes)&&episode.scenes.length>=8
+    &&proof.verified_visual_scenes===episode.scenes.length
+    &&episode.scenes.every(scene=>scene.local_illustration&&scene.visual!=='archive'&&!scene.pexels_queries?.length);
   return episode?.series_id==='unglaublich-aber-passiert'&&(ghostArmy||followUp)
-    &&route?.schema==='tayvoriq-archival-pilot-route-v1'
-    &&route.state==='ARCHIVAL_PIPELINE_VERIFIED'&&route.contract_tests_passed===true
+    &&(archival||illustrated)&&route.contract_tests_passed===true
     &&route.ffmpeg_smoke_passed===true&&route.additional_cost_budget_eur===0
     &&/^[a-f0-9]{40}$/.test(route.implementation_sha||'')
     &&Number.isSafeInteger(route.verification_run_id)&&route.verification_run_id>0

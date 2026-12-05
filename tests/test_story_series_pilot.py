@@ -95,3 +95,31 @@ class SeriesPilotTests(unittest.TestCase):
             invalid_plan['production_route']['verification_receipt'][field] = value
             with self.assertRaisesRegex(ValueError, 'PILOT_NOT_VERIFIED'):
                 verify(invalid_plan)
+
+    def test_local_illustrations_use_the_bound_recording_and_visual_proof(self):
+        plan = copy.deepcopy(self.request()['source_context']['story_plan'])
+        route = plan.pop('production_route')
+        manifest = 'd'*64
+        plan.update(episode_id='mincemeat', episode_number=3, narration_profile='de-recorded-narrator-v1',
+                    recorded_narration={'manifest_sha256':manifest})
+        for scene in plan['scenes']:
+            scene.pop('archive_asset')
+            scene.pop('pexels_queries',None)
+            scene.update(visual='route',local_illustration='coast')
+        route.update(schema='tayvoriq-local-illustration-route-v1',state='LOCAL_ILLUSTRATION_PIPELINE_VERIFIED')
+        route['verification_receipt'].update(schema='tayvoriq-local-illustration-verification-v1',
+            state=route['state'],episode_id=plan['episode_id'],quality_gates_weakened=False,
+            verified_visual_scenes=len(plan['scenes']),recording_manifest_sha256=manifest,plan_sha256=story.digest(plan))
+        plan['production_route'] = route
+
+        def verify(candidate):
+            request = story.make_request(candidate, action_id='local-story-test-approval',
+                                         actor='control_center', approved_at='2026-12-05T14:00:00Z')
+            return story.verified_series_pilot(request)
+
+        self.assertEqual(verify(plan)['implementation_sha'], 'b'*40)
+        for key,value in [('recording_manifest_sha256','e'*64),('verified_visual_scenes',7),('plan_sha256','e'*64)]:
+            invalid=copy.deepcopy(plan)
+            invalid['production_route']['verification_receipt'][key]=value
+            with self.assertRaisesRegex(ValueError,'PILOT_NOT_VERIFIED'):
+                verify(invalid)

@@ -61,6 +61,13 @@ test('Telegram exposes the verified third episode when the second enters the arc
       contract_tests_passed:true,ffmpeg_smoke_passed:true,additional_cost_budget_eur:0,
       verification_receipt:{state:'ARCHIVAL_PIPELINE_VERIFIED',tested_sha:'a'.repeat(40),run_id:123,
         quality_gates_weakened:false,episode_id:episode.episode_id,plan_sha256:'b'.repeat(64)}}}));
+  const third=plans[2], manifest='c'.repeat(64);
+  Object.assign(third,{narration_profile:'de-recorded-narrator-v1',recorded_narration:{manifest_sha256:manifest},
+    scenes:Array.from({length:8},()=>({visual:'route',local_illustration:'coast'}))});
+  third.production_route.schema='tayvoriq-local-illustration-route-v1';
+  third.production_route.state='LOCAL_ILLUSTRATION_PIPELINE_VERIFIED';
+  Object.assign(third.production_route.verification_receipt,{schema:'tayvoriq-local-illustration-verification-v1',
+    state:third.production_route.state,recording_manifest_sha256:manifest,verified_visual_scenes:8});
   const receipt=plan=>({review_id:String(plan.episode_number),request_id:'story-'+plan.episode_id,
     platforms:{youtube:{status:'PUBLISHED',url:'https://www.youtube.com/watch?v=ABCDEFGHIJK'},
       tiktok:{status:'MANUAL_UPLOAD_REQUIRED'}},source_context:{story_plan:plan}});
