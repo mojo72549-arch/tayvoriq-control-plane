@@ -200,6 +200,11 @@ def build_event(result, dispatch_outcome=None):
         if state == "RETRY_ELIGIBLE":
             event["decision_required"] = "Der Orchestrator führt die Bildkorrektur am gesicherten Stand mit mehr Renderzeit fort und prüft beide Exporte erneut."
         event["next"] = event["decision_required"]
+    if repair.get("repair_kind") == "VOICE_REVIEW_REVISION":
+        event["cause"] = repair.get("failure_reason") or "Die Tonkorrektur für dieses Video ist stehen geblieben."
+        event["done"] = "Die beiden Master mit dem freigegebenen Text und Bildschnitt sind gesichert."
+        event["decision_required"] = "Die Produktionstechnik prüft den Fehler im Tonauftrag."
+        event["next"] = event["decision_required"]
     if "ev_two_scene_plan_verified" in repair:
         event["cause"] = "Die Prüfung der gesicherten Exporte hat zwei unpassende TikTok-Motive gefunden."
         event["done"] = "Die Sprecheraufnahmen beider Fassungen haben ihre Prüfung bestanden."

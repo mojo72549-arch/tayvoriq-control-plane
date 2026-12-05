@@ -855,6 +855,12 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         "controller_ended_at": run.get("updated_at"), "failed_step": receipt.get("failed_step"),
         "user_action_required": False, "quality_gates_weakened": False,
     }
+    voice_revision = request.get("contabo_voice_review_revision") or {}
+    if (voice_revision.get("controller_run_id") == controller and voice_revision.get("scope") == "voice_only"
+            and receipt.get("failure_code") == "VOICE_REVIEW_REVISION_FAILED"):
+        decision.update(state="TECHNICAL_REPAIR_REQUIRED", repair_kind="VOICE_REVIEW_REVISION",
+                        failure_code=receipt["failure_code"], failure_reason=receipt.get("failure_reason"))
+        return decision
     completeness_claim = request.get("native_speech_completeness_repair") or {}
     if completeness_claim.get("controller_run_id") == controller:
         decision.update(state="RECOVERY_EXHAUSTED", repair_kind="NATIVE_SPEECH_COMPLETENESS_REPAIR",
