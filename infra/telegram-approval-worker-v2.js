@@ -360,8 +360,11 @@ export default {
         return new Response('reason not stored', { status: 409 });
       }
       await answerCallback(env, callback.id, 'Ablehnungsgrund gespeichert.');
+      const acknowledgement = markedReason[2] === 'voice'
+        ? '„Stimme und Ton“ ist gespeichert. Der Orchestrator übernimmt die Tonkorrektur für dieses Video.'
+        : 'Ablehnungsgrund gespeichert. Der Orchestrator übernimmt den nächsten Schritt.';
       await requireTelegramMessage(await editMessageWithMarkup(env, chatId, callback.message?.message_id,
-        'Ablehnungsgrund gespeichert. Der Orchestrator übernimmt den nächsten Schritt.', {inline_keyboard: []}));
+        acknowledgement, {inline_keyboard: []}));
       return new Response('ok');
     }
 
