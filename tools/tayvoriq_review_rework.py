@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 from copy import deepcopy
+from urllib.parse import urlparse
 
 QUALITY = ['realistic_subjects', 'scene_subject_match', 'meaningful_motion',
            'character_continuity', 'narrative_causality', 'no_schematic_fallback']
@@ -116,6 +117,54 @@ def operator_event(result):
     return event
 
 
+def validate_footage_montage(row, require):
+    shots = row.get('shots')
+    require(isinstance(shots, list) and 1 <= len(shots) <= 6, 'STORY_REAL_SCENE_SHOTS_REQUIRED')
+    for index, shot in enumerate(shots):
+        media = urlparse(shot.get('url', ''))
+        source = urlparse(shot.get('source_url', ''))
+        stock = (
+            shot.get('media_source') == 'pexels' and media.netloc == 'videos.pexels.com'
+            and source.netloc == 'www.pexels.com' and source.path.startswith('/video/')
+            and shot.get('license_url') == 'https://www.pexels.com/license/'
+        )
+        archive = (
+            shot.get('media_source') == 'dvids' and media.netloc == 'd34w7g4gy10iej.cloudfront.net'
+            and source.netloc == 'www.dvidshub.net' and source.path.startswith('/video/')
+            and shot.get('license') == 'Public Domain'
+            and shot.get('license_url') == 'https://www.dvidshub.net/about/copyright'
+        )
+        require(media.scheme == source.scheme == 'https' and (stock or archive)
+                and shot.get('additional_cost_eur') == 0 and shot.get('creator'),
+                'STORY_REAL_FOOTAGE_SOURCE_INVALID')
+        require(re.fullmatch('[a-f0-9]{64}', str(shot.get('sha256', '')))
+                and type(shot.get('start_frame')) is int and shot['start_frame'] >= 0
+                and type(shot.get('frames')) is int and shot['frames'] >= 42
+                and shot.get('layout') in {'crop', 'fit'}
+                and type(shot.get('horizontal_anchor')) in {int, float}
+                and 0 <= shot['horizontal_anchor'] <= 1
+                and type(shot.get('vertical_anchor')) in {int, float}
+                and 0 <= shot['vertical_anchor'] <= 1
+                and type(shot.get('zoom')) in {int, float}
+                and 1 <= shot['zoom'] <= 1.8
+                and isinstance(shot.get('subject'), str) and shot['subject'].strip(),
+                'STORY_REAL_FOOTAGE_SHOT_INVALID')
+        evidence = shot.get('independent_audit') or {}
+        frames = evidence.get('frame_sha256') or []
+        require(evidence.get('schema') == 'tayvoriq-real-scene-audit-v1'
+                and evidence.get('origin') == 'independent_visual_review'
+                and evidence.get('model_revision')
+                and evidence.get('scene_id') == row['scene_id']
+                and evidence.get('shot_index') == index
+                and evidence.get('asset_sha256') == shot['sha256']
+                and len(set(frames)) >= 3
+                and all(re.fullmatch('[a-f0-9]{64}', str(value)) for value in frames)
+                and all((evidence.get('criteria') or {}).get(key) is True for key in QUALITY)
+                and (not archive or evidence.get('historical_context_checked') is True),
+                'STORY_REAL_FOOTAGE_AUDIT_REQUIRED')
+    return shots
+
+
 
 def verified_free_rework_route(request):
     """Enable only the audited scene revision; the unapproved drawing profile stays paused."""
@@ -151,7 +200,15 @@ def verified_free_rework_route(request):
         and bundle.get('plan_sha256')==request['story_plan_sha256']
         and [row.get('scene_id') for row in bundle.get('scenes',[])]==[scene['id'] for scene in plan['scenes']],
         'STORY_FREE_SCENE_BUNDLE_CHANGED')
+    if route.get('footage_montage') is True:
+        require(receipt.get('bundle_sha256') == route['bundle_sha256']
+                and receipt.get('all_shots_passed') is True
+                and receipt.get('tested_encoded_audio_sha256') == audio['audio_stream_sha256'],
+                'STORY_REAL_FOOTAGE_PROOF_CHANGED')
     for row in bundle['scenes']:
+        if route.get('footage_montage') is True:
+            validate_footage_montage(row, require)
+            continue
         audit=row.get('independent_audit') or {}
         require(row.get('media_source')=='pexels' and row.get('additional_cost_eur')==0
             and str(row.get('url','')).startswith('https://videos.pexels.com/')
