@@ -50,6 +50,7 @@ def followup(root=Path(".")):
     requested = decision.get("followup_action")
     requested = requested if requested in {"auto", "new_trends", "repair"} else None
     repair_stage = {"voice": "VOICE", "visuals": "VISUALS"}.get(decision.get("rejection_reason_code"))
+    voice_repair_requested = bool(reason and requested in {"auto", "repair"} and repair_stage == "VOICE")
     checkpoint = receipt.get("review_repair_checkpoint") or ""
     checkpoint_prefix = f"tayvoriq-review-v1-{source_hash}-{run_id}-"
     execution = read(root / REPAIRS / f"{run_id}.json")
@@ -63,7 +64,7 @@ def followup(root=Path(".")):
         and bool(re.fullmatch(r"[1-9][0-9]*", checkpoint[len(checkpoint_prefix):]))
         and not request.get("repaired_review_run_id") and execution.get("state") != "FAILED"
     )
-    action = ("repair" if can_repair else "new_trends") if reason and requested else None
+    action = ("repair" if can_repair or voice_repair_requested else "new_trends") if reason and requested else None
     selection_id = f"review-{slot_match[1]}-{run_id}"
     delivery = read(root / DELIVERIES / (selection_id + ".json"))
     research = read(root / ".automation/tayvoriq-agent-v2/review-trend-status" / (selection_id + ".json"))
@@ -76,21 +77,23 @@ def followup(root=Path(".")):
         "requested_action": requested,
         "followup_action": action,
         "route_reason": ("REPAIR_FAILED" if execution.get("state") == "FAILED" else
+                         "VOICE_REPAIR_CHECKPOINT_REQUIRED" if voice_repair_requested and not can_repair else
                          "NO_VERIFIED_REPAIR" if action == "new_trends" and requested != "new_trends" else None),
         "new_trends_requested": action == "new_trends" and bool(reason),
         "research_requested_at": (decision.get("followup_requested_at") or decision.get("recorded_at")
                                    if execution.get("state") != "FAILED" else execution.get("failed_at")),
-        "research_state": (research.get("state") if research.get("selection_id") == selection_id else None),
+        "research_state": (research.get("state") if action == "new_trends" and research.get("selection_id") == selection_id else None),
         "replacement_state": ("REASON_REQUIRED" if not reason else
-                              "REPAIR_RUNNING" if action == "repair" and execution.get("run_id") else
+                              "REPAIR_BLOCKED" if voice_repair_requested and not can_repair else
+                              "REPAIR_RUNNING" if can_repair and execution.get("run_id") else
                               "PREFLIGHT_REQUIRED" if action == "repair" else
                               "NOT_SELECTED" if not action else "NEW_TRENDS_SELECTED"),
-        "replacement_dispatch_allowed": action == "repair",
+        "replacement_dispatch_allowed": action == "repair" and can_repair,
         "repair_stage": repair_stage if action == "repair" else None,
-        "repair_cache_key": checkpoint if action == "repair" else None,
+        "repair_cache_key": checkpoint if can_repair else None,
         "repair_run_id": execution.get("run_id"),
         "selection_id": selection_id,
-        "selection_delivered": (delivery.get("selection_id") == selection_id
+        "selection_delivered": (action == "new_trends" and delivery.get("selection_id") == selection_id
                                 and delivery.get("telegram_delivery_verified") is True
                                 and type(delivery.get("telegram_message_id")) is int
                                 and delivery["telegram_message_id"] > 0),
