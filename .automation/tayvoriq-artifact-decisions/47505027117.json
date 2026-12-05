@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "REJECTED",
   "review_id": "47505027117",
   "request_id": "telegram-4060-trend-1",
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
@@ -42,5 +42,8 @@
       "privacy_default": "PUBLIC_TO_EVERYONE",
       "review_visibility": "PUBLIC_REVIEW_AFTER_APPROVAL"
     }
-  }
+  },
+  "decision_id": "554522073208532745",
+  "decided_at": "2026-12-05T10:31:43.236Z",
+  "decided_via": "telegram_callback"
 }
