@@ -10,7 +10,10 @@ import time
 from pathlib import Path
 import requests
 from tayvoriq_artifact_approval import FILES, verify_evidence
+from tayvoriq_contabo_handoff import delivery_worker_receipt
 from tayvoriq_platform_metadata import metadata_page, platform_metadata
+from tayvoriq_review_bundle_seal import verify_seal
+from tayvoriq_review_delivery_guard import review_owners
 
 PAGES = 'mojo72549-arch/mind-reset-daily'
 REVIEW_URL = 'https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/'
@@ -31,7 +34,7 @@ def evidence_attempt(request, get_run):
     return attempt
 
 
-def pending(root,request,review_id,artifact_run_id,studio_sha,*,include_metadata=False):
+def pending(root,request,review_id,artifact_run_id,studio_sha,*,include_metadata=False,seal_verified=False):
     assert re.fullmatch(r'[a-f0-9]{40}',studio_sha), 'REVIEW_IMPLEMENTATION_INVALID'
     assert type(artifact_run_id) is int and artifact_run_id>0
     receipt=request['production_completion']
@@ -40,8 +43,7 @@ def pending(root,request,review_id,artifact_run_id,studio_sha,*,include_metadata
     assert receipt['state']=='REVIEW_READY' and receipt['quality_gates_weakened'] is False
     assert type(receipt['telegram_message_id']) is int and receipt['telegram_message_id']>0
     job_path=root/'job.json';job=json.loads(job_path.read_text())
-    owners={str(review_id),str(request['contabo_handoff']['worker_run_id']),
-        *map(str,request.get('previous_golden_path_run_ids',[]))}
+    owners=review_owners(request,review_id,seal_verified=seal_verified)
     assert str(job.get('github_run_id')) in owners, 'REVIEW_PROVENANCE_MISMATCH'
     normalized = str(job['github_run_id']) != str(review_id)
     if normalized:
@@ -60,6 +62,13 @@ def pending(root,request,review_id,artifact_run_id,studio_sha,*,include_metadata
     if metadata:
         decision['platform_metadata'] = metadata
     return decision
+
+
+def verify_returned_seal(request, review_id):
+    worker = request['contabo_handoff']['worker_run_id']
+    receipt = json.loads(Path('returned-worker-receipt.json').read_text())
+    delivery_worker_receipt(request, review_id, worker, receipt)
+    return verify_seal(Path('returned'), request['request_id'], review_id, worker, receipt.get('media_seal_sha256'))
 
 
 def verify_delivery(root, request, review_id, delivery):
@@ -128,8 +137,9 @@ def main():
         response=requests.get(base+'/contents/'+str(decision_path),headers=headers,timeout=30);response.raise_for_status()
         decision=json.loads(base64.b64decode(response.json()['content']))
         root=Path('returned/site/tayvoriq/runs')/str(rid)
+        sealed=verify_returned_seal(request,rid)
         normalized=pending(root,request,rid,decision['artifact_run_id'],decision['studio_sha'],
-                           include_metadata='platform_metadata' in decision)
+                           include_metadata='platform_metadata' in decision,seal_verified=sealed)
         assert normalized['files_sha256']==decision['files_sha256']
         def get_run(run_id):
             run = requests.get(f'{base}/actions/runs/{run_id}', headers=headers, timeout=30)
@@ -168,9 +178,11 @@ def main():
         assert result['quality_passed'] is True and result['quality_gates_weakened'] is False
         delivery_path=Path('run-status/contabo/review-deliveries')/(str(rid)+'.json')
         verify_delivery(root,request,rid,json.loads(delivery_path.read_text()))
+        sealed=verify_returned_seal(request,rid)
         target=Path('approved/implementation/site/tayvoriq/runs')/str(rid)
         shutil.copytree(root,target,dirs_exist_ok=True)
-        decision=pending(target,request,rid,int(os.environ['GITHUB_RUN_ID']),manifest['implementation_sha'],include_metadata=True)
+        decision=pending(target,request,rid,int(os.environ['GITHUB_RUN_ID']),manifest['implementation_sha'],
+                         include_metadata=True,seal_verified=sealed)
         Path('/tmp/contabo-pending-review.json').write_text(json.dumps(decision,ensure_ascii=False,indent=2)+'\n')
         with open(os.environ['GITHUB_OUTPUT'],'a') as out:
             out.write('prepared=true\nactivate=true\n')
