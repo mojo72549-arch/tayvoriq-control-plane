@@ -70,7 +70,7 @@
     "rework": {
       "schema": "tayvoriq-story-rework-v1",
       "state": "QUALITY_REWORK_REQUESTED",
-      "scope": "full_story_rebuild",
+      "scope": "scenes_only",
       "owner": "TAYVORIQ",
       "reference_required": false,
       "production_started": false,
@@ -83,7 +83,406 @@
         "narrative_causality",
         "no_schematic_fallback"
       ],
-      "next_action": "Die beanstandete Fassung anhand deiner Kritikpunkte überarbeiten; passende realitätsnahe Szenen und bewegte Handlung erneut prüfen."
+      "next_action": "Kostenlose passende Pexels-Bewegtbilder prüfen und mit dem vorhandenen Ton zusammensetzen.",
+      "execution": {
+        "schema": "tayvoriq-story-rework-task-v1",
+        "request_id": "story-mincemeat-local-20261205",
+        "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+        "rejected_run_id": 47533364817,
+        "decision_id": "554522072951948651",
+        "feedback": "Bildmaterial oder Bildgestaltung entspricht nicht der Freigabe.",
+        "acceptance_criteria": [
+          "realistic_subjects",
+          "scene_subject_match",
+          "meaningful_motion",
+          "character_continuity",
+          "narrative_causality",
+          "no_schematic_fallback"
+        ],
+        "preserve": [
+          "topic",
+          "sources",
+          "claims",
+          "script",
+          "voice",
+          "audio",
+          "captions",
+          "timing"
+        ],
+        "replace": [
+          "visuals",
+          "scene_direction",
+          "final_export"
+        ],
+        "production_started": false,
+        "publish_allowed": false,
+        "owner": "TAYVORIQ Story Watchdog",
+        "scope": "scenes_only",
+        "audio_reuse": {
+          "schema": "tayvoriq-story-audio-reuse-v1",
+          "source_request_id": "story-mincemeat-local-20261205",
+          "source_run_id": 47533364817,
+          "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+          "script_sha256": "35236767675624af56c477ea8b42599d6a591f2c57f8c62256a6c20ca23252e8",
+          "source_video_sha256": "8b693a9b0290f3de727db59b50b59b7b5f2f436d57e0f205cadf96563fb029c3",
+          "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47533364817/short_youtube.mp4",
+          "audio_stream_sha256": "50e4df8505919ce164689f87317aae70c9c46da8fbc58093aed6ea1f496e3d42",
+          "forbid_tts": true,
+          "preserve_timing": true
+        },
+        "media_cost_policy": {
+          "schema": "tayvoriq-media-cost-policy-v1",
+          "additional_cost_budget_eur": 0,
+          "paid_generation_allowed": false,
+          "allowed_sources": [
+            "pexels",
+            "public_domain_archive"
+          ],
+          "allowed_compute": [
+            "existing_contabo"
+          ],
+          "cost_increases_require_new_user_authorization": true
+        },
+        "free_sourcing": {
+          "schema": "tayvoriq-free-scene-search-v1",
+          "provider": "pexels_and_dvids",
+          "state": "CANDIDATES_READY",
+          "request_id": "story-mincemeat-local-20261205",
+          "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+          "source_run_id": 47533364817,
+          "candidate_count": 20,
+          "scenes_with_candidates": 8,
+          "verification_run_id": 47546128580,
+          "completed_at": "2026-12-05T17:10:57.512Z"
+        },
+        "state": "FREE_MEDIA_REVIEW",
+        "next_action": "VERIFY_FREE_STOCK_SCENES",
+        "user_action_required": false
+      },
+      "audio_reuse": {
+        "schema": "tayvoriq-story-audio-reuse-v1",
+        "source_request_id": "story-mincemeat-local-20261205",
+        "source_run_id": 47533364817,
+        "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+        "script_sha256": "35236767675624af56c477ea8b42599d6a591f2c57f8c62256a6c20ca23252e8",
+        "source_video_sha256": "8b693a9b0290f3de727db59b50b59b7b5f2f436d57e0f205cadf96563fb029c3",
+        "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47533364817/short_youtube.mp4",
+        "audio_stream_sha256": "50e4df8505919ce164689f87317aae70c9c46da8fbc58093aed6ea1f496e3d42",
+        "forbid_tts": true,
+        "preserve_timing": true
+      },
+      "replacement_plan": {
+        "profile": "story_explainer_v1",
+        "episode_id": "mincemeat",
+        "series_id": "unglaublich-aber-passiert",
+        "series_name": "Unglaublich. Aber passiert.",
+        "season_id": "taeuschungen-zweiter-weltkrieg",
+        "season_name": "Täuschungen im Zweiten Weltkrieg",
+        "episode_number": 3,
+        "language": "de",
+        "title": "Die erfundene Identität",
+        "question": "Wie sollten gefälschte Dokumente an einem Toten eine Invasion verschleiern?",
+        "target_duration": 95,
+        "verified_at": "2026-12-05",
+        "narration_profile": "de-recorded-narrator-v1",
+        "recorded_narration": {
+          "package_id": "mincemeat-b-20261205",
+          "manifest_sha256": "2beba3a740fe27043c8db893f63027580475f82ce2186da91520b4865678d2d0"
+        },
+        "platform_description": "Ein Toter vor der Küste Spaniens, eine erfundene Identität und ein Brief, den der deutsche Geheimdienst lesen sollte. Der Mann hinter dem fiktiven Major William Martin hieß Glyndwr Michael. Folge 3 erzählt, wie Operation Mincemeat die alliierte Landung auf Sizilien vorbereitete.",
+        "youtube_tags": [
+          "Operation Mincemeat",
+          "Glyndwr Michael",
+          "Sizilien 1943",
+          "Huelva",
+          "Zweiter Weltkrieg",
+          "Geheimdienst",
+          "Shorts"
+        ],
+        "tiktok_description": "Warum sollte ein geheimer Brief in die Hände des Gegners geraten? Folge 3 über Operation Mincemeat und Glyndwr Michael, den Mann hinter der erfundenen Identität des Major Martin.",
+        "tiktok_hashtags": [
+          "#TAYVORIQ",
+          "#Geschichte",
+          "#OperationMincemeat",
+          "#ZweiterWeltkrieg"
+        ],
+        "sources": [
+          {
+            "publisher": "The National WWII Museum",
+            "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+            "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+          },
+          {
+            "publisher": "Imperial War Museums, Spies, Lies and Deception",
+            "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+            "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+          }
+        ],
+        "claims": [
+          {
+            "id": "fund",
+            "text": "Im April 1943 wird vor Huelva die Leiche eines Mannes in britischer Uniform entdeckt.",
+            "source_ids": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "ziel",
+            "text": "Die Alliierten wollten im Frühjahr 1943 das geplante Angriffsziel Sizilien verschleiern.",
+            "source_ids": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "major",
+            "text": "Der walisische Glyndwr Michael wurde zur erfundenen Figur Major William Martin.",
+            "source_ids": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "biografie",
+            "text": "Private Gegenstände und Nachrichten stützten die erfundene Biografie des Majors.",
+            "source_ids": [
+              0
+            ]
+          },
+          {
+            "id": "briefe",
+            "text": "Die fingierte Korrespondenz stellte Griechenland als Ziel und Sizilien als Ablenkung dar.",
+            "source_ids": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "wirkung",
+            "text": "Kopien der Nachrichten erreichten den deutschen Nachrichtendienst. Die deutsche Führung verstärkte Kräfte unter anderem in Griechenland.",
+            "source_ids": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "sizilien",
+            "text": "Die Alliierten landeten im Juli 1943 auf Sizilien. Operation Mincemeat war ein Teil der vorherigen Täuschung.",
+            "source_ids": [
+              0,
+              1
+            ]
+          }
+        ],
+        "scenes": [
+          {
+            "id": "fund",
+            "spoken": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten.",
+            "beat": "hook",
+            "visual": "route",
+            "caption": "Der Fund vor Huelva",
+            "claim_ids": [
+              "fund"
+            ],
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "spanish-fisherman-and-briefcase",
+              "action": "A fisherman rowing a small boat in the sea. A hand lifting the lid of a dark briefcase. Hands handling papers on a desk with an old typewriter."
+            }
+          },
+          {
+            "id": "ziel",
+            "spoken": "Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg?",
+            "beat": "setup",
+            "visual": "route",
+            "caption": "Das wirkliche Ziel",
+            "claim_ids": [
+              "ziel"
+            ],
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "allied-landing-forces",
+              "action": "Soldiers lining a coast in the early hours. Hands leafing through stacks of old papers and letters. Allied personnel and landing craft at the Sicilian shore."
+            }
+          },
+          {
+            "id": "major",
+            "spoken": "Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie.",
+            "beat": "obstacle",
+            "visual": "document",
+            "caption": "Der erfundene Major",
+            "claim_ids": [
+              "major"
+            ],
+            "graphic": {
+              "heading": "Der erfundene Major",
+              "date": "1943",
+              "detail": "Szenische Illustration"
+            },
+            "critical": [
+              "William Martin",
+              "Wales"
+            ],
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "british-paperwork",
+              "action": "Hands handling papers on a desk with an old typewriter. Fingers typing on the keys of a manual typewriter with a sheet of paper. Hands handling papers on a desk with an old typewriter."
+            }
+          },
+          {
+            "id": "biografie",
+            "spoken": "Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann.",
+            "beat": "obstacle",
+            "visual": "document",
+            "caption": "Ein Leben auf Papier",
+            "claim_ids": [
+              "biografie"
+            ],
+            "graphic": {
+              "heading": "Ein Leben auf Papier",
+              "date": "1943",
+              "detail": "Szenische Illustration"
+            },
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "british-paperwork",
+              "action": "A hand writing a letter with a fountain pen and ink. Hands handling black and white photographs."
+            }
+          },
+          {
+            "id": "briefe",
+            "spoken": "In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt.",
+            "beat": "turn",
+            "visual": "document",
+            "caption": "Der fingierte Brief",
+            "claim_ids": [
+              "briefe"
+            ],
+            "graphic": {
+              "heading": "Der fingierte Brief",
+              "date": "1943",
+              "detail": "Szenische Illustration"
+            },
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "spanish-fisherman-and-briefcase",
+              "action": "A hand lifting the lid of a dark briefcase. Hands pulling a letter out of a brown envelope. A hand writing a letter with a fountain pen and ink."
+            }
+          },
+          {
+            "id": "wirkung",
+            "spoken": "Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland.",
+            "beat": "answer",
+            "visual": "route",
+            "caption": "Die falsche Spur",
+            "claim_ids": [
+              "wirkung"
+            ],
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "german-troops-context",
+              "action": "Hands handling papers on a desk with an old typewriter. Silhouettes of helmeted soldiers walking through a dark brick tunnel."
+            }
+          },
+          {
+            "id": "sizilien",
+            "spoken": "Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete.",
+            "beat": "present",
+            "visual": "route",
+            "caption": "Die Landung auf Sizilien",
+            "claim_ids": [
+              "sizilien"
+            ],
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "allied-landing-forces",
+              "action": "Men in Allied uniforms carrying equipment ashore. Landing beach with vessels offshore and movement on the sand."
+            }
+          },
+          {
+            "id": "ausblick",
+            "spoken": "Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte.",
+            "beat": "closing",
+            "visual": "route",
+            "caption": "Ausblick auf Folge vier",
+            "claim_ids": [],
+            "visual_requirements": [
+              "realistic_subjects",
+              "scene_subject_match",
+              "meaningful_motion",
+              "character_continuity",
+              "narrative_causality",
+              "no_schematic_fallback"
+            ],
+            "shot_direction": {
+              "character_id": "maritime-teaser",
+              "action": "Hands handling black and white photographs. Silhouettes of naval vessels out at sea."
+            }
+          }
+        ]
+      },
+      "free_sourcing": {
+        "schema": "tayvoriq-free-scene-search-v1",
+        "provider": "pexels_and_dvids",
+        "state": "CANDIDATES_READY",
+        "request_id": "story-mincemeat-local-20261205",
+        "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+        "source_run_id": 47533364817,
+        "candidate_count": 20,
+        "scenes_with_candidates": 8,
+        "verification_run_id": 47546128580,
+        "completed_at": "2026-12-05T17:10:57.512Z"
+      }
     },
     "controller_run_id": 47533364817,
     "worker_run_id": 47533389125
@@ -99,8 +498,8 @@
     "executor_run_id": 47516020465,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T16:37:41.771928+00:00",
-  "orchestrator_run_id": 47543101306,
+  "checked_at": "2026-12-05T17:11:18.002172+00:00",
+  "orchestrator_run_id": 47546331634,
   "operator_event": {
     "request_id": "story-mincemeat-local-20261205",
     "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
@@ -108,18 +507,18 @@
     "worker_run_id": 47533389125,
     "schema": "tayvoriq-contabo-operator-event-v1",
     "diagnostic_operation": "review_rework",
-    "state": "QUALITY_REWORK_REQUESTED",
-    "owner": "TAYVORIQ",
+    "state": "FREE_MEDIA_REVIEW",
+    "owner": "TAYVORIQ · Contabo/Pexels",
     "happened_at": "2026-12-05T16:37:30.333Z",
-    "done": "Deine Ablehnung und der Überarbeitungsauftrag sind gespeichert.",
+    "done": "Die abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.",
     "cause": "Bildmaterial oder Bildgestaltung entspricht nicht der Freigabe.",
-    "next": "Die beanstandete Fassung anhand deiner Kritikpunkte überarbeiten; passende realitätsnahe Szenen und bewegte Handlung erneut prüfen.",
-    "next_proof": "Neue realitätsnahe Szenenfassung mit bestandener Inhalts-, Bewegungs-, Kontinuitäts-, Sprach- und Exportprüfung.",
-    "decision_required": "TAYVORIQ muss den passenden Produktionsweg und den tatsächlichen Start der Ersatzfassung bestätigen.",
+    "next": "Die gefundenen kostenlosen Pexels-Clips auf Szenenbezug und Bildqualität prüfen.",
+    "next_proof": "Geprüfte kostenlose Szenenclips, unveränderte Tonspur und neuer Export zur Videofreigabe.",
+    "decision_required": "Keine Anmeldung bei einem kostenpflichtigen Videogenerator erforderlich.",
     "user_action_required": false,
     "next_check_at": null,
     "review_forecast": "Eine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.",
-    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nDie erfundene Identität\nDeine Ablehnung und der Überarbeitungsauftrag sind gespeichert.\nBildmaterial oder Bildgestaltung entspricht nicht der Freigabe.\nDie beanstandete Fassung anhand deiner Kritikpunkte überarbeiten; passende realitätsnahe Szenen und bewegte Handlung erneut prüfen.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
-    "id": "8f31dc01269fdaa59791e286e4f6c97f0396cb2b74b0800839e291aa01216983"
+    "text": "TAYVORIQ · Video abgelehnt · Überarbeitung\nDie erfundene Identität\nDie abgelehnte Fassung ist archiviert. Nur die Szenen werden überarbeitet; Sprechertext und vorhandener Ton bleiben erhalten.\nBildmaterial oder Bildgestaltung entspricht nicht der Freigabe.\nDie gefundenen kostenlosen Pexels-Clips auf Szenenbezug und Bildqualität prüfen.\nEine neue Videofassung ist noch nicht produziert. Es gibt noch keinen bestätigten Liefertermin.\nAktueller Stand und bisherige Fassung: https://tayvoriq-control-center.vercel.app",
+    "id": "b80ca339f4346e1d515694aeb557135b74fd15f2b8e154a33df882491e1b9e5b"
   }
 }
