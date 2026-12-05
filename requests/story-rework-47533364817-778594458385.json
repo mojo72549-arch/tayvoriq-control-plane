@@ -1283,7 +1283,7 @@
       "implementation_sha": "86dc85337150f2f0689a90590d25cd481bfbed95"
     }
   ],
-  "golden_path_run_id": 47548624542,
+  "golden_path_run_id": 47547988960,
   "execution_backend": "contabo_private_runner",
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
@@ -1298,14 +1298,16 @@
   },
   "contabo_handoff": {
     "schema": "tayvoriq-contabo-handoff-v1",
-    "controller_run_id": 47548624542,
-    "worker_run_id": 47548651485,
+    "controller_run_id": 47547988960,
+    "worker_run_id": 47548130139,
     "execution_repository": "mojo72549-arch/shorts-agent-studio",
     "checkpoint_release": "",
     "request_id": "story-rework-47533364817-778594458385",
     "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
     "contract_sha256": "e991a9ca1e8b0d2524f6c9214781c45ea14a37cf48ac70783c441631e8e9b3ea",
-    "quality_gates_weakened": false
+    "quality_gates_weakened": false,
+    "restored_from_controller_run_id": 47548624542,
+    "restored_at": "2026-12-05T17:40:14.278697+00:00"
   },
   "story_export_repair_hold": {
     "failure_code": "STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED",
@@ -1313,6 +1315,12 @@
     "controller_run_id": 47547988960,
     "scope": "result_retention_only",
     "observed_failure_code": "RESULT_RETENTION_TRANSFER_INTERRUPTED",
-    "failure_detail": "Die geprüften Videodateien liegen vor. Temporäre FFmpeg-Dateien haben das Übergabepaket vergrößert."
-  }
+    "failure_detail": "Die geprüften Videodateien liegen vor. Temporäre FFmpeg-Dateien haben das Übergabepaket vergrößert.",
+    "retention_status": "RESULT_RETAINED",
+    "retention_run_id": 47549016508
+  },
+  "previous_golden_path_run_ids": [
+    47548624542
+  ],
+  "lifecycle": []
 }

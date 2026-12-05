@@ -1,0 +1,32 @@
+{
+  "schema": "tayvoriq-verified-result-adoption-v1",
+  "at": "2026-12-05T17:40:14.278697+00:00",
+  "reason": "Deliver the already verified producer result after excluding encoder logs.",
+  "superseded_pointer": {
+    "schema": "tayvoriq-active-production-request-v1",
+    "state": "ACTIVE",
+    "request_id": "story-rework-47533364817-778594458385",
+    "selection_id": "mincemeat",
+    "approval_key": "story:telegram_callback:rework-47533364817-778594458385",
+    "approved_at": "2026-12-05T16:37:30.333Z",
+    "contract_sha256": "e991a9ca1e8b0d2524f6c9214781c45ea14a37cf48ac70783c441631e8e9b3ea",
+    "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
+    "golden_path_run_id": 47548624542,
+    "recovery_generation": 0,
+    "production_profile": "story_explainer_v1",
+    "execution_backend": "contabo_private_runner",
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "allow_recovery": false,
+    "allow_publish": false,
+    "allow_notifications": true,
+    "reason": "contabo-controller-owns-private-computation",
+    "updated_at": "2026-12-05T17:34:53.476232+00:00",
+    "execution_run_id": 47548651485
+  },
+  "adopted_controller_run_id": 47547988960,
+  "adopted_worker_run_id": 47548130139,
+  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
+  "artifact_id": 15943947861,
+  "package_sha256": "sha256:523c3cef20f97a539249efdfe7a26b70980925dc50bbc0bad51bdc3f9be23085",
+  "quality_gates_weakened": false
+}
