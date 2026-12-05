@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "WAITING",
-  "reason": "PRODUCER_HANDOFF_AWAITED",
+  "state": "RUNNING",
+  "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47467093298",
   "generation": "0",
@@ -14,22 +14,25 @@
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47467093298,
-    "worker_run_id": null,
+    "worker_run_id": 47467132002,
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "dispatch",
-    "state": "WAITING",
-    "reason": "PRODUCER_HANDOFF_AWAITED",
-    "last_polled_at": "2026-12-05T02:22:30.769105+00:00",
-    "worker_heartbeat_at": null,
+    "phase": "quality",
+    "state": "RUNNING",
+    "reason": "PRODUCER_HEARTBEAT_CONFIRMED",
+    "last_polled_at": "2026-12-05T02:25:32.761803+00:00",
+    "worker_heartbeat_at": "2026-12-05T02:24:51.282336+00:00",
     "last_progress_at": null,
-    "next_check_at": "2026-12-05T02:25:00+00:00",
-    "phase_deadline_at": "2026-12-05T02:27:01+00:00",
-    "phase_started_at": "2026-12-05T02:22:01+00:00",
-    "history": {},
-    "process_limit_seconds": null,
-    "deadline_basis": "handoff"
+    "next_check_at": "2026-12-05T02:26:21.282336+00:00",
+    "phase_deadline_at": "2026-12-05T02:31:47.279263+00:00",
+    "phase_started_at": "2026-12-05T02:24:47.279263+00:00",
+    "history": {
+      "samples": 15,
+      "p95_seconds": 231
+    },
+    "process_limit_seconds": 420,
+    "deadline_basis": "declared"
   },
-  "next_check_at": "2026-12-05T02:25:00+00:00",
+  "next_check_at": "2026-12-05T02:26:21.282336+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "c398698aabb59aa232767e33e818b262db4d760af6d2607ceb3e713cdecb2037",
@@ -41,6 +44,6 @@
     "executor_run_id": 47467093298,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T02:22:30.883025+00:00",
-  "orchestrator_run_id": 47467065313
+  "checked_at": "2026-12-05T02:25:32.835330+00:00",
+  "orchestrator_run_id": 47467410683
 }
