@@ -90,7 +90,26 @@ def await_public(root,url,*,check=verify_public,pause=time.sleep,clock=time.mono
         pause(5)
 
 
-def verify_media(root, request, rid):
+def audited_final_audio(audit, gate, platform, video):
+    """Use the final MP4 transcription from a verified immutable review bundle."""
+    audio = audit.get("audio_reports", {}).get(platform, {})
+    similarity = audio.get("similarity")
+    minimum = audio.get("minimum_transcript_similarity")
+    return (
+        audit.get("quality_gates_weakened") is False
+        and gate.get("spoken_number_proof_required") is True
+        and gate.get("variants", {}).get(platform, {}).get("passed") is True
+        and audio.get("platform") == platform and audio.get("passed") is True
+        and audio.get("blockers") == [] and audio.get("missing_critical_terms") == []
+        and (audio.get("strict_number_audit") or {}).get("required") is True
+        and bool(audio.get("transcript")) and bool(audio.get("expected_spoken_text"))
+        and type(similarity) in (int, float) and type(minimum) in (int, float)
+        and 0.82 <= minimum <= similarity <= 1.0
+        and audit.get("visual_review", {}).get("scene_export_sha256", {}).get(platform) == file_hash(video)
+    )
+
+
+def verify_media(root, request, rid, *, seal_verified=False):
     gate=json.loads((root/"publication_quality_gate.json").read_bytes())
     audit=json.loads((root/"preapproval_ai_audit.json").read_bytes())
     job=json.loads((root/"job.json").read_bytes())
@@ -99,17 +118,33 @@ def verify_media(root, request, rid):
             and job.get("quality_report",{}).get("passed") is True and job.get("render_status")=="DONE"):
         raise ValueError("REVIEW_FINAL_GATE_UNCONFIRMED")
     contract=job.get("text_package",{}).get("retention_contract_v5",{})
-    owners={str(rid),*(str(v) for v in request.get("previous_golden_path_run_ids",[]) if v)}
+    controllers={str(rid),*(str(v) for v in request.get("previous_golden_path_run_ids",[]) if v)}
+    owners=controllers.copy()
     original_worker=(request.get("contabo_handoff") or {}).get("worker_run_id")
     if original_worker:
         owners.add(str(original_worker))
+    if seal_verified:
+        lineage = request.get("quality_recovery_history") or []
+        lineage = [*lineage, request.get("quality_recovery") or {}]
+        for repair in lineage:
+            if (repair.get("schema") == "tayvoriq-contabo-quality-decision-v1"
+                    and repair.get("request_id") == request.get("request_id")
+                    and repair.get("source_context_sha256") == request.get("source_context_sha256")
+                    and repair.get("quality_gates_weakened") is False
+                    and str(repair.get("parent_run_id")) in controllers
+                    and str(repair.get("controller_run_id")) in controllers
+                    and repair.get("worker_run_id")):
+                owners.add(str(repair["worker_run_id"]))
     if (str(job.get("github_run_id")) not in owners or contract.get("request_id")!=request.get("request_id")
             or contract.get("source_context_sha256")!=request.get("source_context_sha256")
             or audit.get("visual_review",{}).get("passed") is not True):
         raise ValueError("REVIEW_FINAL_BINDING_UNCONFIRMED")
     for platform,name in zip(("youtube_shorts","tiktok"),MEDIA):
-        if not (audit.get("audio_reports",{}).get(platform,{}).get("passed") is True and
-                job.get("variants",{}).get(platform,{}).get("audio",{}).get("postmux_transcript_validation",{}).get("passed") is True):
+        postmux = job.get("variants", {}).get(platform, {}).get("audio", {}).get("postmux_transcript_validation")
+        passed = isinstance(postmux, dict) and postmux.get("passed") is True
+        if postmux is None and seal_verified:
+            passed = audited_final_audio(audit, gate, platform, root / name)
+        if not (audit.get("audio_reports", {}).get(platform, {}).get("passed") is True and passed):
             raise ValueError("REVIEW_POSTMUX_UNCONFIRMED:"+platform)
         scenes=job["variants"][platform].get("render",{}).get("asset_report") or []
         if not scenes or any(s.get("subtitle_present") is not True for s in scenes):
