@@ -186,16 +186,19 @@ jobs:
               raise SystemExit('PRODUCTION_GREEN_POINTER_INTEGRITY_INVALID')
           print(sha)
           print(str(data.get('verification_policy_version') or ''))
+          requires_clip_guard = Path('tests/test_tayvoriq_retained_clip_exclusion.py').is_file()
+          print('true' if not requires_clip_guard or data.get('retained_clip_exclusion_verified') is True else 'false')
           PY
           )
           current_green="${green_fields[0]:-}"
           current_policy="${green_fields[1]:-}"
+          clip_guard_current="${green_fields[2]:-false}"
           test -n "$candidate" || { echo "CANDIDATE_SHA_MISSING"; exit 1; }
           test -n "$current_green" || { echo "PRODUCTION_GREEN_POINTER_MISSING"; exit 1; }
           echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
           echo "current_green=$current_green" >> "$GITHUB_OUTPUT"
           echo "current_policy=$current_policy" >> "$GITHUB_OUTPUT"
-          if [ "$candidate" = "$current_green" ] && [ "$current_policy" = "$TAYVORIQ_GREEN_POLICY_VERSION" ]; then
+          if [ "$candidate" = "$current_green" ] && [ "$current_policy" = "$TAYVORIQ_GREEN_POLICY_VERSION" ] && [ "$clip_guard_current" = true ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "TAYVORIQ_PRODUCTION_GREEN_ALREADY_CURRENT:$candidate:policy=$current_policy"
           else
