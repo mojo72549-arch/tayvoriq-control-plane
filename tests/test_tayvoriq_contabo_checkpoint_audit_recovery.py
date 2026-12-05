@@ -416,3 +416,41 @@ def test_repeated_scene_cannot_replay_old_code_or_aweakened_gate():
     assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
     args[3].update(implementation_sha=NEW_SHA, quality_gates_weakened=True)
     assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+
+
+def unexplained_score_args():
+    args, _ = repeated_scene_args()
+    args[1]['quality_recovery']['retained_clip_recovery_verified'] = True
+    files = evidence_files(args[1])
+    audit = files['job/preapproval_ai_audit.json']
+    audit.update(blockers=['score_below_threshold:visual:62<78'], thresholds={'visual':78})
+    audit['visual_review'].update(score=62, passed=True, blockers=[], scene_checks=[
+        dict(platform=p,scene=n,relevant=True,distinct=True)
+        for p in ('youtube_shorts','tiktok') for n in range(1,7)])
+    return args, files
+
+
+def test_unexplained_low_visual_pass_requires_verified_audit_contract_once():
+    args, files = unexplained_score_args()
+    encoded = archive_files(files)
+    proof = classify(args, encoded)
+    assert proof['failure_code'] == 'VISUAL_SCORE_EXPLANATION_MISSING'
+    assert proof['state'] == 'RECOVERY_EXHAUSTED'
+    args[3]['visual_score_contract_verified'] = True
+    proof = classify(args, encoded)
+    assert proof['state'] == 'RETRY_ELIGIBLE'
+    assert proof['decision_required'] == 'AUDIT_IDENTICAL_EXPORTS_WITH_EXPLAINED_SCORES'
+    assert proof['visual_score_contract_recovery_verified'] and proof['planned_attempts'] == 1
+    args[1]['quality_recovery_history'] = [{'visual_score_contract_recovery_verified':True}]
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+
+
+@pytest.mark.parametrize('fault', ['real_scene_defect','low_recommendation','same_code','weak_gate'])
+def test_audit_contract_continuation_never_bypasses_real_failure_or_repeats_old_code(fault):
+    args, files = unexplained_score_args()
+    args[3]['visual_score_contract_verified'] = True
+    if fault == 'real_scene_defect': files['job/preapproval_ai_audit.json']['visual_review']['scene_checks'][0]['relevant'] = False
+    if fault == 'low_recommendation': files['job/preapproval_ai_audit.json']['visual_review']['passed'] = False
+    if fault == 'same_code': args[3]['implementation_sha'] = OLD_SHA
+    if fault == 'weak_gate': args[3]['quality_gates_weakened'] = True
+    assert classify(args, archive_files(files))['state'] == 'RECOVERY_EXHAUSTED'

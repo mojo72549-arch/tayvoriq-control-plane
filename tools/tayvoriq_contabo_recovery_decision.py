@@ -1124,6 +1124,37 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                         failure_reason_sha256=content_digest(report.get("reason")),
                         scenes=[{"platform": p, "scene": int(n)} for p, n in scenes])
         repeated = [v for v in blockers if v.startswith('visual_agent:scene_repeated_motif:')]
+        visual = audit.get('visual_review') or {}
+        score = visual.get('score')
+        checks = visual.get('scene_checks') or []
+        try:
+            unexplained_score = (type(score) in (int, float) and 0 <= score < 78
+                and blockers == [f'score_below_threshold:visual:{score}<78']
+                and audit.get('thresholds', {}).get('visual') == 78
+                and visual.get('passed') is True and not visual.get('blockers')
+                and not visual.get('score_contract_version') and len(checks) == 12
+                and {(r['platform'], r['scene']) for r in checks} == {(p,n) for p in PLATFORMS for n in range(1,7)}
+                and all(r.get('relevant') is True and r.get('distinct') is True for r in checks))
+        except (KeyError, TypeError):
+            unexplained_score = False
+        if unexplained_score:
+            decision.update(failure_code='VISUAL_SCORE_EXPLANATION_MISSING', visual_score=score,
+                            decision_required='VERIFY_VISUAL_SCORE_CONTRACT')
+            candidate = str(green.get('implementation_sha') or '')
+            history = [previous, *(request.get('quality_recovery_history') or [])]
+            if (authenticated_voices_passed is True and previous.get('retained_clip_recovery_verified') is True
+                    and not any(row.get('visual_score_contract_recovery_verified') is True for row in history)
+                    and green.get('schema') == 'tayvoriq-production-green-v1'
+                    and green.get('implementation_repository') == STUDIO and green.get('full_preflight_passed') is True
+                    and green.get('quality_gates_weakened') is False and green.get('visual_score_contract_verified') is True
+                    and re.fullmatch(r'[a-f0-9]{40}', candidate) and candidate != implementation):
+                checkpoint_sha = content_digest(checkpoint)
+                key = [request['request_id'], controller, worker, artifact, checkpoint_sha, candidate, 'score-contract-v1']
+                decision.update(state='RETRY_ELIGIBLE', next_implementation_sha=candidate, planned_attempts=1,
+                                scenes=[{'platform':'tiktok','scene':3}], scoped_scene_plan_verified=True,
+                                visual_score_contract_recovery_verified=True,
+                                checkpoint_content_sha256=checkpoint_sha, decision_key=content_digest(key),
+                                decision_required='AUDIT_IDENTICAL_EXPORTS_WITH_EXPLAINED_SCORES')
         if repeated == ['visual_agent:scene_repeated_motif:tiktok:3'] and scenes == [('tiktok', '3')]:
             decision.update(failure_code='REPEATED_SCENE_MOTIF', decision_required='VERIFY_RETAINED_CLIP_EXCLUSION')
             checks = (audit.get('visual_review') or {}).get('scene_checks') or []
