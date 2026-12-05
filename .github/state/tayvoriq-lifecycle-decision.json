@@ -1,36 +1,83 @@
 {
   "action": "NONE",
-  "state": "WAITING",
-  "reason": "PRODUCER_HANDOFF_AWAITED",
+  "state": "TECHNICAL_ESCALATION",
+  "reason": "RECOVERY_ENGINEERING_TASK_RECORDED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47502315636",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "",
+  "decision_key": "5e7cb212ead9d2546a25607140ef761be751f559c63144b6d3f50cf875a60edd",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
-  "production_watchdog": {
+  "contabo_repair": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47502315636,
-    "worker_run_id": null,
-    "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "dispatch",
-    "state": "WAITING",
-    "reason": "PRODUCER_HANDOFF_AWAITED",
-    "last_polled_at": "2026-12-05T09:05:24.412438+00:00",
-    "worker_heartbeat_at": null,
-    "last_progress_at": null,
-    "next_check_at": "2026-12-05T09:09:20+00:00",
-    "phase_deadline_at": "2026-12-05T09:09:20+00:00",
-    "phase_started_at": "2026-12-05T09:04:20+00:00",
-    "history": {},
-    "process_limit_seconds": null,
-    "deadline_basis": "handoff"
+    "worker_run_id": 47502354075,
+    "state": "RECOVERY_EXHAUSTED",
+    "checked_at": "2026-12-05T09:09:19.546188+00:00",
+    "controller_ended_at": "2026-12-05T09:09:06Z",
+    "failed_step": "Assert publishable production output",
+    "user_action_required": false,
+    "quality_gates_weakened": false,
+    "attempt_used": true,
+    "checkpoint_completed_phases": [
+      "preflight",
+      "script",
+      "scenes",
+      "voice",
+      "render"
+    ],
+    "checkpoint_confirmed_at": "2026-12-05T09:08:01.120919+00:00",
+    "checkpoint_proof_sha256": "a1f26fb3f9e583acda598a5f9ae457bd636c0533fa838292edede5615059bd53",
+    "quality_failed": true,
+    "artifact_id": 15924983637,
+    "implementation_sha": "b885079504f6047657583cc0dc4c86cc34d8ca46",
+    "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
+    "stopped_at": "2026-12-05T09:08:56Z",
+    "voice_platforms_passed": true,
+    "diagnostic_state": "VERIFIED",
+    "failure_code": "SCENE_REPAIR_FAILED",
+    "failure_reason_sha256": "0b5fe65c52ac0d89bc8687ec16f25b526cf7469aff7f339e1ba35453e25866ed",
+    "scenes": [
+      {
+        "platform": "tiktok",
+        "scene": 3
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 3
+      },
+      {
+        "platform": "youtube_shorts",
+        "scene": 5
+      }
+    ]
   },
-  "next_check_at": "2026-12-05T09:09:20+00:00",
+  "recovery_engineering": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47502315636,
+    "worker_run_id": 47502354075,
+    "artifact_id": 15924983637,
+    "implementation_sha": "b885079504f6047657583cc0dc4c86cc34d8ca46",
+    "schema": "tayvoriq-recovery-engineering-v1",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "failure_code": "SCENE_REPAIR_FAILED",
+    "diagnostic_state": "VERIFIED",
+    "quality_gates_weakened": false,
+    "publish_allowed": false,
+    "decision_key": "5e7cb212ead9d2546a25607140ef761be751f559c63144b6d3f50cf875a60edd",
+    "state": "ESCALATED",
+    "issue_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492",
+    "issue_number": 492
+  },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 47502315636,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "fd03f9afb645f7907a303ad812be7ad2f1d101374096b23275939f6e3f76c80e",
     "request_id": "telegram-4060-trend-1",
@@ -41,6 +88,26 @@
     "executor_run_id": 47502315636,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T09:05:24.490145+00:00",
-  "orchestrator_run_id": 47502393530
+  "next_check_at": "2026-12-05T09:10:00+00:00",
+  "checked_at": "2026-12-05T09:09:22.057167+00:00",
+  "orchestrator_run_id": 47502730521,
+  "operator_event": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47502315636,
+    "worker_run_id": 47502354075,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "state": "TECHNICAL_ESCALATION",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "user_action_required": false,
+    "happened_at": "2026-12-05T09:08:56Z",
+    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
+    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
+    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "task_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492",
+    "next_check_at": "2026-12-05T09:10:00+00:00",
+    "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.",
+    "id": "340b89c6907dcc5c32fdbe0ac0f18693da3380c3e87423d38caa6c614531ef2e",
+    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.\nFür dich ist keine Aktion nötig."
+  }
 }
