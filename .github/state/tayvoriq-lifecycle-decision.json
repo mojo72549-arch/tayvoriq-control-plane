@@ -1,72 +1,36 @@
 {
-  "action": "CONTABO_QUALITY_RECOVERY",
-  "state": "RECOVERY_DISPATCHED",
-  "reason": "RETRY_ELIGIBLE",
+  "action": "NONE",
+  "state": "WAITING",
+  "reason": "PRODUCER_HANDOFF_AWAITED",
   "request_id": "telegram-4060-trend-1",
-  "run_id": "47467093298",
+  "run_id": "47502315636",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "fd03f9afb645f7907a303ad812be7ad2f1d101374096b23275939f6e3f76c80e",
-  "dispatch_verified": true,
+  "decision_key": "",
+  "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
-  "contabo_repair": {
-    "schema": "tayvoriq-contabo-quality-decision-v1",
+  "production_watchdog": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47467093298,
-    "worker_run_id": 47467132002,
-    "state": "RETRY_ELIGIBLE",
-    "checked_at": "2026-12-05T09:04:11.816809+00:00",
-    "controller_ended_at": "2026-12-05T02:26:49Z",
-    "failed_step": "Assert publishable production output",
-    "user_action_required": false,
-    "quality_gates_weakened": false,
-    "attempt_used": true,
-    "checkpoint_completed_phases": [
-      "preflight",
-      "script",
-      "scenes",
-      "voice",
-      "render"
-    ],
-    "checkpoint_confirmed_at": "2026-12-05T02:25:38.622952+00:00",
-    "checkpoint_proof_sha256": "3f25da90a44d60aad349c172150c4192af3fa9d1350240bf342409c2cbf34f45",
-    "quality_failed": true,
-    "artifact_id": 15910445171,
-    "implementation_sha": "7a27007972357bf45e19ae964c65f322b94a57da",
-    "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
-    "stopped_at": "2026-12-05T02:26:32Z",
-    "voice_platforms_passed": true,
-    "diagnostic_state": "VERIFIED",
-    "failure_code": "EXPLAINED_SCENE_DEFECTS",
-    "failure_reason_sha256": "b8647bdb3db535c423276f1d118247dc6c6516f4ed8f31e2a6945b389716c293",
-    "scenes": [
-      {
-        "platform": "tiktok",
-        "scene": 3
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 3
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 5
-      }
-    ],
-    "decision_required": "REPLACE_ONLY_THREE_EXPLICITLY_REJECTED_SCENES",
-    "next_implementation_sha": "b885079504f6047657583cc0dc4c86cc34d8ca46",
-    "planned_attempts": 1,
-    "explained_scene_plan_verified": true,
-    "scoped_scene_plan_verified": true,
-    "checkpoint_content_sha256": "3f25da90a44d60aad349c172150c4192af3fa9d1350240bf342409c2cbf34f45",
-    "decision_key": "fd03f9afb645f7907a303ad812be7ad2f1d101374096b23275939f6e3f76c80e"
+    "controller_run_id": 47502315636,
+    "worker_run_id": null,
+    "owner": "tayvoriq-agent-orchestrator-v2",
+    "phase": "dispatch",
+    "state": "WAITING",
+    "reason": "PRODUCER_HANDOFF_AWAITED",
+    "last_polled_at": "2026-12-05T09:04:46.719922+00:00",
+    "worker_heartbeat_at": null,
+    "last_progress_at": null,
+    "next_check_at": "2026-12-05T09:05:00+00:00",
+    "phase_deadline_at": "2026-12-05T09:09:20+00:00",
+    "phase_started_at": "2026-12-05T09:04:20+00:00",
+    "history": {},
+    "process_limit_seconds": null,
+    "deadline_basis": "handoff"
   },
+  "next_check_at": "2026-12-05T09:05:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 47501833347,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "fd03f9afb645f7907a303ad812be7ad2f1d101374096b23275939f6e3f76c80e",
     "request_id": "telegram-4060-trend-1",
@@ -77,25 +41,6 @@
     "executor_run_id": 47502315636,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T09:04:25.166152+00:00",
-  "orchestrator_run_id": 47502274349,
-  "executor_run_id": 47502315636,
-  "executor_workflow": "tayvoriq-contabo-controller.yml",
-  "operator_event": {
-    "request_id": "telegram-4060-trend-1",
-    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47467093298,
-    "worker_run_id": 47467132002,
-    "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_DISPATCHED",
-    "owner": "TAYVORIQ-Produktionstechnik",
-    "user_action_required": false,
-    "happened_at": "2026-12-05T02:26:32Z",
-    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
-    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
-    "executor_run_id": 47502315636,
-    "next": "Ein gezielter Reparaturlauf ist eingeplant (Run 47502315636).",
-    "id": "2c4d8466fdb61bc0e8c748b2e62016d4c7f098c41f4efe9ec112b349a8ef8c2d",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nEin gezielter Reparaturlauf ist eingeplant (Run 47502315636).\nFür dich ist keine Aktion nötig."
-  }
+  "checked_at": "2026-12-05T09:04:46.797249+00:00",
+  "orchestrator_run_id": 47502285272
 }
