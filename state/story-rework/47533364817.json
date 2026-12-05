@@ -16,19 +16,34 @@
   "preserve": [
     "topic",
     "sources",
-    "claims"
+    "claims",
+    "script",
+    "voice",
+    "audio",
+    "captions",
+    "timing"
   ],
   "replace": [
     "visuals",
     "scene_direction",
-    "script_when_needed",
-    "voice_when_script_changed",
-    "captions_when_changed",
     "final_export"
   ],
   "production_started": false,
   "publish_allowed": false,
   "owner": "TAYVORIQ Story Watchdog",
+  "scope": "scenes_only",
+  "audio_reuse": {
+    "schema": "tayvoriq-story-audio-reuse-v1",
+    "source_request_id": "story-mincemeat-local-20261205",
+    "source_run_id": 47533364817,
+    "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+    "script_sha256": "35236767675624af56c477ea8b42599d6a591f2c57f8c62256a6c20ca23252e8",
+    "source_video_sha256": "8b693a9b0290f3de727db59b50b59b7b5f2f436d57e0f205cadf96563fb029c3",
+    "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47533364817/short_youtube.mp4",
+    "audio_stream_sha256": "50e4df8505919ce164689f87317aae70c9c46da8fbc58093aed6ea1f496e3d42",
+    "forbid_tts": true,
+    "preserve_timing": true
+  },
   "media_cost_policy": {
     "schema": "tayvoriq-media-cost-policy-v1",
     "additional_cost_budget_eur": 0,
@@ -42,7 +57,19 @@
     ],
     "cost_increases_require_new_user_authorization": true
   },
-  "state": "FREE_MEDIA_SOURCING",
+  "free_sourcing": {
+    "schema": "tayvoriq-free-scene-search-v1",
+    "provider": "pexels_and_dvids",
+    "state": "CANDIDATES_READY",
+    "request_id": "story-mincemeat-local-20261205",
+    "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+    "source_run_id": 47533364817,
+    "candidate_count": 20,
+    "scenes_with_candidates": 8,
+    "verification_run_id": 47546128580,
+    "completed_at": "2026-12-05T17:10:57.512Z"
+  },
+  "state": "FREE_MEDIA_REVIEW",
   "next_action": "VERIFY_FREE_STOCK_SCENES",
   "user_action_required": false
 }
