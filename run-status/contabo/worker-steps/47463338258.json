@@ -5,8 +5,8 @@
   "request_id": "telegram-4060-trend-1",
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "job_id": 145494149804,
-  "code": "repair_media",
-  "started_at": "2026-12-05T01:46:44Z",
+  "code": "return_video",
+  "started_at": "2026-12-05T01:49:13Z",
   "state": "running",
   "checked": [
     "validate_implementation",
@@ -17,7 +17,8 @@
     "check_environment",
     "check_request",
     "process_video",
-    "inspect_media"
+    "inspect_media",
+    "repair_media"
   ],
-  "observed_at": "2026-12-05T01:46:50.022457+00:00"
+  "observed_at": "2026-12-05T01:49:17.405616+00:00"
 }
