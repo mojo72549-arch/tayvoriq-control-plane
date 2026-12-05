@@ -1,13 +1,13 @@
 {
   "action": "NONE",
-  "state": "TECHNICAL_ESCALATION",
-  "reason": "RECOVERY_ENGINEERING_TASK_RECORDED",
+  "state": "REPAIR_REQUIRED",
+  "reason": "AWAITING_VERIFIED_PADDING_FIX",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47502315636",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "5e7cb212ead9d2546a25607140ef761be751f559c63144b6d3f50cf875a60edd",
+  "decision_key": "",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
   "contabo_repair": {
@@ -16,8 +16,8 @@
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47502315636,
     "worker_run_id": 47502354075,
-    "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-12-05T09:09:19.546188+00:00",
+    "state": "AWAITING_VERIFIED_PADDING_FIX",
+    "checked_at": "2026-12-05T09:30:21.797264+00:00",
     "controller_ended_at": "2026-12-05T09:09:06Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -30,54 +30,21 @@
       "voice",
       "render"
     ],
-    "checkpoint_confirmed_at": "2026-12-05T09:08:01.120919+00:00",
-    "checkpoint_proof_sha256": "a1f26fb3f9e583acda598a5f9ae457bd636c0533fa838292edede5615059bd53",
-    "quality_failed": true,
-    "artifact_id": 15924983637,
+    "checkpoint_confirmed_at": "2026-12-05T09:21:52.554668+00:00",
+    "checkpoint_proof_sha256": "e2c51db38a2d0377ee4b9fd02a151c1814c19ae6a2a14d6e63bef90c2c2c208f",
+    "quality_failed": false,
+    "artifact_id": 15925832960,
     "implementation_sha": "b885079504f6047657583cc0dc4c86cc34d8ca46",
     "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
-    "stopped_at": "2026-12-05T09:08:56Z",
+    "stopped_at": "2026-12-05T09:22:47Z",
     "voice_platforms_passed": true,
     "diagnostic_state": "VERIFIED",
     "failure_code": "SCENE_REPAIR_FAILED",
-    "failure_reason_sha256": "0b5fe65c52ac0d89bc8687ec16f25b526cf7469aff7f339e1ba35453e25866ed",
-    "scenes": [
-      {
-        "platform": "tiktok",
-        "scene": 3
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 3
-      },
-      {
-        "platform": "youtube_shorts",
-        "scene": 5
-      }
-    ]
-  },
-  "recovery_engineering": {
-    "request_id": "telegram-4060-trend-1",
-    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47502315636,
-    "worker_run_id": 47502354075,
-    "artifact_id": 15924983637,
-    "implementation_sha": "b885079504f6047657583cc0dc4c86cc34d8ca46",
-    "schema": "tayvoriq-recovery-engineering-v1",
-    "owner": "TAYVORIQ-Produktionstechnik",
-    "failure_code": "SCENE_REPAIR_FAILED",
-    "diagnostic_state": "VERIFIED",
-    "quality_gates_weakened": false,
-    "publish_allowed": false,
-    "decision_key": "5e7cb212ead9d2546a25607140ef761be751f559c63144b6d3f50cf875a60edd",
-    "state": "ESCALATED",
-    "issue_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492",
-    "issue_number": 492
+    "failure_reason_sha256": "a81e85ad995422c9f7a3b67beb2f8ee166691eeeaf14ed2ae7b1276775687d7b",
+    "scenes": [],
+    "platform": "tiktok"
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 47502315636,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "fd03f9afb645f7907a303ad812be7ad2f1d101374096b23275939f6e3f76c80e",
     "request_id": "telegram-4060-trend-1",
@@ -88,26 +55,23 @@
     "executor_run_id": 47502315636,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "next_check_at": "2026-12-05T09:10:00+00:00",
-  "checked_at": "2026-12-05T09:09:22.057167+00:00",
-  "orchestrator_run_id": 47502730521,
+  "checked_at": "2026-12-05T09:30:22.448674+00:00",
+  "orchestrator_run_id": 47504555269,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47502315636,
     "worker_run_id": 47502354075,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "TECHNICAL_ESCALATION",
+    "state": "AWAITING_VERIFIED_PADDING_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
-    "happened_at": "2026-12-05T09:08:56Z",
-    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
+    "happened_at": "2026-12-05T09:22:47Z",
+    "cause": "Das Bildaudit ist bestanden. Die finale Mixprüfung beanstandet einen stummen Abschnitt bei TikTok.",
     "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "task_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492",
-    "next_check_at": "2026-12-05T09:10:00+00:00",
-    "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.",
-    "id": "340b89c6907dcc5c32fdbe0ac0f18693da3380c3e87423d38caa6c614531ef2e",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/492 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.\nFür dich ist keine Aktion nötig."
+    "decision_required": "Die Produktionstechnik prüft einen begrenzten Schnitt am stummen Ende von TikTok.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft einen begrenzten Schnitt am stummen Ende von TikTok.",
+    "id": "fbd3f0775d07dcfcad98044928caae95e1eee6cbdb17a709b7a34d1ab3449af1",
+    "text": "Das Bildaudit ist bestanden. Die finale Mixprüfung beanstandet einen stummen Abschnitt bei TikTok.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik prüft einen begrenzten Schnitt am stummen Ende von TikTok.\nFür dich ist keine Aktion nötig."
   }
 }
