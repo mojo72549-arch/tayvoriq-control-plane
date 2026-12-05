@@ -1,8 +1,11 @@
 {
   "schema": "tayvoriq-contabo-worker-v1",
-  "status": "RUNNING",
+  "status": "FAILED",
   "request_id": "story-rework-47533364817-778594458385",
   "controller_run_id": 47548624542,
   "worker_run_id": 47548651485,
-  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab"
+  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
+  "result_release": null,
+  "failed_step": "Retain the private result package",
+  "failure_reason": "Der Produktionsschritt „Retain the private result package“ ist fehlgeschlagen."
 }
