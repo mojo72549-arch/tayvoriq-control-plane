@@ -217,6 +217,16 @@
         "golden_path_run_id": 47408157328,
         "quality_gates_weakened": false
       }
+    },
+    {
+      "state": "CHECKPOINT_PROVENANCE_RECORDED",
+      "at": "2026-12-05T01:45:39.199477+00:00",
+      "actor": "contabo-controller",
+      "meta": {
+        "replay_implementation_sha": "84681454c15b3c03d070089bc1737fa5aa78d2b9",
+        "golden_path_run_id": 47459818256,
+        "quality_gates_weakened": false
+      }
     }
   ],
   "contract_sha256": "eabbe845f39032d70eab33e6b25ad0533e92cbcc7a75bbc6f934500ac5cf2cbd",
@@ -227,8 +237,8 @@
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
     "request_substate": "DISPATCHED",
-    "replay_run_id": 47459818256,
-    "replay_implementation_sha": "84681454c15b3c03d070089bc1737fa5aa78d2b9",
+    "replay_run_id": 47463338258,
+    "replay_implementation_sha": "fdcbfebf12537591942751302c81448b862ce7d8",
     "codefix_detection_reason": "production-green-implementation-changed",
     "active_pointer_verified": true,
     "exact_source_request_required": true,
@@ -237,8 +247,8 @@
   },
   "contabo_handoff": {
     "schema": "tayvoriq-contabo-handoff-v1",
-    "controller_run_id": 47459818256,
-    "worker_run_id": 47459855409,
+    "controller_run_id": 47463338258,
+    "worker_run_id": 47463377300,
     "execution_repository": "mojo72549-arch/shorts-agent-studio",
     "checkpoint_release": "",
     "request_id": "telegram-4060-trend-1",
