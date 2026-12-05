@@ -17,7 +17,7 @@
     "controller_run_id": 47463338258,
     "worker_run_id": 47463377300,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-12-05T02:02:52.565078+00:00",
+    "checked_at": "2026-12-05T02:08:16.763614+00:00",
     "controller_ended_at": "2026-12-05T01:50:16Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -39,9 +39,11 @@
     "stopped_at": "2026-12-05T01:50:01Z",
     "voice_platforms_passed": true,
     "diagnostic_state": "VERIFIED",
-    "failure_code": "SCENE_REPAIR_FAILED",
+    "failure_code": "VISUAL_SCORE_EXPLANATION_MISSING",
     "failure_reason_sha256": "1aa6a9f02f7a443bb55cb039128a822f95dfad4f81e256bd9bc00d429dea765f",
-    "scenes": []
+    "scenes": [],
+    "visual_score": 62,
+    "decision_required": "VERIFY_VISUAL_SCORE_CONTRACT"
   },
   "recovery_engineering": {
     "request_id": "telegram-4060-trend-1",
@@ -52,7 +54,7 @@
     "implementation_sha": "fdcbfebf12537591942751302c81448b862ce7d8",
     "schema": "tayvoriq-recovery-engineering-v1",
     "owner": "TAYVORIQ-Produktionstechnik",
-    "failure_code": "SCENE_REPAIR_FAILED",
+    "failure_code": "VISUAL_SCORE_EXPLANATION_MISSING",
     "diagnostic_state": "VERIFIED",
     "quality_gates_weakened": false,
     "publish_allowed": false,
@@ -61,7 +63,6 @@
     "issue_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/487",
     "issue_number": 487
   },
-  "next_check_at": "2026-12-05T02:05:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "3c03099f834b3759103369c9003fb543c039471ec3f6aaf5f286edf2cf0f0a07",
@@ -73,8 +74,9 @@
     "executor_run_id": 47463338258,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T02:02:52.884838+00:00",
-  "orchestrator_run_id": 47465105221,
+  "next_check_at": "2026-12-05T02:10:00+00:00",
+  "checked_at": "2026-12-05T02:08:18.839126+00:00",
+  "orchestrator_run_id": 47465668257,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
@@ -85,13 +87,13 @@
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-12-05T01:50:01Z",
-    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
+    "cause": "Die Bildprüfung nennt keine Mängel und meldet bestanden, vergibt aber nur 62 von mindestens 78 Punkten.",
     "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "decision_required": "Eine vollständige Prüfung mit begründetem Score muss die unveränderten Exporte bewerten; die widersprüchliche Antwort bleibt gesichert.",
     "task_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/487",
-    "next_check_at": "2026-12-05T02:05:00+00:00",
+    "next_check_at": "2026-12-05T02:10:00+00:00",
     "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/487 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.",
-    "id": "788b6be20e930f80b7e13884a77ec905ec3bc242a401a370bfee9f8c9c1102c9",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/487 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.\nFür dich ist keine Aktion nötig."
+    "id": "1b786b26298fd7067ffc5c4c232fb863f4617d6f444f9ad7361cd4391680c254",
+    "text": "Die Bildprüfung nennt keine Mängel und meldet bestanden, vergibt aber nur 62 von mindestens 78 Punkten.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/487 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.\nFür dich ist keine Aktion nötig."
   }
 }
