@@ -2,6 +2,406 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "47547988960",
+      "request_id": "story-rework-47533364817-778594458385",
+      "run_id": 47547988960,
+      "topic": "Die erfundene Identität",
+      "slot": null,
+      "production_date": "2026-12-05T17:45:56.357403+00:00",
+      "published_at": null,
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=LGcCNMrb5OQ",
+          "video_id": "LGcCNMrb5OQ",
+          "published_at": null
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47547988960/",
+      "videos": {
+        "youtube": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47547988960/short_youtube.mp4",
+        "tiktok": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47547988960/short_tiktok.mp4"
+      },
+      "sources": [
+        {
+          "publisher": "The National WWII Museum",
+          "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+          "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+        },
+        {
+          "publisher": "Imperial War Museums, Spies, Lies and Deception",
+          "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+          "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+        }
+      ],
+      "source_context": {
+        "story_plan": {
+          "profile": "story_explainer_v1",
+          "episode_id": "mincemeat",
+          "series_id": "unglaublich-aber-passiert",
+          "series_name": "Unglaublich. Aber passiert.",
+          "season_id": "taeuschungen-zweiter-weltkrieg",
+          "season_name": "Täuschungen im Zweiten Weltkrieg",
+          "episode_number": 3,
+          "language": "de",
+          "title": "Die erfundene Identität",
+          "question": "Wie sollten gefälschte Dokumente an einem Toten eine Invasion verschleiern?",
+          "target_duration": 95,
+          "verified_at": "2026-12-05",
+          "narration_profile": "de-recorded-narrator-v1",
+          "recorded_narration": {
+            "package_id": "mincemeat-b-20261205",
+            "manifest_sha256": "2beba3a740fe27043c8db893f63027580475f82ce2186da91520b4865678d2d0"
+          },
+          "platform_description": "Ein Toter vor der Küste Spaniens, eine erfundene Identität und ein Brief, den der deutsche Geheimdienst lesen sollte. Der Mann hinter dem fiktiven Major William Martin hieß Glyndwr Michael. Folge 3 erzählt, wie Operation Mincemeat die alliierte Landung auf Sizilien vorbereitete.",
+          "youtube_tags": [
+            "Operation Mincemeat",
+            "Glyndwr Michael",
+            "Sizilien 1943",
+            "Huelva",
+            "Zweiter Weltkrieg",
+            "Geheimdienst",
+            "Shorts"
+          ],
+          "tiktok_description": "Warum sollte ein geheimer Brief in die Hände des Gegners geraten? Folge 3 über Operation Mincemeat und Glyndwr Michael, den Mann hinter der erfundenen Identität des Major Martin.",
+          "tiktok_hashtags": [
+            "#TAYVORIQ",
+            "#Geschichte",
+            "#OperationMincemeat",
+            "#ZweiterWeltkrieg"
+          ],
+          "sources": [
+            {
+              "publisher": "The National WWII Museum",
+              "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+              "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+            },
+            {
+              "publisher": "Imperial War Museums, Spies, Lies and Deception",
+              "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+              "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+            }
+          ],
+          "claims": [
+            {
+              "id": "fund",
+              "text": "Im April 1943 wird vor Huelva die Leiche eines Mannes in britischer Uniform entdeckt.",
+              "source_ids": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "ziel",
+              "text": "Die Alliierten wollten im Frühjahr 1943 das geplante Angriffsziel Sizilien verschleiern.",
+              "source_ids": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "major",
+              "text": "Der walisische Glyndwr Michael wurde zur erfundenen Figur Major William Martin.",
+              "source_ids": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "biografie",
+              "text": "Private Gegenstände und Nachrichten stützten die erfundene Biografie des Majors.",
+              "source_ids": [
+                0
+              ]
+            },
+            {
+              "id": "briefe",
+              "text": "Die fingierte Korrespondenz stellte Griechenland als Ziel und Sizilien als Ablenkung dar.",
+              "source_ids": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "wirkung",
+              "text": "Kopien der Nachrichten erreichten den deutschen Nachrichtendienst. Die deutsche Führung verstärkte Kräfte unter anderem in Griechenland.",
+              "source_ids": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "sizilien",
+              "text": "Die Alliierten landeten im Juli 1943 auf Sizilien. Operation Mincemeat war ein Teil der vorherigen Täuschung.",
+              "source_ids": [
+                0,
+                1
+              ]
+            }
+          ],
+          "scenes": [
+            {
+              "id": "fund",
+              "spoken": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten.",
+              "beat": "hook",
+              "visual": "route",
+              "caption": "Der Fund vor Huelva",
+              "claim_ids": [
+                "fund"
+              ],
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "spanish-fisherman-and-briefcase",
+                "action": "Boot auf dem Meer und Aktentasche als wiederkehrendes Motiv."
+              }
+            },
+            {
+              "id": "ziel",
+              "spoken": "Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg?",
+              "beat": "setup",
+              "visual": "route",
+              "caption": "Das wirkliche Ziel",
+              "claim_ids": [
+                "ziel"
+              ],
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "allied-landing-forces",
+                "action": "Vorbereitung und Kontext der Operation mit Schreibtischarbeit und Aufnahmen von der sizilianischen Küste."
+              }
+            },
+            {
+              "id": "major",
+              "spoken": "Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie.",
+              "beat": "obstacle",
+              "visual": "document",
+              "caption": "Der erfundene Major",
+              "claim_ids": [
+                "major"
+              ],
+              "graphic": {
+                "heading": "Der erfundene Major",
+                "date": "1943",
+                "detail": "Szenische Illustration"
+              },
+              "critical": [
+                "William Martin",
+                "Wales"
+              ],
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "british-paperwork",
+                "action": "Erfundene Identität, dargestellt durch die Arbeit mit zeittypischen Schreibgeräten und Dokumenten."
+              }
+            },
+            {
+              "id": "biografie",
+              "spoken": "Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann.",
+              "beat": "obstacle",
+              "visual": "document",
+              "caption": "Ein Leben auf Papier",
+              "claim_ids": [
+                "biografie"
+              ],
+              "graphic": {
+                "heading": "Ein Leben auf Papier",
+                "date": "1943",
+                "detail": "Szenische Illustration"
+              },
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "british-paperwork",
+                "action": "Persönliche Gegenstände und private Aufnahmen machen eine erfundene Biografie glaubhaft."
+              }
+            },
+            {
+              "id": "briefe",
+              "spoken": "In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt.",
+              "beat": "turn",
+              "visual": "document",
+              "caption": "Der fingierte Brief",
+              "claim_ids": [
+                "briefe"
+              ],
+              "graphic": {
+                "heading": "Der fingierte Brief",
+                "date": "1943",
+                "detail": "Szenische Illustration"
+              },
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "spanish-fisherman-and-briefcase",
+                "action": "Die Aktentasche und die schriftliche Täuschung in aufeinanderfolgenden Nahaufnahmen."
+              }
+            },
+            {
+              "id": "wirkung",
+              "spoken": "Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland.",
+              "beat": "answer",
+              "visual": "route",
+              "caption": "Die falsche Spur",
+              "claim_ids": [
+                "wirkung"
+              ],
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "german-troops-context",
+                "action": "Folgen der Täuschung anhand der Schriftstücke und einer zeitgenössisch inszenierten Truppenbewegung."
+              }
+            },
+            {
+              "id": "sizilien",
+              "spoken": "Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete.",
+              "beat": "present",
+              "visual": "route",
+              "caption": "Die Landung auf Sizilien",
+              "claim_ids": [
+                "sizilien"
+              ],
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "allied-landing-forces",
+                "action": "Historische Aufnahmen von alliierten Soldaten und Schiffen an der sizilianischen Küste."
+              }
+            },
+            {
+              "id": "ausblick",
+              "spoken": "Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte.",
+              "beat": "closing",
+              "visual": "route",
+              "caption": "Ausblick auf Folge vier",
+              "claim_ids": [],
+              "visual_requirements": [
+                "realistic_subjects",
+                "scene_subject_match",
+                "meaningful_motion",
+                "character_continuity",
+                "narrative_causality",
+                "no_schematic_fallback"
+              ],
+              "shot_direction": {
+                "character_id": "maritime-teaser",
+                "action": "Persönliche Gegenstände und Kriegsschiffe als Überleitung zur Fortsetzung."
+              }
+            }
+          ]
+        },
+        "sources": [
+          {
+            "publisher": "The National WWII Museum",
+            "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+            "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+          },
+          {
+            "publisher": "Imperial War Museums, Spies, Lies and Deception",
+            "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+            "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+          }
+        ],
+        "independent_news_count": 2,
+        "verified_at": "2026-12-05",
+        "quality_gates_weakened": false,
+        "fallback_editorial_answers": {
+          "what_happened": "Die erfundene Identität",
+          "why_happening": "Im April 1943 wird vor Huelva die Leiche eines Mannes in britischer Uniform entdeckt.",
+          "who_is_affected": "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+          "personal_impact": "Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete.",
+          "action_now": "Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte."
+        }
+      },
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": {
+        "youtube_shorts": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten. Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg? Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie. Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann. In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt. Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland. Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete. Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte.",
+        "tiktok": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten. Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg? Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie. Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann. In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt. Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland. Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete. Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte."
+      },
+      "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
+      "history": [
+        {
+          "state": "APPROVED",
+          "at": "2026-12-05T16:37:30.333Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "DISPATCHED",
+          "at": "2026-12-05T17:34:20Z",
+          "actor": "story-dispatcher"
+        }
+      ],
+      "quality": [],
+      "tools": [],
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/47547988960.json",
+        "request": "requests/story-rework-47533364817-778594458385.json",
+        "production": "run-status/production/47547988960-1.json"
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "47511518855",
       "request_id": "telegram-4060-trend-1",
       "run_id": 47511518855,
