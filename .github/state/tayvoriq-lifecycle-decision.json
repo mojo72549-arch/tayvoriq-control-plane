@@ -17,7 +17,7 @@
     "controller_run_id": 47459818256,
     "worker_run_id": 47459855409,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-12-05T01:39:45.945579+00:00",
+    "checked_at": "2026-12-05T01:40:14.915113+00:00",
     "controller_ended_at": "2026-12-05T01:18:54Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -32,15 +32,22 @@
     ],
     "checkpoint_confirmed_at": "2026-12-05T01:17:48.955107+00:00",
     "checkpoint_proof_sha256": "bc413abdabd066dab4d24fa9ff32579d8cecf17cd25f61bfa8e1f510ebd8a660",
+    "quality_failed": true,
     "artifact_id": 15906234023,
     "implementation_sha": "84681454c15b3c03d070089bc1737fa5aa78d2b9",
     "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
     "stopped_at": "2026-12-05T01:18:44Z",
     "voice_platforms_passed": true,
     "diagnostic_state": "VERIFIED",
-    "failure_code": "SCENE_REPAIR_FAILED",
+    "failure_code": "REPEATED_SCENE_MOTIF",
     "failure_reason_sha256": "d27397c7f81c46b74bed9550c66a7ec56f0d7d4cd27be8d09b9fbd05e42ca304",
-    "scenes": []
+    "scenes": [
+      {
+        "platform": "tiktok",
+        "scene": 3
+      }
+    ],
+    "decision_required": "VERIFY_RETAINED_CLIP_EXCLUSION"
   },
   "recovery_engineering": {
     "request_id": "telegram-4060-trend-1",
@@ -51,7 +58,7 @@
     "implementation_sha": "84681454c15b3c03d070089bc1737fa5aa78d2b9",
     "schema": "tayvoriq-recovery-engineering-v1",
     "owner": "TAYVORIQ-Produktionstechnik",
-    "failure_code": "SCENE_REPAIR_FAILED",
+    "failure_code": "REPEATED_SCENE_MOTIF",
     "diagnostic_state": "VERIFIED",
     "quality_gates_weakened": false,
     "publish_allowed": false,
@@ -71,8 +78,9 @@
     "executor_run_id": 47459818256,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T01:39:46.568280+00:00",
-  "orchestrator_run_id": 47462740368,
+  "next_check_at": "2026-12-05T01:45:00+00:00",
+  "checked_at": "2026-12-05T01:40:16.559895+00:00",
+  "orchestrator_run_id": 47462786881,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
@@ -83,12 +91,13 @@
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-12-05T01:18:44Z",
-    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
+    "cause": "Die Qualitätsprüfung beanstandet eine Bildwiederholung in TikTok-Szene 3.",
     "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "decision_required": "Die Clip-Auswahl muss bereits verwendetes Material ausschließen; nur Szene 3 benötigt eine neue Fassung.",
     "task_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/485",
-    "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/485 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.",
-    "id": "56510e751fc6c44a0a3ec53fd227f83f299dcf22dccb6f214ab2e2e7523e73ca",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/485 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.\nFür dich ist keine Aktion nötig."
+    "next_check_at": "2026-12-05T01:45:00+00:00",
+    "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/485 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.",
+    "id": "db50a691aeaff220740b46b2d8624b0bb6e4edb7e470e9e96396a09c36f68246",
+    "text": "Die Qualitätsprüfung beanstandet eine Bildwiederholung in TikTok-Szene 3.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/485 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.\nFür dich ist keine Aktion nötig."
   }
 }
