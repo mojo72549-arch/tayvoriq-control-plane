@@ -62,6 +62,7 @@ on:
       - "tools/tayvoriq_tiktok_cta_repair.py"
       - "tools/tayvoriq_voice_engineering_review.py"
       - "tools/tayvoriq_rejected_review_repair.py"
+      - "tools/tayvoriq_rejected_review_followup.py"
       - "tools/tayvoriq_review_trend_status.py"
       - ".automation/tayvoriq-artifact-decisions/*.json"
   schedule:

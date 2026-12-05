@@ -95,9 +95,25 @@ class RejectedReviewFollowupTest(unittest.TestCase):
         self.assertEqual(module.followup(self.root)["replacement_state"], "REPAIR_RUNNING")
         self.write(path, {**execution, "state": "FAILED"})
         plan = module.followup(self.root)
-        self.assertTrue(plan["new_trends_requested"])
+        self.assertFalse(plan["new_trends_requested"])
         self.assertEqual(plan["route_reason"], "REPAIR_FAILED")
+        self.assertEqual(plan["replacement_state"], "REPAIR_BLOCKED")
         self.assertFalse(plan["replacement_dispatch_allowed"])
+
+    def test_voice_rejection_never_uses_an_existing_trend_search_as_fallback(self):
+        self.write(self.decision_path, {**self.decision, "followup_action": "auto",
+                                       "rejection_reason_code": "voice"})
+        selection = "review-evening-123"
+        self.write(f"{module.DELIVERIES}/{selection}.json", {
+            "selection_id": selection, "telegram_delivery_verified": True, "telegram_message_id": 55,
+        })
+        plan = module.followup(self.root)
+        self.assertEqual(plan["repair_stage"], "VOICE")
+        self.assertEqual(plan["replacement_state"], "REPAIR_BLOCKED")
+        self.assertEqual(plan["route_reason"], "VOICE_REPAIR_CHECKPOINT_REQUIRED")
+        self.assertFalse(plan["replacement_dispatch_allowed"])
+        self.assertFalse(plan["new_trends_requested"])
+        self.assertFalse(plan["selection_delivered"])
 
     def test_repaired_review_does_not_loop_and_editorial_rejection_does_not_render(self):
         request_path = self.root / "requests/request-1.json"
