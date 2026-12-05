@@ -1,0 +1,119 @@
+name: TAYVORIQ Contabo Voice Review Revision
+on:
+  workflow_call:
+    inputs:
+      source_request_id:
+        type: string
+        required: true
+      control_run_id:
+        type: string
+        required: true
+      control_revision:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  revise:
+    runs-on: [self-hosted, Linux, X64, tayvoriq-studio-contabo]
+    timeout-minutes: 45
+    env:
+      REQUEST_ID: ${{ inputs.source_request_id }}
+      CONTROLLER: ${{ inputs.control_run_id }}
+      PYTHONPATH: ${{ github.workspace }}/implementation:${{ github.workspace }}/implementation/tools
+      PYTHONUTF8: '1'
+      TAYVORIQ_CLOUD_MODE: 'true'
+      TAYVORIQ_TTS_PROVIDER: chatterbox_v3
+      TAYVORIQ_CHATTERBOX_ENABLED: 'true'
+      TAYVORIQ_CHATTERBOX_REQUIRED: 'true'
+      TAYVORIQ_CHATTERBOX_MODEL_VERSION: v3
+      TAYVORIQ_CHATTERBOX_LANGUAGE: de
+      TAYVORIQ_CHATTERBOX_TIMEOUT_SECONDS: '240'
+      TAYVORIQ_CHATTERBOX_CPU_THREADS: '4'
+      TAYVORIQ_NATURAL_VOICE_WPM: '132'
+      TAYVORIQ_NARRATOR_PITCH_FACTOR: '1.0'
+      TAYVORIQ_NARRATOR_TONE_REQUIRED: 'false'
+      TAYVORIQ_EXECUTION_BACKEND: contabo_private_runner
+      HF_HOME: /var/cache/tayvoriq/huggingface
+      TORCH_HOME: /var/cache/tayvoriq/torch
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout the bound control-plane revision
+        uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/tayvoriq-control-plane
+          ref: ${{ inputs.control_revision }}
+          path: control
+          persist-credentials: false
+      - name: Wait for controller ownership and pin the approved recording
+        id: pins
+        working-directory: control
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 32); do
+            git fetch --depth 1 origin main --quiet
+            git reset --hard FETCH_HEAD --quiet
+            if python3 tools/tayvoriq_contabo_voice_review.py verify --request "requests/$REQUEST_ID.json" \
+                --controller "$CONTROLLER" --worker "$GITHUB_RUN_ID"; then
+              python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          green=json.loads(Path('.github/state/tayvoriq-production-green.json').read_text())
+          narrator=json.loads(Path('requests/story-garbo-approved-narrator-b-20261202.json').read_text())
+          for name, value in (('implementation',green['implementation_sha']),
+                              ('reference',narrator['active_story_implementation_sha'])):
+              assert re.fullmatch(r'[a-f0-9]{40}', value)
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print(f'{name}={value}', file=output)
+          PY
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Checkout the verified production implementation
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pins.outputs.implementation }}
+          path: implementation
+          persist-credentials: false
+      - name: Checkout the approved GARBO voice and score
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pins.outputs.reference }}
+          path: approved-recording
+          sparse-checkout: assets/story-recordings/garbo-b-20261202
+          persist-credentials: false
+      - name: Replace and audit only the two soundtracks
+        working-directory: control
+        run: |
+          set -euo pipefail
+          export PATH="/var/cache/tayvoriq/github-cli/2.106.0/bin:$PATH"
+          /var/cache/tayvoriq/venv/bin/python -u tools/tayvoriq_contabo_voice_review.py produce \
+            --request "requests/$REQUEST_ID.json" --controller "$CONTROLLER" --worker "$GITHUB_RUN_ID" \
+            --recordings "$GITHUB_WORKSPACE/approved-recording/assets/story-recordings" \
+            --output "$RUNNER_TEMP/voice-review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Return the independently checked review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: contabo-production-${{ inputs.source_request_id }}
+          path: |
+            ${{ runner.temp }}/voice-review-${{ github.run_id }}-${{ github.run_attempt }}/site
+            ${{ runner.temp }}/voice-review-${{ github.run_id }}-${{ github.run_attempt }}/out
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retain the audit if the voice still has any defects
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tayvoriq-voice-review-diagnostics-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/voice-review-${{ github.run_id }}-${{ github.run_attempt }}/site/**/preapproval_ai_audit.json
+            ${{ runner.temp }}/voice-review-${{ github.run_id }}-${{ github.run_attempt }}/site/**/publication_quality_gate.json
+          if-no-files-found: ignore
+          retention-days: 7
