@@ -151,6 +151,38 @@ def restore_original(claim, scratch):
     return original
 
 
+def repair_platforms(speech, review, claim, reference, scratch):
+    root = Path('/var/cache/tayvoriq/voice-review') / str(claim['controller_run_id'])
+    root.mkdir(parents=True, exist_ok=True)
+    for platform, filename in zip(PLATFORMS, MEDIA):
+        os.environ['TAYVORIQ_CHATTERBOX_CIRCUIT_FILE'] = str(scratch / f'{platform}-chatterbox-circuit.json')
+        job_path = review / 'job.json'
+        job = read(job_path)
+        identity = dict(decision_id=claim['decision_id'], source_context_sha256=claim['source_context_sha256'],
+                        original_master_sha256=file_digest(review / filename), reference=reference)
+        cache = root / platform
+        if cache.exists():
+            saved = read(cache / 'take.json')
+            assert saved['identity'] == identity and saved['master_sha256'] == file_digest(cache / filename)
+            job['variants'][platform] = saved['variant']
+            write(job_path, job)
+            shutil.copyfile(cache / filename, review / filename)
+            print(f'Reusing the checked {platform} take for this exact review.', flush=True)
+            continue
+        os.environ['TAYVORIQ_VOICE_REPAIR_PLATFORMS'] = platform
+        speech.repair(review.parent)
+        variant = read(job_path)['variants'][platform]
+        assert variant['audio']['postmux_transcript_validation']['passed'] is True
+        with TemporaryDirectory(dir=root, prefix='take-') as name:
+            staging = Path(name) / platform
+            staging.mkdir()
+            shutil.copyfile(review / filename, staging / filename)
+            write(staging / 'take.json', dict(identity=identity, variant=variant,
+                                               master_sha256=file_digest(staging / filename)))
+            staging.rename(cache)
+        print(f'Checked {platform} take retained for this review.', flush=True)
+
+
 def produce(request, claim, controller, worker, output, recordings):
     import tayvoriq_voice_only_repair_v5 as speech
     import tayvoriq_preapproval_ai_audit_v5 as audit
@@ -175,12 +207,11 @@ def produce(request, claim, controller, worker, output, recordings):
         job['github_run_id'] = str(worker)
         write(new / 'job.json', job)
         os.environ['TAYVORIQ_CHATTERBOX_REFERENCE_AUDIO'] = str(wave)
-        os.environ['TAYVORIQ_CHATTERBOX_CIRCUIT_FILE'] = str(scratch / 'chatterbox-circuit.json')
         os.environ['TAYVORIQ_FORCE_VOICE_REGENERATION'] = 'true'
         os.environ['TAYVORIQ_PRE_RENDER_VOICE_GATE'] = 'true'
         speech.v2.base._replace_audio = partial(replace_mix, score)
         with contabo_pre_render_timeout_extension():
-            speech.repair(new.parent)
+            repair_platforms(speech, new, claim, reference, scratch)
 
         job = read(new / 'job.json')
         pictures = {}
@@ -220,7 +251,9 @@ def produce(request, claim, controller, worker, output, recordings):
         write(new / 'publication_quality_gate.json', gate)
         verify_media(new, request, str(controller), seal_verified=True)
         for platform in PLATFORMS:
-            shutil.rmtree(new / platform)
+            stem = new / platform
+            if stem.is_dir():
+                shutil.rmtree(stem)
         page = new / 'index.html'
         page.write_text(page.read_text().replace(str(claim['rejected_run_id']), str(controller)), encoding='utf-8')
         shutil.copytree(original / CONTROL, output / CONTROL)
