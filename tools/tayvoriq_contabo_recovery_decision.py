@@ -646,7 +646,7 @@ def private_native_rate_measurement(controller, token):
 
 
 def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=False, editorial_cpu=False,
-                               calibrated_native=False):
+                               calibrated_native=False, explained_batch=False):
     """Check the executable private workflow's immutable reusable-workflow pin."""
     def content(repo, path, ref):
         payload = subprocess.check_output(
@@ -678,6 +678,8 @@ def private_scene_worker_ready(token, control_repo, *, padding=False, editorial=
             # This pin proves the executable workflow can transport the entire
             # authorized platform/scene list without dropping the second scope.
             markers += ("SCOPED_SCENE_CHECKPOINT_PLAN_V1",)
+        if explained_batch:
+            markers += ('EXPLAINED_SCENE_BATCH_V1', 'explained_scene_plan_verified')
         return all(marker in called for marker in markers)
     except (KeyError, OSError, ValueError, subprocess.SubprocessError):
         return False
@@ -824,7 +826,8 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                      editorial_cpu_lookup=None, editorial_cpu_worker_ready=None,
                      native_rate_lookup=None, calibrated_native_worker_ready=None,
                      terminal_failure_lookup=None, bootstrap_worker_contract=None,
-                     completeness_lookup=None, completeness_worker_contract=None, pre_voice_checkpoint_ready=None, now=None):
+                     completeness_lookup=None, completeness_worker_contract=None, pre_voice_checkpoint_ready=None,
+                     explained_batch_worker_ready=None, now=None):
     if pointer.get("execution_backend") != "contabo_private_runner" or pointer.get("state") != "ACTIVE":
         return None
     if run.get("id") != pointer.get("golden_path_run_id") or run.get("status") != "completed" or run.get("conclusion") != "failure":
@@ -1125,6 +1128,37 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                         scenes=[{"platform": p, "scene": int(n)} for p, n in scenes])
         repeated = [v for v in blockers if v.startswith('visual_agent:scene_repeated_motif:')]
         visual = audit.get('visual_review') or {}
+        expected_batch = [('tiktok', '3'), ('youtube_shorts', '3'), ('youtube_shorts', '5')]
+        if (previous.get('visual_score_contract_recovery_verified') is True
+                and visual.get('score_contract_version') == 'visual-score-v1' and scenes == expected_batch):
+            decision.update(state='AWAITING_VERIFIED_SCENE_FIX', failure_code='EXPLAINED_SCENE_DEFECTS',
+                            decision_required='VERIFY_EXPLAINED_SCENE_BATCH')
+            checks = visual.get('scene_checks') or []
+            bad = {(p,int(n)) for p,n in scenes}
+            try:
+                defects = {(r['platform'],r['scene']) for r in visual['quality_defects']
+                           if r.get('observation') and r.get('correction')}
+                complete = (len(checks)==12 and len({(r['platform'],r['scene']) for r in checks})==12
+                    and {(r['platform'],r['scene']) for r in checks} == {(p,n) for p in PLATFORMS for n in range(1,7)}
+                    and defects == bad and all(r.get('distinct') is True and r.get('relevant') is ((r['platform'],r['scene']) not in bad) for r in checks))
+            except (KeyError,TypeError):complete=False
+            candidate = str(green.get('implementation_sha') or '')
+            history = [previous, *(request.get('quality_recovery_history') or [])]
+            only_visual = all(v.startswith(('score_below_threshold:visual:', 'visual_agent:'))
+                              or v == 'visual_agent_recommendation_block' for v in blockers)
+            if (complete and only_visual and authenticated_voices_passed is True
+                    and not any(r.get('explained_scene_plan_verified') is True for r in history)
+                    and green.get('schema') == 'tayvoriq-production-green-v1'
+                    and green.get('implementation_repository') == STUDIO and green.get('full_preflight_passed') is True
+                    and green.get('quality_gates_weakened') is False and green.get('explained_scene_batch_verified') is True
+                    and re.fullmatch(r'[a-f0-9]{40}',candidate) and candidate != implementation
+                    and explained_batch_worker_ready and explained_batch_worker_ready()):
+                checkpoint_sha=content_digest(checkpoint)
+                key=[request['request_id'],controller,worker,artifact,checkpoint_sha,candidate,'explained-scene-batch-v1']
+                decision.update(state='RETRY_ELIGIBLE', next_implementation_sha=candidate, planned_attempts=1,
+                    explained_scene_plan_verified=True, scoped_scene_plan_verified=True,
+                    checkpoint_content_sha256=checkpoint_sha, decision_key=content_digest(key),
+                    decision_required='REPLACE_ONLY_THREE_EXPLICITLY_REJECTED_SCENES')
         score = visual.get('score')
         checks = visual.get('scene_checks') or []
         try:

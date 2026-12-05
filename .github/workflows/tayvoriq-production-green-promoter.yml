@@ -189,7 +189,8 @@ jobs:
           print(str(data.get('verification_policy_version') or ''))
           requires_clip_guard = Path('tests/test_tayvoriq_retained_clip_exclusion.py').is_file()
           score_guard = not Path('tests/test_tayvoriq_visual_score_contract.py').is_file() or data.get('visual_score_contract_verified') is True
-          print('true' if (not requires_clip_guard or data.get('retained_clip_exclusion_verified') is True) and score_guard else 'false')
+          batch_guard = not Path('tests/test_tayvoriq_explained_scene_batch.py').is_file() or data.get('explained_scene_batch_verified') is True
+          print('true' if (not requires_clip_guard or data.get('retained_clip_exclusion_verified') is True) and score_guard and batch_guard else 'false')
           PY
           )
           current_green="${green_fields[0]:-}"
@@ -559,6 +560,10 @@ jobs:
             python -m pytest -q tests/test_tayvoriq_visual_score_contract.py
             echo 'visual_score_verified=true' >> "$GITHUB_OUTPUT"
           fi
+          if [ -f tests/test_tayvoriq_explained_scene_batch.py ]; then
+            python -m pytest -q tests/test_tayvoriq_explained_scene_batch.py
+            echo 'explained_batch_verified=true' >> "$GITHUB_OUTPUT"
+          fi
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
       - name: Verify source-bound editorial recovery with fresh native media
@@ -689,6 +694,7 @@ jobs:
           SCENE_TIMING_RECONSTRUCTION_VERIFIED: ${{ steps.scoped_scene_plan.outputs.frame_timing_verified }}
           RETAINED_CLIP_EXCLUSION_VERIFIED: ${{ steps.scoped_scene_plan.outputs.retained_clip_verified }}
           VISUAL_SCORE_CONTRACT_VERIFIED: ${{ steps.scoped_scene_plan.outputs.visual_score_verified }}
+          EXPLAINED_SCENE_BATCH_VERIFIED: ${{ steps.scoped_scene_plan.outputs.explained_batch_verified }}
           EDITORIAL_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           EDITORIAL_CPU_BUDGET_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           CALIBRATED_NATIVE_DELIVERY_VERIFIED: ${{ steps.calibrated_native.outputs.verified }}
@@ -747,6 +753,7 @@ jobs:
               'scene_timing_reconstruction_verified':os.environ.get('SCENE_TIMING_RECONSTRUCTION_VERIFIED')=='true',
               'retained_clip_exclusion_verified':os.environ.get('RETAINED_CLIP_EXCLUSION_VERIFIED')=='true',
               'visual_score_contract_verified':os.environ.get('VISUAL_SCORE_CONTRACT_VERIFIED')=='true',
+              'explained_scene_batch_verified':os.environ.get('EXPLAINED_SCENE_BATCH_VERIFIED')=='true',
               'editorial_checkpoint_repair_verified':os.environ.get('EDITORIAL_CHECKPOINT_REPAIR_VERIFIED')=='true',
               'editorial_cpu_budget_verified':os.environ.get('EDITORIAL_CPU_BUDGET_VERIFIED')=='true',
               'editorial_cpu_budget_contract':RUNTIME_BUDGET_CONTRACT,

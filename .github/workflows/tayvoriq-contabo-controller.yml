@@ -200,6 +200,7 @@ jobs:
                   finished_ev_producer=previous.get('repair_kind') == TIKTOK_CTA_RESTART),
               technical_lookup=lambda controller: private_technical_case(controller, os.environ['GH_TOKEN']),
               scoped_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], padding=include_mix),
+              explained_batch_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], explained_batch=True),
               editorial_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial=True),
               editorial_cpu_lookup=lambda controller: private_editorial_cpu_stop(controller, os.environ['GH_TOKEN']),
               editorial_cpu_worker_ready=lambda: private_scene_worker_ready(os.environ['GH_TOKEN'], os.environ['GITHUB_REPOSITORY'], editorial_cpu=True),
@@ -280,6 +281,9 @@ jobs:
                           or (new_kind == SCENE_RECOVERY and previous_kind == SCENE_RECOVERY
                               and plan.get('visual_score_contract_recovery_verified') is True
                               and previous.get('visual_score_contract_recovery_verified') is not True)
+                          or (new_kind == SCENE_RECOVERY and previous_kind == SCENE_RECOVERY
+                              and plan.get('explained_scene_plan_verified') is True
+                              and previous.get('explained_scene_plan_verified') is not True)
                           or (new_kind == PADDING_RECOVERY and previous_kind == SCENE_RECOVERY)
                           or (new_kind == TIKTOK_CTA_RESTART and previous_kind == 'PRE_VOICE_RESTART')
                           or (new_kind == EV_VISUAL_RECOVERY and previous_kind == TIKTOK_CTA_RESTART))
@@ -293,7 +297,7 @@ jobs:
               assert not request.get('ev_visual_recovery_used'), 'EV_VISUAL_RECOVERY_ALREADY_USED'
               request.setdefault('quality_recovery_history', []).append(previous)
               request['ev_visual_recovery_used'] = plan['decision_key']
-          if new_kind == SCENE_RECOVERY and any(plan.get(flag) is True for flag in ('ev_two_scene_plan_verified', 'retained_clip_recovery_verified', 'visual_score_contract_recovery_verified')):
+          if new_kind == SCENE_RECOVERY and any(plan.get(flag) is True for flag in ('ev_two_scene_plan_verified', 'retained_clip_recovery_verified', 'visual_score_contract_recovery_verified', 'explained_scene_plan_verified')):
               request.setdefault('quality_recovery_history', []).append(previous)
           prepare(request, pointer, controller)
           request['quality_recovery'] = {**plan, 'parent_run_id': parent, 'controller_run_id': controller}

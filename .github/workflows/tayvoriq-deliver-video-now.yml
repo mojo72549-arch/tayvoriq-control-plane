@@ -1115,12 +1115,16 @@ jobs:
               assert repair['voice_platforms_passed'] is True
               # SCOPED_SCENE_CHECKPOINT_PLAN_V1: one story scene may occur in both variants.
               scenes = repair['scenes']
-              assert 1 <= len(scenes) <= 2
+              # EXPLAINED_SCENE_BATCH_V1: sealed, explicit defects after a complete audit.
+              explained = repair.get('explained_scene_plan_verified') is True
+              assert 1 <= len(scenes) <= (3 if explained else 2)
               assert all(scene['platform'] in {'tiktok', 'youtube_shorts'}
                          and type(scene['scene']) is int and 1 <= scene['scene'] <= 99 for scene in scenes)
-              if repair.get('ev_two_scene_plan_verified') is True:
+              if explained or repair.get('ev_two_scene_plan_verified') is True:
                   import hashlib
-                  assert scenes == [{'platform': 'tiktok', 'scene': 1}, {'platform': 'tiktok', 'scene': 3}]
+                  expected = ([{'platform':'tiktok','scene':3}, {'platform':'youtube_shorts','scene':3}, {'platform':'youtube_shorts','scene':5}]
+                              if explained else [{'platform': 'tiktok', 'scene': 1}, {'platform': 'tiktok', 'scene': 3}])
+                  assert scenes == expected
                   metadata = json.loads(Path('out/recovery-checkpoint/meta.json').read_text())
                   checkpoint_hash = hashlib.sha256(json.dumps(metadata, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
                   assert checkpoint_hash == repair['checkpoint_content_sha256'], 'EV_SCOPED_CHECKPOINT_HASH_CHANGED'
