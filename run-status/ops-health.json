@@ -1,21 +1,61 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-05T17:53:02.262569Z",
-  "overall": "red",
+  "generated_at": "2026-12-05T18:11:34.057418Z",
+  "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
-    "telegram_notify_allowed": true,
-    "reason": "VERIFIED_STATE_TRANSITION"
+    "telegram_notify_allowed": false,
+    "reason": "INTERNAL_RESEARCH_STATE_NO_USER_ACTION"
   },
   "api_error": null,
-  "research": {},
+  "research": {
+    "schema": "tayvoriq-research-retry-v1",
+    "state": "WAITING",
+    "slot": "evening",
+    "berlin_date": "2026-12-05",
+    "first_deferred_at_epoch": 1796493950.0,
+    "attempts": 1,
+    "retry_at_epoch": 1796494280.19123,
+    "retry_phase": "MODEL_RECOVERY",
+    "last_deferred_at_epoch": 1796494280.1912425,
+    "provider_retry_at_epoch": 1796494280.19123,
+    "max_attempts": 3,
+    "sla_seconds": 600,
+    "valid_until_epoch": 1796494850.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
+    "quality_gates_weakened": false,
+    "production_started": false,
+    "last_research_attempt": "47551638871.1",
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
+      "7177fa4ec83f799f3817aa8044313f649ea8c85f5649d931d7003ab764c8abc0"
+    ],
+    "resume_selection": "20261205-evening-agentv2",
+    "source_pair_timeouts": {
+      "qwen2.5:3b": [
+        "7177fa4ec83f799f3817aa8044313f649ea8c85f5649d931d7003ab764c8abc0"
+      ],
+      "qwen3.5:4b": [
+        "80031b011c1eb397d7507d3f1e5d9fb9cfab20f7a4382b57f385565231ce7574",
+        "7177fa4ec83f799f3817aa8044313f649ea8c85f5649d931d7003ab764c8abc0",
+        "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63"
+      ]
+    },
+    "fallback_source_pairs": [
+      "7177fa4ec83f799f3817aa8044313f649ea8c85f5649d931d7003ab764c8abc0"
+    ],
+    "last_worker_run_id": 47551661237,
+    "last_research_route": "LOCAL_FALLBACK"
+  },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "story-rework-47533364817-778594458385",
     "golden_path_run_id": 47547988960,
     "pointer_updated_at": "2026-12-05T17:45:56.357403+00:00",
-    "current_scope": "production"
+    "current_scope": "research"
   },
   "request": {
     "request_id": "story-rework-47533364817-778594458385",
@@ -40,7 +80,7 @@
   },
   "run": {
     "id": 47547988960,
-    "historical": false,
+    "historical": true,
     "status": "completed",
     "conclusion": "failure",
     "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47547988960",
@@ -124,8 +164,8 @@
   "healthchecks": [
     {
       "name": "Golden Path",
-      "status": "red",
-      "detail": "Monitor the private worker receipt"
+      "status": "yellow",
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -135,40 +175,29 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "REPLAY_DISPATCHED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
       "status": "yellow",
-      "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run"
+      "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot"
     },
     {
       "name": "Quality Gates",
       "status": "yellow",
-      "detail": "Noch nicht erreicht"
+      "detail": "Historischer Qualitätslauf · aktueller Recherche-Slot ohne Produktion"
     }
   ],
-  "incident": {
-    "signature": "47547988960:none",
-    "severity": "critical",
-    "failure_state": null,
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
-    "self_heal_status": "REPLAY_DISPATCHED",
-    "same_generation_replay_required": true,
-    "quality_gates_weakened": false,
-    "user_action_required": false,
-    "recovery_replay_failed": false
-  },
+  "incident": null,
   "telegram": {
     "status": "yellow",
-    "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
+    "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
     "message_id": null
   },
   "recovery": {
-    "status": "REPLAY_DISPATCHED",
-    "source_status": "REPLAY_DISPATCHED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 47548624542,
