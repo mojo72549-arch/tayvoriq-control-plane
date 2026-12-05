@@ -457,7 +457,7 @@ def main():
         result["next_check_at"]=next_tick(datetime.now(timezone.utc))
     result = research_lifecycle(result)
     from tayvoriq_recovery_engineering import reconcile as reconcile_engineering
-    reconcile_engineering(result, pointer, read)
+    reconcile_engineering(result, pointer, read, previous=previous.get('recovery_engineering'))
     from tayvoriq_recovery_engineering import checkpoint_progress
     progress_path = Path('run-status/live') / (str(run_id) + '-1.json')
     restored_progress = checkpoint_progress(result, read(progress_path))

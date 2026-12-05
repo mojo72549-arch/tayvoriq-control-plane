@@ -57,3 +57,28 @@ class PromoterSourceIdentityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_same_green_sha_requires_new_clip_guard_evidence_before_being_current(tmp_path):
+    import sys
+    import textwrap
+    workflow = WORKFLOW.read_text()
+    script = textwrap.dedent(workflow.split("readarray -t green_fields < <(python - <<'PY'", 1)[1]
+        .split('\n          PY', 1)[0])
+    root = tmp_path
+    implementation = root / 'implementation'
+    (implementation / 'tests').mkdir(parents=True)
+    state = root / '.github/state'
+    state.mkdir(parents=True)
+    receipt = dict(schema='tayvoriq-production-green-v1', implementation_sha='a'*40,
+                   full_preflight_passed=True,quality_gates_weakened=False,
+                   verification_policy_version='recovery-contract-v15')
+    path = state / 'tayvoriq-production-green.json'
+    path.write_text(json.dumps(receipt))
+    def evaluate():
+        return subprocess.check_output([sys.executable, '-c', script], cwd=implementation,text=True).splitlines()[-1]
+    assert evaluate() == 'true'
+    (implementation / 'tests/test_tayvoriq_retained_clip_exclusion.py').write_text('')
+    assert evaluate() == 'false'
+    path.write_text(json.dumps({**receipt,'retained_clip_exclusion_verified':True}))
+    assert evaluate() == 'true'

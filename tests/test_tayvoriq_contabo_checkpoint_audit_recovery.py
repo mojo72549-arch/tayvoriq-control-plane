@@ -379,3 +379,40 @@ def test_frame_timing_replay_requires_fresh_verified_bounded_fix(change):
     if change == 'used': args[1]['quality_recovery']['frame_timing_recovery_verified'] = True
     if change == 'wrong_scope': args[1]['quality_recovery']['ev_two_scene_plan_verified'] = False
     assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+
+
+def repeated_scene_args():
+    args, _ = frame_timing_failure_args()
+    args[1]['quality_recovery']['frame_timing_recovery_verified'] = True
+    files = evidence_files(args[1])
+    audit = files['job/preapproval_ai_audit.json']
+    audit['blockers'] = ['score_below_threshold:visual:42<78', 'visual_agent:scene_repeated_motif:tiktok:3',
+                         'visual_agent_recommendation_block']
+    audit['visual_review']['scene_checks'] = [dict(platform=p, scene=str(n), relevant=True,
+        distinct=(p,n)!=('tiktok',3)) for p in ('youtube_shorts','tiktok') for n in range(1,7)]
+    files['self-heal/report.json'] = dict(state='PUBLISHABLE_OUTPUT_RETRY_REQUIRED',
+        quality_gates_weakened=False, reason='Strict visual gate reports retained scene reuse')
+    return args, archive_files(files)
+
+
+def test_repeated_scene_needs_a_verified_clip_guard_and_repairs_only_tiktok_three():
+    args, encoded = repeated_scene_args()
+    assert classify(args, encoded)['failure_code'] == 'REPEATED_SCENE_MOTIF'
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+    args[3]['retained_clip_exclusion_verified'] = True
+    proof = classify(args, encoded)
+    assert proof['state'] == 'RETRY_ELIGIBLE'
+    assert proof['scenes'] == [{'platform':'tiktok','scene':3}]
+    assert proof['retained_clip_recovery_verified'] is True
+    assert proof['quality_failed'] is True and proof['planned_attempts'] == 1
+    assert 'ev_two_scene_plan_verified' not in proof
+    args[1]['quality_recovery_history'] = [{'retained_clip_recovery_verified':True}]
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+
+
+def test_repeated_scene_cannot_replay_old_code_or_aweakened_gate():
+    args, encoded = repeated_scene_args()
+    args[3].update(retained_clip_exclusion_verified=True, implementation_sha=OLD_SHA)
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+    args[3].update(implementation_sha=NEW_SHA, quality_gates_weakened=True)
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'

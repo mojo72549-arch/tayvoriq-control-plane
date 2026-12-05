@@ -186,16 +186,19 @@ jobs:
               raise SystemExit('PRODUCTION_GREEN_POINTER_INTEGRITY_INVALID')
           print(sha)
           print(str(data.get('verification_policy_version') or ''))
+          requires_clip_guard = Path('tests/test_tayvoriq_retained_clip_exclusion.py').is_file()
+          print('true' if not requires_clip_guard or data.get('retained_clip_exclusion_verified') is True else 'false')
           PY
           )
           current_green="${green_fields[0]:-}"
           current_policy="${green_fields[1]:-}"
+          clip_guard_current="${green_fields[2]:-false}"
           test -n "$candidate" || { echo "CANDIDATE_SHA_MISSING"; exit 1; }
           test -n "$current_green" || { echo "PRODUCTION_GREEN_POINTER_MISSING"; exit 1; }
           echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
           echo "current_green=$current_green" >> "$GITHUB_OUTPUT"
           echo "current_policy=$current_policy" >> "$GITHUB_OUTPUT"
-          if [ "$candidate" = "$current_green" ] && [ "$current_policy" = "$TAYVORIQ_GREEN_POLICY_VERSION" ]; then
+          if [ "$candidate" = "$current_green" ] && [ "$current_policy" = "$TAYVORIQ_GREEN_POLICY_VERSION" ] && [ "$clip_guard_current" = true ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "TAYVORIQ_PRODUCTION_GREEN_ALREADY_CURRENT:$candidate:policy=$current_policy"
           else
@@ -546,6 +549,10 @@ jobs:
             python -m pytest -q tests/test_tayvoriq_renderer_frame_recovery.py
             echo 'frame_timing_verified=true' >> "$GITHUB_OUTPUT"
           fi
+          if [ -f tests/test_tayvoriq_retained_clip_exclusion.py ]; then
+            python -m pytest -q tests/test_tayvoriq_retained_clip_exclusion.py
+            echo 'retained_clip_verified=true' >> "$GITHUB_OUTPUT"
+          fi
           echo 'verified=true' >> "$GITHUB_OUTPUT"
 
       - name: Verify source-bound editorial recovery with fresh native media
@@ -674,6 +681,7 @@ jobs:
           TERMINAL_PADDING_CHECKPOINT_VERIFIED: ${{ steps.terminal_padding.outputs.verified }}
           SCOPED_SCENE_PLAN_VERIFIED: ${{ steps.scoped_scene_plan.outputs.verified }}
           SCENE_TIMING_RECONSTRUCTION_VERIFIED: ${{ steps.scoped_scene_plan.outputs.frame_timing_verified }}
+          RETAINED_CLIP_EXCLUSION_VERIFIED: ${{ steps.scoped_scene_plan.outputs.retained_clip_verified }}
           EDITORIAL_CHECKPOINT_REPAIR_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           EDITORIAL_CPU_BUDGET_VERIFIED: ${{ steps.editorial_checkpoint.outputs.verified }}
           CALIBRATED_NATIVE_DELIVERY_VERIFIED: ${{ steps.calibrated_native.outputs.verified }}
@@ -730,6 +738,7 @@ jobs:
               'terminal_padding_checkpoint_verified':os.environ.get('TERMINAL_PADDING_CHECKPOINT_VERIFIED')=='true',
               'scoped_scene_plan_verified':os.environ.get('SCOPED_SCENE_PLAN_VERIFIED')=='true',
               'scene_timing_reconstruction_verified':os.environ.get('SCENE_TIMING_RECONSTRUCTION_VERIFIED')=='true',
+              'retained_clip_exclusion_verified':os.environ.get('RETAINED_CLIP_EXCLUSION_VERIFIED')=='true',
               'editorial_checkpoint_repair_verified':os.environ.get('EDITORIAL_CHECKPOINT_REPAIR_VERIFIED')=='true',
               'editorial_cpu_budget_verified':os.environ.get('EDITORIAL_CPU_BUDGET_VERIFIED')=='true',
               'editorial_cpu_budget_contract':RUNTIME_BUDGET_CONTRACT,

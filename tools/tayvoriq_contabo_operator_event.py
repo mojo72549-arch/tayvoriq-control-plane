@@ -50,11 +50,16 @@ def build_event(result, dispatch_outcome=None):
     if repair.get('failure_code') == 'AMBIGUOUS_SCENE_FRAME_BOUNDARY':
         event['cause'] = 'Die Szenenreparatur kann aus den gerundeten Laufzeiten keine eindeutigen Schnittgrenzen bestimmen.'
         event['decision_required'] = 'Die Produktionstechnik prüft die Rekonstruktion der ursprünglichen Schnittgrenzen.'
+    if repair.get('failure_code') == 'REPEATED_SCENE_MOTIF':
+        event['cause'] = 'Die Qualitätsprüfung beanstandet eine Bildwiederholung in TikTok-Szene 3.'
+        event['decision_required'] = 'Die Clip-Auswahl muss bereits verwendetes Material ausschließen; nur Szene 3 benötigt eine neue Fassung.'
     engineering = result.get('recovery_engineering') or {}
     if engineering.get('state') == 'ESCALATED' and engineering.get('issue_url'):
         event.update(state='TECHNICAL_ESCALATION', task_url=engineering['issue_url'],
+                     next_check_at=result.get('next_check_at'),
                      next='Der technische Fehlerauftrag ist gespeichert: ' + engineering['issue_url'] +
-                          ' Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.')
+                          ' Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.' +
+                          ' Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.')
     if state == "DIAGNOSTICS_REQUIRED":
         event["decision_required"] = "Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren."
     elif state == "AWAITING_VERIFIED_SCENE_FIX":
