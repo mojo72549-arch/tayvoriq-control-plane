@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import time
 from urllib.error import HTTPError, URLError
@@ -28,12 +29,24 @@ def delivery_decision(pointer,request,controller,worker,jobs):
             and worker.get("result_release")=="contabo-result-"+str(rid)
             and not (request.get("production_completion") or {}).get("telegram_message_id")):
         return None
+    revision = request.get("contabo_voice_review_revision") or {}
+    finished_voice_retry = (
+        revision.get("schema") == "tayvoriq-contabo-voice-review-v1"
+        and revision.get("scope") == "voice_only" and revision.get("controller_run_id") == rid
+        and revision.get("request_id") == request["request_id"]
+        and revision.get("source_context_sha256") == request["source_context_sha256"]
+        and revision.get("quality_gates_weakened") is False
+        and re.fullmatch(r"[a-f0-9]{64}", str(worker.get("media_seal_sha256", "")))
+    )
     for job in jobs:
         steps={s["name"]:s.get("conclusion") for s in job.get("steps") or []}
         if steps.get("Assert immutable result and final quality proof")!="success":
-            continue
-        stage=next((name for name in ("Publish review page","Send Telegram review","Finalize verified review delivery")
-                    if steps.get(name) in {"failure","timed_out","cancelled"}),None)
+            stage = "Monitor the private worker receipt"
+            if not finished_voice_retry or steps.get(stage) not in {"failure", "timed_out"}:
+                continue
+        else:
+            stage=next((name for name in ("Publish review page","Send Telegram review","Finalize verified review delivery")
+                        if steps.get(name) in {"failure","timed_out","cancelled"}),None)
         if stage and "Verify both final platform masters locally" not in steps and steps.get("Send Telegram review") in {"failure","success","timed_out","cancelled"}:
             return {"state":"EXTERNAL_BLOCKER","action":"NONE","reason":"LEGACY_REVIEW_ACK_REQUIRED"}
         if stage:
