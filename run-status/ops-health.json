@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-05T09:35:14.002546Z",
+  "generated_at": "2026-12-05T09:51:27.696587Z",
   "overall": "red",
   "intervention_count": 0,
   "user_action_required": false,
@@ -13,8 +13,8 @@
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
     "request_id": "telegram-4060-trend-1",
-    "golden_path_run_id": 47502315636,
-    "pointer_updated_at": "2026-12-05T09:05:46.451325+00:00",
+    "golden_path_run_id": 47505027117,
+    "pointer_updated_at": "2026-12-05T09:43:22.565233+00:00",
     "current_scope": "production"
   },
   "request": {
@@ -46,19 +46,19 @@
     "path": "requests/telegram-4060-trend-1.json"
   },
   "run": {
-    "id": 47502315636,
+    "id": 47505027117,
     "historical": false,
     "status": "completed",
     "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47502315636",
-    "created_at": "2026-12-05T09:04:20Z",
-    "updated_at": "2026-12-05T09:09:06Z",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47505027117",
+    "created_at": "2026-12-05T09:35:24Z",
+    "updated_at": "2026-12-05T09:50:55Z",
     "attempt": 1,
     "progress": 0,
     "current_step": null,
     "last_successful_step": "Complete job",
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
+    "failed_step": "Verify both final platform masters locally",
+    "failed_step_number": 16,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -132,7 +132,7 @@
     {
       "name": "Golden Path",
       "status": "red",
-      "detail": "Monitor the private worker receipt"
+      "detail": "Verify both final platform masters locally"
     },
     {
       "name": "Production Green",
@@ -156,11 +156,11 @@
     }
   ],
   "incident": {
-    "signature": "47502315636:none",
+    "signature": "47505027117:none",
     "severity": "critical",
     "failure_state": null,
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
+    "failed_step": "Verify both final platform masters locally",
+    "failed_step_number": 16,
     "self_heal_status": "RECOVERY_CLASSIFICATION_PENDING",
     "same_generation_replay_required": true,
     "quality_gates_weakened": false,
@@ -178,7 +178,7 @@
     "source_status": "REPLAY_DISPATCHED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 47502315636,
+    "replay_run_id": 47505027117,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -189,14 +189,19 @@
   },
   "events": [
     {
-      "at": "2026-12-05T09:09:06Z",
+      "at": "2026-12-05T09:50:55Z",
       "title": "Recovery-Replay wartet auf Klassifizierung",
-      "detail": "Run 47502315636 · Delivery Watch entscheidet den nächsten gebundenen Recovery-Schritt"
+      "detail": "Run 47505027117 · Delivery Watch entscheidet den nächsten gebundenen Recovery-Schritt"
     },
     {
-      "at": "2026-12-05T09:09:06Z",
+      "at": "2026-12-05T09:50:55Z",
       "title": "Workflow-Fehler",
-      "detail": "Monitor the private worker receipt"
+      "detail": "Verify both final platform masters locally"
+    },
+    {
+      "at": "2026-12-05T09:43:22.565205+00:00",
+      "title": "CHECKPOINT_PROVENANCE_RECORDED",
+      "detail": "contabo-controller"
     },
     {
       "at": "2026-12-05T09:05:46.451305+00:00",
@@ -220,11 +225,6 @@
     },
     {
       "at": "2026-12-04T19:32:26.458455+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-04T18:06:04.567026+00:00",
       "title": "CHECKPOINT_PROVENANCE_RECORDED",
       "detail": "contabo-controller"
     }
