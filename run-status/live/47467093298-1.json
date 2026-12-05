@@ -7,12 +7,9 @@
   "updated_at": "2026-12-05T02:25:32.086131+00:00",
   "observed_at": "2026-12-05T02:25:32.087461+00:00",
   "current": {
-    "phase": "quality",
+    "phase": "repair",
     "status": "failed",
-    "at": "2026-12-05T02:25:32.086131+00:00",
-    "call_id": "checkpoint-QUALITY_AUDIT_1",
-    "round": null,
-    "target": null
+    "at": "2026-12-05T02:26:32Z"
   },
   "events": [
     {
@@ -27,9 +24,87 @@
       "status": "failed",
       "at": "2026-12-05T02:25:32.086131+00:00",
       "call_id": "checkpoint-QUALITY_AUDIT_1"
+    },
+    {
+      "phase": "preflight",
+      "platform": null,
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:preflight:all",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "render",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:render:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "render",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:render:tiktok",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "scenes",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:scenes:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "scenes",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:scenes:tiktok",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "script",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:script:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "script",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:script:tiktok",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "voice",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:voice:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "voice",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-05T02:25:38.622952+00:00",
+      "call_id": "checkpoint-confirmation:voice:tiktok",
+      "proof_source": "retained_checkpoint"
     }
   ],
-  "completed_phases": [],
+  "completed_phases": [
+    "preflight",
+    "render",
+    "scenes",
+    "script",
+    "voice"
+  ],
   "findings": [
     "YouTube · Szene 3: Motiv passt nicht zur Aussage",
     "YouTube · Szene 5: Motiv passt nicht zur Aussage",
@@ -39,5 +114,12 @@
     "visual_agent:YouTube Shorts Szene 5: Visueller Render-/Framing-Fehler durch extrem unscharfes Kabel im Vordergrund, das das Motiv verdeckt.",
     "visual_agent:scene_off_topic:youtube_shorts:3",
     "visual_agent:scene_off_topic:youtube_shorts:5"
-  ]
+  ],
+  "checkpoint_evidence": {
+    "artifact_id": 15910445171,
+    "checkpoint_sha256": "3f25da90a44d60aad349c172150c4192af3fa9d1350240bf342409c2cbf34f45",
+    "confirmed_at": "2026-12-05T02:25:38.622952+00:00",
+    "quality_state": "FAILED",
+    "quality_passed": false
+  }
 }
