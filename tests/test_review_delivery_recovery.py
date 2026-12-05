@@ -50,6 +50,20 @@ def test_only_failed_delivery_after_bound_master_gate_can_resume():
     assert decision(WORKER)["reason"]=="LEGACY_REVIEW_ACK_REQUIRED"
 
 
+def test_bound_voice_retry_can_reach_delivery_after_controller_stops_monitoring():
+    pointer = dict(**REQ, state="ACTIVE", execution_backend="contabo_private_runner",
+                   golden_path_run_id=10, execution_run_id=7)
+    run = dict(id=10, status="completed", conclusion="failure")
+    revision = dict(**REQ, schema="tayvoriq-contabo-voice-review-v1", scope="voice_only",
+                    controller_run_id=10, quality_gates_weakened=False)
+    request = {**REQ, "contabo_voice_review_revision": revision}
+    jobs = [{"steps": [{"name": "Monitor the private worker receipt", "conclusion": "failure"}]}]
+    assert delivery_decision(pointer, request, run, WORKER, jobs) is None
+    sealed = {**WORKER, "media_seal_sha256": "b" * 64}
+    assert delivery_decision(pointer, REQ, run, sealed, jobs) is None
+    assert delivery_decision(pointer, request, run, sealed, jobs)["action"] == "CONTABO_REVIEW_DELIVERY"
+
+
 def test_reachable_page_does_not_cover_a_stale_platform_master(tmp_path):
     setup_files(tmp_path)
     def opener(url,timeout):
