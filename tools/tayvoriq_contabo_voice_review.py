@@ -70,6 +70,17 @@ def command(*args, capture=False):
     return subprocess.run([str(x) for x in args], check=True, text=True, capture_output=capture, timeout=180).stdout
 
 
+def configure_worker_runtime():
+    venv = Path('/var/cache/tayvoriq/venv')
+    config = dict(line.split(' = ', 1) for line in (venv / 'pyvenv.cfg').read_text().splitlines() if ' = ' in line)
+    libraries = Path(config['home']).parent / 'lib'
+    assert (libraries / 'libpython3.11.so.1.0').is_file(), 'CONTABO_PYTHON_RUNTIME_LIBRARY_MISSING'
+    inherited = os.environ.get('LD_LIBRARY_PATH')
+    search_path = f'{libraries}:{inherited}' if inherited else str(libraries)
+    with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+        print(f'LD_LIBRARY_PATH={search_path}', file=env)
+
+
 def picture_identity(path):
     probe = command('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
                     'stream=codec_name,width,height,avg_frame_rate,start_time,duration,nb_frames', '-of', 'json',
@@ -237,3 +248,5 @@ if __name__ == '__main__':
         scope = validate_scope(request, pointer, args.controller, args.worker)
         if args.action == 'produce':
             produce(request, scope, args.controller, args.worker, args.output, args.recordings)
+        else:
+            configure_worker_runtime()
