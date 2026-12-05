@@ -1,0 +1,1269 @@
+{
+  "request_id": "story-rework-47533364817-778594458385",
+  "status": "APPROVED",
+  "source": "story_topic_approval",
+  "approved_via": "telegram_callback",
+  "approval_key": "story:telegram_callback:rework-47533364817-778594458385",
+  "approved_at": "2026-12-05T16:37:30.333Z",
+  "telegram_message_id": 4146,
+  "selection_id": "mincemeat",
+  "trend_id": "1",
+  "topic": "Die erfundene Identität",
+  "trend_scope": "world_society",
+  "language": "Deutsch",
+  "platform": "youtube_tiktok",
+  "mode": "full",
+  "target_duration": 95,
+  "production_profile": "story_explainer_v1",
+  "story_plan_sha256": "a187c95710b26bcffc000c40f140962e0dcbe8fe1e7828a1080f1823bf5d4cb5",
+  "approval_required_before_youtube_publish": true,
+  "tiktok_delivery": "telegram_manual",
+  "content_angle": "Wie sollten gefälschte Dokumente an einem Toten eine Invasion verschleiern?",
+  "source_context": {
+    "story_plan": {
+      "profile": "story_explainer_v1",
+      "episode_id": "mincemeat",
+      "series_id": "unglaublich-aber-passiert",
+      "series_name": "Unglaublich. Aber passiert.",
+      "season_id": "taeuschungen-zweiter-weltkrieg",
+      "season_name": "Täuschungen im Zweiten Weltkrieg",
+      "episode_number": 3,
+      "language": "de",
+      "title": "Die erfundene Identität",
+      "question": "Wie sollten gefälschte Dokumente an einem Toten eine Invasion verschleiern?",
+      "target_duration": 95,
+      "verified_at": "2026-12-05",
+      "narration_profile": "de-recorded-narrator-v1",
+      "recorded_narration": {
+        "package_id": "mincemeat-b-20261205",
+        "manifest_sha256": "2beba3a740fe27043c8db893f63027580475f82ce2186da91520b4865678d2d0"
+      },
+      "platform_description": "Ein Toter vor der Küste Spaniens, eine erfundene Identität und ein Brief, den der deutsche Geheimdienst lesen sollte. Der Mann hinter dem fiktiven Major William Martin hieß Glyndwr Michael. Folge 3 erzählt, wie Operation Mincemeat die alliierte Landung auf Sizilien vorbereitete.",
+      "youtube_tags": [
+        "Operation Mincemeat",
+        "Glyndwr Michael",
+        "Sizilien 1943",
+        "Huelva",
+        "Zweiter Weltkrieg",
+        "Geheimdienst",
+        "Shorts"
+      ],
+      "tiktok_description": "Warum sollte ein geheimer Brief in die Hände des Gegners geraten? Folge 3 über Operation Mincemeat und Glyndwr Michael, den Mann hinter der erfundenen Identität des Major Martin.",
+      "tiktok_hashtags": [
+        "#TAYVORIQ",
+        "#Geschichte",
+        "#OperationMincemeat",
+        "#ZweiterWeltkrieg"
+      ],
+      "sources": [
+        {
+          "publisher": "The National WWII Museum",
+          "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+          "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+        },
+        {
+          "publisher": "Imperial War Museums, Spies, Lies and Deception",
+          "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+          "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+        }
+      ],
+      "claims": [
+        {
+          "id": "fund",
+          "text": "Im April 1943 wird vor Huelva die Leiche eines Mannes in britischer Uniform entdeckt.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "ziel",
+          "text": "Die Alliierten wollten im Frühjahr 1943 das geplante Angriffsziel Sizilien verschleiern.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "major",
+          "text": "Der walisische Glyndwr Michael wurde zur erfundenen Figur Major William Martin.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "biografie",
+          "text": "Private Gegenstände und Nachrichten stützten die erfundene Biografie des Majors.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "briefe",
+          "text": "Die fingierte Korrespondenz stellte Griechenland als Ziel und Sizilien als Ablenkung dar.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "wirkung",
+          "text": "Kopien der Nachrichten erreichten den deutschen Nachrichtendienst. Die deutsche Führung verstärkte Kräfte unter anderem in Griechenland.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "sizilien",
+          "text": "Die Alliierten landeten im Juli 1943 auf Sizilien. Operation Mincemeat war ein Teil der vorherigen Täuschung.",
+          "source_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "scenes": [
+        {
+          "id": "fund",
+          "spoken": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten.",
+          "beat": "hook",
+          "visual": "route",
+          "caption": "Der Fund vor Huelva",
+          "claim_ids": [
+            "fund"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "spanish-fisherman-and-briefcase",
+            "action": "Boot auf dem Meer und Aktentasche als wiederkehrendes Motiv."
+          }
+        },
+        {
+          "id": "ziel",
+          "spoken": "Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg?",
+          "beat": "setup",
+          "visual": "route",
+          "caption": "Das wirkliche Ziel",
+          "claim_ids": [
+            "ziel"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "allied-landing-forces",
+            "action": "Vorbereitung und Kontext der Operation mit Schreibtischarbeit und Aufnahmen von der sizilianischen Küste."
+          }
+        },
+        {
+          "id": "major",
+          "spoken": "Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie.",
+          "beat": "obstacle",
+          "visual": "document",
+          "caption": "Der erfundene Major",
+          "claim_ids": [
+            "major"
+          ],
+          "graphic": {
+            "heading": "Der erfundene Major",
+            "date": "1943",
+            "detail": "Szenische Illustration"
+          },
+          "critical": [
+            "William Martin",
+            "Wales"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "british-paperwork",
+            "action": "Erfundene Identität, dargestellt durch die Arbeit mit zeittypischen Schreibgeräten und Dokumenten."
+          }
+        },
+        {
+          "id": "biografie",
+          "spoken": "Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann.",
+          "beat": "obstacle",
+          "visual": "document",
+          "caption": "Ein Leben auf Papier",
+          "claim_ids": [
+            "biografie"
+          ],
+          "graphic": {
+            "heading": "Ein Leben auf Papier",
+            "date": "1943",
+            "detail": "Szenische Illustration"
+          },
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "british-paperwork",
+            "action": "Persönliche Gegenstände und private Aufnahmen machen eine erfundene Biografie glaubhaft."
+          }
+        },
+        {
+          "id": "briefe",
+          "spoken": "In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt.",
+          "beat": "turn",
+          "visual": "document",
+          "caption": "Der fingierte Brief",
+          "claim_ids": [
+            "briefe"
+          ],
+          "graphic": {
+            "heading": "Der fingierte Brief",
+            "date": "1943",
+            "detail": "Szenische Illustration"
+          },
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "spanish-fisherman-and-briefcase",
+            "action": "Die Aktentasche und die schriftliche Täuschung in aufeinanderfolgenden Nahaufnahmen."
+          }
+        },
+        {
+          "id": "wirkung",
+          "spoken": "Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland.",
+          "beat": "answer",
+          "visual": "route",
+          "caption": "Die falsche Spur",
+          "claim_ids": [
+            "wirkung"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "german-troops-context",
+            "action": "Folgen der Täuschung anhand der Schriftstücke und einer zeitgenössisch inszenierten Truppenbewegung."
+          }
+        },
+        {
+          "id": "sizilien",
+          "spoken": "Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete.",
+          "beat": "present",
+          "visual": "route",
+          "caption": "Die Landung auf Sizilien",
+          "claim_ids": [
+            "sizilien"
+          ],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "allied-landing-forces",
+            "action": "Historische Aufnahmen von alliierten Soldaten und Schiffen an der sizilianischen Küste."
+          }
+        },
+        {
+          "id": "ausblick",
+          "spoken": "Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte.",
+          "beat": "closing",
+          "visual": "route",
+          "caption": "Ausblick auf Folge vier",
+          "claim_ids": [],
+          "visual_requirements": [
+            "realistic_subjects",
+            "scene_subject_match",
+            "meaningful_motion",
+            "character_continuity",
+            "narrative_causality",
+            "no_schematic_fallback"
+          ],
+          "shot_direction": {
+            "character_id": "maritime-teaser",
+            "action": "Persönliche Gegenstände und Kriegsschiffe als Überleitung zur Fortsetzung."
+          }
+        }
+      ]
+    },
+    "sources": [
+      {
+        "publisher": "The National WWII Museum",
+        "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+        "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+      },
+      {
+        "publisher": "Imperial War Museums, Spies, Lies and Deception",
+        "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+        "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+      }
+    ],
+    "independent_news_count": 2,
+    "verified_at": "2026-12-05",
+    "quality_gates_weakened": false,
+    "fallback_editorial_answers": {
+      "what_happened": "Die erfundene Identität",
+      "why_happening": "Im April 1943 wird vor Huelva die Leiche eines Mannes in britischer Uniform entdeckt.",
+      "who_is_affected": "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+      "personal_impact": "Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete.",
+      "action_now": "Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte."
+    }
+  },
+  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
+  "primary_hook": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten.",
+  "state_history": [
+    {
+      "state": "APPROVED",
+      "at": "2026-12-05T16:37:30.333Z",
+      "actor": "telegram_callback"
+    }
+  ],
+  "contract_sha256": "e991a9ca1e8b0d2524f6c9214781c45ea14a37cf48ac70783c441631e8e9b3ea",
+  "rework_of_request_id": "story-mincemeat-local-20261205",
+  "rejected_review_id": 47533364817,
+  "rework_decision_id": "554522072951948651",
+  "rework_feedback": "Bildmaterial oder Bildgestaltung entspricht nicht der Freigabe.",
+  "original_source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+  "visual_acceptance_criteria": [
+    "realistic_subjects",
+    "scene_subject_match",
+    "meaningful_motion",
+    "character_continuity",
+    "narrative_causality",
+    "no_schematic_fallback"
+  ],
+  "rework_scope": "scenes_only",
+  "audio_reuse": {
+    "schema": "tayvoriq-story-audio-reuse-v1",
+    "source_request_id": "story-mincemeat-local-20261205",
+    "source_run_id": 47533364817,
+    "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+    "script_sha256": "35236767675624af56c477ea8b42599d6a591f2c57f8c62256a6c20ca23252e8",
+    "source_video_sha256": "8b693a9b0290f3de727db59b50b59b7b5f2f436d57e0f205cadf96563fb029c3",
+    "source_video_url": "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/47533364817/short_youtube.mp4",
+    "audio_stream_sha256": "50e4df8505919ce164689f87317aae70c9c46da8fbc58093aed6ea1f496e3d42",
+    "forbid_tts": true,
+    "preserve_timing": true
+  },
+  "rework_preserve": [
+    "topic",
+    "sources",
+    "claims",
+    "script",
+    "voice",
+    "audio",
+    "captions",
+    "timing"
+  ],
+  "rework_replace": [
+    "visuals",
+    "scene_direction",
+    "final_export"
+  ],
+  "media_cost_policy": {
+    "schema": "tayvoriq-media-cost-policy-v1",
+    "additional_cost_budget_eur": 0,
+    "paid_generation_allowed": false,
+    "allowed_sources": [
+      "pexels",
+      "public_domain_archive"
+    ],
+    "allowed_compute": [
+      "existing_contabo"
+    ],
+    "cost_increases_require_new_user_authorization": true
+  },
+  "visual_rework_bundle": {
+    "schema": "tayvoriq-visual-rework-bundle-v1",
+    "source_run_id": 47533364817,
+    "plan_sha256": "a187c95710b26bcffc000c40f140962e0dcbe8fe1e7828a1080f1823bf5d4cb5",
+    "scenes": [
+      {
+        "scene_id": "fund",
+        "character_id": "spanish-fisherman-and-briefcase",
+        "shots": [
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/27628580/12188628_1920_1080_50fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-man-is-in-a-small-boat-in-the-ocean-27628580/",
+            "creator": "Doğan Alpaslan Demir",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "be589ec9e401d9af836bfe35be498c6d56f357974c866668d31e83e50e838707",
+            "start_frame": 7,
+            "frames": 114,
+            "layout": "crop",
+            "horizontal_anchor": 0.44,
+            "vertical_anchor": 1.0,
+            "zoom": 1.59,
+            "subject": "A fisherman rowing a small boat in the sea.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "fund",
+              "shot_index": 0,
+              "asset_sha256": "be589ec9e401d9af836bfe35be498c6d56f357974c866668d31e83e50e838707",
+              "frame_sha256": [
+                "42c72d2a5ffa7e099603fdd72c41253d8854d733784d0fe839bc8defaebe0595",
+                "f10cdc08389f17257b5ae8b4e2d82155d6ab4472aa93afc1da907f6297af9ba5",
+                "085c34f13ce78bc0a285dc155b9c5b3fb75168103ee3467071f0940abdf7954d"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/9564702/9564702-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-man-opening-a-briefcase-9564702/",
+            "creator": "MART PRODUCTION",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "a31d6598d79fc1c536ba9897c2a8dda5dbd50d6058fb3cc69d91af00c45bbc61",
+            "start_frame": 216,
+            "frames": 94,
+            "layout": "crop",
+            "horizontal_anchor": 0.64,
+            "vertical_anchor": 1.0,
+            "zoom": 1.48,
+            "subject": "A hand lifting the lid of a dark briefcase.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "fund",
+              "shot_index": 1,
+              "asset_sha256": "a31d6598d79fc1c536ba9897c2a8dda5dbd50d6058fb3cc69d91af00c45bbc61",
+              "frame_sha256": [
+                "83e4fa73ca5d7976fedbc26b986a8eaeb97aa7b315b7f50bce071677fb468856",
+                "42399049b6d7bfaa1aa284db4d5de6294f266548b8e6a29654ef1d7066ee7afd",
+                "6db81ed53b7d415c78bd92ae3e3d7cfaf11817f2baf8c34065f07036df809ef5"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/30117914/12916675_1920_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/vintage-desk-with-typewriter-and-papers-30117914/",
+            "creator": "utopia 36",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "529709d56a50b5f525aa2ec8ca2b9667e021bd4d91819e704370e5b0e939514c",
+            "start_frame": 96,
+            "frames": 81,
+            "layout": "crop",
+            "horizontal_anchor": 0.27,
+            "vertical_anchor": 0.6,
+            "zoom": 1.06,
+            "subject": "Hands handling papers on a desk with an old typewriter.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "fund",
+              "shot_index": 2,
+              "asset_sha256": "529709d56a50b5f525aa2ec8ca2b9667e021bd4d91819e704370e5b0e939514c",
+              "frame_sha256": [
+                "1f5600bee84c39ea6053c7acf7ab0dede96bc3ce9a826560970a6ec525208d3f",
+                "c4f6fe6921740ff4312ce3922811518f8e5d32de05596a9c7c027fe59f551877",
+                "6a3960a764aea22853f432f50ee266442caa25acf59a2b611542375c69a6e6e0"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "ziel",
+        "character_id": "allied-landing-forces",
+        "shots": [
+          {
+            "media_source": "dvids",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2007/DOD_107891018/DOD_107891018-1024x576-1769k.mp4",
+            "source_url": "https://www.dvidshub.net/video/759159/operation-husky",
+            "creator": "U.S. Marine Corps / Cpl. Kenny Gomez, DVIDS",
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "additional_cost_eur": 0,
+            "sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+            "start_frame": 614,
+            "frames": 97,
+            "layout": "crop",
+            "horizontal_anchor": 0.55,
+            "vertical_anchor": 0.5,
+            "zoom": 1.0,
+            "subject": "Soldiers lining a coast in the early hours.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "ziel",
+              "shot_index": 0,
+              "asset_sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+              "frame_sha256": [
+                "3c13784befea943bb2262ceaef9c4e3083043ec047c582a21f865d5a7b423ffe",
+                "398d5b74161bcaebaec9c46ed1379bebe944e66a30df8fdb540f01100af768be",
+                "ac864f0ac916d10c199f5bffacfcd2896d31b689151e135beda1ae7d0422e1b4"
+              ],
+              "historical_context_checked": true,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/7969842/7969842-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-person-typing-using-a-typewriter-7969842/",
+            "creator": "Ron Lach",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "91881f0eba4f205274a75f564eeaf6d9caa0c970754b1b859a7d6acbb33b234d",
+            "start_frame": 335,
+            "frames": 124,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.57,
+            "zoom": 1.0,
+            "subject": "Fingers typing on the keys of a manual typewriter with a sheet of paper.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "ziel",
+              "shot_index": 1,
+              "asset_sha256": "91881f0eba4f205274a75f564eeaf6d9caa0c970754b1b859a7d6acbb33b234d",
+              "frame_sha256": [
+                "c232fbfaaaa9602198de49dcd8015f1c9ce671108d7d05af57f860282f270e09",
+                "81156676c717b698c3a9301c3d8429c0e047a6cba8f9b0ca2dac0cbe7bd4a20d",
+                "bcadd5fd9dc0c9193b234a1ab2f78119ad728fef44eb7183694ec7891e41e1fd"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "dvids",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2007/DOD_107891018/DOD_107891018-1024x576-1769k.mp4",
+            "source_url": "https://www.dvidshub.net/video/759159/operation-husky",
+            "creator": "U.S. Marine Corps / Cpl. Kenny Gomez, DVIDS",
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "additional_cost_eur": 0,
+            "sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+            "start_frame": 1176,
+            "frames": 101,
+            "layout": "crop",
+            "horizontal_anchor": 0.52,
+            "vertical_anchor": 0.55,
+            "zoom": 1.0,
+            "subject": "Allied personnel and landing craft at the Sicilian shore.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "ziel",
+              "shot_index": 2,
+              "asset_sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+              "frame_sha256": [
+                "effe1cf2dabd6a2c1ba94b975103c3413385d984f0fbfd2c2391f3deddc9eed3",
+                "b02269bf2e97c3f0ba6c98aa8aac31e9a5a71a8fbcbc3a7a0c14cdf8760dd831",
+                "572338f7f0faa2f231ada14e59cf1c1ce84e259887da8df5a2d2e15260b4b5bd"
+              ],
+              "historical_context_checked": true,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "major",
+        "character_id": "british-paperwork",
+        "shots": [
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/30117914/12916675_1920_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/vintage-desk-with-typewriter-and-papers-30117914/",
+            "creator": "utopia 36",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "529709d56a50b5f525aa2ec8ca2b9667e021bd4d91819e704370e5b0e939514c",
+            "start_frame": 36,
+            "frames": 133,
+            "layout": "crop",
+            "horizontal_anchor": 0.28,
+            "vertical_anchor": 0.55,
+            "zoom": 1.02,
+            "subject": "Hands handling papers on a desk with an old typewriter.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "major",
+              "shot_index": 0,
+              "asset_sha256": "529709d56a50b5f525aa2ec8ca2b9667e021bd4d91819e704370e5b0e939514c",
+              "frame_sha256": [
+                "4f093eaa64ecbe39424cdc34f6f7d33055d6b03512dd49e09cb609c0f7ad8829",
+                "2103db93d2d7efbd7aa56827e4735b1f3068af3c849efb7c0950518de49cf09b",
+                "fe4e08e7ab04cca7c9ad5d17537faa2ba74c2f987d17cdf82a586ecc32bcbf55"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/7969842/7969842-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-person-typing-using-a-typewriter-7969842/",
+            "creator": "Ron Lach",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "91881f0eba4f205274a75f564eeaf6d9caa0c970754b1b859a7d6acbb33b234d",
+            "start_frame": 170,
+            "frames": 118,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.62,
+            "zoom": 1.0,
+            "subject": "Fingers typing on the keys of a manual typewriter with a sheet of paper.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "major",
+              "shot_index": 1,
+              "asset_sha256": "91881f0eba4f205274a75f564eeaf6d9caa0c970754b1b859a7d6acbb33b234d",
+              "frame_sha256": [
+                "07104f5530b178461668a72d95fc910bfef8ff8a183ccdfaaf0627902b05c857",
+                "64375353fa82adfd446283c046c7c27a06dbcfd27c21867a238010c6f285735c",
+                "30244614ed6c21f8081442dd5444dcc8efef535d57c61e247eb6beb4fe091a71"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/7317430/7317430-hd_1080_1920_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/brown-enveloped-with-lettter-inside-7317430/",
+            "creator": "Angela Roma",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "597a1535bdc96d4dac89fb61edcc1dd7d1322f8516af529a91a4c9daf968536a",
+            "start_frame": 59,
+            "frames": 148,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.5,
+            "zoom": 1.0,
+            "subject": "Hands pulling a letter out of a brown envelope.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "major",
+              "shot_index": 2,
+              "asset_sha256": "597a1535bdc96d4dac89fb61edcc1dd7d1322f8516af529a91a4c9daf968536a",
+              "frame_sha256": [
+                "910bb4e7e5c695de12c574327e2e22ecb4cb677984c328336ed0c97a183cb198",
+                "582906f3aa7d7ec34b392d5ad1038be4a86f3135a0e524dd1c4857a884318501",
+                "fb06ded1ff347dc3fd9cabc0912b66b98e5d52ac79f383a8b2c29c8a8b7aba69"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "biografie",
+        "character_id": "british-paperwork",
+        "shots": [
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/6918039/6918039-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-person-writing-a-letter-on-a-paper-using-a-fountain-pen-6918039/",
+            "creator": "cottonbro studio",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "f54e4f590869a894588e8a0ebd98492b6d3cce1b6775ee79188f0455d9e89bb6",
+            "start_frame": 403,
+            "frames": 95,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.74,
+            "zoom": 1.04,
+            "subject": "A hand writing a letter with a fountain pen and ink.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "biografie",
+              "shot_index": 0,
+              "asset_sha256": "f54e4f590869a894588e8a0ebd98492b6d3cce1b6775ee79188f0455d9e89bb6",
+              "frame_sha256": [
+                "74de6c77840bb44a36e018754fb9de78866a9feb5055059141102fd6fee70a40",
+                "8083ee3bc0a81936b2c7df0ee4fecbb09170b183298c02ef5ebd2fdce2ba577b",
+                "13b907a280f708b845d42accc5f3c6ac0c5d64cad4e7793e4f04ab5091408cc1"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/8532654/8532654-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-close-up-of-a-person-s-hands-holding-photos-8532654/",
+            "creator": "kaboompics",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "854a1047a76c59338aa905a54dcab588555dfae5ec68ffda150d15ff6ce31aea",
+            "start_frame": 84,
+            "frames": 188,
+            "layout": "crop",
+            "horizontal_anchor": 0.56,
+            "vertical_anchor": 0.62,
+            "zoom": 1.0,
+            "subject": "Hands handling black and white photographs.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "biografie",
+              "shot_index": 1,
+              "asset_sha256": "854a1047a76c59338aa905a54dcab588555dfae5ec68ffda150d15ff6ce31aea",
+              "frame_sha256": [
+                "2d8fabbbe7923d4c5eac83e65fc0f4811392bf715b6ab4a7a2c26c2288d27eca",
+                "0706933fdd089a7144614a5eca80bf42062b5ac27d182ab08e3d2b29065a4cb6",
+                "061cb8527afe59a3abb90dc391b4bb0e3b2d37920346237934076903656d8ea3"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "briefe",
+        "character_id": "spanish-fisherman-and-briefcase",
+        "shots": [
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/9564702/9564702-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-man-opening-a-briefcase-9564702/",
+            "creator": "MART PRODUCTION",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "a31d6598d79fc1c536ba9897c2a8dda5dbd50d6058fb3cc69d91af00c45bbc61",
+            "start_frame": 494,
+            "frames": 68,
+            "layout": "crop",
+            "horizontal_anchor": 0.64,
+            "vertical_anchor": 1.0,
+            "zoom": 1.48,
+            "subject": "A hand lifting the lid of a dark briefcase.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "briefe",
+              "shot_index": 0,
+              "asset_sha256": "a31d6598d79fc1c536ba9897c2a8dda5dbd50d6058fb3cc69d91af00c45bbc61",
+              "frame_sha256": [
+                "bd55c7bbb86a08c95c54bdd4417c2834c644828fcfe792f74cb891eb373f41d5",
+                "573394740fd3387139f33f8baff3ae1a7dd17208ad5eb1c865cb7874b1d444ed",
+                "d31f56c1d96d32e84999e5254d5481baf2ae823063f85e2aa01d03fcf9803335"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/7317430/7317430-hd_1080_1920_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/brown-enveloped-with-lettter-inside-7317430/",
+            "creator": "Angela Roma",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "597a1535bdc96d4dac89fb61edcc1dd7d1322f8516af529a91a4c9daf968536a",
+            "start_frame": 47,
+            "frames": 116,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.5,
+            "zoom": 1.0,
+            "subject": "Hands pulling a letter out of a brown envelope.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "briefe",
+              "shot_index": 1,
+              "asset_sha256": "597a1535bdc96d4dac89fb61edcc1dd7d1322f8516af529a91a4c9daf968536a",
+              "frame_sha256": [
+                "b28816384968a5b5ddcd56876a1c50dcf81cac6cdd37ae3e14d442cfef242288",
+                "fa52d80b33166d8439cbcc24dfe6730ffb36700a5bd3efe65da4daa7db471cf2",
+                "31ae64483d1c8677a153349f73be7d33e1ee91ac82d073b3b06488927ddcc1f0"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/6918039/6918039-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-person-writing-a-letter-on-a-paper-using-a-fountain-pen-6918039/",
+            "creator": "cottonbro studio",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "f54e4f590869a894588e8a0ebd98492b6d3cce1b6775ee79188f0455d9e89bb6",
+            "start_frame": 528,
+            "frames": 82,
+            "layout": "crop",
+            "horizontal_anchor": 0.48,
+            "vertical_anchor": 0.78,
+            "zoom": 1.02,
+            "subject": "A hand writing a letter with a fountain pen and ink.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "briefe",
+              "shot_index": 2,
+              "asset_sha256": "f54e4f590869a894588e8a0ebd98492b6d3cce1b6775ee79188f0455d9e89bb6",
+              "frame_sha256": [
+                "32ed9d21625700cb52835d3a1b56ef6a250468df1c1f61c1f6c4ede53c40d40f",
+                "2cb5aa4eca3db7e2f8d766c52b8921458b94d1899ff4835b50cc83646167bb42",
+                "c0c80314c6870a0827287bd07b5f632871c8443d076d140642a1d082afb3d652"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "wirkung",
+        "character_id": "german-troops-context",
+        "shots": [
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/30117914/12916675_1920_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/vintage-desk-with-typewriter-and-papers-30117914/",
+            "creator": "utopia 36",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "529709d56a50b5f525aa2ec8ca2b9667e021bd4d91819e704370e5b0e939514c",
+            "start_frame": 127,
+            "frames": 67,
+            "layout": "crop",
+            "horizontal_anchor": 0.28,
+            "vertical_anchor": 0.58,
+            "zoom": 1.02,
+            "subject": "Hands handling papers on a desk with an old typewriter.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "wirkung",
+              "shot_index": 0,
+              "asset_sha256": "529709d56a50b5f525aa2ec8ca2b9667e021bd4d91819e704370e5b0e939514c",
+              "frame_sha256": [
+                "653d613e201f2aedae9a7fc3c00f03b35b9042aac2bdeedffa0a0b909ca597f9",
+                "23a14e89948f73fa33cb93bac432c14cd6259d4d79856c6586fde789f82e735a",
+                "7b0f41b7f59c77ff58fa493e1caed31b4678f6b2ff93ab3721d30da7d2aebd3a"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/12522257/12522257-hd_1920_1080_24fps.mp4",
+            "source_url": "https://www.pexels.com/video/historic-footage-of-german-soldiers-12522257/",
+            "creator": "Artur Szczubelek",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "7dcdda6134ed27822f9e977af37c4c0002157be299e2dd655e9848d5c61d0190",
+            "start_frame": 242,
+            "frames": 147,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.5,
+            "zoom": 1.05,
+            "subject": "Silhouettes of helmeted soldiers walking through a dark brick tunnel.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "wirkung",
+              "shot_index": 1,
+              "asset_sha256": "7dcdda6134ed27822f9e977af37c4c0002157be299e2dd655e9848d5c61d0190",
+              "frame_sha256": [
+                "20ad1de76273e4575cfaf5f5bd469e1bf6284de09909f8ff7706bb7f3dcbda9c",
+                "36dc983fb0bf65d6f3fafafbba5d2558a89817beffb2500d45c7d7cb393f259c",
+                "b140c3ccf6a7a92d97f165c332c5f88e60326c7f4d01adea30c1a9677095d318"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "sizilien",
+        "character_id": "allied-landing-forces",
+        "shots": [
+          {
+            "media_source": "dvids",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2007/DOD_107891018/DOD_107891018-1024x576-1769k.mp4",
+            "source_url": "https://www.dvidshub.net/video/759159/operation-husky",
+            "creator": "U.S. Marine Corps / Cpl. Kenny Gomez, DVIDS",
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "additional_cost_eur": 0,
+            "sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+            "start_frame": 691,
+            "frames": 103,
+            "layout": "crop",
+            "horizontal_anchor": 0.5,
+            "vertical_anchor": 0.5,
+            "zoom": 1.0,
+            "subject": "Men in Allied uniforms carrying equipment ashore.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "sizilien",
+              "shot_index": 0,
+              "asset_sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+              "frame_sha256": [
+                "b0d8c7718bae579f6269505adae3cddec058feceb6ef3f29484e94f970076c5d",
+                "abda83a5a25a9b326201f3ae5c569fa0f7b9b5827528a239aa7b74cf7075c5a0",
+                "470709448e1f814ada804d3323ca5fc9fcf0fe40b5b02351745ecec6fda6dce4"
+              ],
+              "historical_context_checked": true,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "dvids",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2007/DOD_107891018/DOD_107891018-1024x576-1769k.mp4",
+            "source_url": "https://www.dvidshub.net/video/759159/operation-husky",
+            "creator": "U.S. Marine Corps / Cpl. Kenny Gomez, DVIDS",
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "additional_cost_eur": 0,
+            "sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+            "start_frame": 1226,
+            "frames": 97,
+            "layout": "crop",
+            "horizontal_anchor": 0.61,
+            "vertical_anchor": 0.6,
+            "zoom": 1.0,
+            "subject": "Landing beach with vessels offshore and movement on the sand.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "sizilien",
+              "shot_index": 1,
+              "asset_sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+              "frame_sha256": [
+                "239cd86ee9f575744e91374205585ef13ba205b666b22a68975ab56fa78e49fa",
+                "8451e0a843e88ba73c74ca023b4e440509111833b7d64ce11ca01c4aed5cc9a6",
+                "15f66e8a82fe9720344b815ec8defb838eb67b4927bc84908e2c4930a920e683"
+              ],
+              "historical_context_checked": true,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scene_id": "ausblick",
+        "character_id": "maritime-teaser",
+        "shots": [
+          {
+            "media_source": "pexels",
+            "url": "https://videos.pexels.com/video-files/8532654/8532654-hd_2048_1080_25fps.mp4",
+            "source_url": "https://www.pexels.com/video/a-close-up-of-a-person-s-hands-holding-photos-8532654/",
+            "creator": "kaboompics",
+            "license": "Pexels",
+            "license_url": "https://www.pexels.com/license/",
+            "additional_cost_eur": 0,
+            "sha256": "854a1047a76c59338aa905a54dcab588555dfae5ec68ffda150d15ff6ce31aea",
+            "start_frame": 132,
+            "frames": 71,
+            "layout": "crop",
+            "horizontal_anchor": 0.56,
+            "vertical_anchor": 0.66,
+            "zoom": 1.0,
+            "subject": "Hands handling black and white photographs.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "ausblick",
+              "shot_index": 0,
+              "asset_sha256": "854a1047a76c59338aa905a54dcab588555dfae5ec68ffda150d15ff6ce31aea",
+              "frame_sha256": [
+                "85b063eb36b299195e55c0b5caa35b903c4f8e5565e26a46ff1c9202bbebdbb1",
+                "e7fb9f902ad9282b38e9a1e738bbd66ecea4672222a54ac673f9c4d27e100043",
+                "e5d7f8145a5cebaf8124c3b7bd3b7ffb895c59127a99f727a7ec76cc2eb49a23"
+              ],
+              "historical_context_checked": false,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          },
+          {
+            "media_source": "dvids",
+            "url": "https://d34w7g4gy10iej.cloudfront.net/video/2007/DOD_107891018/DOD_107891018-1024x576-1769k.mp4",
+            "source_url": "https://www.dvidshub.net/video/759159/operation-husky",
+            "creator": "U.S. Marine Corps / Cpl. Kenny Gomez, DVIDS",
+            "license": "Public Domain",
+            "license_url": "https://www.dvidshub.net/about/copyright",
+            "additional_cost_eur": 0,
+            "sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+            "start_frame": 506,
+            "frames": 94,
+            "layout": "crop",
+            "horizontal_anchor": 0.48,
+            "vertical_anchor": 0.47,
+            "zoom": 1.0,
+            "subject": "Silhouettes of naval vessels out at sea.",
+            "independent_audit": {
+              "schema": "tayvoriq-real-scene-audit-v1",
+              "origin": "independent_visual_review",
+              "model_revision": "Codex image and edit inspection 2026-12-05",
+              "scene_id": "ausblick",
+              "shot_index": 1,
+              "asset_sha256": "b69e6c9a3c88e2459d8bc2d7dbabc934406b3ac9878a9136a9c96036711dec59",
+              "frame_sha256": [
+                "e8a9fa5689b0e4297c7474aaf5d660f4e7c35f4603a2d40587349cabbf8c9ca2",
+                "85126097cfee5e8f59c04fd4ca28e7e2e82f3124734a2af95b706fbf852fbce2",
+                "053ba77b68e380c8efed12add883d9d06bddb3a48d5e42afd86dc7d32d819aed"
+              ],
+              "historical_context_checked": true,
+              "criteria": {
+                "realistic_subjects": true,
+                "scene_subject_match": true,
+                "meaningful_motion": true,
+                "character_continuity": true,
+                "narrative_causality": true,
+                "no_schematic_fallback": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "scene_rework_route": {
+    "schema": "tayvoriq-free-scene-route-v1",
+    "source_run_id": 47533364817,
+    "original_source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+    "bundle_sha256": "dd3f17cd5d202d42c6a52b49f46a42f404e15fb8b0cd5b80b99444a61307ffba",
+    "footage_montage": true,
+    "verification_receipt": {
+      "schema": "tayvoriq-scene-rework-verification-v1",
+      "state": "SCENE_REWORK_ASSEMBLY_VERIFIED",
+      "tests_passed": true,
+      "ffmpeg_audio_preservation_passed": true,
+      "tested_sha": "86dc85337150f2f0689a90590d25cd481bfbed95",
+      "run_id": 47547547895,
+      "bundle_sha256": "dd3f17cd5d202d42c6a52b49f46a42f404e15fb8b0cd5b80b99444a61307ffba",
+      "all_shots_passed": true,
+      "tested_encoded_audio_sha256": "50e4df8505919ce164689f87317aae70c9c46da8fbc58093aed6ea1f496e3d42",
+      "minutes": 1.485,
+      "reviewed_shots": 20,
+      "final_quality_gate": true,
+      "quality_gates_weakened": false
+    }
+  },
+  "active_story_implementation_sha": "86dc85337150f2f0689a90590d25cd481bfbed95",
+  "story_pending_at": "2026-12-05T17:27:51Z"
+}
