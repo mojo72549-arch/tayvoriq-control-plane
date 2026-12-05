@@ -155,6 +155,7 @@ def produce(request, claim, controller, worker, output, recordings):
     import tayvoriq_voice_only_repair_v5 as speech
     import tayvoriq_preapproval_ai_audit_v5 as audit
     import tayvoriq_publication_quality_gate_v2 as quality
+    from tayvoriq_tts_router_v27 import contabo_pre_render_timeout_extension
 
     with TemporaryDirectory(prefix='tayvoriq-voice-review-') as name:
         scratch = Path(name)
@@ -174,8 +175,12 @@ def produce(request, claim, controller, worker, output, recordings):
         job['github_run_id'] = str(worker)
         write(new / 'job.json', job)
         os.environ['TAYVORIQ_CHATTERBOX_REFERENCE_AUDIO'] = str(wave)
+        os.environ['TAYVORIQ_CHATTERBOX_CIRCUIT_FILE'] = str(scratch / 'chatterbox-circuit.json')
+        os.environ['TAYVORIQ_FORCE_VOICE_REGENERATION'] = 'true'
+        os.environ['TAYVORIQ_PRE_RENDER_VOICE_GATE'] = 'true'
         speech.v2.base._replace_audio = partial(replace_mix, score)
-        speech.repair(new.parent)
+        with contabo_pre_render_timeout_extension():
+            speech.repair(new.parent)
 
         job = read(new / 'job.json')
         pictures = {}
