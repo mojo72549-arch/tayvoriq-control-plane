@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "47533364817",
+  "run_attempt": "1",
+  "source_request_id": "story-mincemeat-local-20261205",
+  "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+  "studio_sha": "4dc5de312ac1e41cb9194b28d1173fb84972c836",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "0d332010852b60079f4cc7246f3a8b19191709b75b235438e75dfd16c1613fa8",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "0d332010852b60079f4cc7246f3a8b19191709b75b235438e75dfd16c1613fa8",
+      "outputs": {
+        "execution_run_id": 47533389125,
+        "implementation_sha": "4dc5de312ac1e41cb9194b28d1173fb84972c836"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "0d332010852b60079f4cc7246f3a8b19191709b75b235438e75dfd16c1613fa8",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "0d332010852b60079f4cc7246f3a8b19191709b75b235438e75dfd16c1613fa8",
+      "outputs": {
+        "youtube_shorts": 8,
+        "tiktok": 8
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "40473caeb3b405455439adfd3122fa6fc55626e6da877d673da4f84eb9620397",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "40473caeb3b405455439adfd3122fa6fc55626e6da877d673da4f84eb9620397",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "0d332010852b60079f4cc7246f3a8b19191709b75b235438e75dfd16c1613fa8",
+      "outputs": {
+        "subtitle_scenes": 16
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "0d332010852b60079f4cc7246f3a8b19191709b75b235438e75dfd16c1613fa8",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "40473caeb3b405455439adfd3122fa6fc55626e6da877d673da4f84eb9620397",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten. Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg? Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie. Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann. In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt. Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland. Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete. Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte.",
+    "tiktok": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten. Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg? Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie. Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann. In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt. Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland. Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete. Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 47535003414,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 47533389125,
+    "observation_attempt": 1,
+    "telegram_message_id": 4146
+  }
+}
