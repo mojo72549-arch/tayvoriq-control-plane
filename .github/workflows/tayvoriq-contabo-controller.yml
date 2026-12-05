@@ -562,8 +562,8 @@ jobs:
           rid=os.environ['REVIEW_RUN_ID']
           request=json.loads((Path('requests')/(os.environ['REQUEST_ID']+'.json')).read_text())
           receipt=json.loads(base64.b64decode(Path('/tmp/contabo-delivery-receipt').read_bytes()))
-          verify_seal(Path('returned'),request['request_id'],rid,receipt['worker_run_id'],receipt.get('media_seal_sha256'))
-          verify_media(Path('returned/site/tayvoriq/runs')/rid,request,rid)
+          sealed = verify_seal(Path('returned'),request['request_id'],rid,receipt['worker_run_id'],receipt.get('media_seal_sha256'))
+          verify_media(Path('returned/site/tayvoriq/runs')/rid,request,rid,seal_verified=sealed)
           PYMEDIA
       - name: Checkout review pages
         uses: actions/checkout@v4
