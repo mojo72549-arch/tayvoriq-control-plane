@@ -109,15 +109,7 @@ def audited_final_audio(audit, gate, platform, video):
     )
 
 
-def verify_media(root, request, rid, *, seal_verified=False):
-    gate=json.loads((root/"publication_quality_gate.json").read_bytes())
-    audit=json.loads((root/"preapproval_ai_audit.json").read_bytes())
-    job=json.loads((root/"job.json").read_bytes())
-    if not (gate.get("passed") is True and gate.get("quality_gates_weakened") is False
-            and set(gate.get("targets",[]))=={"youtube_shorts","tiktok"} and audit.get("passed") is True
-            and job.get("quality_report",{}).get("passed") is True and job.get("render_status")=="DONE"):
-        raise ValueError("REVIEW_FINAL_GATE_UNCONFIRMED")
-    contract=job.get("text_package",{}).get("retention_contract_v5",{})
+def review_owners(request, rid, *, seal_verified=False):
     controllers={str(rid),*(str(v) for v in request.get("previous_golden_path_run_ids",[]) if v)}
     owners=controllers.copy()
     original_worker=(request.get("contabo_handoff") or {}).get("worker_run_id")
@@ -135,6 +127,19 @@ def verify_media(root, request, rid, *, seal_verified=False):
                     and str(repair.get("controller_run_id")) in controllers
                     and repair.get("worker_run_id")):
                 owners.add(str(repair["worker_run_id"]))
+    return owners
+
+
+def verify_media(root, request, rid, *, seal_verified=False):
+    gate=json.loads((root/"publication_quality_gate.json").read_bytes())
+    audit=json.loads((root/"preapproval_ai_audit.json").read_bytes())
+    job=json.loads((root/"job.json").read_bytes())
+    if not (gate.get("passed") is True and gate.get("quality_gates_weakened") is False
+            and set(gate.get("targets",[]))=={"youtube_shorts","tiktok"} and audit.get("passed") is True
+            and job.get("quality_report",{}).get("passed") is True and job.get("render_status")=="DONE"):
+        raise ValueError("REVIEW_FINAL_GATE_UNCONFIRMED")
+    contract=job.get("text_package",{}).get("retention_contract_v5",{})
+    owners=review_owners(request,rid,seal_verified=seal_verified)
     if (str(job.get("github_run_id")) not in owners or contract.get("request_id")!=request.get("request_id")
             or contract.get("source_context_sha256")!=request.get("source_context_sha256")
             or audit.get("visual_review",{}).get("passed") is not True):
