@@ -1,0 +1,276 @@
+{
+  "profile": "story_explainer_v1",
+  "episode_id": "mincemeat",
+  "series_id": "unglaublich-aber-passiert",
+  "series_name": "Unglaublich. Aber passiert.",
+  "season_id": "taeuschungen-zweiter-weltkrieg",
+  "season_name": "Täuschungen im Zweiten Weltkrieg",
+  "episode_number": 3,
+  "language": "de",
+  "title": "Die erfundene Identität",
+  "question": "Wie sollten gefälschte Dokumente an einem Toten eine Invasion verschleiern?",
+  "target_duration": 95,
+  "verified_at": "2026-12-05",
+  "narration_profile": "de-recorded-narrator-v1",
+  "recorded_narration": {
+    "package_id": "mincemeat-b-20261205",
+    "manifest_sha256": "2beba3a740fe27043c8db893f63027580475f82ce2186da91520b4865678d2d0"
+  },
+  "platform_description": "Ein Toter vor der Küste Spaniens, eine erfundene Identität und ein Brief, den der deutsche Geheimdienst lesen sollte. Der Mann hinter dem fiktiven Major William Martin hieß Glyndwr Michael. Folge 3 erzählt, wie Operation Mincemeat die alliierte Landung auf Sizilien vorbereitete.",
+  "youtube_tags": [
+    "Operation Mincemeat",
+    "Glyndwr Michael",
+    "Sizilien 1943",
+    "Huelva",
+    "Zweiter Weltkrieg",
+    "Geheimdienst",
+    "Shorts"
+  ],
+  "tiktok_description": "Warum sollte ein geheimer Brief in die Hände des Gegners geraten? Folge 3 über Operation Mincemeat und Glyndwr Michael, den Mann hinter der erfundenen Identität des Major Martin.",
+  "tiktok_hashtags": [
+    "#TAYVORIQ",
+    "#Geschichte",
+    "#OperationMincemeat",
+    "#ZweiterWeltkrieg"
+  ],
+  "sources": [
+    {
+      "publisher": "The National WWII Museum",
+      "url": "https://www.nationalww2museum.org/war/articles/secret-agents-secret-armies-operation-mincemeat",
+      "supports": "Fund vor Huelva, Glyndwr Michael, erfundene Biografie, Briefe, Auswertung und die Verlegung deutscher Kräfte."
+    },
+    {
+      "publisher": "Imperial War Museums, Spies, Lies and Deception",
+      "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf",
+      "supports": "Offiziersidentität, Täuschung über das Angriffsziel, Archivstücke und die alliierte Landung auf Sizilien im Juli 1943."
+    }
+  ],
+  "claims": [
+    {
+      "id": "fund",
+      "text": "Im April 1943 wird vor Huelva die Leiche eines Mannes in britischer Uniform entdeckt.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ziel",
+      "text": "Die Alliierten wollten im Frühjahr 1943 das geplante Angriffsziel Sizilien verschleiern.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "major",
+      "text": "Der walisische Glyndwr Michael wurde zur erfundenen Figur Major William Martin.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "biografie",
+      "text": "Private Gegenstände und Nachrichten stützten die erfundene Biografie des Majors.",
+      "source_ids": [
+        0
+      ]
+    },
+    {
+      "id": "briefe",
+      "text": "Die fingierte Korrespondenz stellte Griechenland als Ziel und Sizilien als Ablenkung dar.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wirkung",
+      "text": "Kopien der Nachrichten erreichten den deutschen Nachrichtendienst. Die deutsche Führung verstärkte Kräfte unter anderem in Griechenland.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "sizilien",
+      "text": "Die Alliierten landeten im Juli 1943 auf Sizilien. Operation Mincemeat war ein Teil der vorherigen Täuschung.",
+      "source_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "fund",
+      "spoken": "Vor der spanischen Küste findet ein Fischer einen Toten in britischer Uniform. Bei ihm ist eine Aktentasche. Die Briefe darin sind geheim. Und genau deshalb sollen sie in deutsche Hände geraten.",
+      "beat": "hook",
+      "visual": "route",
+      "caption": "Der Fund vor Huelva",
+      "local_illustration": "coast",
+      "claim_ids": [
+        "fund"
+      ]
+    },
+    {
+      "id": "ziel",
+      "spoken": "Es ist der dreißigste April neunzehnhundertdreiundvierzig. Die Alliierten bereiten eine Landung vor. Ihr Ziel ist Sizilien. Für den britischen Geheimdienst ist die Frage: Wie lenkt man den Blick von dieser Insel weg?",
+      "beat": "setup",
+      "visual": "route",
+      "caption": "Das wirkliche Ziel",
+      "local_illustration": "objective",
+      "claim_ids": [
+        "ziel"
+      ]
+    },
+    {
+      "id": "major",
+      "spoken": "Zwei Mitarbeiter des britischen Geheimdienstes geben einem Toten eine neue Identität. Er soll Major William Martin heißen. Der Mann in der Uniform kam aus Wales. Auf seinem Ausweis wird aus ihm ein Offizier der britischen Marineinfanterie.",
+      "beat": "obstacle",
+      "visual": "document",
+      "caption": "Der erfundene Major",
+      "local_illustration": "identity",
+      "claim_ids": [
+        "major"
+      ],
+      "graphic": {
+        "heading": "Der erfundene Major",
+        "date": "1943",
+        "detail": "Szenische Illustration"
+      },
+      "critical": [
+        "William Martin",
+        "Wales"
+      ]
+    },
+    {
+      "id": "biografie",
+      "spoken": "Martin bekommt ein Leben auf Papier. Theaterkarten, Briefe und das Foto einer angeblichen Verlobten. Aus einem Namen auf einem Ausweis wird jemand, den man sich vorstellen kann.",
+      "beat": "obstacle",
+      "visual": "document",
+      "caption": "Ein Leben auf Papier",
+      "local_illustration": "pockets",
+      "claim_ids": [
+        "biografie"
+      ],
+      "graphic": {
+        "heading": "Ein Leben auf Papier",
+        "date": "1943",
+        "detail": "Szenische Illustration"
+      }
+    },
+    {
+      "id": "briefe",
+      "spoken": "In der Aktentasche steckt eine andere Geschichte. Die Briefe lassen Griechenland als Angriffsziel erscheinen. Sizilien taucht darin als Ablenkung auf. In Wirklichkeit ist es genau umgekehrt.",
+      "beat": "turn",
+      "visual": "document",
+      "caption": "Der fingierte Brief",
+      "local_illustration": "letters",
+      "claim_ids": [
+        "briefe"
+      ],
+      "graphic": {
+        "heading": "Der fingierte Brief",
+        "date": "1943",
+        "detail": "Szenische Illustration"
+      }
+    },
+    {
+      "id": "wirkung",
+      "spoken": "Kopien der Briefe gelangen zum deutschen Geheimdienst. Die deutsche Führung nimmt die Hinweise ernst und verstärkt unter anderem ihre Truppen in Griechenland.",
+      "beat": "answer",
+      "visual": "route",
+      "caption": "Die falsche Spur",
+      "local_illustration": "diversion",
+      "claim_ids": [
+        "wirkung"
+      ]
+    },
+    {
+      "id": "sizilien",
+      "spoken": "Im Juli landen die Alliierten auf Sizilien. Die falschen Briefe waren ein Teil der Täuschung, die diese Landung vorbereitete.",
+      "beat": "present",
+      "visual": "route",
+      "caption": "Die Landung auf Sizilien",
+      "local_illustration": "landing",
+      "claim_ids": [
+        "sizilien"
+      ]
+    },
+    {
+      "id": "ausblick",
+      "spoken": "Die Täuschung begann mit einer Person, die es nie gab. In der nächsten Folge erscheint aus dem Nichts eine ganze Flotte.",
+      "beat": "closing",
+      "visual": "route",
+      "caption": "Ausblick auf Folge vier",
+      "local_illustration": "radar",
+      "claim_ids": []
+    }
+  ],
+  "production_route": {
+    "schema": "tayvoriq-local-illustration-route-v1",
+    "state": "LOCAL_ILLUSTRATION_PIPELINE_VERIFIED",
+    "implementation_sha": "4dc5de312ac1e41cb9194b28d1173fb84972c836",
+    "verification_run_id": 47532811318,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "additional_cost_budget_eur": 0,
+    "verification_receipt": {
+      "schema": "tayvoriq-local-illustration-verification-v1",
+      "state": "LOCAL_ILLUSTRATION_PIPELINE_VERIFIED",
+      "tested_sha": "4dc5de312ac1e41cb9194b28d1173fb84972c836",
+      "run_id": 47532811318,
+      "episode_id": "mincemeat",
+      "plan_sha256": "a58e34d173408d33660a7bd0a6b64f00c8223331aa149ccbb2ccc289fcdfd264",
+      "recording_manifest_sha256": "2beba3a740fe27043c8db893f63027580475f82ce2186da91520b4865678d2d0",
+      "verified_visual_scenes": 8,
+      "illustration_frame_sha256": {
+        "fund": [
+          "85b02e330630e7f49cf3dd068018c4047f0bcd485938afb71d7c51e6ee1a4ab7",
+          "ebe7c02784f23d741e50ca1d64d8b5865e864478ac6cf4e19ee35c98bcc376e3",
+          "2a3bf1083c93938ec03456979f299c43d866dcacde6b0def69ab34a24fc01aae"
+        ],
+        "ziel": [
+          "34f023c07fdc5e91722f9716886c389f94e4ca2e193cd6aeaeb55282f9468539",
+          "c95dd32bca2cdfbd5c1f3542f66193e1bae67c00ca4836e372dd1add3f1da597",
+          "5c386174a9bf69983c20b1266f0c6e5bc94ed32d7509ed5d9e445b798d6da195"
+        ],
+        "major": [
+          "30d871abef21494aeaf6054a3c28206b5c3bd48a3099cd0e37a1f4a1e58c2ac9",
+          "8c7ba52aaddcb66830bf746621b9d529fa48784de3d388adc77276b9d056c83e",
+          "f6d2950d1c42dd7fa722c12103cf06c8600f997847694900389a8c94c2631077"
+        ],
+        "biografie": [
+          "69b59092e93ebe7a36577a7b8c36cc315d9d35e0990d18ecd99dee4441fcbe26",
+          "e8a6761704fec5cb92585e229a9cef97e96583cdc9f46f35877c7734428ee9e0",
+          "c02f61ff785a831d5fdc521b5da3209afccdd74bbd07282e65fdc0bc8b431ff4"
+        ],
+        "briefe": [
+          "6c78286c7fe59653101f3a870db594e939be611b0e0e26dddeed0d79f972be93",
+          "88bae74961d4dccb1364fced6f3d5124305bc4f575756b6a885cf274716ac808",
+          "fc2067f898d27e5a1dc7280bc5b63e2d86db11dbade96705dd2c355b840be8f4"
+        ],
+        "wirkung": [
+          "8617a520dbe0c70e49ab33059cb99df1b101674bbfc1aab80dbf18d7554ab75f",
+          "74f0b9d1a3ecadb61a1fb5edb760921ffe95bf58a71a5b9bea0e14b9d33babc5",
+          "f89feedaa3ff6ad7e81583df4870e2693d4b0b2ffc54e4e70d6354ba03927b6c"
+        ],
+        "sizilien": [
+          "c0ea5a55295fe2672b381f8c7e1a88ad39d4e4aa1d89dc43c5a934bb21ffa9b8",
+          "7bddf2b7646345281e72b4e4215519982ebc051daf60b8e5873d143268c22910",
+          "0ea636aca76acd7214c3dc547fff5dd4fd16791672819ee1e8fc8291065bddf5"
+        ],
+        "ausblick": [
+          "e6fa8d18ce6e192f03efc1f1d3b5247e9eca2ee2d1187207c22f23338bef5d47",
+          "47fd267326d3add335765897577b7b625afb5784c18178462cde8a89c8271c70",
+          "93558f2fd5849f9f31384999b63829064bd796c1256b25aa038d397e6e6a87ab"
+        ]
+      },
+      "sample_export_sha256": "3f66e64b0a40669c1cd46d9d9f3e4642570f5bdb155c3152ec8196e67236d65b",
+      "narration_verification_run_id": 47525653401,
+      "quality_gates_weakened": false
+    }
+  }
+}
