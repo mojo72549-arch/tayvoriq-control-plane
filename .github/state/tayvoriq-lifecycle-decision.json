@@ -17,7 +17,7 @@
     "controller_run_id": 47463338258,
     "worker_run_id": 47463377300,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-12-05T02:08:16.763614+00:00",
+    "checked_at": "2026-12-05T02:08:42.516161+00:00",
     "controller_ended_at": "2026-12-05T01:50:16Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -63,7 +63,11 @@
     "issue_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/487",
     "issue_number": 487
   },
+  "next_check_at": "2026-12-05T02:10:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 47465668246,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "3c03099f834b3759103369c9003fb543c039471ec3f6aaf5f286edf2cf0f0a07",
     "request_id": "telegram-4060-trend-1",
@@ -74,9 +78,8 @@
     "executor_run_id": 47463338258,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "next_check_at": "2026-12-05T02:10:00+00:00",
-  "checked_at": "2026-12-05T02:08:18.839126+00:00",
-  "orchestrator_run_id": 47465668257,
+  "checked_at": "2026-12-05T02:08:42.912233+00:00",
+  "orchestrator_run_id": 47465693146,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
