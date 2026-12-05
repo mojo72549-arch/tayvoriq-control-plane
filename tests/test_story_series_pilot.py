@@ -74,3 +74,24 @@ class SeriesPilotTests(unittest.TestCase):
                                                  actor='control_center', approved_at='2026-12-01T21:30:00Z')
             with self.assertRaisesRegex(ValueError, 'PILOT_NOT_VERIFIED'):
                 story.verified_series_pilot(invalid_request)
+
+    def test_follow_up_can_use_the_same_route_with_its_own_plan_receipt(self):
+        plan = copy.deepcopy(self.request()['source_context']['story_plan'])
+        route = plan.pop('production_route')
+        plan.update(episode_id='mincemeat', episode_number=3)
+        route['verification_receipt'].update(episode_id='mincemeat', quality_gates_weakened=False,
+                                             plan_sha256=story.digest(plan))
+        plan['production_route'] = route
+
+        def verify(candidate):
+            request = story.make_request(candidate, action_id='follow-up-test-approval',
+                                         actor='control_center', approved_at='2026-12-05T11:00:00Z')
+            return story.verified_series_pilot(request)
+
+        self.assertEqual(verify(plan)['implementation_sha'], 'b'*40)
+        for field, value in (('episode_id', 'garbo'), ('plan_sha256', 'e'*64),
+                             ('quality_gates_weakened', True)):
+            invalid_plan = copy.deepcopy(plan)
+            invalid_plan['production_route']['verification_receipt'][field] = value
+            with self.assertRaisesRegex(ValueError, 'PILOT_NOT_VERIFIED'):
+                verify(invalid_plan)

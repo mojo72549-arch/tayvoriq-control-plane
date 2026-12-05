@@ -39,9 +39,10 @@ export function projectStoryCatalog(episodes, series, archive) {
 export function seriesPilotAvailable(episode){
   const route=episode?.production_route,proof=route?.verification_receipt;
   const ghostArmy=episode?.episode_id==='geisterarmee'&&episode.episode_number===1;
-  const garbo=episode?.episode_id==='garbo'&&episode.episode_number===2
-    &&proof?.episode_id==='garbo'&&/^[a-f0-9]{64}$/.test(proof.plan_sha256||'');
-  return episode?.series_id==='unglaublich-aber-passiert'&&(ghostArmy||garbo)
+  const followUp=Number.isSafeInteger(episode?.episode_number)&&episode.episode_number>1
+    &&/^[a-z0-9-]{3,40}$/.test(episode.episode_id||'')
+    &&proof?.episode_id===episode.episode_id&&/^[a-f0-9]{64}$/.test(proof.plan_sha256||'');
+  return episode?.series_id==='unglaublich-aber-passiert'&&(ghostArmy||followUp)
     &&route?.schema==='tayvoriq-archival-pilot-route-v1'
     &&route.state==='ARCHIVAL_PIPELINE_VERIFIED'&&route.contract_tests_passed===true
     &&route.ffmpeg_smoke_passed===true&&route.additional_cost_budget_eur===0
