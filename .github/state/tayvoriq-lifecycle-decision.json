@@ -1,13 +1,13 @@
 {
   "action": "NONE",
-  "state": "TECHNICAL_ESCALATION",
-  "reason": "RECOVERY_ENGINEERING_TASK_RECORDED",
+  "state": "REPAIR_REQUIRED",
+  "reason": "AWAITING_VERIFIED_SCENE_FIX",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47467093298",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "f6e1480618d9b18c8eef1c8f02837b3a7270225a77f66544cdbab96c5d1d25f6",
+  "decision_key": "",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
   "contabo_repair": {
@@ -16,8 +16,8 @@
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47467093298,
     "worker_run_id": 47467132002,
-    "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-12-05T05:00:30.210886+00:00",
+    "state": "AWAITING_VERIFIED_SCENE_FIX",
+    "checked_at": "2026-12-05T08:59:18.499077+00:00",
     "controller_ended_at": "2026-12-05T02:26:49Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
@@ -39,7 +39,7 @@
     "stopped_at": "2026-12-05T02:26:32Z",
     "voice_platforms_passed": true,
     "diagnostic_state": "VERIFIED",
-    "failure_code": "SCENE_REPAIR_FAILED",
+    "failure_code": "EXPLAINED_SCENE_DEFECTS",
     "failure_reason_sha256": "b8647bdb3db535c423276f1d118247dc6c6516f4ed8f31e2a6945b389716c293",
     "scenes": [
       {
@@ -54,27 +54,9 @@
         "platform": "youtube_shorts",
         "scene": 5
       }
-    ]
+    ],
+    "decision_required": "VERIFY_EXPLAINED_SCENE_BATCH"
   },
-  "recovery_engineering": {
-    "request_id": "telegram-4060-trend-1",
-    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-    "controller_run_id": 47467093298,
-    "worker_run_id": 47467132002,
-    "artifact_id": 15910445171,
-    "implementation_sha": "7a27007972357bf45e19ae964c65f322b94a57da",
-    "schema": "tayvoriq-recovery-engineering-v1",
-    "owner": "TAYVORIQ-Produktionstechnik",
-    "failure_code": "SCENE_REPAIR_FAILED",
-    "diagnostic_state": "VERIFIED",
-    "quality_gates_weakened": false,
-    "publish_allowed": false,
-    "decision_key": "f6e1480618d9b18c8eef1c8f02837b3a7270225a77f66544cdbab96c5d1d25f6",
-    "state": "ESCALATED",
-    "issue_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/490",
-    "issue_number": 490
-  },
-  "next_check_at": "2026-12-05T05:05:00+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "c398698aabb59aa232767e33e818b262db4d760af6d2607ceb3e713cdecb2037",
@@ -86,25 +68,23 @@
     "executor_run_id": 47467093298,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T05:00:30.611301+00:00",
-  "orchestrator_run_id": 47481526451,
+  "checked_at": "2026-12-05T08:59:18.881400+00:00",
+  "orchestrator_run_id": 47501833180,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47467093298,
     "worker_run_id": 47467132002,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "TECHNICAL_ESCALATION",
+    "state": "AWAITING_VERIFIED_SCENE_FIX",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
     "happened_at": "2026-12-05T02:26:32Z",
     "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
     "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "task_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/490",
-    "next_check_at": "2026-12-05T05:05:00+00:00",
-    "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/490 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.",
-    "id": "9419a36b4bfa108c8be9218f2f22a4e28ffb8f2b2e0fef8512428bd0c9ba173d",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/490 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus. Der Orchestrator gleicht den Stand beim regulären Fünf-Minuten-Abgleich und nach einer verifizierten Produktionsversion ab.\nFür dich ist keine Aktion nötig."
+    "decision_required": "Die Produktionstechnik muss eine Reparatur für TikTok-Szene 3, YouTube-Szene 3, YouTube-Szene 5 ab dem gesicherten Zwischenstand prüfen und bestätigen.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss eine Reparatur für TikTok-Szene 3, YouTube-Szene 3, YouTube-Szene 5 ab dem gesicherten Zwischenstand prüfen und bestätigen.",
+    "id": "da34eda31554f7d813454664e6d75bc1277ff8b19dcbcb784a040e44d1b2feff",
+    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss eine Reparatur für TikTok-Szene 3, YouTube-Szene 3, YouTube-Szene 5 ab dem gesicherten Zwischenstand prüfen und bestätigen.\nFür dich ist keine Aktion nötig."
   }
 }
