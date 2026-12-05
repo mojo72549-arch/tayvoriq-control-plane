@@ -1,7 +1,7 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-05T11:54:26.856240Z",
-  "overall": "red",
+  "generated_at": "2026-12-05T17:39:00.372769Z",
+  "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
   "notification_policy": {
@@ -12,53 +12,46 @@
   "research": {},
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "telegram-4060-trend-1",
-    "golden_path_run_id": 47511518855,
-    "pointer_updated_at": "2026-12-05T11:50:31.309925+00:00",
+    "request_id": "story-rework-47533364817-778594458385",
+    "golden_path_run_id": 47548624542,
+    "pointer_updated_at": "2026-12-05T17:34:53.476232+00:00",
     "current_scope": "production"
   },
   "request": {
-    "request_id": "telegram-4060-trend-1",
-    "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
+    "request_id": "story-rework-47533364817-778594458385",
+    "topic": "Die erfundene Identität",
     "trend_id": "1",
     "slot": null,
-    "state": "CHECKPOINT_PROVENANCE_RECORDED",
+    "state": "DISPATCHED",
     "recovery_generation": 0,
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
     "episode_number": null,
-    "cta_type": "EXPERTISE",
-    "follow_reason": "TAYVORIQ erklärt, wie sich die Zulassungszahlen und Förderbedingungen auf die Auswahl von Neuwagen auswirken.",
-    "open_loop_status": "NONE",
+    "cta_type": null,
+    "follow_reason": null,
+    "open_loop_status": null,
     "next_episode_candidate": null,
-    "follow_conversion_gate": {
-      "result": "PASS",
-      "repair": null,
-      "issues": []
-    },
-    "return_viewer_gate": {
-      "result": "PASS",
-      "issues": []
-    },
-    "golden_path_v5_state": "APPROVED",
-    "source_count": 3,
+    "follow_conversion_gate": null,
+    "return_viewer_gate": null,
+    "golden_path_v5_state": null,
+    "source_count": 2,
     "quality_gates_weakened": false,
-    "path": "requests/telegram-4060-trend-1.json"
+    "path": "requests/story-rework-47533364817-778594458385.json"
   },
   "run": {
-    "id": 47511518855,
+    "id": 47548624542,
     "historical": false,
-    "status": "completed",
-    "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47511518855",
-    "created_at": "2026-12-05T10:51:47Z",
-    "updated_at": "2026-12-05T10:56:07Z",
+    "status": "in_progress",
+    "conclusion": null,
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47548624542",
+    "created_at": "2026-12-05T17:34:26Z",
+    "updated_at": "2026-12-05T17:34:31Z",
     "attempt": 1,
     "progress": 0,
-    "current_step": null,
-    "last_successful_step": "Complete job",
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
+    "current_step": "Monitor the private worker receipt",
+    "last_successful_step": "Bind controller and private worker to the canonical request",
+    "failed_step": null,
+    "failed_step_number": null,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -116,13 +109,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "skipped",
+        "status": "pending",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "skipped",
+        "status": "pending",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -131,7 +124,7 @@
   "healthchecks": [
     {
       "name": "Golden Path",
-      "status": "red",
+      "status": "yellow",
       "detail": "Monitor the private worker receipt"
     },
     {
@@ -142,7 +135,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "Recovery-Replay fehlgeschlagen · Delivery Watch klassifiziert den gebundenen Request"
+      "detail": "Recovery-Replay läuft"
     },
     {
       "name": "Telegram",
@@ -155,18 +148,7 @@
       "detail": "Noch nicht erreicht"
     }
   ],
-  "incident": {
-    "signature": "47511518855:none",
-    "severity": "critical",
-    "failure_state": null,
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
-    "self_heal_status": "RECOVERY_CLASSIFICATION_PENDING",
-    "same_generation_replay_required": true,
-    "quality_gates_weakened": false,
-    "user_action_required": false,
-    "recovery_replay_failed": true
-  },
+  "incident": null,
   "telegram": {
     "status": "yellow",
     "detail": "Noch keine bestätigte Review-Zustellung im aktuellen Run",
@@ -174,59 +156,29 @@
     "message_id": null
   },
   "recovery": {
-    "status": "RECOVERY_CLASSIFICATION_PENDING",
-    "source_status": "REPLAY_DISPATCHED",
+    "status": "REPLAY_RUNNING",
+    "source_status": "REPLAY_RUNNING",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 47511518855,
+    "replay_run_id": 47548624542,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
     "same_generation_replay_required": true,
     "quality_gates_weakened": false,
-    "inferred_from_run_terminal_state": true,
+    "inferred_from_run_terminal_state": false,
     "needs_codefix": false
   },
   "events": [
     {
-      "at": "2026-12-05T10:56:07Z",
-      "title": "Recovery-Replay wartet auf Klassifizierung",
-      "detail": "Run 47511518855 · Delivery Watch entscheidet den nächsten gebundenen Recovery-Schritt"
+      "at": "2026-12-05T17:34:20Z",
+      "title": "DISPATCHED",
+      "detail": "story-dispatcher"
     },
     {
-      "at": "2026-12-05T10:56:07Z",
-      "title": "Workflow-Fehler",
-      "detail": "Monitor the private worker receipt"
-    },
-    {
-      "at": "2026-12-05T09:43:22.565205+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-05T09:05:46.451305+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-05T02:23:34.000922+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-05T01:45:39.199477+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-05T01:13:16.615616+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
-    },
-    {
-      "at": "2026-12-04T19:32:26.458455+00:00",
-      "title": "CHECKPOINT_PROVENANCE_RECORDED",
-      "detail": "contabo-controller"
+      "at": "2026-12-05T16:37:30.333Z",
+      "title": "APPROVED",
+      "detail": "telegram_callback"
     }
   ]
 }
