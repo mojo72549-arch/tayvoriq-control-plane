@@ -1306,5 +1306,13 @@
     "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
     "contract_sha256": "e991a9ca1e8b0d2524f6c9214781c45ea14a37cf48ac70783c441631e8e9b3ea",
     "quality_gates_weakened": false
+  },
+  "story_export_repair_hold": {
+    "failure_code": "STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED",
+    "implementation_sha": "86dc85337150f2f0689a90590d25cd481bfbed95",
+    "controller_run_id": 47547988960,
+    "scope": "result_retention_only",
+    "observed_failure_code": "RESULT_RETENTION_TRANSFER_INTERRUPTED",
+    "failure_detail": "Die geprüften Videodateien liegen vor. Temporäre FFmpeg-Dateien haben das Übergabepaket vergrößert."
   }
 }
