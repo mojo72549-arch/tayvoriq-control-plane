@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "run_id": "47505027117",
+  "run_attempt": "1",
+  "source_request_id": "telegram-4060-trend-1",
+  "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+  "studio_sha": "719cdbcc0bce1e564e2c6bef15d179beb31866f7",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "70e172e1c5d0ad01233d9ce69e3d4903273af985605aee5273c88c62e09e70b7",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "70e172e1c5d0ad01233d9ce69e3d4903273af985605aee5273c88c62e09e70b7",
+      "outputs": {
+        "execution_run_id": 47505054368,
+        "implementation_sha": "719cdbcc0bce1e564e2c6bef15d179beb31866f7"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "70e172e1c5d0ad01233d9ce69e3d4903273af985605aee5273c88c62e09e70b7",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "70e172e1c5d0ad01233d9ce69e3d4903273af985605aee5273c88c62e09e70b7",
+      "outputs": {
+        "youtube_shorts": 6,
+        "tiktok": 6
+      }
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "0ed4a3e39eabf15981af98a0927d76524886a7ca7149581c69a4608a0872c560",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Alle Untertitel sind im Export vorhanden und geprüft. Die redaktionelle Musikpolicy erlaubt Stille und schließt generische durchgehende Musikloops aus.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "70e172e1c5d0ad01233d9ce69e3d4903273af985605aee5273c88c62e09e70b7",
+      "outputs": {
+        "subtitle_scenes": 12,
+        "music_policy_verified": true,
+        "generic_continuous_music_loop_required": false
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "70e172e1c5d0ad01233d9ce69e3d4903273af985605aee5273c88c62e09e70b7",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "0ed4a3e39eabf15981af98a0927d76524886a7ca7149581c69a4608a0872c560",
+      "outputs": {}
+    }
+  ],
+  "scores": [
+    {
+      "name": "Fakten",
+      "value": 98,
+      "threshold": 90
+    },
+    {
+      "name": "Sprache",
+      "value": 98,
+      "threshold": 95
+    },
+    {
+      "name": "Bild",
+      "value": 94,
+      "threshold": 78
+    },
+    {
+      "name": "Gesamt",
+      "value": 95,
+      "threshold": 85
+    }
+  ],
+  "scripts": {
+    "youtube_shorts": "Reine E-Autos erreichten im November 38 Prozent der Neuzulassungen. Laut EY stieg die Nachfrage vor allem wegen der staatlichen Prämie. Hybride inklusive Plug-in-Hybride kamen zusammen auf 37,2 Prozent. Für dich zählen beim Autokauf Förderbedingungen und verfügbare Ladeplätze. Prüfe vor der Entscheidung dein Ladeprofil und die Förderung. Abonniere diesen Kanal für verifizierte Einordnung und konkrete Schritte.",
+    "tiktok": "Reine E-Autos erreichten im November 38 Prozent der Neuzulassungen. Laut EY stieg die Nachfrage vor allem wegen der staatlichen Prämie. Hybride inklusive Plug-in-Hybride kamen zusammen auf 37,2 Prozent. Für dich zählen beim Autokauf Förderbedingungen und verfügbare Ladeplätze. Prüfe vor der Entscheidung dein Ladeprofil und die Förderung. Folge diesem Kanal für verifizierte Einordnung und konkrete Schritte."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 47507749252,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 47505054368,
+    "observation_attempt": 1,
+    "telegram_message_id": 4136
+  }
+}
