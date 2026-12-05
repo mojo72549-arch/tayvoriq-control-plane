@@ -74,3 +74,23 @@ def test_progress_restores_verified_checkpoint_steps_without_inventing_quality_o
     assert all(row['proof_source'] == 'retained_checkpoint' and row['at'] == repair['checkpoint_confirmed_at']
                for row in confirmed['events'])
     assert checkpoint_progress({'contabo_repair': repair}, confirmed)['events'] == confirmed['events']
+
+
+def test_refined_diagnosis_keeps_the_existing_failure_task_identity():
+    sample = EngineeringTests()
+    sample.setUp()
+    old = task_for(sample.result, sample.pointer)
+    sample.result['contabo_repair']['failure_code'] = 'REPEATED_SCENE_MOTIF'
+    reconcile(sample.result, sample.pointer, lambda _: {}, previous=old)
+    assert sample.result['decision_key'] == old['decision_key']
+
+
+def test_a_recorded_engineering_task_keeps_the_regular_reconciliation_due():
+    sample = EngineeringTests()
+    sample.setUp()
+    saved = {**task_for(sample.result, sample.pointer), 'state':'ESCALATED',
+             'issue_url':'https://github.com/x/y/issues/4'}
+    reconcile(sample.result, sample.pointer, lambda _: saved)
+    from datetime import datetime
+    assert datetime.fromisoformat(sample.result['next_check_at']).tzinfo is not None
+    assert build_event(sample.result)['next_check_at'] == sample.result['next_check_at']

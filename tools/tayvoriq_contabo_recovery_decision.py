@@ -1046,7 +1046,7 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
     # other. Its previous frame audit may therefore no longer match the
     # checkpoint. This route can only re-audit and repair, never approve it.
     blockers = [v for v in audit.get("blockers") or [] if isinstance(v, str)]
-    scenes = sorted(set(re.findall(r"^visual_agent:scene_off_topic:(tiktok|youtube_shorts):([1-9][0-9]?)$",
+    scenes = sorted(set(re.findall(r"^visual_agent:scene_(?:off_topic|repeated_motif):(tiktok|youtube_shorts):([1-9][0-9]?)$",
                                     "\n".join(blockers), re.MULTILINE)))
     visual_retry = dict(decision, artifact_id=artifact, implementation_sha=implementation, stopped_at=worker_ended_at)
     if ev_visual_retry(visual_retry, request, green, checkpoint, report, audit, scenes):
@@ -1075,7 +1075,7 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         if present(['short_tiktok.mp4', 'short_youtube.mp4']):
             phases.append('render')
         decision.update(checkpoint_completed_phases=phases, checkpoint_confirmed_at=checkpoint.get('created_at'),
-                        checkpoint_proof_sha256=content_digest(checkpoint))
+                        checkpoint_proof_sha256=content_digest(checkpoint), quality_failed=audit.get('passed') is False)
     if report.get("editorial_checkpoint_evidence") is not None:
         from tayvoriq_editorial_recovery_plan import (
             EditorialEvidenceError, editorial_defects, editorial_repair_plan,
@@ -1123,6 +1123,34 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
                         diagnostic_state="VERIFIED", failure_code="SCENE_REPAIR_FAILED",
                         failure_reason_sha256=content_digest(report.get("reason")),
                         scenes=[{"platform": p, "scene": int(n)} for p, n in scenes])
+        repeated = [v for v in blockers if v.startswith('visual_agent:scene_repeated_motif:')]
+        if repeated == ['visual_agent:scene_repeated_motif:tiktok:3'] and scenes == [('tiktok', '3')]:
+            decision.update(failure_code='REPEATED_SCENE_MOTIF', decision_required='VERIFY_RETAINED_CLIP_EXCLUSION')
+            checks = (audit.get('visual_review') or {}).get('scene_checks') or []
+            try:
+                targets = {(row['platform'], int(row['scene'])): row for row in checks}
+                complete = (len(checks) == len(targets) == 12
+                    and set(targets) == {(p, n) for p in PLATFORMS for n in range(1, 7)}
+                    and all(row.get('relevant') is True
+                            and row.get('distinct') is (key != ('tiktok', 3)) for key, row in targets.items()))
+            except (KeyError, TypeError, ValueError):
+                complete = False
+            candidate = str(green.get('implementation_sha') or '')
+            history = [previous, *(request.get('quality_recovery_history') or [])]
+            if (complete and authenticated_voices_passed is True and previous.get('frame_timing_recovery_verified') is True
+                    and not any(row.get('retained_clip_recovery_verified') is True for row in history)
+                    and green.get('schema') == 'tayvoriq-production-green-v1'
+                    and green.get('implementation_repository') == STUDIO and green.get('full_preflight_passed') is True
+                    and green.get('single_scene_checkpoint_repair_verified') is True
+                    and green.get('scoped_scene_plan_verified') is True
+                    and green.get('quality_gates_weakened') is False and green.get('retained_clip_exclusion_verified') is True
+                    and re.fullmatch(r'[a-f0-9]{40}', candidate) and candidate != implementation):
+                checkpoint_sha = content_digest(checkpoint)
+                key = [request['request_id'], controller, worker, artifact, checkpoint_sha, candidate, 'retained-clip-v1']
+                decision.update(state='RETRY_ELIGIBLE', next_implementation_sha=candidate, planned_attempts=1,
+                                scoped_scene_plan_verified=True, retained_clip_recovery_verified=True,
+                                checkpoint_content_sha256=checkpoint_sha, decision_key=content_digest(key),
+                                decision_required='REPLACE_ONLY_REPEATED_TIKTOK_SCENE_3')
         if report.get("reason") == "Bound single-scene repair stopped: ValueError: ambiguous frame boundary in duration-only report":
             decision.update(failure_code="AMBIGUOUS_SCENE_FRAME_BOUNDARY",
                             decision_required="VERIFY_RENDERER_TIMING_RECONSTRUCTION")

@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from datetime import datetime, timezone
+from tayvoriq_native_voice_diagnostic_job import next_tick
 
 ACTION = "CONTABO_ENGINEERING"
 ROOT = Path('.github/state/recovery-engineering')
@@ -33,15 +35,19 @@ def task_for(result, pointer):
     return task
 
 
-def reconcile(result, pointer, read):
+def reconcile(result, pointer, read, previous=None):
     task = task_for(result, pointer)
     if not task:
         return
+    if (previous and all(previous.get(key) == task.get(key) for key in FIELDS)
+            and re.fullmatch(r'[a-f0-9]{64}', str(previous.get('decision_key') or ''))):
+        task['decision_key'] = previous['decision_key']
     saved = read(ROOT / (task['decision_key'] + '.json'))
     result.update(recovery_engineering=task, decision_key=task['decision_key'])
     if saved and all(saved.get(key) == value for key, value in task.items()):
         result['recovery_engineering'] = saved
         result.update(action='NONE', state='TECHNICAL_ESCALATION', reason='RECOVERY_ENGINEERING_TASK_RECORDED')
+        result['next_check_at'] = next_tick(datetime.now(timezone.utc))
     else:
         result.update(action=ACTION, state='DIAGNOSTIC_REQUIRED', reason='EXHAUSTED_REPAIR_REQUIRES_ENGINEERING')
 
@@ -100,6 +106,7 @@ def checkpoint_progress(result, current):
             'checkpoint_evidence': {'artifact_id': repair['artifact_id'],
                 'checkpoint_sha256': repair['checkpoint_proof_sha256'],
                 'confirmed_at': repair.get('checkpoint_confirmed_at'),
+                'quality_state': 'FAILED' if repair.get('quality_failed') is True else 'UNCONFIRMED',
                 'quality_passed': False},
             'current': {'phase': 'repair', 'status': 'failed', 'at': repair.get('stopped_at')}}
 
@@ -118,7 +125,7 @@ def main():
     ROOT.mkdir(parents=True, exist_ok=True)
     (ROOT / (task['decision_key'] + '.json')).write_text(json.dumps(saved, indent=2) + '\n')
     result.update(recovery_engineering=saved, action='NONE', state='TECHNICAL_ESCALATION',
-                  reason='RECOVERY_ENGINEERING_TASK_RECORDED')
+                  reason='RECOVERY_ENGINEERING_TASK_RECORDED', next_check_at=next_tick(datetime.now(timezone.utc)))
     Path('/tmp/tayvoriq-lifecycle-decision.json').write_text(json.dumps(result, indent=2) + '\n')
 
 
