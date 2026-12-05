@@ -234,6 +234,27 @@ def effective_milestone(stage: str, generation: int) -> Milestone:
     return milestone
 
 
+def bound_checkpoint_repair() -> dict:
+    """Private workers keep generation zero; bind their checkpoint separately."""
+    request_id = str(os.getenv('SOURCE_REQUEST_ID_PIN') or '').strip()
+    controller = str(os.getenv('TAYVORIQ_PRODUCTION_RUN_ID') or os.getenv('GITHUB_RUN_ID') or '')
+    if not request_id or any(c in request_id for c in '/\\\r\n') or request_id in {'.', '..'}:
+        return {}
+    root = Path(os.getenv('GITHUB_WORKSPACE') or Path(__file__).resolve().parents[1])
+    try:
+        request = json.loads((root / 'requests' / (request_id + '.json')).read_text())
+        repair = request.get('quality_recovery') or {}
+        if (request.get('request_id') == repair.get('request_id') == request_id
+                and str(request.get('golden_path_run_id')) == str(repair.get('controller_run_id')) == controller
+                and request.get('source_context_sha256') == repair.get('source_context_sha256')
+                and repair.get('planned_attempts') == 1 and repair.get('quality_gates_weakened') is False
+                and len(str(repair.get('checkpoint_content_sha256') or '')) == 64):
+            return repair
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return {}
+
+
 def should_send(
     path: Path,
     run_attempt: int,
@@ -265,6 +286,7 @@ def build_payload(
     failure_state: str = "",
     detail: str = "",
     generation: int = 0,
+    checkpoint_repair: dict | None = None,
 ) -> dict:
     milestone = effective_milestone(stage, generation)
     heading = f"TAYVORIQ {milestone.percent} %" if milestone.percent is not None else "TAYVORIQ"
@@ -279,6 +301,10 @@ def build_payload(
     title = milestone.title
     completed = milestone.completed
     next_step = milestone.next_step
+    if stage == 'checkpoint_repair' and (checkpoint_repair or {}).get('visual_score_contract_recovery_verified') is True:
+        title = 'Gesicherte Videos · erneute Qualitätsprüfung'
+        completed = 'Beide Videodateien und die geprüften Sprecheraufnahmen bleiben erhalten. Der bisherige Bildprüfbericht ist widersprüchlich.'
+        next_step = 'Die unveränderten Videos werden einmal vollständig mit begründetem Bildscore geprüft. Die Qualitätsgrenze bleibt unverändert.'
     elapsed = int(elapsed_minutes or 0)
     if stage == "render_heartbeat" and elapsed >= 45:
         icon = "🟠"
@@ -367,6 +393,12 @@ def main() -> int:
 
     attempt = parse_attempt(args.run_attempt)
     generation = recovery_generation()
+    checkpoint = bound_checkpoint_repair()
+    if checkpoint and args.stage in {'sources_locked', 'environment_active', 'production_active',
+                                      'render_heartbeat', 'checkpoint_heartbeat'}:
+        print(json.dumps({'status':'suppressed_checkpoint_replay', 'stage':args.stage,
+                          'controller_run_id':checkpoint['controller_run_id']}))
+        return 0
     if not progress_enabled(args.policy):
         print(json.dumps({"status": "disabled", "stage": args.stage}))
         return 0
@@ -408,6 +440,7 @@ def main() -> int:
         failure_state=args.failure_state,
         detail=args.detail,
         generation=generation,
+        checkpoint_repair=checkpoint,
     )
     message_id = telegram_send(token, payload)
     receipt = {
