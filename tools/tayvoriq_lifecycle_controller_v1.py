@@ -1,6 +1,7 @@
 """Reconcile the canonical approved request, never executor exit codes alone."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -317,6 +318,31 @@ def review_transport_route(result, pointer, request, controller, worker, jobs):
     return delivery_decision(pointer,request,controller,worker,jobs)
 
 
+def contabo_worker_receipt(pointer, request, token, *, lookup=None):
+    run_id = int(pointer.get('golden_path_run_id') or 0)
+    mirrored = read(Path('run-status/contabo') / f'{run_id}.json')
+    revision = request.get('contabo_voice_review_revision') or {}
+    if not (token and pointer.get('state') == 'ACTIVE'
+            and revision.get('schema') == 'tayvoriq-contabo-voice-review-v1'
+            and revision.get('scope') == 'voice_only' and revision.get('controller_run_id') == run_id):
+        return mirrored
+    from tayvoriq_contabo_observation import STUDIO, api as private_api
+    try:
+        raw = (lookup or private_api)(STUDIO, f'.automation/contabo-workers/{run_id}.json', token)
+        candidate = json.loads(base64.b64decode(raw['content']))
+    except (OSError, KeyError, TypeError, ValueError):
+        return mirrored
+    if (isinstance(candidate, dict) and candidate.get('schema') == 'tayvoriq-contabo-worker-v1'
+            and candidate.get('status') == 'SUCCEEDED'
+            and candidate.get('request_id') == pointer.get('request_id') == request.get('request_id')
+            and candidate.get('source_context_sha256') == pointer.get('source_context_sha256') == request.get('source_context_sha256')
+            and candidate.get('controller_run_id') == run_id and candidate.get('worker_run_id') == pointer.get('execution_run_id')
+            and candidate.get('result_release') == f'contabo-result-{run_id}'
+            and re.fullmatch(r'[a-f0-9]{64}', str(candidate.get('media_seal_sha256', '')))):
+        return candidate
+    return mirrored
+
+
 def main():
     signal_id = int(os.environ.get('SIGNAL_RUN_ID') or 0)
     signal_attempt = int(os.environ.get('SIGNAL_RUN_ATTEMPT') or 0)
@@ -330,6 +356,7 @@ def main():
         subprocess.run(['git', 'pull', '--ff-only', 'origin', 'main'], check=True)
     pointer = read('.github/state/tayvoriq-active-production-request.json')
     rid = str(pointer.get('request_id') or '')
+    run_id = 0
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}', rid):
         request, run = {}, {}
     else:
@@ -349,13 +376,13 @@ def main():
     previous = read(STATE)
     parent_id = str(request.get('repair_of_request_id') or '')
     parent = read(Path('requests') / (parent_id + '.json')) if re.fullmatch(r'[A-Za-z0-9_-]{4,80}', parent_id) else None
+    worker = contabo_worker_receipt(pointer, request, os.environ.get('STUDIO_READ_TOKEN', ''))
     terminal = None
     if pointer.get('execution_backend') == 'contabo_private_runner' and run.get('conclusion') == 'failure':
         try:
             include_mix = (request.get('quality_recovery') or {}).get('repair_kind') == SCENE_RECOVERY
             finished_ev_producer = (request.get('quality_recovery') or {}).get('repair_kind') == cta_repair.RESTART
-            terminal = contabo_decision(pointer, request, run, verified_green,
-                read(Path('run-status/contabo') / (str(run_id) + '.json')),
+            terminal = contabo_decision(pointer, request, run, verified_green, worker,
                 diagnostics=lambda worker: private_diagnostics(worker, os.environ.get('STUDIO_READ_TOKEN', ''), controller=run_id,
                                                                include_mix=include_mix, finished_ev_producer=finished_ev_producer),
                 technical_lookup=lambda controller: private_technical_case(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
@@ -434,7 +461,6 @@ def main():
     reconcile_review_rework(result, pointer, request,
         read(Path('.automation/tayvoriq-artifact-decisions') / (str(run_id) + '.json')))
     if result["reason"] in {"CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED","STORY_PROFILE_RECOVERY_OWNER"} and run.get("conclusion") == "failure":
-        worker = read(Path("run-status/contabo") / (str(run_id) + ".json"))
         if worker.get("status") == "SUCCEEDED":
             base = f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/'
             jobs = api(base + str(run_id) + "/jobs?per_page=100").get("jobs", [])
