@@ -6,8 +6,13 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "job_id": 145506965450,
   "code": "other",
-  "started_at": null,
-  "state": "waiting",
-  "checked": [],
-  "observed_at": "2026-12-05T02:23:35.961497+00:00"
+  "started_at": "2026-12-05T02:23:53Z",
+  "state": "running",
+  "checked": [
+    "validate_implementation",
+    "load_implementation",
+    "verify_implementation",
+    "check_production_contract"
+  ],
+  "observed_at": "2026-12-05T02:23:57.874987+00:00"
 }
