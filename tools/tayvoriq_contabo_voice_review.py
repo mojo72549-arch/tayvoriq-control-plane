@@ -91,7 +91,7 @@ def replace_mix(score, video, voice, target):
     filters = ('[1:a]aformat=sample_rates=48000:channel_layouts=stereo[voice];'
                f'[2:a]loudnorm=I=-31:TP=-8:LRA=7,aresample=48000,atrim=duration={duration},'
                f'afade=t=out:st={fade_at}:d=0.6[bed];'
-               '[voice][bed]amix=inputs=2:duration=first:normalize=0,'
+               '[voice][bed]amix=inputs=2:duration=longest:normalize=0,'
                'loudnorm=I=-16.6:TP=-1.5:LRA=7,aresample=48000,apad[out]')
     command('ffmpeg', '-nostdin', '-y', '-v', 'error', '-i', video, '-i', voice, '-i', score,
             '-filter_complex', filters, '-map', '0:v:0', '-map', '[out]', '-c:v', 'copy',
@@ -203,6 +203,8 @@ def produce(request, claim, controller, worker, output, recordings):
         gate = quality.validate_job(new, PLATFORMS)
         write(new / 'publication_quality_gate.json', gate)
         verify_media(new, request, str(controller), seal_verified=True)
+        for platform in PLATFORMS:
+            shutil.rmtree(new / platform)
         page = new / 'index.html'
         page.write_text(page.read_text().replace(str(claim['rejected_run_id']), str(controller)), encoding='utf-8')
         shutil.copytree(original / CONTROL, output / CONTROL)
