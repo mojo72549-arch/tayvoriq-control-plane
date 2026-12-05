@@ -4,10 +4,26 @@
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
   "run_id": 47463338258,
   "run_attempt": 1,
-  "updated_at": "2026-12-05T01:47:48.898709+00:00",
-  "observed_at": "2026-12-05T01:47:48.898740+00:00",
-  "current": null,
-  "events": [],
+  "updated_at": "2026-12-05T01:48:31.817776+00:00",
+  "observed_at": "2026-12-05T01:48:31.818617+00:00",
+  "current": {
+    "phase": "quality",
+    "status": "started",
+    "at": "2026-12-05T01:48:31.817776+00:00",
+    "call_id": "checkpoint-QUALITY_AUDIT_1",
+    "timeout_seconds": 420,
+    "round": null,
+    "target": null
+  },
+  "events": [
+    {
+      "phase": "quality",
+      "status": "started",
+      "at": "2026-12-05T01:48:31.817776+00:00",
+      "call_id": "checkpoint-QUALITY_AUDIT_1",
+      "timeout_seconds": 420
+    }
+  ],
   "completed_phases": [],
   "findings": []
 }
