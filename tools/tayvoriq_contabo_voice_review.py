@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import zipfile
 
@@ -186,7 +187,6 @@ def repair_platforms(speech, review, claim, reference, scratch):
 def produce(request, claim, controller, worker, output, recordings):
     import tayvoriq_voice_only_repair_v5 as speech
     import tayvoriq_preapproval_ai_audit_v5 as audit
-    import tayvoriq_publication_quality_gate_v2 as quality
     from tayvoriq_tts_router_v27 import contabo_pre_render_timeout_extension
 
     with TemporaryDirectory(prefix='tayvoriq-voice-review-') as name:
@@ -247,8 +247,10 @@ def produce(request, claim, controller, worker, output, recordings):
                                             preserved_video_streams=pictures, decision_id=claim['decision_id'])
         write(new / 'job.json', job)
         write(new / 'preapproval_ai_audit.json', fresh_audit)
-        gate = quality.validate_job(new, PLATFORMS)
-        write(new / 'publication_quality_gate.json', gate)
+        implementation = Path(os.environ['GITHUB_WORKSPACE']) / 'implementation'
+        gate = implementation / 'tools/tayvoriq_publication_quality_gate_v2.py'
+        subprocess.run([sys.executable, str(gate), '--job-dir', str(new), '--targets', 'youtube_tiktok'],
+                       cwd=implementation, check=True, timeout=360)
         verify_media(new, request, str(controller), seal_verified=True)
         for platform in PLATFORMS:
             stem = new / platform
