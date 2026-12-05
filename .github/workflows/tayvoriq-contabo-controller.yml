@@ -1,5 +1,5 @@
 name: TAYVORIQ Contabo Controller
-run-name: ${{ inputs.orchestrator_decision_key && format('TAYVORIQ lifecycle {0}', inputs.orchestrator_decision_key) || format('TAYVORIQ Contabo {0}', inputs.source_request_id || 'verifizierter Auftrag') }}
+run-name: ${{ inputs.review_voice_of && format('TAYVORIQ review correction {0}', inputs.review_voice_of) || inputs.orchestrator_decision_key && format('TAYVORIQ lifecycle {0}', inputs.orchestrator_decision_key) || format('TAYVORIQ Contabo {0}', inputs.source_request_id || 'verifizierter Auftrag') }}
 on:
   workflow_call:
     inputs:
@@ -11,6 +11,10 @@ on:
         type: string
   workflow_dispatch:
     inputs:
+      review_voice_of:
+        description: Rejected review whose two soundtracks will be revised
+        required: false
+        type: string
       quality_parent_run_id:
         required: false
         type: string
@@ -45,6 +49,7 @@ jobs:
       DELIVERY_RUN_ID: ${{ inputs.delivery_run_id || '' }}
       VISUAL_PARENT_RUN_ID: ${{ inputs.visual_parent_run_id || '' }}
       QUALITY_PARENT_RUN_ID: ${{ inputs.quality_parent_run_id || '' }}
+      REVIEW_VOICE_OF: ${{ inputs.review_voice_of || '' }}
       ORCHESTRATOR_DECISION_KEY: ${{ inputs.orchestrator_decision_key || '' }}
       STUDIO: mojo72549-arch/shorts-agent-studio
       GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
@@ -109,8 +114,17 @@ jobs:
           request=json.loads(Path(f'requests/{rid}.json').read_text())
           pointer=json.loads(Path('.github/state/tayvoriq-active-production-request.json').read_text())
           identity(request,pointer)
-          assert pointer['state']=='ACTIVE'
-          assert not request.get('production_completion',{}).get('telegram_message_id')
+          review_voice=os.environ['REVIEW_VOICE_OF']
+          if review_voice:
+              assert re.fullmatch(r'[1-9][0-9]*',review_voice)
+              previous=int(review_voice)
+              claim=request.get('contabo_voice_review_revision') or {}
+              assert (pointer['state']=='COMPLETED' and pointer['golden_path_run_id']==previous
+                      or pointer['state']=='ACTIVE' and claim.get('rejected_run_id')==previous
+                      and claim.get('controller_run_id')==int(os.environ['GITHUB_RUN_ID']))
+          else:
+              assert pointer['state']=='ACTIVE'
+              assert not request.get('production_completion',{}).get('telegram_message_id')
           from_kick=os.environ['GITHUB_EVENT_NAME']=='push' and not os.environ['REQUEST_ID']
           delivery=str(os.environ['DELIVERY_RUN_ID'] or (kick.get('delivery_run_id') if from_kick else '') or '')
           canonical_run=int(os.environ['GITHUB_RUN_ID'])
@@ -137,7 +151,13 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main --quiet
             git reset --hard origin/main
-            if [ -n "$QUALITY_PARENT_RUN_ID" ]; then
+            if [ -n "$REVIEW_VOICE_OF" ]; then
+              if ! python3 tools/tayvoriq_contabo_voice_review.py admit --request "requests/$REQUEST_ID.json" \
+                --controller "$GITHUB_RUN_ID" --rejected "$REVIEW_VOICE_OF"; then
+                sleep 3
+                continue
+              fi
+            elif [ -n "$QUALITY_PARENT_RUN_ID" ]; then
               PYTHONPATH=tools python3 - <<'PY'
           import json, os, subprocess
           from pathlib import Path
@@ -346,7 +366,7 @@ jobs:
                   subprocess.run(['gh','run','cancel',str(run['databaseId']),'--repo',os.environ['GITHUB_REPOSITORY']],check=True)
           PY
       - name: Restore approved production results for migration
-        if: steps.request.outputs.delivery_only != 'true'
+        if: steps.request.outputs.delivery_only != 'true' && env.REVIEW_VOICE_OF == ''
         id: checkpoint
         uses: actions/cache/restore@v4
         with:
@@ -354,7 +374,7 @@ jobs:
           key: contabo-transfer-${{ github.run_id }}
           restore-keys: tayvoriq-recovery-v1-Linux-${{ steps.request.outputs.trend_id }}-${{ steps.request.outputs.source_sha }}-
       - name: Transfer the exact checkpoint to the private execution repository
-        if: steps.request.outputs.delivery_only != 'true'
+        if: steps.request.outputs.delivery_only != 'true' && env.REVIEW_VOICE_OF == ''
         id: transfer
         run: |
           if [ ! -f implementation/out/recovery-checkpoint/meta.json ]; then

@@ -8,6 +8,7 @@ DECISIONS = ".automation/tayvoriq-artifact-decisions"
 FOLLOWUPS = ".github/state/rejected-review-followups"
 REPAIRS = ".github/state/rejected-review-repairs"
 DELIVERIES = ".automation/tayvoriq-agent-v2/deliveries"
+STUDIO = "mojo72549-arch/shorts-agent-studio"
 
 
 def read(path):
@@ -58,12 +59,25 @@ def followup(root=Path(".")):
         execution.get("request_id"), execution.get("source_context_sha256"), execution.get("rejected_run_id")
     ) != (request_id, source_hash, run_id):
         execution = {}
-    can_repair = (
-        requested in {"auto", "repair"} and bool(repair_stage)
+    worker = pointer.get("execution_run_id")
+    previous_result = read(root / "run-status/contabo" / f"{run_id}.json")
+    contabo_voice = (
+        voice_repair_requested and pointer.get("execution_repository") == STUDIO
+        and type(worker) is int and worker > 0
+        and previous_result.get("schema") == "tayvoriq-contabo-worker-v1"
+        and (previous_result.get("status"), previous_result.get("request_id"),
+             previous_result.get("controller_run_id"), previous_result.get("worker_run_id"),
+             previous_result.get("source_context_sha256"), previous_result.get("result_release"))
+            == ("SUCCEEDED", request_id, run_id, worker, source_hash, f"contabo-result-{run_id}")
+    )
+    has_cache = (
+        pointer.get("execution_repository") != STUDIO
         and isinstance(checkpoint, str) and checkpoint.startswith(checkpoint_prefix)
         and bool(re.fullmatch(r"[1-9][0-9]*", checkpoint[len(checkpoint_prefix):]))
-        and not request.get("repaired_review_run_id") and execution.get("state") != "FAILED"
+        and not request.get("repaired_review_run_id")
     )
+    can_repair = (requested in {"auto", "repair"} and bool(repair_stage)
+                  and (contabo_voice or has_cache) and execution.get("state") != "FAILED")
     action = ("repair" if can_repair or voice_repair_requested else "new_trends") if reason and requested else None
     selection_id = f"review-{slot_match[1]}-{run_id}"
     delivery = read(root / DELIVERIES / (selection_id + ".json"))
@@ -90,7 +104,9 @@ def followup(root=Path(".")):
                               "NOT_SELECTED" if not action else "NEW_TRENDS_SELECTED"),
         "replacement_dispatch_allowed": action == "repair" and can_repair,
         "repair_stage": repair_stage if action == "repair" else None,
-        "repair_cache_key": checkpoint if can_repair else None,
+        "repair_cache_key": checkpoint if can_repair and has_cache else None,
+        "repair_backend": ("contabo_voice" if contabo_voice else "legacy_cache") if can_repair else None,
+        "repair_parent_worker": worker if contabo_voice else None,
         "repair_run_id": execution.get("run_id"),
         "selection_id": selection_id,
         "selection_delivered": (action == "new_trends" and delivery.get("selection_id") == selection_id
