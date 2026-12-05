@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "WAITING",
-  "reason": "PRODUCER_HANDOFF_AWAITED",
+  "state": "REPAIR_REQUIRED",
+  "reason": "TECHNICAL_REPAIR_REQUIRED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47511518855",
   "generation": "0",
@@ -10,27 +10,23 @@
   "decision_key": "",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
-  "production_watchdog": {
+  "contabo_repair": {
+    "schema": "tayvoriq-contabo-quality-decision-v1",
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47511518855,
-    "worker_run_id": null,
-    "owner": "tayvoriq-agent-orchestrator-v2",
-    "phase": "dispatch",
-    "state": "WAITING",
-    "reason": "PRODUCER_HANDOFF_AWAITED",
-    "last_polled_at": "2026-12-05T10:55:24.204200+00:00",
-    "worker_heartbeat_at": null,
-    "last_progress_at": null,
-    "next_check_at": "2026-12-05T10:56:47+00:00",
-    "phase_deadline_at": "2026-12-05T10:56:47+00:00",
-    "phase_started_at": "2026-12-05T10:51:47+00:00",
-    "history": {},
-    "process_limit_seconds": null,
-    "deadline_basis": "handoff"
+    "worker_run_id": 47511537834,
+    "state": "TECHNICAL_REPAIR_REQUIRED",
+    "checked_at": "2026-12-05T10:56:29.040956+00:00",
+    "controller_ended_at": "2026-12-05T10:56:07Z",
+    "failed_step": "Replace and audit only the two soundtracks",
+    "user_action_required": false,
+    "quality_gates_weakened": false
   },
-  "next_check_at": "2026-12-05T10:56:47+00:00",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
+  "signal_run_id": 47511518855,
+  "signal_run_attempt": 1,
+  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "6e2272baa2ec0f09124ae7166de5adcfab94d60862adda1a9fc909f0c4e46947",
     "request_id": "telegram-4060-trend-1",
@@ -41,6 +37,23 @@
     "executor_run_id": 47505027117,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T10:55:24.282897+00:00",
-  "orchestrator_run_id": 47511793470
+  "checked_at": "2026-12-05T10:56:29.117182+00:00",
+  "orchestrator_run_id": 47511868579,
+  "operator_event": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47511518855,
+    "worker_run_id": 47511537834,
+    "schema": "tayvoriq-contabo-operator-event-v1",
+    "state": "TECHNICAL_REPAIR_REQUIRED",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "user_action_required": false,
+    "happened_at": "2026-12-05T10:56:07Z",
+    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
+    "done": "Der Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet.",
+    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
+    "id": "b40c240a9a64070380f6df0274e936644eecab62079d383a2962b1d038015307",
+    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Orchestrator hat den Stopp dem freigegebenen Auftrag zugeordnet.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.\nFür dich ist keine Aktion nötig."
+  }
 }
