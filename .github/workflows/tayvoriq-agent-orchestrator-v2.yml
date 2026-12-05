@@ -77,6 +77,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: tayvoriq-agent-orchestrator-v2
@@ -1114,6 +1115,10 @@ jobs:
           VOICE_ENGINEERING_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN || secrets.PRIVATE_REPO_TOKEN }}
         run: python -S tools/tayvoriq_voice_engineering_review.py observe
 
+      - name: Record a bound technical escalation after exhausted recovery
+        if: steps.decision.outputs.action == 'CONTABO_ENGINEERING'
+        run: python -S tools/tayvoriq_recovery_engineering.py
+
       - name: Persist actual lifecycle result
         if: always() && steps.decision.outcome == 'success'
         env:
@@ -1154,6 +1159,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -S tools/tayvoriq_rejected_review_followup.py
           git add .github/state/tayvoriq-lifecycle-decision.json
+          if [ -d run-status/live ]; then
+            git add run-status/live
+          fi
+          if [ -d .github/state/recovery-engineering ]; then
+            git add .github/state/recovery-engineering
+          fi
           if [ -d .github/state/rejected-review-followups ]; then
             git add .github/state/rejected-review-followups
           fi

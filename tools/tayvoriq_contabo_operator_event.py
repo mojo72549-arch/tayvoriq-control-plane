@@ -47,6 +47,14 @@ def build_event(result, dispatch_outcome=None):
     if repair.get("voice_platforms_passed"):
         event["done"] += " Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden."
     event["decision_required"] = "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen."
+    if repair.get('failure_code') == 'AMBIGUOUS_SCENE_FRAME_BOUNDARY':
+        event['cause'] = 'Die Szenenreparatur kann aus den gerundeten Laufzeiten keine eindeutigen Schnittgrenzen bestimmen.'
+        event['decision_required'] = 'Die Produktionstechnik prüft die Rekonstruktion der ursprünglichen Schnittgrenzen.'
+    engineering = result.get('recovery_engineering') or {}
+    if engineering.get('state') == 'ESCALATED' and engineering.get('issue_url'):
+        event.update(state='TECHNICAL_ESCALATION', task_url=engineering['issue_url'],
+                     next='Der technische Fehlerauftrag ist gespeichert: ' + engineering['issue_url'] +
+                          ' Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.')
     if state == "DIAGNOSTICS_REQUIRED":
         event["decision_required"] = "Die Produktionstechnik muss das Diagnoseartefakt des gestoppten Versuchs verifizieren."
     elif state == "AWAITING_VERIFIED_SCENE_FIX":

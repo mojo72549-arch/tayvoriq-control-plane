@@ -456,6 +456,14 @@ def main():
         from tayvoriq_native_voice_diagnostic_job import next_tick
         result["next_check_at"]=next_tick(datetime.now(timezone.utc))
     result = research_lifecycle(result)
+    from tayvoriq_recovery_engineering import reconcile as reconcile_engineering
+    reconcile_engineering(result, pointer, read)
+    from tayvoriq_recovery_engineering import checkpoint_progress
+    progress_path = Path('run-status/live') / (str(run_id) + '-1.json')
+    restored_progress = checkpoint_progress(result, read(progress_path))
+    if restored_progress:
+        progress_path.parent.mkdir(parents=True, exist_ok=True)
+        progress_path.write_text(json.dumps(restored_progress, ensure_ascii=False, indent=2) + '\n')
     if result['state'] in {'RECOVERY_REQUIRED', 'BLOCKED'} and result['decision_key'] and not result.get('native_voice_diagnostic_job') and not result.get('review_delivery_only'):
         for workflow in EXECUTORS:
             runs = api(f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/{workflow}/runs?branch=main&per_page=20')

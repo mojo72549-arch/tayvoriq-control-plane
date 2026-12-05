@@ -1063,6 +1063,19 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
             return diagnostic_failure(decision, error.code, files=error.files)
         except (AttributeError, KeyError, TypeError, ValueError):
             return diagnostic_failure(decision, "DIAGNOSTIC_CHECKPOINT_PROOF_INVALID")
+        hashes = checkpoint.get('files_sha256') or {}
+        present = lambda paths: all(re.fullmatch(r'[a-f0-9]{64}', str(hashes.get(path) or '')) for path in paths)
+        phases = []
+        if manifest.get('lightweight_preflight_passed') is True:
+            phases.append('preflight')
+        if present([f'{platform}/text_package.json' for platform in PLATFORMS]):
+            phases.extend(('script', 'scenes'))
+        if authenticated_voices_passed is True:
+            phases.append('voice')
+        if present(['short_tiktok.mp4', 'short_youtube.mp4']):
+            phases.append('render')
+        decision.update(checkpoint_completed_phases=phases, checkpoint_confirmed_at=checkpoint.get('created_at'),
+                        checkpoint_proof_sha256=content_digest(checkpoint))
     if report.get("editorial_checkpoint_evidence") is not None:
         from tayvoriq_editorial_recovery_plan import (
             EditorialEvidenceError, editorial_defects, editorial_repair_plan,
@@ -1104,7 +1117,31 @@ def contabo_decision(pointer, request, run, green, receipt, *, diagnostics, tech
         except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
             return diagnostic_failure(decision, "EDITORIAL_CHECKPOINT_PROOF_INVALID")
     if attempt_used and previous.get("repair_kind") == SCENE_RECOVERY:
-        decision.update(state="RECOVERY_EXHAUSTED", artifact_id=artifact, implementation_sha=implementation)
+        decision.update(state="RECOVERY_EXHAUSTED", artifact_id=artifact, implementation_sha=implementation,
+                        repair_kind=SCENE_RECOVERY, stopped_at=worker_ended_at,
+                        voice_platforms_passed=authenticated_voices_passed is True,
+                        diagnostic_state="VERIFIED", failure_code="SCENE_REPAIR_FAILED",
+                        failure_reason_sha256=content_digest(report.get("reason")),
+                        scenes=[{"platform": p, "scene": int(n)} for p, n in scenes])
+        if report.get("reason") == "Bound single-scene repair stopped: ValueError: ambiguous frame boundary in duration-only report":
+            decision.update(failure_code="AMBIGUOUS_SCENE_FRAME_BOUNDARY",
+                            decision_required="VERIFY_RENDERER_TIMING_RECONSTRUCTION")
+            candidate = str(green.get('implementation_sha') or '')
+            used = [previous, *(request.get('quality_recovery_history') or [])]
+            if (authenticated_voices_passed is True and previous.get('ev_two_scene_plan_verified') is True
+                    and scenes == [('tiktok', '1'), ('tiktok', '3')]
+                    and not any(row.get('frame_timing_recovery_verified') is True for row in used)
+                    and green.get('schema') == 'tayvoriq-production-green-v1'
+                    and green.get('implementation_repository') == STUDIO
+                    and green.get('full_preflight_passed') is True and green.get('quality_gates_weakened') is False
+                    and green.get('scene_timing_reconstruction_verified') is True
+                    and re.fullmatch(r'[a-f0-9]{40}', candidate) and candidate != implementation):
+                checkpoint_sha = content_digest(checkpoint)
+                key = [request['request_id'], controller, worker, artifact, checkpoint_sha, candidate, 'frame-timing-v1']
+                decision.update(state='RETRY_ELIGIBLE', next_implementation_sha=candidate, planned_attempts=1,
+                                ev_two_scene_plan_verified=True, scoped_scene_plan_verified=True,
+                                frame_timing_recovery_verified=True, checkpoint_content_sha256=checkpoint_sha,
+                                decision_key=content_digest(key), decision_required='REPLACE_ONLY_TIKTOK_SCENES_1_AND_3')
         gate = publication[0] if publication else {}
         mix = gate.get("production_mix") or {}
         variants = mix.get("variants") or {}

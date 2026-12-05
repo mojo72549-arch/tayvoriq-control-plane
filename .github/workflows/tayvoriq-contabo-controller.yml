@@ -271,6 +271,9 @@ jobs:
           allowed_next = ((new_kind == EDITORIAL_RECOVERY and previous_kind != EDITORIAL_RECOVERY and not request.get('editorial_recovery'))
                           or (new_kind == VOICE_RECOVERY and previous_kind not in {VOICE_RECOVERY, SCENE_RECOVERY})
                           or (new_kind == SCENE_RECOVERY and previous_kind not in {SCENE_RECOVERY, PADDING_RECOVERY})
+                          or (new_kind == SCENE_RECOVERY and previous_kind == SCENE_RECOVERY
+                              and plan.get('frame_timing_recovery_verified') is True
+                              and previous.get('frame_timing_recovery_verified') is not True)
                           or (new_kind == PADDING_RECOVERY and previous_kind == SCENE_RECOVERY)
                           or (new_kind == TIKTOK_CTA_RESTART and previous_kind == 'PRE_VOICE_RESTART')
                           or (new_kind == EV_VISUAL_RECOVERY and previous_kind == TIKTOK_CTA_RESTART))

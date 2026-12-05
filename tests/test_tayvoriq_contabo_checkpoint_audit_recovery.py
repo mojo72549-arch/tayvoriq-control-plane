@@ -331,3 +331,51 @@ def test_explicit_required_postmux_proof_can_pass_at_its_stricter_floor():
         postmux_validation_required=True, postmux_min_similarity=0.98,
         postmux_transcript_validation={"postmux_checked": True, "passed": True, "similarity": 0.985})
     assert classify(args, archive_files(files))["state"] == "RETRY_ELIGIBLE"
+
+
+def frame_timing_failure_args():
+    args = bound_request()
+    args[1]['quality_recovery'] = dict(controller_run_id=CONTROLLER, repair_kind=SCENE_RECOVERY,
+                                       ev_two_scene_plan_verified=True)
+    files = evidence_files(args[1])
+    audit = files['job/preapproval_ai_audit.json']
+    audit['blockers'] = ['visual_agent:scene_off_topic:tiktok:1', 'visual_agent:scene_off_topic:tiktok:3']
+    files['self-heal/report.json'] = dict(state='PUBLISHABLE_OUTPUT_RETRY_REQUIRED', quality_gates_weakened=False,
+        reason='Bound single-scene repair stopped: ValueError: ambiguous frame boundary in duration-only report')
+    return args, archive_files(files)
+
+
+def test_scene_repair_failure_exposes_current_cause_and_keeps_old_code_stopped():
+    args, encoded = frame_timing_failure_args()
+    proof = classify(args, encoded)
+    assert proof['state'] == 'RECOVERY_EXHAUSTED'
+    assert proof['failure_code'] == 'AMBIGUOUS_SCENE_FRAME_BOUNDARY'
+    assert proof['diagnostic_state'] == 'VERIFIED'
+    assert proof['voice_platforms_passed'] is True
+    assert 'decision_key' not in proof
+
+
+def test_verified_new_frame_timing_fix_resumes_same_checkpoint_and_only_two_scenes():
+    args, encoded = frame_timing_failure_args()
+    args[3]['scene_timing_reconstruction_verified'] = True
+    proof = classify(args, encoded)
+    assert proof['state'] == 'RETRY_ELIGIBLE'
+    assert proof['frame_timing_recovery_verified'] is True
+    assert proof['scenes'] == [{'platform': 'tiktok', 'scene': 1}, {'platform': 'tiktok', 'scene': 3}]
+    assert proof['planned_attempts'] == 1 and proof['repair_kind'] == SCENE_RECOVERY
+    assert proof['quality_gates_weakened'] is False
+    assert decide(*args[:3], contabo=proof)['action'] == 'CONTABO_QUALITY_RECOVERY'
+    args[1]['quality_recovery_history'] = [{'frame_timing_recovery_verified': True}]
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
+
+
+@pytest.mark.parametrize('change', ['same_code', 'unverified', 'wrong_repo', 'used', 'wrong_scope'])
+def test_frame_timing_replay_requires_fresh_verified_bounded_fix(change):
+    args, encoded = frame_timing_failure_args()
+    args[3]['scene_timing_reconstruction_verified'] = True
+    if change == 'same_code': args[3]['implementation_sha'] = OLD_SHA
+    if change == 'unverified': args[3]['full_preflight_passed'] = False
+    if change == 'wrong_repo': args[3]['implementation_repository'] = 'another/repo'
+    if change == 'used': args[1]['quality_recovery']['frame_timing_recovery_verified'] = True
+    if change == 'wrong_scope': args[1]['quality_recovery']['ev_two_scene_plan_verified'] = False
+    assert classify(args, encoded)['state'] == 'RECOVERY_EXHAUSTED'
