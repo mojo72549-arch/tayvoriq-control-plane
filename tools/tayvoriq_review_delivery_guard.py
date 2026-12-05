@@ -159,7 +159,7 @@ def deliver(root,request,rid,worker,url,*,token,bot,chat,fetch=api,post=None,ver
         import requests
         post=requests.post
     path=f"run-status/contabo/review-deliveries/{rid}.json"
-    verified=await_public(root,url,wait_seconds=600) if request.get("production_profile")=="story_explainer_v1" and verify is await_public else verify(root,url)
+    verified=await_public(root,url,wait_seconds=600) if verify is await_public else verify(root,url)
     if request.get("production_profile")=="story_explainer_v1" and (root/MEDIA[0]).stat().st_size>45_000_000:
         raise ValueError("STORY_MASTER_TRANSPORT_BUDGET_EXCEEDED")
     binding=dict(request_id=request["request_id"],source_context_sha256=request["source_context_sha256"],
