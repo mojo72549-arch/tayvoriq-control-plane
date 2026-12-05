@@ -1,0 +1,29 @@
+{
+  "schema": "tayvoriq-production-progress-v1",
+  "request_id": "story-mincemeat-local-20261205",
+  "run_id": 47533364817,
+  "run_attempt": 1,
+  "worker_run_id": 47533389125,
+  "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+  "production_profile": "story_explainer_v1",
+  "updated_at": "2026-12-05T14:58:04.995148+00:00",
+  "observed_at": "2026-12-05T14:58:04.995148+00:00",
+  "current": {
+    "phase": "voice",
+    "at": "2026-12-05T14:57:47.353986+00:00",
+    "status": "started",
+    "scene": 1,
+    "total": 8
+  },
+  "completed_phases": [
+    "script",
+    "scenes"
+  ],
+  "events": [
+    {
+      "phase": "voice",
+      "at": "2026-12-05T14:57:47.353986+00:00",
+      "state": "VOICE_RUNNING"
+    }
+  ]
+}
