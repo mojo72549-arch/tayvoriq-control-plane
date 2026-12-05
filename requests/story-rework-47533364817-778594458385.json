@@ -350,6 +350,11 @@
       "state": "APPROVED",
       "at": "2026-12-05T16:37:30.333Z",
       "actor": "telegram_callback"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-05T17:34:20Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "e991a9ca1e8b0d2524f6c9214781c45ea14a37cf48ac70783c441631e8e9b3ea",
@@ -1265,15 +1270,20 @@
     }
   },
   "active_story_implementation_sha": "86dc85337150f2f0689a90590d25cd481bfbed95",
-  "story_pending_at": "2026-12-05T17:34:20Z",
-  "story_dispatch_submitted_at": "2026-12-05T17:34:20Z",
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
   "story_dispatches": [
     {
       "run_id": 47547988960,
       "accepted_at": "2026-12-05T17:29:16Z"
+    },
+    {
+      "run_id": 47548624542,
+      "accepted_at": "2026-12-05T17:34:20Z",
+      "implementation_sha": "86dc85337150f2f0689a90590d25cd481bfbed95"
     }
   ],
-  "golden_path_run_id": 47547988960,
+  "golden_path_run_id": 47548624542,
   "execution_backend": "contabo_private_runner",
   "codefix_recovery": {
     "status": "REPLAY_DISPATCHED",
