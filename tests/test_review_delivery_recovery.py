@@ -173,6 +173,37 @@ def test_decode_both_real_synthetic_exports_and_reject_missing_tiktok_caption(tm
     with pytest.raises(ValueError,match="CAPTIONS_UNCONFIRMED:tiktok"):
         verify_media(tmp_path,REQ,10)
 
+    from tayvoriq_review_delivery_guard import file_hash
+    job["github_run_id"]="77"
+    job["variants"]["tiktok"]["render"]["asset_report"][0]["subtitle_present"]=True
+    for platform,filename in zip(platforms,MEDIA):
+        job["variants"][platform]["audio"].pop("postmux_transcript_validation")
+        audit["audio_reports"][platform].update(platform=platform,blockers=[],missing_critical_terms=[],
+            transcript="Verified speech",expected_spoken_text="Verified speech",similarity=1.0,
+            minimum_transcript_similarity=0.82,strict_number_audit={"required":True})
+        audit["visual_review"].setdefault("scene_export_sha256",{})[platform]=file_hash(tmp_path/filename)
+    gate.update(spoken_number_proof_required=True,variants={platform:{"passed":True} for platform in platforms})
+    audit["quality_gates_weakened"]=False
+    for name,obj in [("job.json",job),("preapproval_ai_audit.json",audit),("publication_quality_gate.json",gate)]:
+        (tmp_path/name).write_text(json.dumps(obj))
+    recovery={**REQ,"schema":"tayvoriq-contabo-quality-decision-v1","quality_gates_weakened":False,
+              "parent_run_id":8,"controller_run_id":9,"worker_run_id":77}
+    request={**REQ,"previous_golden_path_run_ids":[8,9],"quality_recovery_history":[recovery]}
+    with pytest.raises(ValueError,match="FINAL_BINDING_UNCONFIRMED"):
+        verify_media(tmp_path,request,10)
+    with pytest.raises(ValueError,match="FINAL_BINDING_UNCONFIRMED"):
+        verify_media(tmp_path,{**request,"previous_golden_path_run_ids":[9]},10,seal_verified=True)
+    verify_media(tmp_path,request,10,seal_verified=True)
+    job["variants"]["tiktok"]["audio"]["postmux_transcript_validation"]={"passed":False}
+    (tmp_path/"job.json").write_text(json.dumps(job))
+    with pytest.raises(ValueError,match="POSTMUX_UNCONFIRMED:tiktok"):
+        verify_media(tmp_path,request,10,seal_verified=True)
+    job["variants"]["tiktok"]["audio"].clear()
+    (tmp_path/"job.json").write_text(json.dumps(job))
+    (tmp_path/MEDIA[1]).write_bytes(b"not the audited export")
+    with pytest.raises(ValueError,match="POSTMUX_UNCONFIRMED:tiktok"):
+        verify_media(tmp_path,request,10,seal_verified=True)
+
 def test_changed_final_audio_or_caption_invalidates_sealed_audits_for_both_masters(tmp_path):
     from tayvoriq_review_bundle_seal import FILES, file_digest, make_seal, verify_seal
     review=tmp_path/"site/tayvoriq/runs/10"
