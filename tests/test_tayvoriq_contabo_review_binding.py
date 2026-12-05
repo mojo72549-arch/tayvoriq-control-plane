@@ -50,6 +50,23 @@ def test_foreign_provenance_and_failed_quality_cannot_be_bound(package):
     (root/'publication_quality_gate.json').write_text(json.dumps(dict(passed=False,quality_gates_weakened=False,targets=['youtube_shorts','tiktok'])))
     with pytest.raises(ValueError,match='APPROVED_REVIEW_GATE_UNCONFIRMED'):pending(root,request,100,200,'a'*40)
 
+def test_sealed_delivered_review_accepts_the_recorded_historical_worker(package):
+    root,request=package
+    job=json.loads((root/'job.json').read_text())
+    (root/'job.json').write_text(json.dumps({**job,'github_run_id':'77'}))
+    recovery=dict(schema='tayvoriq-contabo-quality-decision-v1',request_id=request['request_id'],
+        source_context_sha256=request['source_context_sha256'],quality_gates_weakened=False,
+        parent_run_id=88,controller_run_id=100,worker_run_id=77)
+    request['quality_recovery_history']=[recovery]
+    with pytest.raises(AssertionError,match='REVIEW_PROVENANCE_MISMATCH'):
+        pending(root,request,100,200,'a'*40)
+    wrong_source={**request,'quality_recovery_history':[{**recovery,'source_context_sha256':'c'*64}]}
+    with pytest.raises(AssertionError,match='REVIEW_PROVENANCE_MISMATCH'):
+        pending(root,wrong_source,100,200,'a'*40,seal_verified=True)
+    assert pending(root,request,100,200,'a'*40,seal_verified=True)['state']=='PENDING'
+    assert json.loads((root/'job.json').read_text())['checkpoint_origin_run_id']=='77'
+
+
 def test_delivery_receipt_is_mandatory(package):
     root,request=package
     request['production_completion']['telegram_message_id']=0

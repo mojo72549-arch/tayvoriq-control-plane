@@ -64,6 +64,8 @@ jobs:
         run: |
           mkdir -p returned
           bash tools/tayvoriq_download_contabo_result.sh mojo72549-arch/shorts-agent-studio "$REVIEW_ID" /tmp/result.zip
+          gh api "repos/mojo72549-arch/shorts-agent-studio/contents/.automation/contabo-workers/$REVIEW_ID.json" \
+            --jq '.content' | base64 --decode > returned-worker-receipt.json
           python3 - <<'PY'
           import zipfile
           from pathlib import Path
