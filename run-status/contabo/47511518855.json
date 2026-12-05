@@ -1,14 +1,15 @@
 {
   "schema": "tayvoriq-contabo-worker-v1",
-  "status": "RUNNING",
+  "status": "SUCCEEDED",
   "request_id": "telegram-4060-trend-1",
   "controller_run_id": 47511518855,
   "worker_run_id": 47511537834,
   "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
-  "result_release": null,
+  "result_release": "contabo-result-47511518855",
   "retry": {
     "workflow_job_id": 145651802287,
     "previous_failure_code": "VOICE_REVIEW_REVISION_FAILED",
     "previous_failed_step": "Replace and audit only the two soundtracks"
-  }
+  },
+  "media_seal_sha256": "b8c6ae5c73e364f2ffca05f5906acb7050209302ebf94fa85ff30db2e3b6b09b"
 }
