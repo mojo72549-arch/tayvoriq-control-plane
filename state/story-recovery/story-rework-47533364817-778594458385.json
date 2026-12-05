@@ -1,11 +1,10 @@
 {
   "request_id": "story-rework-47533364817-778594458385",
-  "state": "RECOVERY_REQUESTED",
-  "checked_at": "2026-12-05T17:34:20Z",
+  "state": "VERIFIED_EXPORT_FIX_REQUIRED",
+  "checked_at": "2026-12-05T17:40:49Z",
+  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
   "failed_controller_run_id": 47547988960,
-  "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT",
-  "checkpoint_score": 0,
-  "additional_attempt_requires_new_checkpoint": false,
-  "verified_codefix": null,
-  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab"
+  "owner": "TAYVORIQ production",
+  "next_action": "VERIFY_EXPORT_ONLY_CODEFIX",
+  "next_scheduled_check_at": "2026-12-05T17:45:00Z"
 }
