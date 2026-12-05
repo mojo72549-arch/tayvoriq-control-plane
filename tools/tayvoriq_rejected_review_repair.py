@@ -10,6 +10,7 @@ from pathlib import Path
 from tayvoriq_rejected_review_followup import REPAIRS, followup, read
 
 WORKFLOW = "tayvoriq-deliver-video-now.yml"
+CONTABO_WORKFLOW = "tayvoriq-contabo-controller.yml"
 
 
 def checked(*args):
@@ -48,13 +49,15 @@ def reconcile():
     path = Path(REPAIRS) / f"{old}.json"
     repo = os.environ["GITHUB_REPOSITORY"]
     request = read(Path("requests") / f"{plan['request_id']}.json")
+    contabo = plan["repair_backend"] == "contabo_voice"
+    workflow = CONTABO_WORKFLOW if contabo else WORKFLOW
     identity = {key: plan[key] for key in ("rejected_run_id", "request_id", "source_context_sha256")}
     execution = read(path)
     if execution and any(execution.get(key) != value for key, value in identity.items()):
         raise RuntimeError("Persisted review repair does not match its review")
 
     def lookup():
-        query = f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?branch=main&event=workflow_dispatch&per_page=100"
+        query = f"repos/{repo}/actions/workflows/{workflow}/runs?branch=main&event=workflow_dispatch&per_page=100"
         return matching_run(json.loads(checked("gh", "api", query))["workflow_runs"], old)
 
     run = lookup()
@@ -64,9 +67,12 @@ def reconcile():
         execution = {**identity, "state": "REQUESTED", "requested_at_epoch": int(time.time())}
         publish(path, execution)
         try:
-            checked("gh", "workflow", "run", WORKFLOW, "--ref", "main", "-f", f"review_repair_of={old}",
-                    "-f", f"source_request_id={plan['request_id']}", "-f", f"trend_id={request['trend_id']}",
-                    "-f", f"recovery_generation={request.get('recovery_generation') or 0}")
+            fields = ["-f", f"review_voice_of={old}"] if contabo else [
+                "-f", f"review_repair_of={old}", "-f", f"trend_id={request['trend_id']}",
+                "-f", f"recovery_generation={request.get('recovery_generation') or 0}",
+            ]
+            checked("gh", "workflow", "run", workflow, "--ref", "main",
+                    "-f", f"source_request_id={plan['request_id']}", *fields)
         except subprocess.CalledProcessError:
             # GitHub may have accepted the dispatch even if the response was lost.
             pass

@@ -115,6 +115,25 @@ class RejectedReviewFollowupTest(unittest.TestCase):
         self.assertFalse(plan["new_trends_requested"])
         self.assertFalse(plan["selection_delivered"])
 
+    def test_contabo_voice_rejection_reuses_only_the_bound_successful_review(self):
+        self.write(self.decision_path, {**self.decision, "followup_action": "auto",
+                                       "rejection_reason_code": "voice"})
+        pointer = json.loads((self.root / module.POINTER).read_text())
+        self.write(module.POINTER, {**pointer, "execution_repository": module.STUDIO,
+                                   "execution_run_id": 321})
+        path = "run-status/contabo/123.json"
+        receipt = {"schema": "tayvoriq-contabo-worker-v1", "status": "SUCCEEDED",
+                   "request_id": "request-1", "source_context_sha256": "fixture",
+                   "controller_run_id": 123, "worker_run_id": 321, "result_release": "contabo-result-123"}
+        self.write(path, {**receipt, "worker_run_id": 322})
+        self.assertFalse(module.followup(self.root)["replacement_dispatch_allowed"])
+        self.write(path, receipt)
+        plan = module.followup(self.root)
+        self.assertTrue(plan["replacement_dispatch_allowed"])
+        self.assertEqual(plan["repair_backend"], "contabo_voice")
+        self.assertEqual(plan["repair_parent_worker"], 321)
+        self.assertFalse(plan["new_trends_requested"])
+
     def test_repaired_review_does_not_loop_and_editorial_rejection_does_not_render(self):
         request_path = self.root / "requests/request-1.json"
         request = json.loads(request_path.read_text())
