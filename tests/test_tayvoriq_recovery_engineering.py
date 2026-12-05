@@ -66,5 +66,11 @@ def test_progress_restores_verified_checkpoint_steps_without_inventing_quality_o
     result = checkpoint_progress({'contabo_repair': repair}, {})
     assert result['completed_phases'] == ['render', 'script', 'voice']
     assert result['checkpoint_evidence']['quality_passed'] is False
-    assert 'events' not in result
+    assert result['events'] == []
     assert checkpoint_progress({'contabo_repair': repair}, {'run_id': 9}) is None
+    repair['checkpoint_confirmed_at'] = '2026-12-04T19:33:41Z'
+    confirmed = checkpoint_progress({'contabo_repair': repair}, {})
+    assert len(confirmed['events']) == 6
+    assert all(row['proof_source'] == 'retained_checkpoint' and row['at'] == repair['checkpoint_confirmed_at']
+               for row in confirmed['events'])
+    assert checkpoint_progress({'contabo_repair': repair}, confirmed)['events'] == confirmed['events']

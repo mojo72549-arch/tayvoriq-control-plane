@@ -85,8 +85,18 @@ def checkpoint_progress(result, current):
         return None
     known = {'preflight', 'script', 'scenes', 'voice', 'render'}
     completed = (set(current.get('completed_phases') or []) - {'quality'}) | (set(phases) & known)
+    events = list(current.get('events') or [])
+    confirmed_at = repair.get('checkpoint_confirmed_at')
+    if confirmed_at:
+        for phase in sorted(set(phases) & known):
+            platforms = [None] if phase == 'preflight' else ['youtube_shorts', 'tiktok']
+            for platform in platforms:
+                call = f'checkpoint-confirmation:{phase}:{platform or "all"}'
+                if not any(row.get('call_id') == call for row in events):
+                    events.append(dict(phase=phase, platform=platform, status='completed', at=confirmed_at,
+                                       call_id=call, proof_source='retained_checkpoint'))
     return {**current, **identity, 'schema': 'tayvoriq-production-progress-v1',
-            'completed_phases': sorted(completed),
+            'completed_phases': sorted(completed), 'events': events[-40:],
             'checkpoint_evidence': {'artifact_id': repair['artifact_id'],
                 'checkpoint_sha256': repair['checkpoint_proof_sha256'],
                 'confirmed_at': repair.get('checkpoint_confirmed_at'),
