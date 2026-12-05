@@ -53,5 +53,71 @@
   "rejection_reason": "Bildmaterial oder Bildgestaltung entspricht nicht der Freigabe.",
   "rejection_reason_code": "visuals",
   "followup_action": "auto",
-  "followup_requested_at": "2026-12-05T16:37:30.333Z"
+  "followup_requested_at": "2026-12-05T16:37:30.333Z",
+  "rework": {
+    "schema": "tayvoriq-story-rework-v1",
+    "state": "QUALITY_REWORK_REQUESTED",
+    "scope": "full_story_rebuild",
+    "owner": "TAYVORIQ",
+    "reference_required": false,
+    "production_started": false,
+    "publish_allowed": false,
+    "acceptance_criteria": [
+      "realistic_subjects",
+      "scene_subject_match",
+      "meaningful_motion",
+      "character_continuity",
+      "narrative_causality",
+      "no_schematic_fallback"
+    ],
+    "next_action": "Kostenlose passende Pexels-Bewegtbilder prüfen und mit dem vorhandenen Ton zusammensetzen.",
+    "execution": {
+      "schema": "tayvoriq-story-rework-task-v1",
+      "request_id": "story-mincemeat-local-20261205",
+      "source_context_sha256": "fabcf3f7c56b28c81b2f4ba712ac73ea021a84c9981fac2026f8f4a478dd1348",
+      "rejected_run_id": 47533364817,
+      "decision_id": "554522072951948651",
+      "feedback": "Bildmaterial oder Bildgestaltung entspricht nicht der Freigabe.",
+      "acceptance_criteria": [
+        "realistic_subjects",
+        "scene_subject_match",
+        "meaningful_motion",
+        "character_continuity",
+        "narrative_causality",
+        "no_schematic_fallback"
+      ],
+      "preserve": [
+        "topic",
+        "sources",
+        "claims"
+      ],
+      "replace": [
+        "visuals",
+        "scene_direction",
+        "script_when_needed",
+        "voice_when_script_changed",
+        "captions_when_changed",
+        "final_export"
+      ],
+      "production_started": false,
+      "publish_allowed": false,
+      "owner": "TAYVORIQ Story Watchdog",
+      "media_cost_policy": {
+        "schema": "tayvoriq-media-cost-policy-v1",
+        "additional_cost_budget_eur": 0,
+        "paid_generation_allowed": false,
+        "allowed_sources": [
+          "pexels",
+          "public_domain_archive"
+        ],
+        "allowed_compute": [
+          "existing_contabo"
+        ],
+        "cost_increases_require_new_user_authorization": true
+      },
+      "state": "FREE_MEDIA_SOURCING",
+      "next_action": "VERIFY_FREE_STOCK_SCENES",
+      "user_action_required": false
+    }
+  }
 }
