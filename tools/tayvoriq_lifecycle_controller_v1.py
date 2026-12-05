@@ -358,6 +358,7 @@ def main():
                                                                include_mix=include_mix, finished_ev_producer=finished_ev_producer),
                 technical_lookup=lambda controller: private_technical_case(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
                 scoped_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], padding=include_mix),
+                explained_batch_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], explained_batch=True),
                 editorial_worker_ready=lambda: private_scene_worker_ready(os.environ.get('STUDIO_READ_TOKEN', ''), os.environ['GITHUB_REPOSITORY'], editorial=True),
                 editorial_cpu_lookup=lambda controller: private_editorial_cpu_stop(controller, os.environ.get('STUDIO_READ_TOKEN', '')),
                 terminal_failure_lookup=lambda worker: read_terminal_failure(worker, os.environ.get('STUDIO_READ_TOKEN', ''), controller=run_id),
