@@ -1,7 +1,7 @@
 {
   "action": "NONE",
-  "state": "BLOCKED",
-  "reason": "CONTABO_OWNER_OR_TERMINAL_EVIDENCE_UNCONFIRMED",
+  "state": "REVIEW_READY",
+  "reason": "VERIFIED_REVIEW_DELIVERED_AWAITING_USER_APPROVAL",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47505027117",
   "generation": "0",
@@ -11,9 +11,6 @@
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
-  "signal_run_id": 47505027117,
-  "signal_run_attempt": 1,
-  "signal_receipt": "COMPLETED",
   "last_dispatch": {
     "decision_key": "6e2272baa2ec0f09124ae7166de5adcfab94d60862adda1a9fc909f0c4e46947",
     "request_id": "telegram-4060-trend-1",
@@ -24,6 +21,6 @@
     "executor_run_id": 47505027117,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T09:51:16.231299+00:00",
-  "orchestrator_run_id": 47506334550
+  "checked_at": "2026-12-05T10:02:46.407166+00:00",
+  "orchestrator_run_id": 47507295264
 }
