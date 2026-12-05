@@ -1,6 +1,6 @@
 {
   "request_id": "story-mincemeat-local-20261205",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:mincemeat-local-20261205",
@@ -326,6 +326,11 @@
       "state": "APPROVED",
       "at": "2026-12-05T14:56:52Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-05T14:56:52Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "a2acd19baa980120e31917abc747eb1193ce6c3349f4bf77fe435c13a806f116",
@@ -393,6 +398,15 @@
       "quality_gates_weakened": false
     }
   },
-  "story_pending_at": "2026-12-05T14:56:52Z",
-  "story_dispatch_submitted_at": "2026-12-05T14:56:52Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 47533364817,
+  "active_story_implementation_sha": "4dc5de312ac1e41cb9194b28d1173fb84972c836",
+  "story_dispatches": [
+    {
+      "run_id": 47533364817,
+      "accepted_at": "2026-12-05T14:56:52Z",
+      "implementation_sha": "4dc5de312ac1e41cb9194b28d1173fb84972c836"
+    }
+  ]
 }
