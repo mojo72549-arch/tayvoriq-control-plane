@@ -1,13 +1,13 @@
 {
   "action": "NONE",
-  "state": "REPAIR_REQUIRED",
-  "reason": "RECOVERY_EXHAUSTED",
+  "state": "TECHNICAL_ESCALATION",
+  "reason": "RECOVERY_ENGINEERING_TASK_RECORDED",
   "request_id": "telegram-4060-trend-1",
   "run_id": "47408157328",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
-  "decision_key": "",
+  "decision_key": "fdbb6768b46be663500931c0836319a3533d6dbf267fefa2ae31a714209145ca",
   "dispatch_verified": false,
   "topic": "E-Autos liegen im November bei den Neuzulassungen knapp vor Hybriden",
   "contabo_repair": {
@@ -17,14 +17,58 @@
     "controller_run_id": 47408157328,
     "worker_run_id": 47408209442,
     "state": "RECOVERY_EXHAUSTED",
-    "checked_at": "2026-12-05T01:01:03.855360+00:00",
+    "checked_at": "2026-12-05T01:07:26.698699+00:00",
     "controller_ended_at": "2026-12-04T19:34:43Z",
     "failed_step": "Assert publishable production output",
     "user_action_required": false,
     "quality_gates_weakened": false,
     "attempt_used": true,
+    "checkpoint_completed_phases": [
+      "preflight",
+      "script",
+      "scenes",
+      "voice",
+      "render"
+    ],
+    "checkpoint_confirmed_at": "2026-12-04T19:33:41.327167+00:00",
+    "checkpoint_proof_sha256": "40bcc330056215d980c56a711fe39bf3bf3eb8dbae1cf7b6b8414f053b946478",
     "artifact_id": 15882090748,
-    "implementation_sha": "6904da48b299fac435cbb9a5e3737c812499d702"
+    "implementation_sha": "6904da48b299fac435cbb9a5e3737c812499d702",
+    "repair_kind": "SINGLE_SCENE_CHECKPOINT_REPAIR",
+    "stopped_at": "2026-12-04T19:34:32Z",
+    "voice_platforms_passed": true,
+    "diagnostic_state": "VERIFIED",
+    "failure_code": "AMBIGUOUS_SCENE_FRAME_BOUNDARY",
+    "failure_reason_sha256": "d209d613446261fd5c59ebd15dfc657f8e1af1263ec25f6fbc99a143aa4b929c",
+    "scenes": [
+      {
+        "platform": "tiktok",
+        "scene": 1
+      },
+      {
+        "platform": "tiktok",
+        "scene": 3
+      }
+    ],
+    "decision_required": "VERIFY_RENDERER_TIMING_RECONSTRUCTION"
+  },
+  "recovery_engineering": {
+    "request_id": "telegram-4060-trend-1",
+    "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
+    "controller_run_id": 47408157328,
+    "worker_run_id": 47408209442,
+    "artifact_id": 15882090748,
+    "implementation_sha": "6904da48b299fac435cbb9a5e3737c812499d702",
+    "schema": "tayvoriq-recovery-engineering-v1",
+    "owner": "TAYVORIQ-Produktionstechnik",
+    "failure_code": "AMBIGUOUS_SCENE_FRAME_BOUNDARY",
+    "diagnostic_state": "VERIFIED",
+    "quality_gates_weakened": false,
+    "publish_allowed": false,
+    "decision_key": "fdbb6768b46be663500931c0836319a3533d6dbf267fefa2ae31a714209145ca",
+    "state": "ESCALATED",
+    "issue_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/484",
+    "issue_number": 484
   },
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
@@ -37,23 +81,24 @@
     "executor_run_id": 47408157328,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-05T01:01:04.516265+00:00",
-  "orchestrator_run_id": 47458459078,
+  "checked_at": "2026-12-05T01:07:29.136311+00:00",
+  "orchestrator_run_id": 47459196564,
   "operator_event": {
     "request_id": "telegram-4060-trend-1",
     "source_context_sha256": "093304d5d027a436f0e3ef263d838f5b0ff8817148582397099e5d579626ce7e",
     "controller_run_id": 47408157328,
     "worker_run_id": 47408209442,
     "schema": "tayvoriq-contabo-operator-event-v1",
-    "state": "RECOVERY_EXHAUSTED",
+    "state": "TECHNICAL_ESCALATION",
     "owner": "TAYVORIQ-Produktionstechnik",
     "user_action_required": false,
-    "happened_at": "2026-12-04T19:34:43Z",
-    "cause": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.",
-    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.",
-    "decision_required": "Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "next": "Es ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.",
-    "id": "341dfaaef6db0551f00c18c0c0425c0371029f68ad66822e6b87e0499e0f4989",
-    "text": "Die Produktion ist bei der Prüfung des Video-Zwischenstands stehen geblieben.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt.\nEs ist kein Reparaturjob eingeplant. Die Produktionstechnik muss den Fehlernachweis prüfen und eine gezielte Korrektur bestätigen.\nFür dich ist keine Aktion nötig."
+    "happened_at": "2026-12-04T19:34:32Z",
+    "cause": "Die Szenenreparatur kann aus den gerundeten Laufzeiten keine eindeutigen Schnittgrenzen bestimmen.",
+    "done": "Der Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.",
+    "decision_required": "Die Produktionstechnik prüft die Rekonstruktion der ursprünglichen Schnittgrenzen.",
+    "task_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/484",
+    "next": "Der technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/484 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.",
+    "id": "e67f3dd28152c0fb2fbedf6c4114e40fe396dbbebc4cef97ed585293ae1ba3c2",
+    "text": "Die Szenenreparatur kann aus den gerundeten Laufzeiten keine eindeutigen Schnittgrenzen bestimmen.\nDer Zwischenstand ist für diesen Auftrag gesichert und die Prüfung hat offene Mängel gefunden. Der einmal zugelassene Wiederanlauf wurde ausgeführt. Die Sprecherfassungen für YouTube und TikTok haben die Sprachprüfung bestanden.\nDer technische Fehlerauftrag ist gespeichert: https://github.com/mojo72549-arch/tayvoriq-control-plane/issues/484 Die geprüfte Codekorrektur und die gezielte Fortsetzung stehen noch aus.\nFür dich ist keine Aktion nötig."
   }
 }

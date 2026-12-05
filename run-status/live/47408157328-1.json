@@ -6,8 +6,97 @@
   "run_attempt": 1,
   "updated_at": "2026-12-04T19:33:32.373815+00:00",
   "observed_at": "2026-12-04T19:33:32.373839+00:00",
-  "current": null,
-  "events": [],
-  "completed_phases": [],
-  "findings": []
+  "current": {
+    "phase": "repair",
+    "status": "failed",
+    "at": "2026-12-04T19:34:32Z"
+  },
+  "events": [
+    {
+      "phase": "preflight",
+      "platform": null,
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:preflight:all",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "render",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:render:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "render",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:render:tiktok",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "scenes",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:scenes:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "scenes",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:scenes:tiktok",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "script",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:script:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "script",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:script:tiktok",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "voice",
+      "platform": "youtube_shorts",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:voice:youtube_shorts",
+      "proof_source": "retained_checkpoint"
+    },
+    {
+      "phase": "voice",
+      "platform": "tiktok",
+      "status": "completed",
+      "at": "2026-12-04T19:33:41.327167+00:00",
+      "call_id": "checkpoint-confirmation:voice:tiktok",
+      "proof_source": "retained_checkpoint"
+    }
+  ],
+  "completed_phases": [
+    "preflight",
+    "render",
+    "scenes",
+    "script",
+    "voice"
+  ],
+  "findings": [],
+  "checkpoint_evidence": {
+    "artifact_id": 15882090748,
+    "checkpoint_sha256": "40bcc330056215d980c56a711fe39bf3bf3eb8dbae1cf7b6b8414f053b946478",
+    "confirmed_at": "2026-12-04T19:33:41.327167+00:00",
+    "quality_passed": false
+  }
 }
