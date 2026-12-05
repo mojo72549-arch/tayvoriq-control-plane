@@ -1,0 +1,12 @@
+{
+  "schema": "tayvoriq-execution-incident-v1",
+  "request_id": "story-rework-47533364817-778594458385",
+  "source_context_sha256": "aaa6f1246e48b3d9bb44bb2c5e0d863751a06783305ab9c3a3a57acc98aee8ab",
+  "run_id": 47547988960,
+  "code": "CONTABO_EXECUTION_STOPPED",
+  "cause": "Der Produktionsschritt „Retain the private result package“ ist fehlgeschlagen.",
+  "action": "Der Lauf ist gestoppt. Der fehlgeschlagene Schritt muss korrigiert und verifiziert werden.",
+  "next_proof": "Bestätigte Übernahme des Produktionsstands und anschließende Qualitätsprüfung.",
+  "user_action_required": false,
+  "quality_gates_weakened": false
+}
