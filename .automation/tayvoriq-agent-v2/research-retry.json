@@ -1,21 +1,21 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "WAITING",
+  "state": "EXHAUSTED",
   "slot": "morning",
   "berlin_date": "2026-12-06",
   "first_deferred_at_epoch": 1796531717.0,
-  "attempts": 2,
-  "retry_at_epoch": 1796532493.9892318,
+  "attempts": 3,
+  "retry_at_epoch": 1796532531.1462967,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1796532493.9892437,
-  "provider_retry_at_epoch": 1796532493.9892318,
+  "last_deferred_at_epoch": 1796532531.146313,
+  "provider_retry_at_epoch": 1796532531.1462967,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1796532617.0,
-  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
+  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "47609392687.1",
+  "last_research_attempt": "47609730400.1",
   "source_pair_timeouts": {
     "qwen2.5:3b": [
       "7177fa4ec83f799f3817aa8044313f649ea8c85f5649d931d7003ab764c8abc0",
@@ -31,12 +31,6 @@
     "7177fa4ec83f799f3817aa8044313f649ea8c85f5649d931d7003ab764c8abc0",
     "80031b011c1eb397d7507d3f1e5d9fb9cfab20f7a4382b57f385565231ce7574"
   ],
-  "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-  "pending_source_pairs": [
-    "80031b011c1eb397d7507d3f1e5d9fb9cfab20f7a4382b57f385565231ce7574"
-  ],
-  "resume_selection": "20261206-morning-agentv2",
-  "last_worker_run_id": 47609467709,
-  "last_research_route": "LOCAL_FALLBACK"
+  "last_issue": "WORKER_START_TIMEOUT",
+  "status_detail": "Contabo hat den Rechercheauftrag innerhalb des Zeitlimits nicht übernommen."
 }
