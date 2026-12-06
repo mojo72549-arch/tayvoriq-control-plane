@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-06T21:26:25.726386Z",
+  "generated_at": "2026-12-06T23:57:03.620871Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -46,14 +46,14 @@
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "story-rework-47533364817-778594458385",
-    "golden_path_run_id": 47547988960,
-    "pointer_updated_at": "2026-12-05T17:45:56.357403+00:00",
+    "request_id": "story-stuttgart-dreischienen-20261206",
+    "golden_path_run_id": 47711009374,
+    "pointer_updated_at": "2026-12-06T22:45:59.501215+00:00",
     "current_scope": "research"
   },
   "request": {
-    "request_id": "story-rework-47533364817-778594458385",
-    "topic": "Die erfundene Identität",
+    "request_id": "story-stuttgart-dreischienen-20261206",
+    "topic": "Warum hat dieses Stuttgarter Gleis drei Schienen?",
     "trend_id": "1",
     "slot": null,
     "state": "DISPATCHED",
@@ -68,24 +68,24 @@
     "follow_conversion_gate": null,
     "return_viewer_gate": null,
     "golden_path_v5_state": null,
-    "source_count": 2,
+    "source_count": 4,
     "quality_gates_weakened": false,
-    "path": "requests/story-rework-47533364817-778594458385.json"
+    "path": "requests/story-stuttgart-dreischienen-20261206.json"
   },
   "run": {
-    "id": 47547988960,
+    "id": 47711009374,
     "historical": true,
     "status": "completed",
-    "conclusion": "failure",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47547988960",
-    "created_at": "2026-12-05T17:27:56Z",
-    "updated_at": "2026-12-05T17:34:15Z",
+    "conclusion": "success",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47711009374",
+    "created_at": "2026-12-06T22:35:17Z",
+    "updated_at": "2026-12-06T22:46:04Z",
     "attempt": 1,
-    "progress": 0,
+    "progress": 100,
     "current_step": null,
     "last_successful_step": "Complete job",
-    "failed_step": "Monitor the private worker receipt",
-    "failed_step_number": 13,
+    "failed_step": null,
+    "failed_step_number": null,
     "stages": [
       {
         "label": "Freigabe gebunden",
@@ -143,13 +143,13 @@
       },
       {
         "label": "Review-Seite",
-        "status": "skipped",
+        "status": "success",
         "step_number": 18,
         "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "skipped",
+        "status": "success",
         "step_number": 19,
         "step_name": "Send Telegram review"
       }
@@ -187,14 +187,14 @@
     "status": "yellow",
     "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
-    "message_id": null
+    "message_id": 4160
   },
   "recovery": {
     "status": "EXHAUSTED",
     "source_status": "EXHAUSTED",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 47548624542,
+    "replay_run_id": 47711009374,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -205,19 +205,14 @@
   },
   "events": [
     {
-      "at": "2026-12-05T17:34:15Z",
-      "title": "Workflow-Fehler",
-      "detail": "Monitor the private worker receipt"
-    },
-    {
-      "at": "2026-12-05T17:34:20Z",
+      "at": "2026-12-06T22:35:11Z",
       "title": "DISPATCHED",
       "detail": "story-dispatcher"
     },
     {
-      "at": "2026-12-05T16:37:30.333Z",
+      "at": "2026-12-06T22:35:11Z",
       "title": "APPROVED",
-      "detail": "telegram_callback"
+      "detail": "chat_direct_user_authorization"
     }
   ]
 }
