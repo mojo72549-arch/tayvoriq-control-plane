@@ -291,5 +291,27 @@
       "implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae"
     }
   ],
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 47711009374,
+    "replay_implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 47711009374,
+    "worker_run_id": 47711050524,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "story-stuttgart-dreischienen-20261206",
+    "source_context_sha256": "d05b58bb8145e3ff4f6a536abcd326ec9c38dec4b14125accee43a533aa95116",
+    "contract_sha256": "f594cd83c469cc5ea1e1774a8fef1b5659af6532aa9d19531b728b4c20fa6cbb",
+    "quality_gates_weakened": false
+  }
 }
