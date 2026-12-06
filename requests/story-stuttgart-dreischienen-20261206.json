@@ -1,6 +1,6 @@
 {
   "request_id": "story-stuttgart-dreischienen-20261206",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:stuttgart-dreischienen-20261206",
@@ -252,6 +252,11 @@
       "state": "APPROVED",
       "at": "2026-12-06T22:35:11Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-06T22:35:11Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "f594cd83c469cc5ea1e1774a8fef1b5659af6532aa9d19531b728b4c20fa6cbb",
@@ -275,6 +280,15 @@
       "artifact_sha256": "45ffb2a4b750364b4515e72c13c29a78b0916483615d31a89719ac6d4b43453b"
     }
   },
-  "story_pending_at": "2026-12-06T22:35:11Z",
-  "story_dispatch_submitted_at": "2026-12-06T22:35:11Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 47711009374,
+  "active_story_implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+  "story_dispatches": [
+    {
+      "run_id": 47711009374,
+      "accepted_at": "2026-12-06T22:35:11Z",
+      "implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae"
+    }
+  ]
 }
