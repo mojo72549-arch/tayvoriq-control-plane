@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "47711009374",
+  "run_attempt": "1",
+  "source_request_id": "story-stuttgart-dreischienen-20261206",
+  "source_context_sha256": "d05b58bb8145e3ff4f6a536abcd326ec9c38dec4b14125accee43a533aa95116",
+  "studio_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "58169847153ca9466e4c9dcb0534a6f65d29a5b19074194baf624f8d318fdd33",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "58169847153ca9466e4c9dcb0534a6f65d29a5b19074194baf624f8d318fdd33",
+      "outputs": {
+        "execution_run_id": 47711050524,
+        "implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "58169847153ca9466e4c9dcb0534a6f65d29a5b19074194baf624f8d318fdd33",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "58169847153ca9466e4c9dcb0534a6f65d29a5b19074194baf624f8d318fdd33",
+      "outputs": {
+        "youtube_shorts": 5,
+        "tiktok": 5
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "88a484089dda5d315e584705c0ede9dfe900720d1ef7d47f3706b02ad7da1cf9",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "88a484089dda5d315e584705c0ede9dfe900720d1ef7d47f3706b02ad7da1cf9",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "58169847153ca9466e4c9dcb0534a6f65d29a5b19074194baf624f8d318fdd33",
+      "outputs": {
+        "subtitle_scenes": 10
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "58169847153ca9466e4c9dcb0534a6f65d29a5b19074194baf624f8d318fdd33",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "88a484089dda5d315e584705c0ede9dfe900720d1ef7d47f3706b02ad7da1cf9",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Warum liegen hier drei Schienen? Zwei Stuttgarter Bahnen mit verschiedenen Spurweiten teilten sich dieses Gleis. Die alte Straßenbahn fuhr auf der schmaleren Spur. Als Stuttgart auf Stadtbahn umstellte, waren auf manchen Strecken eine Zeit lang beide unterwegs. Schau auf die beiden äußeren Schienen. Die Stadtbahn braucht das breite Paar. Die Straßenbahn nimmt eine der äußeren Schienen und die dritte dazwischen. Genau darin steckt der Trick. Eine Schiene benutzen beide gemeinsam. Deshalb brauchte es für zwei Spurweiten nur drei Schienen auf dieser Strecke. Und warum liegt die dritte Schiene stellenweise noch da? Auf erhaltenen Abschnitten können die historischen Straßenbahnen bis heute auf ihrer schmalen Spur fahren.",
+    "tiktok": "Warum liegen hier drei Schienen? Zwei Stuttgarter Bahnen mit verschiedenen Spurweiten teilten sich dieses Gleis. Die alte Straßenbahn fuhr auf der schmaleren Spur. Als Stuttgart auf Stadtbahn umstellte, waren auf manchen Strecken eine Zeit lang beide unterwegs. Schau auf die beiden äußeren Schienen. Die Stadtbahn braucht das breite Paar. Die Straßenbahn nimmt eine der äußeren Schienen und die dritte dazwischen. Genau darin steckt der Trick. Eine Schiene benutzen beide gemeinsam. Deshalb brauchte es für zwei Spurweiten nur drei Schienen auf dieser Strecke. Und warum liegt die dritte Schiene stellenweise noch da? Auf erhaltenen Abschnitten können die historischen Straßenbahnen bis heute auf ihrer schmalen Spur fahren."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 47712079494,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 47711050524,
+    "observation_attempt": 1,
+    "telegram_message_id": 4160
+  }
+}
