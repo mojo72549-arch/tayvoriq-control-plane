@@ -1,0 +1,279 @@
+{
+  "request_id": "story-stuttgart-dreischienen-20261206",
+  "status": "APPROVED",
+  "source": "story_topic_approval",
+  "approved_via": "chat_direct_user_authorization",
+  "approval_key": "story:chat_direct_user_authorization:stuttgart-dreischienen-20261206",
+  "approved_at": "2026-12-06T22:35:11Z",
+  "telegram_message_id": null,
+  "selection_id": "stuttgart-dreischienengleis",
+  "trend_id": "1",
+  "topic": "Warum hat dieses Stuttgarter Gleis drei Schienen?",
+  "trend_scope": "world_society",
+  "language": "Deutsch",
+  "platform": "youtube_tiktok",
+  "mode": "full",
+  "target_duration": 46,
+  "production_profile": "story_explainer_v1",
+  "story_plan_sha256": "308a8ce173d6703959ee5a76f9a4ef702edb8ef625967f6f0e6b4238804e0cd9",
+  "approval_required_before_youtube_publish": true,
+  "tiktok_delivery": "telegram_manual",
+  "content_angle": "Warum hat dieses Stuttgarter Gleis drei Schienen?",
+  "source_context": {
+    "story_plan": {
+      "profile": "story_explainer_v1",
+      "format": "stuttgart_documentary_short_v1",
+      "episode_id": "stuttgart-dreischienengleis",
+      "title": "Warum hat dieses Stuttgarter Gleis drei Schienen?",
+      "target_duration": 46,
+      "language": "de",
+      "verified_at": "2026-12-06",
+      "question": "Warum hat dieses Stuttgarter Gleis drei Schienen?",
+      "sources": [
+        {
+          "id": "swr",
+          "publisher": "SWR Eisenbahn-Romantik",
+          "url": "https://www.swr.de/video/sendungen-a-z/eisenbahn-romantik/folgen/broadcastcontrib-swr-36510.html",
+          "supports": "Meterspur und Normalspur teilten sich während der Umstellung Streckenabschnitte. Dreischienengleise blieben für historische Wagen erhalten.",
+          "reporting_origin": "SWR Eisenbahn-Romantik"
+        },
+        {
+          "id": "brandau",
+          "publisher": "Jochen Brandau, Universität Hannover, Kap. 3.1",
+          "url": "https://edocs.tib.eu/files/e002/314064869.pdf#page=39",
+          "supports": "Die Stuttgarter Straßenbahn fuhr auf 1.000 mm, die Stadtbahn auf 1.435 mm. Die Untersuchung beschreibt den Umbau und die Dreischienenabschnitte.",
+          "reporting_origin": "Jochen Brandau, Universität Hannover, Kap. 3.1"
+        },
+        {
+          "id": "rail",
+          "publisher": "Landtag Nordrhein-Westfalen, Verkehrsgutachten, Abb. 2",
+          "url": "https://www.landtag.nrw.de/portal/WWW/dokumentenarchiv/Dokument/esm/MME17-751.pdf#page=57",
+          "supports": "Beim Dreischienengleis nutzen Fahrzeuge beider Spurweiten eine gemeinsame Außenschiene. Die beiden verbleibenden Schienen bilden mit ihr die jeweiligen Spurweiten.",
+          "reporting_origin": "Landtag Nordrhein-Westfalen, Verkehrsgutachten, Abb. 2"
+        },
+        {
+          "id": "bwegt",
+          "publisher": "bwegt, Museumsbahnkarte 2026, S. 19",
+          "url": "https://www.bwegt.de/fileadmin/media/PDF/Flyer/Museumsbahnen/bwegt_Streckenkarte_Museumsbahnen_17-12-2025_barrierefrei.pdf#page=19",
+          "supports": "Der Museumsfahrplan dokumentiert die Oldtimerlinien 21 und 23 mit historischen Stuttgarter Straßenbahnen auf Meterspur.",
+          "reporting_origin": "bwegt, Museumsbahnkarte 2026, S. 19"
+        }
+      ],
+      "claims": [
+        {
+          "id": "hook",
+          "text": "Warum liegen hier drei Schienen? Zwei Stuttgarter Bahnen mit verschiedenen Spurweiten teilten sich dieses Gleis.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "setup",
+          "text": "Die alte Straßenbahn fuhr auf der schmaleren Spur. Als Stuttgart auf Stadtbahn umstellte, waren auf manchen Strecken eine Zeit lang beide unterwegs.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "mechanics",
+          "text": "Schau auf die beiden äußeren Schienen. Die Stadtbahn braucht das breite Paar. Die Straßenbahn nimmt eine der äußeren Schienen und die dritte dazwischen.",
+          "source_ids": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "solution",
+          "text": "Genau darin steckt der Trick. Eine Schiene benutzen beide gemeinsam. Deshalb brauchte es für zwei Spurweiten nur drei Schienen auf dieser Strecke.",
+          "source_ids": [
+            2,
+            0
+          ]
+        },
+        {
+          "id": "today",
+          "text": "Und warum liegt die dritte Schiene stellenweise noch da? Auf erhaltenen Abschnitten können die historischen Straßenbahnen bis heute auf ihrer schmalen Spur fahren.",
+          "source_ids": [
+            0,
+            3
+          ]
+        }
+      ],
+      "scenes": [
+        {
+          "id": "opening",
+          "beat": "hook",
+          "visual": "railway",
+          "caption": "drei Schienen",
+          "spoken": "Warum liegen hier drei Schienen? Zwei Stuttgarter Bahnen mit verschiedenen Spurweiten teilten sich dieses Gleis.",
+          "claim_ids": [
+            "hook"
+          ],
+          "critical": [
+            "drei Schienen"
+          ]
+        },
+        {
+          "id": "archive-transition",
+          "beat": "setup",
+          "visual": "railway",
+          "caption": "alte Straßenbahn",
+          "spoken": "Die alte Straßenbahn fuhr auf der schmaleren Spur. Als Stuttgart auf Stadtbahn umstellte, waren auf manchen Strecken eine Zeit lang beide unterwegs.",
+          "claim_ids": [
+            "setup"
+          ],
+          "critical": [
+            "alte Straßenbahn"
+          ]
+        },
+        {
+          "id": "two-gauges",
+          "beat": "obstacle",
+          "visual": "railway",
+          "caption": "die dritte dazwischen",
+          "spoken": "Schau auf die beiden äußeren Schienen. Die Stadtbahn braucht das breite Paar. Die Straßenbahn nimmt eine der äußeren Schienen und die dritte dazwischen.",
+          "claim_ids": [
+            "mechanics"
+          ],
+          "critical": [
+            "die dritte dazwischen"
+          ]
+        },
+        {
+          "id": "shared-rail",
+          "beat": "answer",
+          "visual": "railway",
+          "caption": "eine Schiene",
+          "spoken": "Genau darin steckt der Trick. Eine Schiene benutzen beide gemeinsam. Deshalb brauchte es für zwei Spurweiten nur drei Schienen auf dieser Strecke.",
+          "claim_ids": [
+            "solution"
+          ],
+          "critical": [
+            "eine Schiene"
+          ]
+        },
+        {
+          "id": "olduse",
+          "beat": "present",
+          "visual": "railway",
+          "caption": "historischen Straßenbahnen",
+          "spoken": "Und warum liegt die dritte Schiene stellenweise noch da? Auf erhaltenen Abschnitten können die historischen Straßenbahnen bis heute auf ihrer schmalen Spur fahren.",
+          "claim_ids": [
+            "today"
+          ],
+          "critical": [
+            "historischen Straßenbahnen"
+          ]
+        }
+      ],
+      "platform_description": "Alte Straßenbahn und Stadtbahn teilten sich in Stuttgart eine Außenschiene. So reichten drei Schienen für beide Spurweiten. Auf erhaltenen Abschnitten fahren noch historische Wagen.",
+      "youtube_tags": [
+        "Stuttgart",
+        "Dreischienengleis",
+        "Straßenbahn",
+        "Stadtbahn",
+        "Stadtgeschichte",
+        "Oldtimerlinie 23"
+      ],
+      "tiktok_hashtags": [
+        "#Stuttgart",
+        "#Strassenbahn",
+        "#Stadtgeschichte"
+      ],
+      "media_credits": "Originalfotos und eigene animierte Gleiserklärung. Fotos: Haltestelle Rathaus, Dreischienengleis – Ubahnverleih, CC0 1.0, Ausschnitt, gedreht, https://commons.wikimedia.org/wiki/File:Verschiedene_Spurweiten_Stra%C3%9Fenbahn_Stuttgart_(Haltestelle_Rathaus).jpg (https://creativecommons.org/publicdomain/zero/1.0/) | Straßenbahnlinie 15 am Olgaeck, 1991 – Smiley.toerist, CC BY-SA 4.0, Vollbild, skaliert, https://commons.wikimedia.org/wiki/File:Stuttgart_tramline_15_in_1991_9.jpg (https://creativecommons.org/licenses/by-sa/4.0/) | Stadtbahnlinie 5 am Olgaeck, 1991 – Smiley.toerist, CC BY-SA 4.0, Vollbild, skaliert, https://commons.wikimedia.org/wiki/File:Stuttgart_Stadtbahn_1991_1.jpg (https://creativecommons.org/licenses/by-sa/4.0/) | Oldtimerlinie 23 am Budapester Platz, 2018 – Joma2411, CC BY-SA 4.0, Vollbild, skaliert, https://commons.wikimedia.org/wiki/File:Stra%C3%9Fenbahn_Stuttgart_Budapester_Platz_23_Tw_276.JPG (https://creativecommons.org/licenses/by-sa/4.0/)",
+      "production_route": {
+        "schema": "tayvoriq-licensed-documentary-short-v1",
+        "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+        "implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+        "verification_run_id": 47709986242,
+        "additional_cost_budget_eur": 0,
+        "contract_tests_passed": true,
+        "ffmpeg_smoke_passed": true,
+        "verification_receipt": {
+          "tested_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+          "run_id": 47709986242,
+          "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+          "plan_sha256": "b6ce813e04450fbda66e61b3191595dbd44f0e6943e0b8f9e59d11990fb1e3ac",
+          "verified_visual_scenes": 5,
+          "quality_gates_weakened": false,
+          "postmux_verified": true,
+          "artifact_id": 16012543428,
+          "artifact_sha256": "45ffb2a4b750364b4515e72c13c29a78b0916483615d31a89719ac6d4b43453b"
+        }
+      }
+    },
+    "sources": [
+      {
+        "id": "swr",
+        "publisher": "SWR Eisenbahn-Romantik",
+        "url": "https://www.swr.de/video/sendungen-a-z/eisenbahn-romantik/folgen/broadcastcontrib-swr-36510.html",
+        "supports": "Meterspur und Normalspur teilten sich während der Umstellung Streckenabschnitte. Dreischienengleise blieben für historische Wagen erhalten.",
+        "reporting_origin": "SWR Eisenbahn-Romantik"
+      },
+      {
+        "id": "brandau",
+        "publisher": "Jochen Brandau, Universität Hannover, Kap. 3.1",
+        "url": "https://edocs.tib.eu/files/e002/314064869.pdf#page=39",
+        "supports": "Die Stuttgarter Straßenbahn fuhr auf 1.000 mm, die Stadtbahn auf 1.435 mm. Die Untersuchung beschreibt den Umbau und die Dreischienenabschnitte.",
+        "reporting_origin": "Jochen Brandau, Universität Hannover, Kap. 3.1"
+      },
+      {
+        "id": "rail",
+        "publisher": "Landtag Nordrhein-Westfalen, Verkehrsgutachten, Abb. 2",
+        "url": "https://www.landtag.nrw.de/portal/WWW/dokumentenarchiv/Dokument/esm/MME17-751.pdf#page=57",
+        "supports": "Beim Dreischienengleis nutzen Fahrzeuge beider Spurweiten eine gemeinsame Außenschiene. Die beiden verbleibenden Schienen bilden mit ihr die jeweiligen Spurweiten.",
+        "reporting_origin": "Landtag Nordrhein-Westfalen, Verkehrsgutachten, Abb. 2"
+      },
+      {
+        "id": "bwegt",
+        "publisher": "bwegt, Museumsbahnkarte 2026, S. 19",
+        "url": "https://www.bwegt.de/fileadmin/media/PDF/Flyer/Museumsbahnen/bwegt_Streckenkarte_Museumsbahnen_17-12-2025_barrierefrei.pdf#page=19",
+        "supports": "Der Museumsfahrplan dokumentiert die Oldtimerlinien 21 und 23 mit historischen Stuttgarter Straßenbahnen auf Meterspur.",
+        "reporting_origin": "bwegt, Museumsbahnkarte 2026, S. 19"
+      }
+    ],
+    "independent_news_count": 4,
+    "verified_at": "2026-12-06",
+    "quality_gates_weakened": false,
+    "fallback_editorial_answers": {
+      "what_happened": "Warum hat dieses Stuttgarter Gleis drei Schienen?",
+      "why_happening": "Warum liegen hier drei Schienen? Zwei Stuttgarter Bahnen mit verschiedenen Spurweiten teilten sich dieses Gleis.",
+      "who_is_affected": "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+      "personal_impact": "Und warum liegt die dritte Schiene stellenweise noch da? Auf erhaltenen Abschnitten können die historischen Straßenbahnen bis heute auf ihrer schmalen Spur fahren.",
+      "action_now": "Und warum liegt die dritte Schiene stellenweise noch da? Auf erhaltenen Abschnitten können die historischen Straßenbahnen bis heute auf ihrer schmalen Spur fahren."
+    }
+  },
+  "source_context_sha256": "d05b58bb8145e3ff4f6a536abcd326ec9c38dec4b14125accee43a533aa95116",
+  "primary_hook": "Warum liegen hier drei Schienen? Zwei Stuttgarter Bahnen mit verschiedenen Spurweiten teilten sich dieses Gleis.",
+  "state_history": [
+    {
+      "state": "APPROVED",
+      "at": "2026-12-06T22:35:11Z",
+      "actor": "chat_direct_user_authorization"
+    }
+  ],
+  "contract_sha256": "f594cd83c469cc5ea1e1774a8fef1b5659af6532aa9d19531b728b4c20fa6cbb",
+  "series_pilot_route": {
+    "schema": "tayvoriq-licensed-documentary-short-v1",
+    "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+    "implementation_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+    "verification_run_id": 47709986242,
+    "additional_cost_budget_eur": 0,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "verification_receipt": {
+      "tested_sha": "3af6b6fcb1dcba117ec0a292246be46e74fe4eae",
+      "run_id": 47709986242,
+      "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+      "plan_sha256": "b6ce813e04450fbda66e61b3191595dbd44f0e6943e0b8f9e59d11990fb1e3ac",
+      "verified_visual_scenes": 5,
+      "quality_gates_weakened": false,
+      "postmux_verified": true,
+      "artifact_id": 16012543428,
+      "artifact_sha256": "45ffb2a4b750364b4515e72c13c29a78b0916483615d31a89719ac6d4b43453b"
+    }
+  },
+  "story_pending_at": "2026-12-06T22:35:11Z"
+}
