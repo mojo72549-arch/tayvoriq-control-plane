@@ -26,10 +26,18 @@ def require(condition, code):
         raise ValueError(code)
 
 
+def stuttgart_documentary_short(plan):
+    return (isinstance(plan, dict)
+            and plan.get("episode_id") == "stuttgart-dreischienengleis"
+            and plan.get("format") == "stuttgart_documentary_short_v1")
+
+
 def validate_plan(plan):
     require(isinstance(plan, dict) and plan.get("profile") == PROFILE, "STORY_PROFILE_INVALID")
     target = plan.get("target_duration")
-    require(type(target) is int and MIN_SECONDS <= target <= MAX_SECONDS, "STORY_DURATION_INVALID")
+    short = stuttgart_documentary_short(plan)
+    lower, upper = (45, 60) if short else (MIN_SECONDS, MAX_SECONDS)
+    require(type(target) is int and lower <= target <= upper, "STORY_DURATION_INVALID")
     sources = plan.get("sources", [])
     require(len(sources) >= 2 and all(urlparse(s.get("url", "")).scheme == "https"
             and s.get("publisher") and s.get("supports") for s in sources), "STORY_SOURCES_REQUIRED")
@@ -40,8 +48,12 @@ def validate_plan(plan):
             and all(type(i) is int and 0 <= i < len(sources) for i in c["source_ids"])
             for c in claims.values()), "STORY_CLAIM_EVIDENCE_REQUIRED")
     scenes = plan.get("scenes", [])
-    require(8 <= len(scenes) <= 24, "STORY_SCENE_COUNT_INVALID")
-    require({s.get("beat") for s in scenes} >= BEATS, "STORY_NARRATIVE_INCOMPLETE")
+    if short:
+        require([s.get("beat") for s in scenes] == ["hook", "setup", "obstacle", "answer", "present"]
+                and len(plan["sources"]) >= 3 and bool(plan.get("media_credits")), "STUTTGART_EDITORIAL_BRIEF_INCOMPLETE")
+    else:
+        require(8 <= len(scenes) <= 24, "STORY_SCENE_COUNT_INVALID")
+        require({s.get("beat") for s in scenes} >= BEATS, "STORY_NARRATIVE_INCOMPLETE")
     require(len({s.get("id") for s in scenes}) == len(scenes), "STORY_SCENE_IDS_INVALID")
     for scene in scenes:
         require(re.fullmatch(r"[a-z0-9_-]{1,40}", str(scene.get("id", ""))), "STORY_SCENE_ID_INVALID")
@@ -155,6 +167,24 @@ def verified_series_pilot(request):
     plan=validate_request(request)
     route=request.get('series_pilot_route') or {}
     receipt=route.get('verification_receipt') or {}
+    if stuttgart_documentary_short(plan):
+        payload = {key:value for key,value in plan.items() if key != "production_route"}
+        require(plan.get("production_route") == route and approved_story(request)
+                and route.get("schema") == "tayvoriq-licensed-documentary-short-v1"
+                and route.get("state") == "LICENSED_DOCUMENTARY_SHORT_VERIFIED"
+                and route.get("additional_cost_budget_eur") == 0
+                and route.get("contract_tests_passed") is True
+                and route.get("ffmpeg_smoke_passed") is True
+                and re.fullmatch(r"[a-f0-9]{40}", route.get("implementation_sha", ""))
+                and type(route.get("verification_run_id")) is int and route["verification_run_id"] > 0
+                and receipt.get("tested_sha") == route["implementation_sha"]
+                and receipt.get("run_id") == route["verification_run_id"]
+                and receipt.get("state") == route["state"]
+                and receipt.get("plan_sha256") == digest(payload)
+                and receipt.get("quality_gates_weakened") is False
+                and receipt.get("verified_visual_scenes") == len(plan["scenes"])
+                and receipt.get("postmux_verified") is True, "STUTTGART_DOCUMENTARY_SHORT_NOT_VERIFIED")
+        return dict(enabled=True, contract_tests_passed=True, implementation_sha=route["implementation_sha"])
     episode_id, episode_number = plan.get('episode_id'), plan.get('episode_number')
     original_pilot = episode_id == 'geisterarmee' and episode_number == 1
     follow_up = (type(episode_number) is int and episode_number > 1

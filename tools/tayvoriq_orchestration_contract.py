@@ -137,7 +137,9 @@ def validate(data: dict, *, require_claimable: bool = False) -> None:
     try:
         duration = int(data.get("target_duration"))
         story = data.get("production_profile") == "story_explainer_v1"
-        lower, upper = (90, 150) if story else (35, 60)
+        from tayvoriq_story_profile import stuttgart_documentary_short
+        short = story and stuttgart_documentary_short((data.get("source_context") or {}).get("story_plan"))
+        lower, upper = (45, 60) if short else (90, 150) if story else (35, 60)
         if duration < lower or duration > upper:
             errors.append(f"target_duration out of range: {duration}")
     except Exception:
