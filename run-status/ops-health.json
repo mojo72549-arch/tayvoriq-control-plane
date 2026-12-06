@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-06T18:11:14.717949Z",
+  "generated_at": "2026-12-06T18:12:40.079221Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -15,25 +15,18 @@
     "slot": "evening",
     "berlin_date": "2026-12-06",
     "first_deferred_at_epoch": 1796580317.0,
-    "attempts": 1,
-    "retry_at_epoch": 1796580661.8083684,
+    "attempts": 2,
+    "retry_at_epoch": 1796580744.8744683,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1796580661.8083937,
-    "provider_retry_at_epoch": 1796580661.8083684,
+    "last_deferred_at_epoch": 1796580744.8744774,
+    "provider_retry_at_epoch": 1796580744.8744683,
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1796581217.0,
     "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "47683040761.1",
-    "last_issue": "OLLAMA_MODEL_TIMEOUT",
-    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-    "pending_source_pairs": [
-      "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
-      "e0b93bb912a291e31d9f6e48c05fd92d9e081ac0e1f85374d6736b32c744ec3f"
-    ],
-    "resume_selection": "20261206-evening-agentv2",
+    "last_research_attempt": "47683653732.1",
     "source_pair_timeouts": {
       "qwen3.5:4b": [
         "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
@@ -48,8 +41,8 @@
       "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
       "e0b93bb912a291e31d9f6e48c05fd92d9e081ac0e1f85374d6736b32c744ec3f"
     ],
-    "last_worker_run_id": 47683065118,
-    "last_research_route": "LOCAL_FALLBACK"
+    "last_issue": "SOURCE_MINIMUM_NOT_MET",
+    "status_detail": "Bei früheren Versuchen hat die lokale Themenbewertung ihr Zeitlimit erreicht. Die Ausweichsuche hat keine weiteren ausreichend belegten Themen gefunden."
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
