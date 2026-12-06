@@ -84,6 +84,16 @@ def platform_metadata(job, request):
     hashtags = hashtags_for(tiktok_terms, 4)
     hashtags.append('#TAYVORIQ')
     caption_body = summary or caption
+    if (plan.get("episode_id") == "stuttgart-dreischienengleis"
+            and plan.get("format") == "stuttgart_documentary_short_v1"):
+        run_id = str(job["github_run_id"])
+        if not re.fullmatch(r"[1-9][0-9]{0,19}", run_id):
+            raise ValueError("STUTTGART_METADATA_REVIEW_ID_INVALID")
+        credits = ("Rathaus – Ubahnverleih (CC0 1.0). Olgaeck 1991 – Smiley.toerist. "
+                   "Budapester Platz 2018 – Joma2411 (Olgaeck und Budapester Platz unter CC BY-SA 4.0). "
+                   "Bildnachweise und Lizenzen\n"
+                   "https://mojo72549-arch.github.io/mind-reset-daily/tayvoriq/runs/" + run_id + "/")
+        caption_body = plan["platform_description"] + "\n\n" + credits
     caption = f"{caption_body}\n\n{series}\n\n{' '.join(hashtags)}" if series else f"{caption_body} {' '.join(hashtags)}"
     if len(title) > 100 or len(description.encode('utf-8')) > 5000 or len(caption.encode('utf-16-le')) // 2 > 900:
         raise ValueError('PLATFORM_METADATA_TOO_LONG')
