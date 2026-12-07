@@ -1,11 +1,14 @@
 {
   "request_id": "story-zacke-evening-20261207",
-  "state": "RECOVERY_REQUESTED",
-  "checked_at": "2026-12-07T09:01:13Z",
-  "failed_controller_run_id": 47785459023,
-  "next_action": "RESUME_VERIFIED_STORY_CHECKPOINT",
-  "checkpoint_score": 0,
-  "additional_attempt_requires_new_checkpoint": false,
-  "verified_codefix": null,
-  "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211"
+  "state": "BLOCKED",
+  "checked_at": "2026-12-07T09:03:16Z",
+  "owner": "TAYVORIQ Story Watchdog",
+  "decision_required": "VERIFY_STORY_FAILURE_AND_CHECKPOINT",
+  "next_action": "OBSERVE_VERIFIED_CODEFIX_OR_PROVIDER_RECOVERY",
+  "next_scheduled_check_at": "2026-12-07T09:05:00Z",
+  "schedule_workflow": ".github/workflows/tayvoriq-story-watchdog.yml",
+  "schedule_is_execution_ack": false,
+  "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+  "failed_controller_run_id": 47785787017,
+  "attempts": 3
 }
