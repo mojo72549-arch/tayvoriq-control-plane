@@ -1,0 +1,212 @@
+{
+  "schema": "tayvoriq-editorial-preparation-v1",
+  "id": "stuttgart-zacke-fahrrad",
+  "request_id": "preproduction-stuttgart-zacke-20261207-evening",
+  "target_date": "2026-12-07",
+  "slot": "evening",
+  "original_planned_date": "2026-12-09",
+  "requested_via": "chat_direct_user_authorization",
+  "requested_at": "2026-12-07T07:23:23.154663+00:00",
+  "status": "SCRIPT_AND_SOURCES_PREPARED",
+  "title": "In Stuttgart fährt dein Fahrrad vorne mit – aber nur bergauf.",
+  "series": "Unglaublich. Aber passiert.",
+  "target_duration_seconds": 57,
+  "language": "de",
+  "sources": [
+    {
+      "id": "city-rules",
+      "publisher": "Landeshauptstadt Stuttgart",
+      "url": "https://www.stuttgart.de/leben/mobilitaet/oepnv/fahrradmitnahme-nahverkehr",
+      "supports": "Fahrräder fahren auf dem Vorstellwagen der Zahnradbahn kostenlos mit, ausschließlich bergauf und durchgehend vom Marienplatz bis Degerloch.",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "tourism",
+      "publisher": "Stuttgart-Marketing",
+      "url": "https://www.stuttgart-tourist.de/a-zahnradbahn-stuttgart",
+      "supports": "Zacke seit 1884, Strecke Marienplatz–Degerloch mit bis zu 17,8 Prozent Steigung. Räder werden selbst auf dem Vorstellwagen abgestellt und am Ziel abgeholt.",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "city-history",
+      "publisher": "Landeshauptstadt Stuttgart, Stadtgeschichte der Zacke",
+      "url": "https://www.stuttgart.de/tourismus/sehenswuerdigkeiten/zahnradbahn-zacke",
+      "supports": "Mehr als 200 Höhenmeter auf etwa 2,2 Kilometern. Früher Beförderung von Arbeitern und Waren zwischen Filderorten und Innenstadt.",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "swr",
+      "publisher": "SWR Eisenbahn-Romantik",
+      "url": "https://www.swr.de/video/sendungen-a-z/eisenbahn-romantik/folgen/folge-1050-artikel-100.html",
+      "supports": "Zahnradantrieb und tief liegende Zahnstange, Betriebsbeginn 1884, zunächst Dampfbetrieb.",
+      "checked_on": "2026-12-07"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "fahrrad-vorne",
+      "to": 8,
+      "spoken": "In Stuttgart fährt dein Fahrrad vorne mit. Aber nur bergauf. Auf der Zacke kommt es auf einen eigenen Wagen, du sitzt dahinter.",
+      "sourceIds": [
+        "city-rules",
+        "tourism"
+      ],
+      "visual": "Vorstellwagen mit Fahrrad zeigen, dann den dahinterliegenden Fahrgastraum.",
+      "assetIds": [
+        "bikes"
+      ],
+      "critical": [
+        "Fahrrad",
+        "bergauf",
+        "Zacke"
+      ]
+    },
+    {
+      "id": "anstieg",
+      "to": 17,
+      "spoken": "Vom Marienplatz geht es hinauf nach Degerloch. Auf gut zwei Kilometern überwindet die Bahn mehr als zweihundert Höhenmeter.",
+      "sourceIds": [
+        "city-history"
+      ],
+      "visual": "Originalaufnahme auf der Alten Weinsteige mit sichtbarem Anstieg.",
+      "assetIds": [
+        "overview"
+      ],
+      "critical": [
+        "Marienplatz",
+        "Degerloch"
+      ]
+    },
+    {
+      "id": "antrieb",
+      "to": 25,
+      "spoken": "Die Strecke ist so steil, dass ein Zahnrad in eine Zahnstange zwischen den Schienen greift.",
+      "sourceIds": [
+        "swr"
+      ],
+      "visual": "Zahnstange in Nahaufnahme, Bewegung des Zahnrades als sachlich geprüfte eigene Erklärung.",
+      "assetIds": [
+        "rack"
+      ],
+      "critical": [
+        "Zahnrad",
+        "Zahnstange"
+      ]
+    },
+    {
+      "id": "geschichte",
+      "to": 36,
+      "spoken": "Seit achtzehnhundertvierundachtzig verbindet die Bahn die Stadt mit den Fildern. Früher transportierte sie auch Waren. Heute hilft sie Radfahrern über den Berg.",
+      "sourceIds": [
+        "city-history",
+        "tourism"
+      ],
+      "visual": "Belegte historische Aufnahme von 1983 mit Übergang zum heutigen Vorstellwagen.",
+      "assetIds": [
+        "archive",
+        "bikes"
+      ],
+      "critical": [
+        "achtzehnhundertvierundachtzig"
+      ]
+    },
+    {
+      "id": "mitnahme",
+      "to": 49,
+      "spoken": "Die Fahrradmitnahme ist kostenlos, aber nur durchgehend vom Marienplatz bis Degerloch erlaubt. Du stellst dein Rad selbst auf den Vorstellwagen und holst es oben wieder ab.",
+      "sourceIds": [
+        "city-rules",
+        "tourism"
+      ],
+      "visual": "Fahrradhalter und Vorstellwagen in Degerloch vollständig sichtbar halten.",
+      "assetIds": [
+        "bikes"
+      ],
+      "critical": [
+        "kostenlos",
+        "Vorstellwagen"
+      ]
+    },
+    {
+      "id": "alltag",
+      "to": 57,
+      "spoken": "So wird aus der alten Bergbahn eine praktische Hilfe im Alltag. Hast du dein Fahrrad dort schon einmal mitgenommen?",
+      "sourceIds": [
+        "tourism"
+      ],
+      "visual": "Zacke im Stadtbild und Abschluss am Fahrradwagen.",
+      "assetIds": [
+        "overview",
+        "bikes"
+      ],
+      "critical": [
+        "Fahrrad"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "overview",
+      "name": "20241216 Zahnradbahn Stuttgart - A6401861.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/20241216_Zahnradbahn_Stuttgart_-_A6401861.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20241216_Zahnradbahn_Stuttgart_-_A6401861.jpg",
+      "sha1": "2d117691cb52808798ef03805eabae519d2460bc",
+      "size_bytes": 7038579,
+      "author": "Zinnmann",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "captured_at": "2024-12-17 13:05:57",
+      "review_status": "LICENSE_VERIFIED_VISUAL_REVIEW_PENDING"
+    },
+    {
+      "id": "rack",
+      "name": "Zahnradbahn Stuttgart. Schiene.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Zahnradbahn_Stuttgart._Schiene.JPG",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zahnradbahn_Stuttgart._Schiene.JPG",
+      "sha1": "8e8fbc0b80a36355c3601039452b0f6e793aebd3",
+      "size_bytes": 3713179,
+      "author": "MSeses",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "captured_at": "2011-05-08",
+      "review_status": "LICENSE_VERIFIED_VISUAL_REVIEW_PENDING"
+    },
+    {
+      "id": "bikes",
+      "name": "Zahnradbahn Stuttgart Fahrradvorstellwagen 1111 Degerloch.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Zahnradbahn_Stuttgart_Fahrradvorstellwagen_1111_Degerloch.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zahnradbahn_Stuttgart_Fahrradvorstellwagen_1111_Degerloch.jpg",
+      "sha1": "a7bc2f4c5f068cb7fbf31623794ebb7c8e6ea1cc",
+      "size_bytes": 2538328,
+      "author": "Joma2411",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "captured_at": "2022-10-25 11:57",
+      "review_status": "LICENSE_VERIFIED_VISUAL_REVIEW_PENDING"
+    },
+    {
+      "id": "archive",
+      "name": "Zahnradbahn Stuttgart Zahnradbahnhof.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Zahnradbahn_Stuttgart_Zahnradbahnhof.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zahnradbahn_Stuttgart_Zahnradbahnhof.jpg",
+      "sha1": "54671392dea369bebb9e35cf822d4f217c2c3b01",
+      "size_bytes": 2367255,
+      "author": "Frank Nowotny",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "captured_at": "1983",
+      "review_status": "LICENSE_VERIFIED_VISUAL_REVIEW_PENDING"
+    }
+  ],
+  "narration_reference": "garbo-b-20261202/pujol",
+  "music_reference": "garbo-b-20261202/score",
+  "subtitle_policy": "spoken_words_only",
+  "production_budget_additional_eur": 0,
+  "review_required": true,
+  "publication_authorized": false,
+  "duplicate_check": {
+    "archive_records_checked": 45,
+    "matched_topics": [],
+    "checked_on": "2026-12-07"
+  }
+}

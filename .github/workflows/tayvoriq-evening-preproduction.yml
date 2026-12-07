@@ -1,0 +1,57 @@
+name: TAYVORIQ Evening Preproduction
+run-name: TAYVORIQ Zacke evening preparation
+on:
+  push:
+    branches: [main]
+    paths: [preproduction/2026-12-07-evening-zacke.json]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: tayvoriq-evening-preproduction-20261207
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: [self-hosted, Linux, X64, tayvoriq-studio-contabo]
+    timeout-minutes: 30
+    env:
+      HF_HOME: /var/cache/tayvoriq/huggingface
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      TAYVORIQ_CHATTERBOX_CPU_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/shorts-agent-studio
+          ref: 3af6b6fcb1dcba117ec0a292246be46e74fe4eae
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          persist-credentials: false
+          path: implementation
+      - name: Record and check the narration, then secure original media
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          venv=/var/cache/tayvoriq/venv
+          pythonhome=$(sed -n 's/^home = //p' "$venv/pyvenv.cfg")
+          if [ -f "$(dirname "$pythonhome")/lib/libpython3.11.so.1.0" ]; then
+            export LD_LIBRARY_PATH="$(dirname "$pythonhome")/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+          fi
+          "$venv/bin/python" control/tools/tayvoriq_evening_preproduction.py \
+            control/preproduction/2026-12-07-evening-zacke.json \
+            "$GITHUB_WORKSPACE/implementation" "$RUNNER_TEMP/zacke-evening"
+      - name: Preserve the preparation and any repair checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tayvoriq-zacke-evening-preproduction
+          path: ${{ runner.temp }}/zacke-evening/
+          if-no-files-found: warn
+          retention-days: 30
