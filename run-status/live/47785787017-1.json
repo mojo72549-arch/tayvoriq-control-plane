@@ -1,0 +1,28 @@
+{
+  "schema": "tayvoriq-production-progress-v1",
+  "request_id": "story-zacke-evening-20261207",
+  "run_id": 47785787017,
+  "run_attempt": 1,
+  "worker_run_id": 47785833072,
+  "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+  "production_profile": "story_explainer_v1",
+  "updated_at": "2026-12-07T09:02:08.620936+00:00",
+  "observed_at": "2026-12-07T09:02:08.620936+00:00",
+  "current": {
+    "phase": "preflight",
+    "at": "2026-12-07T09:02:08.366925+00:00",
+    "status": "failed",
+    "failure_code": "STORY_UNEXPECTED_PRODUCTION_ERROR"
+  },
+  "completed_phases": [
+    "script",
+    "scenes"
+  ],
+  "events": [
+    {
+      "phase": "preflight",
+      "state": "FAILED",
+      "at": "2026-12-07T09:02:08.374955+00:00"
+    }
+  ]
+}
