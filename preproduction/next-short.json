@@ -1,0 +1,264 @@
+{
+  "schema": "tayvoriq-editorial-preparation-v1",
+  "status": "SCRIPT_AND_SCENE_PLAN_READY",
+  "episode_id": "stuttgart-fernsehturm",
+  "action_id": "fernsehturm-20261207",
+  "request_id": "story-fernsehturm-20261207",
+  "title": "Wie aus einem Stahlmast-Plan Stuttgarts Wahrzeichen wurde.",
+  "audience_question": "Warum baute Stuttgart einen Aussichtsturm statt nur einen Antennenmast?",
+  "content_type": "local_life_explainer",
+  "target_duration": 48,
+  "scenes": [
+    {
+      "id": "turm-1",
+      "beat": "hook",
+      "visual": "architecture",
+      "caption": "Stahlmast",
+      "critical": [
+        "Stahlmast",
+        "Betonturm"
+      ],
+      "spoken": "Stuttgarts Fernsehturm sollte ein Stahlmast werden. Ein Ingenieur schlug einen Betonturm mit Aussicht vor.",
+      "asset_ids": [
+        "whole"
+      ],
+      "source_keys": [
+        "city",
+        "lmz"
+      ],
+      "claim_ids": [
+        "claim-1"
+      ]
+    },
+    {
+      "id": "turm-2",
+      "beat": "setup",
+      "visual": "architecture",
+      "caption": "fünfziger Jahre",
+      "critical": [
+        "fünfziger Jahre",
+        "Halteseilen"
+      ],
+      "spoken": "Anfang der fünfziger Jahre brauchte der Süddeutsche Rundfunk eine neue Sendeantenne. Geplant war ein hoher Gittermast mit Halteseilen.",
+      "asset_ids": [
+        "skyline"
+      ],
+      "source_keys": [
+        "swr",
+        "lmz"
+      ],
+      "claim_ids": [
+        "claim-2"
+      ]
+    },
+    {
+      "id": "turm-3",
+      "beat": "turn",
+      "visual": "architecture",
+      "caption": "Fritz",
+      "critical": [
+        "Fritz"
+      ],
+      "spoken": "Fritz Leonhardt überzeugte die Verantwortlichen von einem anderen Konzept.",
+      "asset_ids": [
+        "whole"
+      ],
+      "source_keys": [
+        "city",
+        "swr"
+      ],
+      "claim_ids": [
+        "claim-3"
+      ]
+    },
+    {
+      "id": "turm-4",
+      "beat": "answer",
+      "visual": "architecture",
+      "caption": "Stahlbeton",
+      "critical": [
+        "Stahlbeton",
+        "Aussicht"
+      ],
+      "spoken": "Ein schlanker Turm aus Stahlbeton. Oben sollten Besucher die Aussicht genießen und einkehren.",
+      "asset_ids": [
+        "basket"
+      ],
+      "source_keys": [
+        "swr"
+      ],
+      "claim_ids": [
+        "claim-4"
+      ]
+    },
+    {
+      "id": "turm-5",
+      "beat": "turn",
+      "visual": "architecture",
+      "caption": "Neunzehnhundertsechsundfünfzig",
+      "critical": [
+        "Neunzehnhundertsechsundfünfzig"
+      ],
+      "spoken": "Neunzehnhundertsechsundfünfzig wurde der Turm eröffnet.",
+      "asset_ids": [
+        "whole"
+      ],
+      "source_keys": [
+        "city",
+        "swr"
+      ],
+      "claim_ids": [
+        "claim-5"
+      ]
+    },
+    {
+      "id": "turm-6",
+      "beat": "answer",
+      "visual": "architecture",
+      "caption": "erste Fernsehturm",
+      "critical": [
+        "erste Fernsehturm",
+        "Vorbild"
+      ],
+      "spoken": "Er war der erste Fernsehturm dieser Bauart weltweit und wurde zum Vorbild für viele weitere Türme.",
+      "asset_ids": [
+        "basket"
+      ],
+      "source_keys": [
+        "city",
+        "lmz"
+      ],
+      "claim_ids": [
+        "claim-6"
+      ]
+    },
+    {
+      "id": "turm-7",
+      "beat": "answer",
+      "visual": "architecture",
+      "caption": "Ausflugsziel",
+      "critical": [
+        "Ausflugsziel",
+        "Wahrzeichen"
+      ],
+      "spoken": "Die Idee verband also Sendetechnik mit einem Ausflugsziel. Aus einer technischen Anlage wurde ein Wahrzeichen für die Stadt.",
+      "asset_ids": [
+        "skyline"
+      ],
+      "source_keys": [
+        "city",
+        "lmz"
+      ],
+      "claim_ids": [
+        "claim-7"
+      ]
+    },
+    {
+      "id": "turm-8",
+      "beat": "present",
+      "visual": "architecture",
+      "caption": "Zweckbauten",
+      "critical": [
+        "Zweckbauten"
+      ],
+      "spoken": "Wenn du den Turm heute siehst, steckt dahinter eine Frage: Welche Alltagsbauten könnten mehr sein als reine Zweckbauten?",
+      "asset_ids": [
+        "whole"
+      ],
+      "source_keys": [
+        "lmz"
+      ],
+      "claim_ids": [
+        "claim-8"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "city",
+      "publisher": "Landeshauptstadt Stuttgart",
+      "url": "https://www.stuttgart.de/tourismus/sehenswuerdigkeiten/fernsehturm-stuttgart",
+      "checked_on": "2026-12-07",
+      "supports": "Ursprünglicher Stahlgittermast; Leonhardts Aussichtsturm-Konzept; Eröffnung 1956; weltweit erster Fernsehturm aus Stahlbeton. Seit 2006 keine Fernsehausstrahlung mehr vom Turm."
+    },
+    {
+      "id": "swr",
+      "publisher": "SWR Fernsehturm Stuttgart",
+      "url": "https://www.fernsehturm-stuttgart.de/entstehung-entwicklung",
+      "checked_on": "2026-12-07",
+      "supports": "Mit Halteseilen gesicherter Mast geplant; Fritz Leonhardt überzeugt den SDR vom Turm mit Aussicht und Gastronomie; Eröffnung 5. Februar 1956; international weiterentwickelter Prototyp."
+    },
+    {
+      "id": "lmz",
+      "publisher": "Landesmedienzentrum Baden-Württemberg",
+      "url": "https://www.lmz-bw.de/landesmedienzentrum/aktuelles/aktuelle-meldungen/detailseite/historisches-bild-des-monats-maerz-2026",
+      "checked_on": "2026-12-07",
+      "supports": "Unabhängige Einordnung: Stahlbetonschaft mit Korb, Aussicht und Gastronomie als Vorbild späterer Fernsehtürme. Ältere Aussichts- und Funktürme bestanden bereits; keine Behauptung des ersten Turmes überhaupt."
+    }
+  ],
+  "assets": [
+    {
+      "id": "whole",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Stuttgart_Fernsehturm_01.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Stuttgart_Fernsehturm_01.jpg",
+      "author": "Andreas Praefcke",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "original_sha1": "9c45a96baf094959867c82e33813b79e0040f162",
+      "captured_at": "2008-10",
+      "crop": null
+    },
+    {
+      "id": "basket",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Stuttgart_Fernsehturm_02.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Stuttgart_Fernsehturm_02.jpg",
+      "author": "Andreas Praefcke",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "original_sha1": "801b3f3fa632b965465dcf26e5b91f0279f4acbc",
+      "captured_at": "2008-10",
+      "crop": null
+    },
+    {
+      "id": "skyline",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Stuttgart_vom_Fernsehturm_1.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Stuttgart_vom_Fernsehturm_1.jpg",
+      "author": "Andreas Praefcke",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "original_sha1": "72904678b45f448b5a736adde27182787eb7f44f",
+      "captured_at": "2008-10",
+      "crop": null
+    }
+  ],
+  "hook_candidates": [
+    "Stuttgarts Fernsehturm sollte ein Stahlmast werden.",
+    "Warum bekam Stuttgarts Sendeantenne eine Aussichtsplattform?",
+    "Ein Ingenieur wollte aus einem Antennenmast ein Ausflugsziel machen."
+  ],
+  "chosen_hook": "Stuttgarts Fernsehturm sollte ein Stahlmast werden.",
+  "hook_reason": "Konkrete überraschende Vorgeschichte eines bekannten Bauwerks; die Alternative folgt unmittelbar.",
+  "first_frame": "Der echte Stuttgarter Fernsehturm steht ab dem ersten Bild vollständig und deutlich erkennbar im Hochformat.",
+  "first_payoff": "Ein Ingenieur schlug einen Betonturm mit Aussicht vor.",
+  "music_fit": "Ruhiges Dokumentarklavier begleitet die sachliche Geschichte einer technischen Idee. Keine bedrohliche Spannung oder triumphale Werbung.",
+  "media_credits": "Fotos von Andreas Praefcke (Oktober 2008), CC BY 3.0. Ausschnitt, Skalierung und Kamerabewegungen: TAYVORIQ. Die Fotos zeigen den fertig gebauten Turm und illustrieren die Baugeschichte. Musik: Bach, Präludium C-Dur BWV 846; Kimiko Ishizaka (2015), CC0 1.0; Auszug und Pegel angepasst.",
+  "tiktok_media_credits": "Fotos: Andreas Praefcke, CC BY 3.0; Ausschnitt und Bewegung: TAYVORIQ. Musik: Bach / Kimiko Ishizaka, CC0 1.0.",
+  "platform_description": "Für Stuttgart war zunächst ein Stahlgittermast geplant. Fritz Leonhardt überzeugte den SDR von einem Stahlbetonturm mit Aussicht und Gastronomie. 1956 wurde er eröffnet und zum internationalen Vorbild.",
+  "youtube_tags": [
+    "Stuttgart",
+    "Fernsehturm",
+    "Fritz Leonhardt",
+    "Architektur",
+    "Technikgeschichte"
+  ],
+  "tiktok_hashtags": [
+    "#Stuttgart",
+    "#Fernsehturm",
+    "#Architektur",
+    "#Wissen",
+    "#TAYVORIQ"
+  ],
+  "music_brief": {
+    "desired": "Ruhiges Dokumentarklavier begleitet die sachliche Geschichte einer technischen Idee. Keine bedrohliche Spannung oder triumphale Werbung."
+  }
+}
