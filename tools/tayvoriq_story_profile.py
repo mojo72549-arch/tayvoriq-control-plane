@@ -64,7 +64,8 @@ def validate_plan(plan):
     require(len({s.get("id") for s in scenes}) == len(scenes), "STORY_SCENE_IDS_INVALID")
     for scene in scenes:
         require(re.fullmatch(r"[a-z0-9_-]{1,40}", str(scene.get("id", ""))), "STORY_SCENE_ID_INVALID")
-        require(scene.get("visual") in VISUALS and scene.get("spoken") and scene.get("caption"),
+        require((scene.get("visual") in VISUALS or (short and scene.get("visual") in {"factory","portrait","document_photo"}))
+                and scene.get("spoken") and scene.get("caption"),
                 "STORY_SCENE_INCOMPLETE")
         require(all(c in claims for c in scene.get("claim_ids", [])), "STORY_SCENE_CLAIM_INVALID")
         require(scene.get("claim_ids") or scene.get("beat") in {"hook", "closing"},
