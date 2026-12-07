@@ -13,6 +13,7 @@ def api(repository,path,token,body=None):
 
 last=None
 for poll in range(120):
+    terminal=False
     try:
         item=api(repo,'contents/state/tayvoriq-bosch-preparation.json?ref=main',os.environ['STUDIO_TOKEN'])
         row=json.loads(base64.b64decode(item['content']))
@@ -36,6 +37,6 @@ for poll in range(120):
             last=fingerprint
     except (ValueError,urllib.error.HTTPError):
         print('Waiting for this exact worker phase',flush=True)
-        if terminal:break
+    if terminal:break
     time.sleep(15)
 else:raise RuntimeError('BOSCH_PREPARATION_OBSERVATION_TIMEOUT')
