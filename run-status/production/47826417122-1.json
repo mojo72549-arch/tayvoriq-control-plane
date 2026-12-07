@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "47826417122",
+  "run_attempt": "1",
+  "source_request_id": "story-bosch-achtstunden-20261207",
+  "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
+  "studio_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+      "outputs": {
+        "execution_run_id": 47826473095,
+        "implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+      "outputs": {
+        "youtube_shorts": 8,
+        "tiktok": 8
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "74d907941aab425ca0744e5e4ea451ddba095395621dbd42bc8f74bb564b3041",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "74d907941aab425ca0744e5e4ea451ddba095395621dbd42bc8f74bb564b3041",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+      "outputs": {
+        "subtitle_scenes": 16
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "74d907941aab425ca0744e5e4ea451ddba095395621dbd42bc8f74bb564b3041",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause. Das steht in einer Arbeitsordnung von neunzehnhundertsechs. Im Sommer ging es um halb acht los und um halb sechs nach Hause. Acht Stunden bedeutete Arbeitszeit, nicht die gesamte Spanne des Tages. Robert Bosch gehörte damit zu den frühen Unternehmern mit Achtstundentag. Dahinter standen soziale und wirtschaftliche Gründe. Kürzere Schichten sollten Kräfte schonen. Außerdem wurde ein Zweischichtbetrieb möglich. Die Reform hatte aber Grenzen. Für die in der Ordnung genannten Feiertage gab es keinen Lohn. Kürzere Arbeitszeiten waren also noch längst nicht die heutigen Arbeitsbedingungen. Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?",
+    "tiktok": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause. Das steht in einer Arbeitsordnung von neunzehnhundertsechs. Im Sommer ging es um halb acht los und um halb sechs nach Hause. Acht Stunden bedeutete Arbeitszeit, nicht die gesamte Spanne des Tages. Robert Bosch gehörte damit zu den frühen Unternehmern mit Achtstundentag. Dahinter standen soziale und wirtschaftliche Gründe. Kürzere Schichten sollten Kräfte schonen. Außerdem wurde ein Zweischichtbetrieb möglich. Die Reform hatte aber Grenzen. Für die in der Ordnung genannten Feiertage gab es keinen Lohn. Kürzere Arbeitszeiten waren also noch längst nicht die heutigen Arbeitsbedingungen. Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?"
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 47828325922,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 47826473095,
+    "observation_attempt": 1,
+    "telegram_message_id": 4171
+  }
+}
