@@ -1,22 +1,14 @@
 {
   "schema": "tayvoriq-contabo-worker-v1",
-  "status": "FAILED",
+  "status": "RUNNING",
   "request_id": "story-zacke-evening-20261207",
   "controller_run_id": 47785787017,
   "worker_run_id": 47785833072,
   "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
   "result_release": null,
-  "failed_step": "Produce and audit the approved story",
-  "failure_reason": "Die Erklärfilm-Prüfung hat STORY_UNEXPECTED_PRODUCTION_ERROR gemeldet; Phase und quellgebundene Befunde sind gesichert.",
-  "failure_code": "STORY_UNEXPECTED_PRODUCTION_ERROR",
-  "failure_detail": {
-    "code": "STORY_UNEXPECTED_PRODUCTION_ERROR",
-    "last_observed_phase": {
-      "profile": "story_explainer_v1",
-      "stage": "PREFLIGHT",
-      "at": "2026-12-07T09:02:08.366925+00:00"
-    },
-    "voice_routes": [],
-    "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211"
+  "runtime_repair": {
+    "observed_worker_job_id": 146518360508,
+    "input_restore_run_id": 47786539500,
+    "quality_gates_weakened": false
   }
 }
