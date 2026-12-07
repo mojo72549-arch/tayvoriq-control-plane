@@ -9,6 +9,19 @@ from tayvoriq_story_progress_bridge import envelope,failure_envelope
 
 
 class ProgressTests(unittest.TestCase):
+    def test_documentary_stages_keep_quality_pending_after_export(self):
+        plan=json.loads((Path(__file__).resolve().parents[1]/'config/story-episodes/eisenbahn-uhrzeit.json').read_text())
+        request=make_request(plan,action_id='documentary-progress-test',actor='control_center',approved_at='2026-12-07T09:00:00Z')
+        for stage,phase in [('VOICE_COMPLETED','voice'),('VISUALS_RUNNING','visuals'),('RENDERED','quality')]:
+            with self.subTest(stage=stage):
+                result=envelope(request,{'stage':stage,'at':'2026-12-07T09:01:00Z'},10,11,'2026-12-07T09:01:01Z',[])
+                self.assertEqual(result['current']['phase'],phase)
+                self.assertIn('voice',result['completed_phases'])
+                self.assertNotIn('quality',result['completed_phases'])
+                if stage=='RENDERED':
+                    self.assertIn('render',result['completed_phases'])
+                    self.assertEqual(result['current']['status'],'started')
+
     def test_speech_repair_and_final_audit_use_the_existing_bound_channel(self):
         plan=json.loads((Path(__file__).resolve().parents[1]/'config/story-episodes/eisenbahn-uhrzeit.json').read_text())
         request=make_request(plan,action_id='progress-test-story',actor='control_center',approved_at='2026-11-30T13:00:00Z')

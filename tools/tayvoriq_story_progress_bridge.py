@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 from tayvoriq_story_profile import digest, validate_request
 
 PHASES = {'PREFLIGHT':'preflight', 'VOICE_RUNNING':'voice', 'VOICE_REPAIR_RUNNING':'repair',
+          'VOICE_COMPLETED':'voice', 'VISUALS_RUNNING':'visuals', 'RENDERED':'quality',
           'VOICE_TIMING_RUNNING':'repair',
           'VOICE_ROUTE_CHANGED':'voice', 'VISUAL_RUNNING':'visuals', 'RENDER_RUNNING':'render',
           'FINAL_AUDIO_AUDIT':'quality', 'QUALITY_PASSED':'quality'}
@@ -23,15 +24,15 @@ def envelope(request, row, controller, worker, now, events):
     plan = validate_request(request)
     phase = PHASES[row['stage']]
     scene = next((i+1 for i,s in enumerate(plan['scenes']) if s['id']==row.get('scene_id')), None)
-    current = {'phase':phase, 'at':row['at'], 'status':'completed' if row['stage']=='QUALITY_PASSED' else 'started'}
+    current = {'phase':phase, 'at':row['at'], 'status':'completed' if row['stage'] in {'VOICE_COMPLETED','QUALITY_PASSED'} else 'started'}
     if scene:
         current.update(scene=scene,total=len(plan['scenes']))
     if row['stage'] in {'VOICE_REPAIR_RUNNING','VOICE_TIMING_RUNNING'}:
         current['target']='voice'
     completed = ['script','scenes']
-    if row['stage'] in {'VISUAL_RUNNING','RENDER_RUNNING','FINAL_AUDIO_AUDIT','QUALITY_PASSED'}:
+    if row['stage'] in {'VOICE_COMPLETED','VISUAL_RUNNING','VISUALS_RUNNING','RENDER_RUNNING','RENDERED','FINAL_AUDIO_AUDIT','QUALITY_PASSED'}:
         completed.append('voice')
-    if row['stage'] in {'FINAL_AUDIO_AUDIT','QUALITY_PASSED'}:
+    if row['stage'] in {'RENDERED','FINAL_AUDIO_AUDIT','QUALITY_PASSED'}:
         completed.extend(['visuals','captions','render'])
     if row['stage']=='QUALITY_PASSED':
         completed.append('quality')
