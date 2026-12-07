@@ -1,0 +1,552 @@
+{
+  "request_id": "story-bosch-achtstunden-20261207",
+  "status": "APPROVED",
+  "source": "story_topic_approval",
+  "approved_via": "chat_direct_user_authorization",
+  "approval_key": "story:chat_direct_user_authorization:bosch-achtstunden-20261207",
+  "approved_at": "2026-12-07T13:03:25Z",
+  "telegram_message_id": null,
+  "selection_id": "bosch-achtstundentag-1906",
+  "trend_id": "1",
+  "topic": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+  "trend_scope": "world_society",
+  "language": "Deutsch",
+  "platform": "youtube_tiktok",
+  "mode": "full",
+  "target_duration": 46,
+  "production_profile": "story_explainer_v1",
+  "story_plan_sha256": "7142badec5f035bff25e9a6c4d5f8547c7a69251ff3914f988043b746af5506f",
+  "approval_required_before_youtube_publish": true,
+  "tiktok_delivery": "telegram_manual",
+  "content_angle": "Wie viel vom Tag nimmt die Arbeit ein, auch wenn nur acht Stunden bezahlt werden?",
+  "source_context": {
+    "story_plan": {
+      "profile": "story_explainer_v1",
+      "format": "licensed_documentary_short_v1",
+      "episode_id": "bosch-achtstundentag-1906",
+      "language": "de",
+      "title": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+      "question": "Wie viel vom Tag nimmt die Arbeit ein, auch wenn nur acht Stunden bezahlt werden?",
+      "target_duration": 46,
+      "verified_at": "2026-12-07",
+      "content_type": "work_history",
+      "sources": [
+        {
+          "id": "ordnung",
+          "publisher": "Quellensammlung zur Geschichte der deutschen Sozialpolitik, Dokument 78, Bosch-Archiv A III b 1",
+          "url": "https://quellen-sozialpolitik-kaiserreich.de/fileadmin/user_upload/PDFs_der_Baende/QuellensammlungAbt4Band2.pdf#page=188",
+          "checked_on": "2026-12-07",
+          "supports": "Arbeitsordnung vom 16.07.1906, wirksam ab 01.08.1906. § 1 acht Stunden Arbeit, Sommer 7:30 bis 17:30, Mittagspause 12 bis 14 Uhr. § 2 keine Bezahlung der ausdrücklich genannten Feiertage und ausfallenden halben Tage."
+        },
+        {
+          "id": "bosch",
+          "publisher": "Bosch Unternehmensgeschichte, Christine Siegel",
+          "url": "https://www.bosch.com/de/stories/robert-bosch-als-chef/",
+          "checked_on": "2026-12-07",
+          "supports": "1906 Achtstundentag, soziale und wirtschaftliche Begründung; Zweischichtsystem. Unternehmensdarstellung, kein unabhängiger Nachweis gemessener Produktivitätsgewinne."
+        },
+        {
+          "id": "dhm",
+          "publisher": "Deutsches Historisches Museum, LeMO",
+          "url": "https://www.dhm.de/lemo/biografie/robert-bosch",
+          "checked_on": "2026-12-07",
+          "supports": "Unabhängige Einordnung der Einführung 1906; auch Rationalisierung und Konflikte mit Gewerkschaften werden benannt."
+        }
+      ],
+      "assets": [
+        {
+          "id": "rules-time",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Robert-Bosch-Work-rules-1906.webp",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Robert-Bosch-Work-rules-1906.webp",
+          "author": "Robert Bosch",
+          "license": "Public Domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "0f4a9241d2ed4e2e299ba3738f3600211fda9e75",
+          "captured_at": "1906",
+          "crop": [
+            0,
+            0,
+            1920,
+            1350
+          ],
+          "sha1": "46429aee9e3c6cd8c5ac9d1fa34e202fe73ba5e3"
+        },
+        {
+          "id": "factory",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Boschareal%2C_036.jpg",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Boschareal,_036.jpg",
+          "author": "Unbekannter Fotograf",
+          "license": "Public Domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "49a88d8bb94999f2deb6baab39efa625a0555a20",
+          "captured_at": "1906",
+          "crop": null,
+          "sha1": "49a88d8bb94999f2deb6baab39efa625a0555a20"
+        },
+        {
+          "id": "office",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Robert_Bosch_im_Chefb%C3%BCro_1906.jpg",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Robert_Bosch_im_Chefb%C3%BCro_1906.jpg",
+          "author": "Unbekannter Fotograf",
+          "license": "Public Domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "6101f9c4c3af9ef7a38a1d7699f1d779c8b0a8bf",
+          "captured_at": "1906",
+          "crop": null,
+          "sha1": "6101f9c4c3af9ef7a38a1d7699f1d779c8b0a8bf"
+        },
+        {
+          "id": "rules-holidays",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Robert-Bosch-Work-rules-1906.webp",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Robert-Bosch-Work-rules-1906.webp",
+          "author": "Robert Bosch",
+          "license": "Public Domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "0f4a9241d2ed4e2e299ba3738f3600211fda9e75",
+          "captured_at": "1906",
+          "crop": [
+            0,
+            1150,
+            1920,
+            2050
+          ],
+          "sha1": "c31a407e080e4ae645f7e2902f03b23adb57fa17"
+        },
+        {
+          "id": "first-factory",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Boschareal%2C_035.jpg",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Boschareal,_035.jpg",
+          "author": "Unbekannter Fotograf",
+          "license": "Public Domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "65676c7403f206a4dbbba73afb65b466087caa68",
+          "captured_at": "1906",
+          "crop": null,
+          "sha1": "65676c7403f206a4dbbba73afb65b466087caa68"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "bosch-1",
+          "beat": "hook",
+          "spoken": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause.",
+          "visual": "document_photo",
+          "caption": "acht Stunden",
+          "critical": [
+            "acht Stunden",
+            "zehn Stunden",
+            "zwei Stunden"
+          ],
+          "asset_ids": [
+            "rules-time"
+          ],
+          "claim_ids": [
+            "claim-1"
+          ]
+        },
+        {
+          "id": "bosch-2",
+          "beat": "setup",
+          "spoken": "Das steht in einer Arbeitsordnung von neunzehnhundertsechs.",
+          "visual": "factory",
+          "caption": "neunzehnhundertsechs",
+          "critical": [
+            "neunzehnhundertsechs"
+          ],
+          "asset_ids": [
+            "factory"
+          ],
+          "claim_ids": [
+            "claim-2"
+          ]
+        },
+        {
+          "id": "bosch-3",
+          "beat": "obstacle",
+          "spoken": "Im Sommer ging es um halb acht los und um halb sechs nach Hause. Acht Stunden bedeutete Arbeitszeit, nicht die gesamte Spanne des Tages.",
+          "visual": "factory",
+          "caption": "halb acht",
+          "critical": [
+            "halb acht",
+            "halb sechs"
+          ],
+          "asset_ids": [
+            "first-factory"
+          ],
+          "claim_ids": [
+            "claim-3"
+          ]
+        },
+        {
+          "id": "bosch-4",
+          "beat": "turn",
+          "spoken": "Robert Bosch gehörte damit zu den frühen Unternehmern mit Achtstundentag.",
+          "visual": "portrait",
+          "caption": "Robert Bosch",
+          "critical": [
+            "Robert Bosch",
+            "Achtstundentag"
+          ],
+          "asset_ids": [
+            "office"
+          ],
+          "claim_ids": [
+            "claim-4"
+          ]
+        },
+        {
+          "id": "bosch-5",
+          "beat": "answer",
+          "spoken": "Dahinter standen soziale und wirtschaftliche Gründe. Kürzere Schichten sollten Kräfte schonen. Außerdem wurde ein Zweischichtbetrieb möglich.",
+          "visual": "factory",
+          "caption": "Zweischichtbetrieb",
+          "critical": [
+            "Zweischichtbetrieb"
+          ],
+          "asset_ids": [
+            "factory"
+          ],
+          "claim_ids": [
+            "claim-5"
+          ]
+        },
+        {
+          "id": "bosch-6",
+          "beat": "turn",
+          "spoken": "Die Reform hatte aber Grenzen. Für die in der Ordnung genannten Feiertage gab es keinen Lohn.",
+          "visual": "document_photo",
+          "caption": "keinen Lohn",
+          "critical": [
+            "keinen Lohn"
+          ],
+          "asset_ids": [
+            "rules-holidays"
+          ],
+          "claim_ids": [
+            "claim-6"
+          ]
+        },
+        {
+          "id": "bosch-7",
+          "beat": "answer",
+          "spoken": "Kürzere Arbeitszeiten waren also noch längst nicht die heutigen Arbeitsbedingungen.",
+          "visual": "document_photo",
+          "caption": "Arbeitsbedingungen",
+          "critical": [
+            "Arbeitsbedingungen"
+          ],
+          "asset_ids": [
+            "rules-time"
+          ],
+          "claim_ids": [
+            "claim-7"
+          ]
+        },
+        {
+          "id": "bosch-8",
+          "beat": "present",
+          "spoken": "Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?",
+          "visual": "factory",
+          "caption": "Arbeit",
+          "critical": [
+            "Arbeit"
+          ],
+          "asset_ids": [
+            "first-factory"
+          ],
+          "claim_ids": [
+            "claim-8"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-1",
+          "text": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "claim-2",
+          "text": "Das steht in einer Arbeitsordnung von neunzehnhundertsechs.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "claim-3",
+          "text": "Im Sommer ging es um halb acht los und um halb sechs nach Hause. Acht Stunden bedeutete Arbeitszeit, nicht die gesamte Spanne des Tages.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "claim-4",
+          "text": "Robert Bosch gehörte damit zu den frühen Unternehmern mit Achtstundentag.",
+          "source_ids": [
+            2
+          ]
+        },
+        {
+          "id": "claim-5",
+          "text": "Dahinter standen soziale und wirtschaftliche Gründe. Kürzere Schichten sollten Kräfte schonen. Außerdem wurde ein Zweischichtbetrieb möglich.",
+          "source_ids": [
+            1
+          ]
+        },
+        {
+          "id": "claim-6",
+          "text": "Die Reform hatte aber Grenzen. Für die in der Ordnung genannten Feiertage gab es keinen Lohn.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "claim-7",
+          "text": "Kürzere Arbeitszeiten waren also noch längst nicht die heutigen Arbeitsbedingungen.",
+          "source_ids": [
+            0
+          ]
+        },
+        {
+          "id": "claim-8",
+          "text": "Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?",
+          "source_ids": [
+            0
+          ]
+        }
+      ],
+      "media_credits": "Historische Originalaufnahmen und Arbeitsordnung von 1906, gemeinfrei. Bildausschnitte und Kamerabewegungen: TAYVORIQ. Musik: J. S. Bach, Präludium C-Dur BWV 846; Kimiko Ishizaka (2015), CC0 1.0. Auszug, Pegel angepasst. https://creativecommons.org/publicdomain/zero/1.0/\nRobert Bosch · https://commons.wikimedia.org/wiki/File:Robert-Bosch-Work-rules-1906.webp · https://creativecommons.org/publicdomain/mark/1.0/\nUnbekannter Fotograf · https://commons.wikimedia.org/wiki/File:Boschareal,_036.jpg · https://creativecommons.org/publicdomain/mark/1.0/\nUnbekannter Fotograf · https://commons.wikimedia.org/wiki/File:Robert_Bosch_im_Chefb%C3%BCro_1906.jpg · https://creativecommons.org/publicdomain/mark/1.0/\nRobert Bosch · https://commons.wikimedia.org/wiki/File:Robert-Bosch-Work-rules-1906.webp · https://creativecommons.org/publicdomain/mark/1.0/\nUnbekannter Fotograf · https://commons.wikimedia.org/wiki/File:Boschareal,_035.jpg · https://creativecommons.org/publicdomain/mark/1.0/",
+      "tiktok_media_credits": "Historische Originale von 1906, gemeinfrei. Bildausschnitte, Schnitt: TAYVORIQ. Musik: Bach / Kimiko Ishizaka, CC0 1.0.",
+      "platform_description": "Boschs Arbeitsordnung von 1906: acht Stunden Arbeit, zwei Stunden Mittagspause. Warum die Reform sozial und wirtschaftlich gedacht war und trotzdem Grenzen hatte.",
+      "youtube_tags": [
+        "Bosch",
+        "Stuttgart",
+        "Achtstundentag",
+        "Arbeitszeit",
+        "Geschichte"
+      ],
+      "tiktok_hashtags": [
+        "#Bosch",
+        "#Stuttgart",
+        "#Arbeitszeit",
+        "#Geschichte",
+        "#TAYVORIQ"
+      ],
+      "music_selection": {
+        "profile_id": "neutral_documentary",
+        "track_sha256": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+        "auditioned": true,
+        "reviewer": "local_clap_audio_audit",
+        "review_method": "local_clap_audio_audition",
+        "human_audition": false,
+        "fit_reason": "Drei Ausschnitte der tatsächlichen Audiodatei wurden lokal gegen ruhiges Dokumentarklavier, düstere Spannung und Werbemusik verglichen.",
+        "script_sha256": "8e8fc8a5033fd6b0ed9c3d7e382a48078d1b27ff8f5f9b11ff146be7824b3c70",
+        "audio_review": {
+          "schema": "tayvoriq-music-audio-review-v1",
+          "method": "local_clap_audio_audition",
+          "model": "laion/clap-htsat-unfused",
+          "model_revision": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a",
+          "track_sha256": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+          "profile_id": "neutral_documentary",
+          "topic": "historical working hours at Bosch",
+          "checks": [
+            {
+              "start_seconds": 0,
+              "similarity_scores": {
+                "Quiet gentle instrumental piano background music for a factual documentary.": 9.783825874328613,
+                "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.3476247787475586,
+                "Dark frightening horror suspense drone music.": 1.2482072114944458,
+                "A sad funeral melody with ominous atmosphere.": 7.023673057556152,
+                "A bright triumphant corporate advertising jingle.": 5.339423179626465
+              },
+              "passed": true
+            },
+            {
+              "start_seconds": 20,
+              "similarity_scores": {
+                "Quiet gentle instrumental piano background music for a factual documentary.": 10.416793823242188,
+                "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.4637144804000854,
+                "Dark frightening horror suspense drone music.": 1.111196517944336,
+                "A sad funeral melody with ominous atmosphere.": 7.167285442352295,
+                "A bright triumphant corporate advertising jingle.": 4.969387054443359
+              },
+              "passed": true
+            },
+            {
+              "start_seconds": 40,
+              "similarity_scores": {
+                "Quiet gentle instrumental piano background music for a factual documentary.": 10.145601272583008,
+                "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.596959114074707,
+                "Dark frightening horror suspense drone music.": 0.811444878578186,
+                "A sad funeral melody with ominous atmosphere.": 6.74393367767334,
+                "A bright triumphant corporate advertising jingle.": 4.556493759155273
+              },
+              "passed": true
+            }
+          ],
+          "passed": true,
+          "human_audition": false,
+          "license_proof": {
+            "composer": "Johann Sebastian Bach",
+            "performer": "Kimiko Ishizaka",
+            "title": "Prelude No. 1 in C major, BWV 846",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg",
+            "license": "CC0 1.0",
+            "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "source_sha256": "abce13d492fbc909db3a00b27c66774220441bb31903f93cf2aef2d4084d93d2",
+            "recorded_at": "2015",
+            "source_excerpt_seconds": [
+              0,
+              62
+            ]
+          },
+          "limitation": "Automated audio/theme comparison; final editorial judgement remains part of the video review."
+        }
+      },
+      "growth_brief": {
+        "audience_question": "Wie viel vom Tag nimmt die Arbeit ein, auch wenn nur acht Stunden bezahlt werden?",
+        "hook_candidates": [
+          "Acht Stunden Arbeit. Zehn Stunden bis Feierabend.",
+          "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+          "Ein Achtstundentag mit zwei Stunden Mittagspause?"
+        ],
+        "chosen_hook": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend.",
+        "first_frame": "Die historische Bosch-Arbeitsordnung mit dem belegten Achtstundentag und der Mittagspause steht im ersten Bild.",
+        "first_payoff_seconds": 8,
+        "first_payoff": "Bei Bosch lag das an zwei Stunden Mittagspause.",
+        "measured_first_payoff_seconds": 6.06
+      },
+      "production_assets": {
+        "artifact_run_id": 47825370765,
+        "artifact_name": "tayvoriq-licensed-bosch-inputs",
+        "files_sha256": {
+          "narration.flac": "7e8e1fdbcdadb10d9b85b43970e17eaf8fd455f1730554e94848115c6f1c52d5",
+          "recognition.json": "58e36633d4bc4eb7f701645392d7557033e978ec4177323d615d06258094a44f",
+          "speech-proof.json": "c9514867552517d84aa4b235d5a1eeb5cb0b48269b29a6479f7e90aac64dfeae",
+          "score.m4a": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+          "music-review.json": "b1a740c0d5535185f792aaeb228eb07563a9ccff3618023c94af2b7929521ba3",
+          "music-license.json": "86b6f4291be8c71d4fa3f6fd979b1509eb67666308093a3f56bf937c137175ad",
+          "media/rules-time.jpg": "c90bf9d70f9fefc451b2fa003739261d52153747640b20b0962acaa3f23ee05a",
+          "media/factory.jpg": "acda53b119b381191cc3a7835fc6049f6762a8863782e580a012045d126a0bd6",
+          "media/office.jpg": "53111bb1304855da6fc6261cc25858590cfc1961422724259590f93dff807dcf",
+          "media/rules-holidays.jpg": "3695c808a42525972fdea23360328f16e5dbc6029a403bf70cf521c04f511fef",
+          "media/first-factory.jpg": "994fb6a2daed5c1615aef1d846c01742b66760f2fdccdd7cfe0c944e28a6fa56"
+        }
+      },
+      "production_route": {
+        "schema": "tayvoriq-licensed-documentary-short-v1",
+        "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+        "implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+        "verification_run_id": 47825370765,
+        "additional_cost_budget_eur": 0,
+        "contract_tests_passed": true,
+        "ffmpeg_smoke_passed": true,
+        "verification_receipt": {
+          "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+          "tested_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+          "run_id": 47825370765,
+          "plan_sha256": "2117c4ba2e8275d5d854fcde25156c1a3a2781fcabfbae1250f3b4788ec6a232",
+          "quality_gates_weakened": false,
+          "verified_visual_scenes": 8,
+          "postmux_verified": true,
+          "artifact_id": 16062007354,
+          "visual_inspection": {
+            "checked_at": "2026-12-07T13:03:05.222928+00:00",
+            "frame_sha256": [
+              "7a0e68f79f7106f15d166d11fd35f72a7ecec930c5a76f0b16b30a5065cc6f74",
+              "8617bf46e59ead200a9e5b482e861b1955196a78e4e2059816181212fb034560",
+              "f57a27536ef2f3200d25444563703949e32e40e9772db52d3abe6f9df150845e",
+              "4cb69dee73cdfc6d0198e2162eed141192bc3404acc50b4485381eedf057a559",
+              "9ab3a3f6cacfc8bdf01227c503daf61f8b443e2f12da54ed8ba927c68159c907",
+              "76f6b1bd481bf00bf3a17ddbf1f207c0468c0859c951b9d56e19287bc48f37cd",
+              "61fc851277ba4562223ab10d06a539ccf730be639386902cbdd95773a01cdfd9",
+              "2aa52022918caa50a401feb8294a1e63560970cdccc0868070eb932db943434c"
+            ],
+            "spoken_subtitles_only": true,
+            "original_photos_checked": true
+          }
+        }
+      }
+    },
+    "sources": [
+      {
+        "id": "ordnung",
+        "publisher": "Quellensammlung zur Geschichte der deutschen Sozialpolitik, Dokument 78, Bosch-Archiv A III b 1",
+        "url": "https://quellen-sozialpolitik-kaiserreich.de/fileadmin/user_upload/PDFs_der_Baende/QuellensammlungAbt4Band2.pdf#page=188",
+        "checked_on": "2026-12-07",
+        "supports": "Arbeitsordnung vom 16.07.1906, wirksam ab 01.08.1906. § 1 acht Stunden Arbeit, Sommer 7:30 bis 17:30, Mittagspause 12 bis 14 Uhr. § 2 keine Bezahlung der ausdrücklich genannten Feiertage und ausfallenden halben Tage."
+      },
+      {
+        "id": "bosch",
+        "publisher": "Bosch Unternehmensgeschichte, Christine Siegel",
+        "url": "https://www.bosch.com/de/stories/robert-bosch-als-chef/",
+        "checked_on": "2026-12-07",
+        "supports": "1906 Achtstundentag, soziale und wirtschaftliche Begründung; Zweischichtsystem. Unternehmensdarstellung, kein unabhängiger Nachweis gemessener Produktivitätsgewinne."
+      },
+      {
+        "id": "dhm",
+        "publisher": "Deutsches Historisches Museum, LeMO",
+        "url": "https://www.dhm.de/lemo/biografie/robert-bosch",
+        "checked_on": "2026-12-07",
+        "supports": "Unabhängige Einordnung der Einführung 1906; auch Rationalisierung und Konflikte mit Gewerkschaften werden benannt."
+      }
+    ],
+    "independent_news_count": 3,
+    "verified_at": "2026-12-07",
+    "quality_gates_weakened": false,
+    "fallback_editorial_answers": {
+      "what_happened": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+      "why_happening": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause.",
+      "who_is_affected": "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+      "personal_impact": "Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?",
+      "action_now": "Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?"
+    }
+  },
+  "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
+  "primary_hook": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause.",
+  "state_history": [
+    {
+      "state": "APPROVED",
+      "at": "2026-12-07T13:03:25Z",
+      "actor": "chat_direct_user_authorization"
+    }
+  ],
+  "contract_sha256": "fd767ea903cb070f76eec26d8a1442af66cba040e25f260aa031d2990b8c967c",
+  "series_pilot_route": {
+    "schema": "tayvoriq-licensed-documentary-short-v1",
+    "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+    "implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+    "verification_run_id": 47825370765,
+    "additional_cost_budget_eur": 0,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "verification_receipt": {
+      "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+      "tested_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+      "run_id": 47825370765,
+      "plan_sha256": "2117c4ba2e8275d5d854fcde25156c1a3a2781fcabfbae1250f3b4788ec6a232",
+      "quality_gates_weakened": false,
+      "verified_visual_scenes": 8,
+      "postmux_verified": true,
+      "artifact_id": 16062007354,
+      "visual_inspection": {
+        "checked_at": "2026-12-07T13:03:05.222928+00:00",
+        "frame_sha256": [
+          "7a0e68f79f7106f15d166d11fd35f72a7ecec930c5a76f0b16b30a5065cc6f74",
+          "8617bf46e59ead200a9e5b482e861b1955196a78e4e2059816181212fb034560",
+          "f57a27536ef2f3200d25444563703949e32e40e9772db52d3abe6f9df150845e",
+          "4cb69dee73cdfc6d0198e2162eed141192bc3404acc50b4485381eedf057a559",
+          "9ab3a3f6cacfc8bdf01227c503daf61f8b443e2f12da54ed8ba927c68159c907",
+          "76f6b1bd481bf00bf3a17ddbf1f207c0468c0859c951b9d56e19287bc48f37cd",
+          "61fc851277ba4562223ab10d06a539ccf730be639386902cbdd95773a01cdfd9",
+          "2aa52022918caa50a401feb8294a1e63560970cdccc0868070eb932db943434c"
+        ],
+        "spoken_subtitles_only": true,
+        "original_photos_checked": true
+      }
+    }
+  },
+  "story_pending_at": "2026-12-07T13:03:25Z"
+}
