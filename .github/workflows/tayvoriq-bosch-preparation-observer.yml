@@ -1,0 +1,21 @@
+name: TAYVORIQ Bosch Preparation Observation
+on:
+  push:
+    branches: [main]
+    paths: [.github/run-now/tayvoriq-bosch-preparation-observer.json]
+permissions:
+  contents: write
+concurrency:
+  group: tayvoriq-bosch-preparation-observer
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Observe only the explicitly bound private preparation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STUDIO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: python3 tools/tayvoriq_bosch_preparation_observer.py
