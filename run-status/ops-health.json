@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-07T12:09:46.780001Z",
+  "generated_at": "2026-12-07T18:11:33.657908Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,55 +11,61 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-07",
-    "first_deferred_at_epoch": 1796618119.0,
-    "attempts": 3,
-    "retry_at_epoch": 1796618932.107437,
+    "first_deferred_at_epoch": 1796666720.0,
+    "attempts": 1,
+    "retry_at_epoch": 1796667079.230019,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1796618932.1074505,
-    "provider_retry_at_epoch": 1796618932.107437,
+    "last_deferred_at_epoch": 1796667079.2300339,
+    "provider_retry_at_epoch": 1796667079.230019,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1796619019.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1796667620.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "47751459908.1",
+    "last_research_attempt": "47886443029.1",
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "19d17a58c90cd16689b7836b4691fd2c211c36813f5a6fcf42e7472e1ff459ff",
+      "6bcb630f5a2a7a5d92b044d01ae27494b0c8e0e610f6f51bead71a991b003f8c"
+    ],
+    "resume_selection": "20261207-evening-agentv2",
     "source_pair_timeouts": {
-      "qwen3.5:4b": [
-        "8db45b6acb05d3e2bc20b7de173ea92fac38ee19eb19b9af471787ffaca6b8d0",
-        "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
-        "0f79ec6a44ca69b6ba153ff708d0e556ad5b0ac62d79e2b2e9a3144a3e515d3d"
-      ],
       "qwen2.5:3b": [
-        "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
-        "0f79ec6a44ca69b6ba153ff708d0e556ad5b0ac62d79e2b2e9a3144a3e515d3d",
-        "8db45b6acb05d3e2bc20b7de173ea92fac38ee19eb19b9af471787ffaca6b8d0"
+        "6bcb630f5a2a7a5d92b044d01ae27494b0c8e0e610f6f51bead71a991b003f8c",
+        "19d17a58c90cd16689b7836b4691fd2c211c36813f5a6fcf42e7472e1ff459ff"
+      ],
+      "qwen3.5:4b": [
+        "d6d6c8bb13a83ee3dcefa53da8e822692ea9b278a3e9d628747634cb78e65ff4",
+        "e69d9d197bafdbb9056dd9d6a67c88df89d4b841cb409a72dc7efaed7f91339e",
+        "6bcb630f5a2a7a5d92b044d01ae27494b0c8e0e610f6f51bead71a991b003f8c",
+        "19d17a58c90cd16689b7836b4691fd2c211c36813f5a6fcf42e7472e1ff459ff"
       ]
     },
     "fallback_source_pairs": [
-      "062536c2ae278b3d17aabe3d6585e15adc60f43c17382d556ba827042084fd63",
-      "0f79ec6a44ca69b6ba153ff708d0e556ad5b0ac62d79e2b2e9a3144a3e515d3d",
-      "8db45b6acb05d3e2bc20b7de173ea92fac38ee19eb19b9af471787ffaca6b8d0"
+      "6bcb630f5a2a7a5d92b044d01ae27494b0c8e0e610f6f51bead71a991b003f8c",
+      "19d17a58c90cd16689b7836b4691fd2c211c36813f5a6fcf42e7472e1ff459ff"
     ],
-    "last_issue": "WORKER_RESULT_TIMEOUT",
-    "status_detail": "Contabo hat den Rechercheauftrag übernommen. Das Ergebnis kam nicht rechtzeitig zurück."
+    "last_worker_run_id": 47886499884,
+    "last_research_route": "LOCAL_FALLBACK"
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": null,
-    "golden_path_run_id": null,
-    "pointer_updated_at": "2026-12-07T12:08:25.020277+00:00",
+    "request_id": "story-fernsehturm-20261207",
+    "golden_path_run_id": 47844932326,
+    "pointer_updated_at": "2026-12-07T14:52:52.058775+00:00",
     "current_scope": "research"
   },
   "request": {
-    "request_id": null,
-    "topic": null,
-    "trend_id": null,
+    "request_id": "story-fernsehturm-20261207",
+    "topic": "Wie aus einem Stahlmast-Plan Stuttgarts Wahrzeichen wurde.",
+    "trend_id": "1",
     "slot": null,
-    "state": "UNKNOWN",
+    "state": "DISPATCHED",
     "recovery_generation": 0,
     "recovery_owner": "tayvoriq-agent-orchestrator-v2",
     "series_name": null,
@@ -71,22 +77,22 @@
     "follow_conversion_gate": null,
     "return_viewer_gate": null,
     "golden_path_v5_state": null,
-    "source_count": 0,
+    "source_count": 3,
     "quality_gates_weakened": false,
-    "path": null
+    "path": "requests/story-fernsehturm-20261207.json"
   },
   "run": {
-    "id": null,
+    "id": 47844932326,
     "historical": true,
-    "status": "missing",
-    "conclusion": null,
-    "html_url": null,
-    "created_at": null,
-    "updated_at": null,
-    "attempt": null,
-    "progress": 0,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47844932326",
+    "created_at": "2026-12-07T14:41:39Z",
+    "updated_at": "2026-12-07T14:52:59Z",
+    "attempt": 1,
+    "progress": 100,
     "current_step": null,
-    "last_successful_step": null,
+    "last_successful_step": "Complete job",
     "failed_step": null,
     "failed_step_number": null,
     "stages": [
@@ -146,15 +152,15 @@
       },
       {
         "label": "Review-Seite",
-        "status": "pending",
-        "step_number": null,
-        "step_name": null
+        "status": "success",
+        "step_number": 18,
+        "step_name": "Publish review page"
       },
       {
         "label": "Telegram Review",
-        "status": "pending",
-        "step_number": null,
-        "step_name": null
+        "status": "success",
+        "step_number": 19,
+        "step_name": "Send Telegram review"
       }
     ]
   },
@@ -162,7 +168,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -172,7 +178,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -189,22 +195,33 @@
   "telegram": {
     "status": "yellow",
     "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
-    "last_step": null,
-    "message_id": null
+    "last_step": "Send Telegram review",
+    "message_id": 4173
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": null,
+    "replay_run_id": 47844932326,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
-    "same_generation_replay_required": false,
+    "same_generation_replay_required": true,
     "quality_gates_weakened": false,
     "inferred_from_run_terminal_state": false,
     "needs_codefix": false
   },
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-07T14:41:31Z",
+      "title": "DISPATCHED",
+      "detail": "story-dispatcher"
+    },
+    {
+      "at": "2026-12-07T14:41:31Z",
+      "title": "APPROVED",
+      "detail": "chat_direct_user_authorization"
+    }
+  ]
 }
