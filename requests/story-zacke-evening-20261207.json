@@ -475,5 +475,27 @@
       "implementation_sha": "897d99afb18920564b94ea8d27bc9463bfdad383"
     }
   ],
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 47785159122,
+    "replay_implementation_sha": "897d99afb18920564b94ea8d27bc9463bfdad383",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 47785159122,
+    "worker_run_id": 47785200494,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "story-zacke-evening-20261207",
+    "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+    "contract_sha256": "7f7815307a31698de384989a09516661b287fc5ceefd1d3dae18ea60b038a475",
+    "quality_gates_weakened": false
+  }
 }
