@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "HELD",
   "review_id": "47826417122",
   "request_id": "story-bosch-achtstunden-20261207",
   "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
@@ -43,5 +43,10 @@
         "#TAYVORIQ"
       ]
     }
+  },
+  "portfolio_hold": {
+    "state": "HELD",
+    "at": "2026-12-07T14:04:17.799726+00:00",
+    "publication_authorized": false
   }
 }

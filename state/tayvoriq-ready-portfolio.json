@@ -2,6 +2,55 @@
   "schema": "tayvoriq-ready-portfolio-v1",
   "videos": [
     {
+      "request_id": "story-bosch-achtstunden-20261207",
+      "run_id": 47826417122,
+      "topic": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+      "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
+      "pointer": {
+        "schema": "tayvoriq-active-production-request-v1",
+        "state": "COMPLETED",
+        "request_id": "story-bosch-achtstunden-20261207",
+        "selection_id": "bosch-achtstundentag-1906",
+        "approval_key": "story:chat_direct_user_authorization:bosch-achtstunden-20261207",
+        "approved_at": "2026-12-07T13:03:25Z",
+        "contract_sha256": "fd767ea903cb070f76eec26d8a1442af66cba040e25f260aa031d2990b8c967c",
+        "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
+        "golden_path_run_id": 47826417122,
+        "recovery_generation": 0,
+        "production_profile": "story_explainer_v1",
+        "execution_backend": "contabo_private_runner",
+        "execution_repository": "mojo72549-arch/shorts-agent-studio",
+        "allow_recovery": false,
+        "allow_publish": false,
+        "allow_notifications": true,
+        "reason": "contabo-review-delivered",
+        "updated_at": "2026-12-07T13:14:03.398772+00:00",
+        "execution_run_id": 47826473095,
+        "completed_at": "2026-12-07T13:14:03.398772+00:00"
+      },
+      "produced_at": "2026-12-07T13:14:03.398772+00:00",
+      "files_sha256": {
+        "job.json": "fe3412ef94782caa705177d026b715f5b061e78e02972a4cc1b959f3e00003ac",
+        "preapproval_ai_audit.json": "74d907941aab425ca0744e5e4ea451ddba095395621dbd42bc8f74bb564b3041",
+        "tiktok_caption.txt": "71a6fdcca2b756b3d4583f9d5262ebd4f408a274ade1a08870f141139a8f13a4",
+        "short_tiktok.mp4": "f0103da78e3ad27761dac3e8fc1aedc1b2776a080c87e0290b64841229044f5a",
+        "publication_quality_gate.json": "c70f67e4a78bf2ba3f4e5f055305428834c4f8e528daf324058b85148ec49ea5",
+        "short_youtube.mp4": "f0103da78e3ad27761dac3e8fc1aedc1b2776a080c87e0290b64841229044f5a",
+        "index.html": "0c891a51958bde12e7734af64e8a4ae9f3f16a0fe352a5f067986e4e95a7887a"
+      },
+      "status": "HELD",
+      "portfolio": "TAYVORIQ · Freigegebener Vorrat",
+      "parked_at": "2026-12-07T14:04:17.799726+00:00",
+      "publish_allowed": false,
+      "content_approval": {
+        "state": "APPROVED",
+        "actor": "chat_direct_user_authorization",
+        "at": "2026-12-07T14:04:17.799726+00:00",
+        "note": "Bosch-Folge vom Nutzer als erledigt akzeptiert. Im Portfolio für späteren ausdrücklichen Abruf und erneute Telegram-Videofreigabe halten; jetzt nächste Folge produzieren.",
+        "publication_authorized": false
+      }
+    },
+    {
       "request_id": "story-zacke-evening-20261207",
       "run_id": 47785787017,
       "topic": "In Stuttgart fährt dein Fahrrad vorne mit – aber nur bergauf.",
