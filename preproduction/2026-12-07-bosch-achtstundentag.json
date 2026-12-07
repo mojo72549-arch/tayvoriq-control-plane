@@ -1,0 +1,35 @@
+{
+  "schema": "tayvoriq-editorial-preparation-v1",
+  "id": "bosch-achtstundentag-1906",
+  "title": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+  "prepared_on": "2026-12-07",
+  "target_seconds": [45, 60],
+  "status": "SCRIPT_AND_SCENE_PLAN_READY",
+  "production_started": false,
+  "content_type": "work_history",
+  "hook_candidates": [
+    "Acht Stunden Arbeit. Zehn Stunden bis Feierabend.",
+    "Warum führte Bosch schon 1906 den Achtstundentag ein?",
+    "Ein Achtstundentag mit zwei Stunden Mittagspause?"
+  ],
+  "chosen_hook": "Acht Stunden Arbeit. Zehn Stunden bis Feierabend.",
+  "hook_reason": "Konkreter Widerspruch mit sofortiger Auflösung statt langem historischen Vorlauf. Die Zeiten sind in einer Arbeitsordnung von 1906 belegt.",
+  "audience_question": "Wie viel vom Tag nimmt die Arbeit ein, auch wenn nur acht Stunden bezahlt werden?",
+  "first_payoff_seconds_target": 8,
+  "first_frame": "Die belegten Anfangs- und Endzeiten der Arbeitsordnung zusammen mit einer historischen Bosch-Fabrikaufnahme. Keine moderne Fabrik als Aufnahme von 1906 ausgeben.",
+  "scenes": [
+    {"id":"hook","spoken":"Acht Stunden Arbeit. Zehn Stunden bis Feierabend. Bei Bosch lag das an zwei Stunden Mittagspause.","visual":"Originale Regel zu Arbeitsbeginn, Arbeitsende und Mittagspause als eigene belegte Darstellung, nur gesprochene Beschriftung.","sources":["ordnung"]},
+    {"id":"datum","spoken":"Das steht in einer Arbeitsordnung von neunzehnhundertsechs. Im Sommer ging es um halb acht los und um halb sechs nach Hause. Acht Stunden bedeutete Arbeitszeit, nicht die gesamte Spanne des Tages.","visual":"Historische Stuttgarter Bosch-Fabrik; Aufnahmeort und Datum vor Verwendung prüfen.","sources":["ordnung"]},
+    {"id":"rechnung","spoken":"Robert Bosch gehörte damit zu den frühen Unternehmern mit Achtstundentag. Dahinter standen soziale und wirtschaftliche Gründe. Kürzere Schichten sollten Kräfte schonen. Außerdem wurde ein Zweischichtbetrieb möglich.","visual":"Belegte Archivaufnahmen von Robert Bosch und Arbeitern. Eigene zurückhaltende Schichtdarstellung.","sources":["dhm","bosch"]},
+    {"id":"grenzen","spoken":"Die Reform hatte aber Grenzen. Für die in der Ordnung genannten Feiertage gab es keinen Lohn. Kürzere Arbeitszeiten waren also noch längst nicht die heutigen Arbeitsbedingungen.","visual":"Sachliche historische Arbeitsordnung, keine Feierabend-Idylle und keine dramatischen Symbolbilder.","sources":["ordnung"]},
+    {"id":"heute","spoken":"Eine alte Fabrikregel führt zu einer Frage von heute: Wie viel von deinem Tag gehört eigentlich der Arbeit?","visual":"Klar als heutiger Vergleich erkennbarer Übergang. Keine erfundene damalige Aufnahme.","sources":["ordnung"]}
+  ],
+  "sources": [
+    {"id":"ordnung","publisher":"Quellensammlung zur Geschichte der deutschen Sozialpolitik, Dokument 78, Bosch-Archiv A III b 1","url":"https://quellen-sozialpolitik-kaiserreich.de/fileadmin/user_upload/PDFs_der_Baende/QuellensammlungAbt4Band2.pdf#page=188","checked_on":"2026-12-07","supports":"Arbeitsordnung vom 16.07.1906, wirksam ab 01.08.1906. § 1 acht Stunden Arbeit, Sommer 7:30 bis 17:30, Mittagspause 12 bis 14 Uhr. § 2 keine Bezahlung der ausdrücklich genannten Feiertage und ausfallenden halben Tage."},
+    {"id":"bosch","publisher":"Bosch Unternehmensgeschichte, Christine Siegel","url":"https://www.bosch.com/de/stories/robert-bosch-als-chef/","checked_on":"2026-12-07","supports":"1906 Achtstundentag, soziale und wirtschaftliche Begründung; Zweischichtsystem. Unternehmensdarstellung, kein unabhängiger Nachweis gemessener Produktivitätsgewinne."},
+    {"id":"dhm","publisher":"Deutsches Historisches Museum, LeMO","url":"https://www.dhm.de/lemo/biografie/robert-bosch","checked_on":"2026-12-07","supports":"Unabhängige Einordnung der Einführung 1906; auch Rationalisierung und Konflikte mit Gewerkschaften werden benannt."}
+  ],
+  "music_brief": {"profile_id":"neutral_documentary","desired":"Zurückhaltend, neugierig und sachlich. Leiser, klarer Puls; keine düstere Spannung und keine Werbe-Hymne.","state":"SELECTION_AND_AUDITION_REQUIRED","track_sha256":null,"auditioned":false},
+  "remaining": ["Lizenzierte Archivmotive auswählen und einzeln prüfen.","Passenden Musiktitel auswählen, mit Sprechertext anhören und Dateihash binden.","Sprecher B und endgültigen Schnitt erst nach diesen Prüfungen starten."],
+  "measurement": {"hours":[2,24,72,168],"primary":["aktive Wiedergaben","angesehen statt weitergewischt","durchschnittlich angesehener Anteil","Abos pro 1000 aktive Wiedergaben"],"platforms_separate":true,"views_guaranteed":false}
+}
