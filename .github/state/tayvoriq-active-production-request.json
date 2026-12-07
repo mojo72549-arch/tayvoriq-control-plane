@@ -1,13 +1,13 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
-  "state": "COMPLETED",
-  "request_id": "story-stuttgart-dreischienen-20261206",
-  "selection_id": "stuttgart-dreischienengleis",
-  "approval_key": "story:chat_direct_user_authorization:stuttgart-dreischienen-20261206",
-  "approved_at": "2026-12-06T22:35:11Z",
-  "contract_sha256": "f594cd83c469cc5ea1e1774a8fef1b5659af6532aa9d19531b728b4c20fa6cbb",
-  "source_context_sha256": "d05b58bb8145e3ff4f6a536abcd326ec9c38dec4b14125accee43a533aa95116",
-  "golden_path_run_id": 47711009374,
+  "state": "ACTIVE",
+  "request_id": "story-zacke-evening-20261207",
+  "selection_id": "stuttgart-zacke-fahrrad",
+  "approval_key": "story:chat_direct_user_authorization:zacke-evening-20261207",
+  "approved_at": "2026-12-07T08:57:15Z",
+  "contract_sha256": "7f7815307a31698de384989a09516661b287fc5ceefd1d3dae18ea60b038a475",
+  "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+  "golden_path_run_id": 0,
   "recovery_generation": 0,
   "production_profile": "story_explainer_v1",
   "execution_backend": "contabo_private_runner",
@@ -15,8 +15,6 @@
   "allow_recovery": false,
   "allow_publish": false,
   "allow_notifications": true,
-  "reason": "contabo-review-delivered",
-  "updated_at": "2026-12-06T22:45:59.501215+00:00",
-  "execution_run_id": 47711050524,
-  "completed_at": "2026-12-06T22:45:59.501215+00:00"
+  "reason": "story-controller-dispatch-pending",
+  "updated_at": "2026-12-07T08:57:15Z"
 }
