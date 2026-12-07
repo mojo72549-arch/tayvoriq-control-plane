@@ -19,6 +19,13 @@ for poll in range(120):
         row=json.loads(base64.b64decode(item['content']))
         if row.get('run_id')!=command['run_id'] or row.get('head_sha')!=command['head_sha']:raise ValueError('Previous worker observation')
         terminal=row['state'] in ['VOICE_VERIFIED','MASTER_VERIFIED','STOPPED']
+        if command.get('auto_admit') and row['state']=='MASTER_VERIFIED':
+            terminal=False
+            assert row['brief_sha256']==command['brief_sha256']
+            ready=api(repo,f"contents/state/tayvoriq-short-ready/{command['run_id']}.json?ref=main",os.environ['STUDIO_TOKEN'])
+            from tayvoriq_preparation_admission import admit
+            admit(json.loads(base64.b64decode(ready['content'])),command,api)
+            terminal=True
         row.update(phase_status='stopped' if row['state']=='STOPPED' else 'ready' if terminal else 'running',
             observer_run_id=int(os.environ['GITHUB_RUN_ID']),observed_at=time.time(),observation_verified=True,
             observation_source='PRIVATE_WORKER_PHASE_RECEIPT')
