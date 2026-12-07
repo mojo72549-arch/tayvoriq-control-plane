@@ -1,10 +1,20 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
-  "state": "IDLE",
-  "reason": "verified-video-parked-in-portfolio",
-  "updated_at": "2026-12-07T14:04:17.799726+00:00",
-  "last_parked": {
-    "request_id": "story-bosch-achtstunden-20261207",
-    "run_id": 47826417122
-  }
+  "state": "ACTIVE",
+  "request_id": "story-fernsehturm-20261207",
+  "selection_id": "stuttgart-fernsehturm",
+  "approval_key": "story:chat_direct_user_authorization:fernsehturm-20261207",
+  "approved_at": "2026-12-07T14:41:31Z",
+  "contract_sha256": "79e7896d01e038f35d4e3992fac128b22b6f9fc0dc697af826545b8f14a02a2a",
+  "source_context_sha256": "4603d8803ff0e2d81a5b480ebadd14388daaba6af3b777c980441e72ba882bab",
+  "golden_path_run_id": 0,
+  "recovery_generation": 0,
+  "production_profile": "story_explainer_v1",
+  "execution_backend": "contabo_private_runner",
+  "execution_repository": "mojo72549-arch/shorts-agent-studio",
+  "allow_recovery": false,
+  "allow_publish": false,
+  "allow_notifications": true,
+  "reason": "story-controller-dispatch-pending",
+  "updated_at": "2026-12-07T14:41:31Z"
 }
