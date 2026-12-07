@@ -103,6 +103,8 @@ def validate_plan(plan):
 
 def make_request(plan, *, action_id, actor, approved_at, telegram_message_id=None):
     validate_plan(plan)
+    from tayvoriq_story_editorial_policy import require_new_story_fit
+    require_new_story_fit(plan, approved_at)
     require(re.fullmatch(r"[A-Za-z0-9_-]{8,64}", str(action_id)), "STORY_ACTION_INVALID")
     require(actor in {"control_center", "telegram_callback", "chat_direct_user_authorization"},
             "STORY_APPROVAL_ORIGIN_INVALID")
