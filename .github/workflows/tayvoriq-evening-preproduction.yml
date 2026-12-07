@@ -8,7 +8,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: tayvoriq-evening-preproduction-20261207
+  group: tayvoriq-evening-preproduction-reconcile-20261207
   cancel-in-progress: false
 jobs:
   reconcile:
