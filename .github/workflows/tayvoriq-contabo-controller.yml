@@ -605,6 +605,8 @@ jobs:
           repository: mojo72549-arch/mind-reset-daily
           token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
           path: pages-worktree
+          sparse-checkout: tayvoriq/runs/${{ env.REVIEW_RUN_ID }}
+          sparse-checkout-cone-mode: true
       - name: Publish review page
         if: steps.review_media.outputs.review_already_public != 'true'
         run: |
