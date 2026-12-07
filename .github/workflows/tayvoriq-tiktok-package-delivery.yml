@@ -1,13 +1,101 @@
-name: TAYVORIQ TikTok Package Delivery (manual only)
+name: TAYVORIQ TikTok Package Delivery
 
 on:
   workflow_dispatch:
+    inputs:
+      review_id:
+        description: Published review whose approved TikTok package needs Telegram delivery
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/run-now/tayvoriq-tiktok-package-delivery.json
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: tayvoriq-tiktok-package-delivery
+  cancel-in-progress: false
 
 jobs:
-  manual-placeholder:
+  deliver:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - run: echo "Manual placeholder only. No Telegram message is sent."
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve the approved, already published review
+        id: review
+        env:
+          MANUAL_REVIEW_ID: ${{ inputs.review_id }}
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from tayvoriq_artifact_approval import validate_decision
+
+          if os.environ['GITHUB_EVENT_NAME'] == 'push':
+              request = Path('.github/run-now/tayvoriq-tiktok-package-delivery.json')
+              review_id = json.loads(request.read_text())['review_id']
+          else:
+              review_id = os.environ['MANUAL_REVIEW_ID']
+          if not isinstance(review_id, str) or not re.fullmatch(r'[0-9]{1,20}', review_id):
+              raise SystemExit('REVIEW_ID_INVALID')
+          approval = json.loads(Path(f'.automation/tayvoriq-artifact-decisions/{review_id}.json').read_text())
+          publication = json.loads(Path(f'.automation/tayvoriq-publications/{review_id}.json').read_text())
+          validate_decision(approval, review_id)
+          if (publication.get('state') != 'YOUTUBE_PUBLISHED'
+                  or publication.get('tiktok_status') != 'MANUAL_UPLOAD_REQUIRED'
+                  or str(publication.get('review_id')) != review_id
+                  or publication.get('decision_id') != approval['decision_id']
+                  or publication.get('telegram_message_id') != approval['telegram_message_id']):
+              raise SystemExit('PUBLISHED_REVIEW_BINDING_MISMATCH')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'review_id={review_id}', file=output)
+              print(f'artifact_run_id={approval.get("artifact_run_id") or review_id}', file=output)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: tayvoriq-approved-replay-${{ steps.review.outputs.review_id }}
+          path: approved-artifact
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.review.outputs.artifact_run_id }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Deliver and verify the downloadable file in Telegram
+        env:
+          REVIEW_ID: ${{ steps.review.outputs.review_id }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m pip install -q requests
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from tayvoriq_artifact_approval import verify_package
+          from tayvoriq_artifact_approval_notice import deliver_package
+
+          review_id = os.environ['REVIEW_ID']
+          approval = json.loads(Path(f'.automation/tayvoriq-artifact-decisions/{review_id}.json').read_text())
+          publication = json.loads(Path(f'.automation/tayvoriq-publications/{review_id}.json').read_text())
+          job = Path('approved-artifact/implementation/site/tayvoriq/runs') / review_id
+          verify_package(job, approval, review_id)
+          message_id = deliver_package(job, publication['youtube']['url'], review_id)
+          receipt = {'review_id': review_id, 'telegram_message_id': message_id,
+                     'tiktok_sha256': approval['files_sha256']['short_tiktok.mp4']}
+          (Path(os.environ['RUNNER_TEMP']) / 'tiktok-delivery.json').write_text(json.dumps(receipt) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tayvoriq-tiktok-telegram-delivery-${{ steps.review.outputs.review_id }}
+          path: ${{ runner.temp }}/tiktok-delivery.json
+          if-no-files-found: error
