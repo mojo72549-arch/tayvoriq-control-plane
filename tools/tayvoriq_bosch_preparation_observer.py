@@ -13,16 +13,15 @@ def api(repository,path,token,body=None):
 
 last=None
 for poll in range(120):
-    run=api(repo,'actions/runs/'+str(command['run_id']),os.environ['STUDIO_TOKEN'])
-    assert run['head_sha']==command['head_sha'] and run['head_branch']=='production/bosch-achtstunden-20261207'
-    assert run['path'] in ['.github/workflows/tayvoriq-bosch-prepare.yml','.github/workflows/tayvoriq-bosch-preflight.yml']
     try:
         item=api(repo,'contents/state/tayvoriq-bosch-preparation.json?ref=main',os.environ['STUDIO_TOKEN'])
         row=json.loads(base64.b64decode(item['content']))
-        if row.get('run_id')!=run['id'] or row.get('head_sha')!=run['head_sha']:raise ValueError('Previous worker observation')
-        row.update(worker_status=run['status'],worker_conclusion=run['conclusion'],observer_run_id=int(os.environ['GITHUB_RUN_ID']),
-            observed_at=time.time(),observation_verified=True)
-        fingerprint=json.dumps([row['state'],run['status'],run['conclusion']])
+        if row.get('run_id')!=command['run_id'] or row.get('head_sha')!=command['head_sha']:raise ValueError('Previous worker observation')
+        terminal=row['state'] in ['VOICE_VERIFIED','MASTER_VERIFIED','STOPPED']
+        row.update(phase_status='stopped' if row['state']=='STOPPED' else 'ready' if terminal else 'running',
+            observer_run_id=int(os.environ['GITHUB_RUN_ID']),observed_at=time.time(),observation_verified=True,
+            observation_source='PRIVATE_WORKER_PHASE_RECEIPT')
+        fingerprint=json.dumps(row['state'])
         if fingerprint!=last or poll%4==0:
             path='contents/state/tayvoriq-bosch-preparation.json'
             token=os.environ['GITHUB_TOKEN']
@@ -37,6 +36,6 @@ for poll in range(120):
             last=fingerprint
     except (ValueError,urllib.error.HTTPError):
         print('Waiting for this exact worker phase',flush=True)
-    if run['status']=='completed':break
+        if terminal:break
     time.sleep(15)
 else:raise RuntimeError('BOSCH_PREPARATION_OBSERVATION_TIMEOUT')
