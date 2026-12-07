@@ -542,5 +542,27 @@
       "implementation_sha": "f9855d97c3c99fa4a003543f9ee9605a32970987"
     }
   ],
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 47844932326,
+    "replay_implementation_sha": "f9855d97c3c99fa4a003543f9ee9605a32970987",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 47844932326,
+    "worker_run_id": 47844991266,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "story-fernsehturm-20261207",
+    "source_context_sha256": "4603d8803ff0e2d81a5b480ebadd14388daaba6af3b777c980441e72ba882bab",
+    "contract_sha256": "79e7896d01e038f35d4e3992fac128b22b6f9fc0dc697af826545b8f14a02a2a",
+    "quality_gates_weakened": false
+  }
 }
