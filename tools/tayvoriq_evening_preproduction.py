@@ -77,13 +77,18 @@ def prepare(plan, studio, output):
     narrator.verify(narrator.MODEL / 'model.bin', narrator.MODEL_HASH)
     reference, audio = output / 'reference.wav', output / 'narration.wav'
     narrator.run('ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', voice, '-t', '12', '-ac', '1', '-ar', '24000', reference)
-    write_status(plan, 'VOICE_RUNNING', 'Quellen und Sprechertext geprüft. Aufnahme mit Erzählerstimme B läuft.')
-    notify('TAYVORIQ · Vorproduktion für heute Abend gestartet\n' + plan['title']
-           + '\nQuellen und Sprechertext sind geprüft. Die Sprecheraufnahme mit Stimme B läuft.')
-    narrator.run(sys.executable, '-u', studio / 'tools/tayvoriq_chatterbox_worker.py',
-                 '--text-file', output / 'script.txt', '--output', audio, '--report', output / 'voice.json',
-                 '--language', 'de', '--model-version', 'v3', '--reference-audio', reference,
-                 '--cfg-weight', '0.34', '--exaggeration', '0.40', '--pause-ms', '160', timeout=1120)
+    if audio.exists():
+        if hashlib.sha256(audio.read_bytes()).hexdigest() != '26359281d98648bc207c34cb6a0fb2e96515f7c34f2e31375bc85f33ceaf576a':
+            raise ValueError('PREPRODUCTION_RETAINED_VOICE_CHANGED')
+        write_status(plan, 'VOICE_REPAIR_RUNNING', 'Gesicherte Aufnahme wird mit den vorhandenen lokalen Sprachprüfern abgeglichen.')
+    else:
+        write_status(plan, 'VOICE_RUNNING', 'Quellen und Sprechertext geprüft. Aufnahme mit Erzählerstimme B läuft.')
+        notify('TAYVORIQ · Vorproduktion für heute Abend gestartet\n' + plan['title']
+               + '\nQuellen und Sprechertext sind geprüft. Die Sprecheraufnahme mit Stimme B läuft.')
+        narrator.run(sys.executable, '-u', studio / 'tools/tayvoriq_chatterbox_worker.py',
+                     '--text-file', output / 'script.txt', '--output', audio, '--report', output / 'voice.json',
+                     '--language', 'de', '--model-version', 'v3', '--reference-audio', reference,
+                     '--cfg-weight', '0.34', '--exaggeration', '0.40', '--pause-ms', '160', timeout=1120)
     seconds = narrator.duration(audio)
     if not 39.9 <= seconds <= 65.5:
         raise ValueError('PREPRODUCTION_VOICE_DURATION_OUTSIDE_EDIT_RANGE')
@@ -95,11 +100,23 @@ def prepare(plan, studio, output):
         narrator.run('ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', audio, '-af', f'atempo={factor:.6f}', adjusted)
         audio = adjusted
     observed = output / 'recognition.json'
-    narrator.run(narrator.ASR, studio / 'tools/tayvoriq_story_media.py', 'recognize', audio,
-                 narrator.MODEL, observed, timeout=240)
-    recognition = json.loads(observed.read_text())
     critical = [word for scene in plan['scenes'] for word in scene.get('critical', [])]
-    proof = narrator.check_speech(spoken, recognition['text'], critical)
+    failures = []
+    for model, checksum in [(narrator.MODEL, narrator.MODEL_HASH), (narrator.TURBO, narrator.TURBO_HASH)]:
+        if not (model / 'model.bin').is_file():
+            continue
+        narrator.verify(model / 'model.bin', checksum)
+        try:
+            narrator.run(narrator.ASR, studio / 'tools/tayvoriq_story_media.py', 'recognize', audio,
+                         model, observed, timeout=240)
+            recognition = json.loads(observed.read_text())
+            (output / ('recognition-' + model.parent.parent.name + '.json')).write_text(json.dumps(recognition, ensure_ascii=False))
+            proof = narrator.check_speech(spoken, recognition['text'], critical)
+            break
+        except ValueError as error:
+            failures.append(str(error))
+    else:
+        raise ValueError('PREPRODUCTION_SPEECH_CHECKS_FAILED:' + ','.join(failures))
     narrator.run('ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', audio, '-c:a', 'flac', output / 'narration.flac')
     shutil.copyfile(score, output / 'score.m4a')
     (output / 'speech-proof.json').write_text(json.dumps({'script': spoken, 'proof': proof,
