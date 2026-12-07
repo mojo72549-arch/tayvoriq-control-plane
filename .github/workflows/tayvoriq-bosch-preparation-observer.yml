@@ -5,6 +5,7 @@ on:
     paths: [.github/run-now/tayvoriq-bosch-preparation-observer.json]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: tayvoriq-bosch-preparation-observer
   cancel-in-progress: true
