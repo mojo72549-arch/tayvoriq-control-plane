@@ -1,6 +1,6 @@
 {
   "request_id": "story-zacke-evening-20261207",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:zacke-evening-20261207",
@@ -424,6 +424,11 @@
       "state": "APPROVED",
       "at": "2026-12-07T08:57:15Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-07T08:57:15Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "7f7815307a31698de384989a09516661b287fc5ceefd1d3dae18ea60b038a475",
@@ -459,6 +464,15 @@
       }
     }
   },
-  "story_pending_at": "2026-12-07T08:57:15Z",
-  "story_dispatch_submitted_at": "2026-12-07T08:57:15Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 47785159122,
+  "active_story_implementation_sha": "897d99afb18920564b94ea8d27bc9463bfdad383",
+  "story_dispatches": [
+    {
+      "run_id": 47785159122,
+      "accepted_at": "2026-12-07T08:57:15Z",
+      "implementation_sha": "897d99afb18920564b94ea8d27bc9463bfdad383"
+    }
+  ]
 }
