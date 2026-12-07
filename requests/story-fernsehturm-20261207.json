@@ -1,6 +1,6 @@
 {
   "request_id": "story-fernsehturm-20261207",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:fernsehturm-20261207",
@@ -501,6 +501,11 @@
       "state": "APPROVED",
       "at": "2026-12-07T14:41:31Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-07T14:41:31Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "79e7896d01e038f35d4e3992fac128b22b6f9fc0dc697af826545b8f14a02a2a",
@@ -526,6 +531,15 @@
     "original_images_reviewed": true,
     "final_export_check": "PRIVATE_FULL_QUALITY_GATE"
   },
-  "story_pending_at": "2026-12-07T14:41:31Z",
-  "story_dispatch_submitted_at": "2026-12-07T14:41:31Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 47844932326,
+  "active_story_implementation_sha": "f9855d97c3c99fa4a003543f9ee9605a32970987",
+  "story_dispatches": [
+    {
+      "run_id": 47844932326,
+      "accepted_at": "2026-12-07T14:41:31Z",
+      "implementation_sha": "f9855d97c3c99fa4a003543f9ee9605a32970987"
+    }
+  ]
 }
