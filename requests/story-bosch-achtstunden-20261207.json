@@ -1,6 +1,6 @@
 {
   "request_id": "story-bosch-achtstunden-20261207",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:bosch-achtstunden-20261207",
@@ -511,6 +511,11 @@
       "state": "APPROVED",
       "at": "2026-12-07T13:03:25Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-07T13:03:25Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "fd767ea903cb070f76eec26d8a1442af66cba040e25f260aa031d2990b8c967c",
@@ -548,6 +553,15 @@
       }
     }
   },
-  "story_pending_at": "2026-12-07T13:03:25Z",
-  "story_dispatch_submitted_at": "2026-12-07T13:03:25Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 47826417122,
+  "active_story_implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+  "story_dispatches": [
+    {
+      "run_id": 47826417122,
+      "accepted_at": "2026-12-07T13:03:25Z",
+      "implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342"
+    }
+  ]
 }
