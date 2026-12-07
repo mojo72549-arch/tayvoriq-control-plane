@@ -8,7 +8,7 @@ from tayvoriq_story_profile import validate_plan
 class LicensedVisualsTest(unittest.TestCase):
     def test_document_factory_and_portrait_have_explicit_short_support(self):
         root=Path(__file__).resolve().parents[1]
-        for visual in ['factory','portrait','document_photo']:
+        for visual in ['factory','portrait','document_photo','architecture']:
             plan=json.loads((root/'config/story-episodes/stuttgart-zacke-fahrrad.json').read_text())
             plan['scenes'][0]['visual']=visual
             self.assertTrue(validate_plan(plan)['passed'])
