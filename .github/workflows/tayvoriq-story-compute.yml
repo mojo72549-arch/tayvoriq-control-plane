@@ -13,6 +13,7 @@ on:
         type: string
 permissions:
   contents: write
+  actions: read
 jobs:
   produce:
     runs-on: [self-hosted, Linux, X64, tayvoriq-studio-contabo]
@@ -64,6 +65,8 @@ jobs:
           python-version: '3.11'
       - name: Check the reusable production environment
         run: |
+          test -x /var/cache/tayvoriq/github-cli/2.106.0/bin/gh
+          printf '%s\n' /var/cache/tayvoriq/github-cli/2.106.0/bin >> "$GITHUB_PATH"
           test -x /var/cache/tayvoriq/venv/bin/python
           test -x /var/cache/tayvoriq/native-asr-1.2.1/bin/python
           ffmpeg -version >/dev/null
