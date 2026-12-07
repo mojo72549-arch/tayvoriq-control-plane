@@ -36,3 +36,10 @@ class ReadyPortfolioTest(unittest.TestCase):
                 (self.decision,self.pointer,{**self.delivery,'source_context_sha256':'c'*64})]:
             with self.assertRaises(AssertionError):
                 transition(self.request,decision,delivery,pointer,{},self.command,'now')
+
+    def test_recall_does_not_replace_another_open_request(self):
+        inventory,decision,pointer=transition(self.request,self.decision,self.delivery,self.pointer,{},self.command,'now')
+        for state in ['ACTIVE','COMPLETED']:
+            busy=dict(state=state,request_id='another-film',golden_path_run_id=99)
+            with self.assertRaisesRegex(AssertionError,'CURRENT_WORK'):
+                transition(self.request,decision,self.delivery,busy,inventory,{**self.command,'operation':'resume'},'later')
