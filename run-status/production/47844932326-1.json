@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "47844932326",
+  "run_attempt": "1",
+  "source_request_id": "story-fernsehturm-20261207",
+  "source_context_sha256": "4603d8803ff0e2d81a5b480ebadd14388daaba6af3b777c980441e72ba882bab",
+  "studio_sha": "f9855d97c3c99fa4a003543f9ee9605a32970987",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "666669640648cdf59e62e0fdc9969b9e454fd8e72bd55d08e38296d847ddb33c",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "666669640648cdf59e62e0fdc9969b9e454fd8e72bd55d08e38296d847ddb33c",
+      "outputs": {
+        "execution_run_id": 47844991266,
+        "implementation_sha": "f9855d97c3c99fa4a003543f9ee9605a32970987"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "666669640648cdf59e62e0fdc9969b9e454fd8e72bd55d08e38296d847ddb33c",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "666669640648cdf59e62e0fdc9969b9e454fd8e72bd55d08e38296d847ddb33c",
+      "outputs": {
+        "youtube_shorts": 8,
+        "tiktok": 8
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "afd0796bb060a7857470999b5b328a12febee5d4deca0de65fb9cbb9c0457324",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "afd0796bb060a7857470999b5b328a12febee5d4deca0de65fb9cbb9c0457324",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "666669640648cdf59e62e0fdc9969b9e454fd8e72bd55d08e38296d847ddb33c",
+      "outputs": {
+        "subtitle_scenes": 16
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "666669640648cdf59e62e0fdc9969b9e454fd8e72bd55d08e38296d847ddb33c",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "afd0796bb060a7857470999b5b328a12febee5d4deca0de65fb9cbb9c0457324",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Stuttgarts Fernsehturm sollte ein Stahlmast werden. Ein Ingenieur schlug einen Betonturm mit Aussicht vor. Anfang der fünfziger Jahre brauchte der Süddeutsche Rundfunk eine neue Sendeantenne. Geplant war ein hoher Gittermast mit Halteseilen. Fritz Leonhardt überzeugte die Verantwortlichen von einem anderen Konzept. Ein schlanker Turm aus Stahlbeton. Oben sollten Besucher die Aussicht genießen und einkehren. Neunzehnhundertsechsundfünfzig wurde der Turm eröffnet. Er war der erste Fernsehturm dieser Bauart weltweit und wurde zum Vorbild für viele weitere Türme. Die Idee verband also Sendetechnik mit einem Ausflugsziel. Aus einer technischen Anlage wurde ein Wahrzeichen für die Stadt. Wenn du den Turm heute siehst, steckt dahinter eine Frage: Welche Alltagsbauten könnten mehr sein als reine Zweckbauten?",
+    "tiktok": "Stuttgarts Fernsehturm sollte ein Stahlmast werden. Ein Ingenieur schlug einen Betonturm mit Aussicht vor. Anfang der fünfziger Jahre brauchte der Süddeutsche Rundfunk eine neue Sendeantenne. Geplant war ein hoher Gittermast mit Halteseilen. Fritz Leonhardt überzeugte die Verantwortlichen von einem anderen Konzept. Ein schlanker Turm aus Stahlbeton. Oben sollten Besucher die Aussicht genießen und einkehren. Neunzehnhundertsechsundfünfzig wurde der Turm eröffnet. Er war der erste Fernsehturm dieser Bauart weltweit und wurde zum Vorbild für viele weitere Türme. Die Idee verband also Sendetechnik mit einem Ausflugsziel. Aus einer technischen Anlage wurde ein Wahrzeichen für die Stadt. Wenn du den Turm heute siehst, steckt dahinter eine Frage: Welche Alltagsbauten könnten mehr sein als reine Zweckbauten?"
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 47847175228,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 47844991266,
+    "observation_attempt": 1,
+    "telegram_message_id": 4173
+  }
+}
