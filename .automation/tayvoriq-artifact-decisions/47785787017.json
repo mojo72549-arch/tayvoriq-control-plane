@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "HELD",
   "review_id": "47785787017",
   "request_id": "story-zacke-evening-20261207",
   "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
@@ -46,5 +46,10 @@
         "#TAYVORIQ"
       ]
     }
+  },
+  "portfolio_hold": {
+    "state": "HELD",
+    "at": "2026-12-07T12:08:25.020277+00:00",
+    "publication_authorized": false
   }
 }

@@ -1,0 +1,54 @@
+{
+  "schema": "tayvoriq-ready-portfolio-v1",
+  "videos": [
+    {
+      "request_id": "story-zacke-evening-20261207",
+      "run_id": 47785787017,
+      "topic": "In Stuttgart fährt dein Fahrrad vorne mit – aber nur bergauf.",
+      "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+      "pointer": {
+        "schema": "tayvoriq-active-production-request-v1",
+        "state": "COMPLETED",
+        "request_id": "story-zacke-evening-20261207",
+        "selection_id": "stuttgart-zacke-fahrrad",
+        "approval_key": "story:chat_direct_user_authorization:zacke-evening-20261207",
+        "approved_at": "2026-12-07T08:57:15Z",
+        "contract_sha256": "7f7815307a31698de384989a09516661b287fc5ceefd1d3dae18ea60b038a475",
+        "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+        "golden_path_run_id": 47785787017,
+        "recovery_generation": 0,
+        "production_profile": "story_explainer_v1",
+        "execution_backend": "contabo_private_runner",
+        "execution_repository": "mojo72549-arch/shorts-agent-studio",
+        "allow_recovery": false,
+        "allow_publish": false,
+        "allow_notifications": true,
+        "reason": "contabo-review-delivered",
+        "updated_at": "2026-12-07T09:18:44.202873+00:00",
+        "execution_run_id": 47785833072,
+        "completed_at": "2026-12-07T09:18:44.202873+00:00"
+      },
+      "produced_at": "2026-12-07T09:18:44.202873+00:00",
+      "files_sha256": {
+        "short_youtube.mp4": "93aca577be8db4a4e7cb3a89a8ffc23132628dc3c70875509e9fa97a95b549dc",
+        "job.json": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+        "preapproval_ai_audit.json": "53d32a09deec807245a0bca4395502e6ebe1ea7aa5f4a4bae28684a17fbedeaf",
+        "publication_quality_gate.json": "fdd9f3cdf3ffc2a2da863d464747feda0c45c9a128b4ecf2353d2c8e8c4f9aa5",
+        "short_tiktok.mp4": "93aca577be8db4a4e7cb3a89a8ffc23132628dc3c70875509e9fa97a95b549dc",
+        "index.html": "88fb4956e75f248993594d266611ea0205f053a6c9fd61555c9ba68586454f0c",
+        "tiktok_caption.txt": "00ab70185ba48eae898d6afc87ad8b0e0fd0f8a843a8076e208caa24ca8aca0d"
+      },
+      "status": "HELD",
+      "portfolio": "TAYVORIQ · Freigegebener Vorrat",
+      "parked_at": "2026-12-07T12:08:25.020277+00:00",
+      "publish_allowed": false,
+      "content_approval": {
+        "state": "APPROVED",
+        "actor": "chat_direct_user_authorization",
+        "at": "2026-12-07T12:08:25.020277+00:00",
+        "note": "Aktuelle Fassung akzeptiert. Musik passt thematisch nicht. Für zukünftige Folgen passende Musik auswählen; Veröffentlichung erst nach ausdrücklichem Abruf und Telegram-Freigabe.",
+        "publication_authorized": false
+      }
+    }
+  ]
+}

@@ -1,22 +1,10 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
-  "state": "COMPLETED",
-  "request_id": "story-zacke-evening-20261207",
-  "selection_id": "stuttgart-zacke-fahrrad",
-  "approval_key": "story:chat_direct_user_authorization:zacke-evening-20261207",
-  "approved_at": "2026-12-07T08:57:15Z",
-  "contract_sha256": "7f7815307a31698de384989a09516661b287fc5ceefd1d3dae18ea60b038a475",
-  "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
-  "golden_path_run_id": 47785787017,
-  "recovery_generation": 0,
-  "production_profile": "story_explainer_v1",
-  "execution_backend": "contabo_private_runner",
-  "execution_repository": "mojo72549-arch/shorts-agent-studio",
-  "allow_recovery": false,
-  "allow_publish": false,
-  "allow_notifications": true,
-  "reason": "contabo-review-delivered",
-  "updated_at": "2026-12-07T09:18:44.202873+00:00",
-  "execution_run_id": 47785833072,
-  "completed_at": "2026-12-07T09:18:44.202873+00:00"
+  "state": "IDLE",
+  "reason": "verified-video-parked-in-portfolio",
+  "updated_at": "2026-12-07T12:08:25.020277+00:00",
+  "last_parked": {
+    "request_id": "story-zacke-evening-20261207",
+    "run_id": 47785787017
+  }
 }
