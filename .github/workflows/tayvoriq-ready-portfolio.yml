@@ -1,0 +1,71 @@
+name: TAYVORIQ Ready Video Portfolio
+on:
+  push:
+    branches: [main]
+    paths: [.github/run-now/tayvoriq-ready-portfolio.json]
+  repository_dispatch:
+    types: [tayvoriq_ready_portfolio]
+permissions:
+  contents: write
+concurrency:
+  group: tayvoriq-ready-video-portfolio
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retain the exact requested portfolio operation
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          command=event['client_payload'] if os.environ['GITHUB_EVENT_NAME']=='repository_dispatch' else json.loads(Path('.github/run-now/tayvoriq-ready-portfolio.json').read_text())
+          Path(os.environ['RUNNER_TEMP']+'/portfolio-command.json').write_text(json.dumps(command))
+          PY
+      - name: Atomically park or recall the immutable checked review
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --hard origin/main
+            python3 tools/tayvoriq_ready_portfolio.py "$RUNNER_TEMP/portfolio-command.json"
+            git add state/tayvoriq-ready-portfolio.json .automation/tayvoriq-artifact-decisions .github/state/tayvoriq-active-production-request.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'Apply explicitly requested ready-video portfolio operation'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Synchronize the verified Telegram review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {deliverCurrentReview} from './infra/telegram-review.js';
+          const command=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/portfolio-command.json'));
+          if(command.operation==='resume'){
+            const result=await deliverCurrentReview(process.env,command.id,
+              {request_id:command.request_id,run_id:command.run_id});
+            console.log(JSON.stringify(result));
+          }else{
+            const decision=JSON.parse(fs.readFileSync('.automation/tayvoriq-artifact-decisions/'+command.run_id+'.json'));
+            const messages=[decision.telegram_message_id,...(decision.telegram_review_copies||[]).map(r=>r.message_id)];
+            for(const message_id of new Set(messages)){
+              const response=await fetch('https://api.telegram.org/bot'+process.env.TELEGRAM_BOT_TOKEN+'/editMessageReplyMarkup',{
+                method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,message_id,reply_markup:{inline_keyboard:[]}})});
+              const result=await response.json();
+              if(!result.ok&&!/message is not modified|message to edit not found/i.test(result.description||''))throw Error('PORTFOLIO_TELEGRAM_HOLD_UNCONFIRMED');
+            }
+            console.log('PORTFOLIO_HELD_NO_PUBLICATION');
+          }
+          JS

@@ -1,0 +1,80 @@
+"""Park verified films separately from publication approval; resume without rendering."""
+from copy import deepcopy
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import re
+
+POINTER = '.github/state/tayvoriq-active-production-request.json'
+INVENTORY = 'state/tayvoriq-ready-portfolio.json'
+
+
+def transition(request, decision, delivery, pointer, inventory, command, now):
+    rid, run = command['request_id'], command['run_id']
+    assert re.fullmatch(r'[A-Za-z0-9_-]{4,80}', rid) and type(run) is int and run > 0
+    assert request['request_id'] == decision['request_id'] == delivery['request_id'] == rid
+    assert request['golden_path_run_id'] == delivery['controller_run_id'] == run == int(decision['review_id'])
+    assert request['source_context_sha256'] == decision['source_context_sha256'] == delivery['source_context_sha256']
+    receipt = request['production_completion']
+    assert receipt['state'] == 'REVIEW_READY' and receipt['quality_gates_weakened'] is False
+    assert receipt['golden_path_run_id'] == run and not receipt.get('reference_only')
+    assert receipt['telegram_message_id'] == decision['telegram_message_id'] == delivery['message_id']
+    assert delivery['status'] == 'DELIVERED' and delivery.get('file_id')
+    assert all(decision['files_sha256'][name] == delivery['files_sha256'][name]
+               for name in ['index.html', 'short_youtube.mp4', 'short_tiktok.mp4'])
+    inventory, decision = deepcopy(inventory), deepcopy(decision)
+    videos = inventory.setdefault('videos', [])
+    old = next((v for v in videos if v['run_id'] == run), None)
+    if command['operation'] == 'park':
+        assert decision['state'] in {'PENDING', 'HELD'}, 'VIDEO_ALREADY_DECIDED'
+        assert pointer.get('state') != 'ACTIVE', 'PRODUCTION_BUSY'
+        assert old or (pointer.get('request_id') == rid and pointer.get('golden_path_run_id') == run), 'CURRENT_REVIEW_CHANGED'
+        item = old or dict(request_id=rid, run_id=run, topic=request['topic'],
+            source_context_sha256=request['source_context_sha256'], pointer=deepcopy(pointer),
+            produced_at=receipt['completed_at'], files_sha256=deepcopy(decision['files_sha256']))
+        item.update(status='HELD', portfolio=command.get('portfolio') or 'TAYVORIQ · Bereit zur Veröffentlichung',
+            parked_at=now, publish_allowed=False)
+        if command.get('content_approved'):
+            item['content_approval'] = dict(state='APPROVED', actor=command['actor'], at=now,
+                note=command.get('note', ''), publication_authorized=False)
+        decision['state'] = 'HELD'
+        decision['portfolio_hold'] = dict(state='HELD', at=now, publication_authorized=False)
+        if not old:
+            videos.insert(0, item)
+        if pointer.get('request_id') == rid and pointer.get('golden_path_run_id') == run:
+            pointer = dict(schema='tayvoriq-active-production-request-v1', state='IDLE',
+                reason='verified-video-parked-in-portfolio', updated_at=now,
+                last_parked=dict(request_id=rid, run_id=run))
+    else:
+        if (command['operation'] == 'resume' and old and old['status'] == 'AWAITING_TELEGRAM'
+                and old.get('recall_key') == command.get('id') and decision['state'] == 'PENDING'
+                and pointer.get('request_id') == rid and pointer.get('golden_path_run_id') == run):
+            return inventory, decision, pointer
+        assert command['operation'] == 'resume' and old and old['status'] == 'HELD', 'HELD_VIDEO_REQUIRED'
+        assert decision['state'] == 'HELD', 'HELD_DECISION_REQUIRED'
+        assert pointer.get('state') == 'IDLE', 'FINISH_OR_PARK_CURRENT_WORK_FIRST'
+        pointer = deepcopy(old['pointer'])
+        pointer.update(state='COMPLETED', reason='contabo-review-delivered', updated_at=now, allow_publish=False)
+        decision['state'] = 'PENDING'
+        decision['portfolio_hold'].update(state='RESUMED', resumed_at=now)
+        old.update(status='AWAITING_TELEGRAM', recalled_at=now, recall_key=command.get('id'), publish_allowed=False)
+    return inventory, decision, pointer
+
+
+def apply(root, command):
+    read = lambda p: json.loads((root / p).read_text())
+    run, rid = command['run_id'], command['request_id']
+    path = f'.automation/tayvoriq-artifact-decisions/{run}.json'
+    assert not (root / f'.automation/tayvoriq-publications/{run}.json').exists(), 'VIDEO_ALREADY_IN_PUBLICATION'
+    inventory = read(INVENTORY) if (root / INVENTORY).exists() else dict(schema='tayvoriq-ready-portfolio-v1', videos=[])
+    values = transition(read(f'requests/{rid}.json'), read(path),
+        read(f'run-status/contabo/review-deliveries/{run}.json'), read(POINTER), inventory,
+        command, datetime.now(timezone.utc).isoformat())
+    for name, value in zip([INVENTORY, path, POINTER], values):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    import sys
+    apply(Path('.'), json.loads(Path(sys.argv[1]).read_text()))
