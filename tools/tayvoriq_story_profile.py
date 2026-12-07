@@ -28,8 +28,10 @@ def require(condition, code):
 
 def stuttgart_documentary_short(plan):
     return (isinstance(plan, dict)
-            and plan.get("episode_id") == "stuttgart-dreischienengleis"
-            and plan.get("format") == "stuttgart_documentary_short_v1")
+            and ((plan.get("episode_id") == "stuttgart-dreischienengleis"
+                  and plan.get("format") == "stuttgart_documentary_short_v1")
+                 or (plan.get("format") == "licensed_documentary_short_v1"
+                     and bool(re.fullmatch(r'[a-z0-9-]{3,60}', str(plan.get('episode_id', '')))))))
 
 
 def validate_plan(plan):
@@ -49,7 +51,12 @@ def validate_plan(plan):
             for c in claims.values()), "STORY_CLAIM_EVIDENCE_REQUIRED")
     scenes = plan.get("scenes", [])
     if short:
-        require([s.get("beat") for s in scenes] == ["hook", "setup", "obstacle", "answer", "present"]
+        sequence = [s.get('beat') for s in scenes]
+        narrative = (5 <= len(scenes) <= 10 and sequence[0] == 'hook' and sequence[-1] == 'present'
+                     and {'hook', 'setup', 'answer', 'present'} <= set(sequence))
+        if plan.get('format') == 'stuttgart_documentary_short_v1':
+            narrative = sequence == ["hook", "setup", "obstacle", "answer", "present"]
+        require(narrative
                 and len(plan["sources"]) >= 3 and bool(plan.get("media_credits")), "STUTTGART_EDITORIAL_BRIEF_INCOMPLETE")
     else:
         require(8 <= len(scenes) <= 24, "STORY_SCENE_COUNT_INVALID")

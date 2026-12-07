@@ -99,6 +99,33 @@ def prepare(plan, studio, output):
             raise ValueError('PREPRODUCTION_VOICE_TEMPO_EXCESSIVE')
         narrator.run('ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', audio, '-af', f'atempo={factor:.6f}', adjusted)
         audio = adjusted
+    if os.environ.get('TAYVORIQ_ZACKE_REPAIR_SENTENCE') == '1':
+        sentence = plan['scenes'][2]['spoken']
+        text = output / 'repair-sentence.txt'
+        replacement = output / 'repair-sentence.wav'
+        check = output / 'repair-sentence-recognition.json'
+        narrator.verify(narrator.TURBO / 'model.bin', narrator.TURBO_HASH)
+        for wording, weight in [(sentence, 0.4), (sentence.replace('Zahnstange', 'Zahn-Stange'), 0.32)]:
+            text.write_text(wording + '\n', encoding='utf-8')
+            narrator.run(sys.executable, '-u', studio / 'tools/tayvoriq_chatterbox_worker.py',
+                         '--text-file', text, '--output', replacement, '--report', output / 'repair-voice.json',
+                         '--language', 'de', '--model-version', 'v3', '--reference-audio', reference,
+                         '--cfg-weight', weight, '--exaggeration', '0.40', '--pause-ms', '160', timeout=400)
+            narrator.run(narrator.ASR, studio / 'tools/tayvoriq_story_media.py', 'recognize', replacement,
+                         narrator.TURBO, check, timeout=180)
+            try:
+                narrator.check_speech(sentence, json.loads(check.read_text())['text'], ['Zahnrad', 'Zahnstange'])
+                break
+            except ValueError:
+                continue
+        else:
+            raise ValueError('PREPRODUCTION_SENTENCE_REPAIR_NOT_VERIFIED')
+        repaired = output / 'repaired-narration.wav'
+        narrator.run('ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', audio, '-i', replacement,
+                     '-filter_complex', '[0:a]atrim=end=13.6,asetpts=PTS-STARTPTS[a];[1:a]asetpts=PTS-STARTPTS[b];'
+                     '[0:a]atrim=start=18.5,asetpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=0:a=1[out]',
+                     '-map', '[out]', '-c:a', 'pcm_s16le', repaired)
+        audio = repaired
     observed = output / 'recognition.json'
     critical = [word for scene in plan['scenes'] for word in scene.get('critical', [])]
     failures = []
