@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "47785787017",
+  "run_attempt": "2",
+  "source_request_id": "story-zacke-evening-20261207",
+  "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
+  "studio_sha": "897d99afb18920564b94ea8d27bc9463bfdad383",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+      "outputs": {
+        "execution_run_id": 47785833072,
+        "implementation_sha": "897d99afb18920564b94ea8d27bc9463bfdad383"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+      "outputs": {
+        "youtube_shorts": 6,
+        "tiktok": 6
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "53d32a09deec807245a0bca4395502e6ebe1ea7aa5f4a4bae28684a17fbedeaf",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "53d32a09deec807245a0bca4395502e6ebe1ea7aa5f4a4bae28684a17fbedeaf",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+      "outputs": {
+        "subtitle_scenes": 12
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "343cf10bb8e0a38228f74995b503b29272c4787c9b4ffafa07801b497c6cbba0",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "53d32a09deec807245a0bca4395502e6ebe1ea7aa5f4a4bae28684a17fbedeaf",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "In Stuttgart fährt dein Fahrrad vorne mit. Aber nur bergauf. Auf der Zacke kommt es auf einen eigenen Wagen, du sitzt dahinter. Vom Marienplatz geht es hinauf nach Degerloch. Auf gut zwei Kilometern überwindet die Bahn mehr als zweihundert Höhenmeter. Die Strecke ist so steil, dass ein Zahnrad in eine Zahnstange zwischen den Schienen greift. Seit achtzehnhundertvierundachtzig verbindet die Bahn die Stadt mit den Fildern. Früher transportierte sie auch Waren. Heute hilft sie Radfahrern über den Berg. Die Fahrradmitnahme ist kostenlos, aber nur durchgehend vom Marienplatz bis Degerloch erlaubt. Du stellst dein Rad selbst auf den Vorstellwagen und holst es oben wieder ab. So wird aus der alten Bergbahn eine praktische Hilfe im Alltag. Hast du dein Fahrrad dort schon einmal mitgenommen?",
+    "tiktok": "In Stuttgart fährt dein Fahrrad vorne mit. Aber nur bergauf. Auf der Zacke kommt es auf einen eigenen Wagen, du sitzt dahinter. Vom Marienplatz geht es hinauf nach Degerloch. Auf gut zwei Kilometern überwindet die Bahn mehr als zweihundert Höhenmeter. Die Strecke ist so steil, dass ein Zahnrad in eine Zahnstange zwischen den Schienen greift. Seit achtzehnhundertvierundachtzig verbindet die Bahn die Stadt mit den Fildern. Früher transportierte sie auch Waren. Heute hilft sie Radfahrern über den Berg. Die Fahrradmitnahme ist kostenlos, aber nur durchgehend vom Marienplatz bis Degerloch erlaubt. Du stellst dein Rad selbst auf den Vorstellwagen und holst es oben wieder ab. So wird aus der alten Bergbahn eine praktische Hilfe im Alltag. Hast du dein Fahrrad dort schon einmal mitgenommen?"
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 47788656093,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 47785833072,
+    "observation_attempt": 2,
+    "telegram_message_id": 4169
+  }
+}
