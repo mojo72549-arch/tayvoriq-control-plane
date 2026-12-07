@@ -564,5 +564,27 @@
       "implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342"
     }
   ],
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 47826417122,
+    "replay_implementation_sha": "7ae4e68705865113d77f800d8d05d729e573c342",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 47826417122,
+    "worker_run_id": 47826473095,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "story-bosch-achtstunden-20261207",
+    "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
+    "contract_sha256": "fd767ea903cb070f76eec26d8a1442af66cba040e25f260aa031d2990b8c967c",
+    "quality_gates_weakened": false
+  }
 }
