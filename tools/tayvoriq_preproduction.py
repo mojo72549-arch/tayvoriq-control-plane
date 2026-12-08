@@ -98,9 +98,15 @@ def main():
             occupied=occupied or row['state'] in {'ADMITTED','PRODUCTION_RUNNING','PARK_REQUESTED','WAITING_FOR_CURRENT'}
         if json.dumps(file['data'],sort_keys=True)!=before or tick%4==0:
             file['data']['checked_at']=datetime.now(timezone.utc).isoformat()
-            api(CONTROL,'contents/'+QUEUE,token,dict(branch='main',sha=file['sha'],
-                message='Observe authorized preproduction and park verified video stock',
-                content=base64.b64encode((json.dumps(file['data'],ensure_ascii=False,indent=2)+'\n').encode()).decode()))
+            try:
+                api(CONTROL,'contents/'+QUEUE,token,dict(branch='main',sha=file['sha'],
+                    message='Observe authorized preproduction and park verified video stock',
+                    content=base64.b64encode((json.dumps(file['data'],ensure_ascii=False,indent=2)+'\n').encode()).decode()))
+            except urllib.error.HTTPError as error:
+                if error.code!=409:raise
+                print('Queue changed concurrently; reload exact bindings before reconciling.',flush=True)
+                time.sleep(2)
+                continue
         if all(r['state'] in {'STOCKED','BLOCKED'} for r in file['data']['items']):return
         time.sleep(20)
     raise RuntimeError('PREPRODUCTION_OBSERVATION_DEADLINE_REACHED')
