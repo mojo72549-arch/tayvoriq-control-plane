@@ -1,0 +1,30 @@
+{
+  "schema": "tayvoriq-production-progress-v1",
+  "request_id": "story-bertha-benz-20261208",
+  "run_id": 48023565410,
+  "run_attempt": 1,
+  "worker_run_id": 48023626295,
+  "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
+  "production_profile": "story_explainer_v1",
+  "updated_at": "2026-12-08T08:54:32.059174+00:00",
+  "observed_at": "2026-12-08T08:54:32.059174+00:00",
+  "current": {
+    "phase": "visuals",
+    "at": "2026-12-08T08:54:28.886611+00:00",
+    "status": "started",
+    "scene": 2,
+    "total": 7
+  },
+  "completed_phases": [
+    "script",
+    "scenes",
+    "voice"
+  ],
+  "events": [
+    {
+      "phase": "visuals",
+      "at": "2026-12-08T08:54:28.886611+00:00",
+      "state": "VISUALS_RUNNING"
+    }
+  ]
+}
