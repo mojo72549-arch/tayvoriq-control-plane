@@ -38,26 +38,34 @@
       "action_id": "jeans-nieten-20261208",
       "request_id": "story-jeans-nieten-20261208",
       "title": "Warum haben Jeans diese kleinen Metallnieten?",
-      "run_id": 48022309703,
-      "head_sha": "d133a367a63e26a3de4902a6c40b60eaddea2166",
+      "run_id": 48024242288,
+      "head_sha": "953acbf1af582c37f8b46d265fac5ece49c55006",
       "brief_sha256": "ec14394a8d911afae190b77a89565d2e6dff161d353152ba144043e320fdb3ce",
       "script_sha256": "3a4fc76d01a943914c98157e68009146228230ab980ba0e93b21a33b7dced5da",
       "original_images_sha1": {
         "niet": "72cd2c8466fee151b51a0306d44229bd0e0f0df9",
         "strauss": "4df512ee66a78420e6caaf8493a6222a7d8da21b"
       },
-      "state": "BLOCKED",
+      "state": "QUEUED",
       "publication_authorized": false,
-      "detail": "Die gezielte Produktionsprüfung braucht eine Korrektur. Geprüfte Eingaben und Zwischenstände bleiben erhalten.",
+      "detail": "Die vorhandene Aufnahme wird um rund ein Prozent verlangsamt, damit sie die unveränderte Mindestlänge erfüllt. Danach erneute Endprüfung.",
       "attempts": [
         {
           "run_id": 48017146747,
           "head_sha": "3bd61f16884d91960aeac4df798e4a5e0f5fc8a1",
           "outcome": "EDITORIAL_METADATA_CONTRACT_COMPLETED",
           "voice_checkpoint_preserved": true
+        },
+        {
+          "run_id": 48022309703,
+          "head_sha": "d133a367a63e26a3de4902a6c40b60eaddea2166",
+          "outcome": "VOICE_TIMING_ALIGNED_TO_UNCHANGED_TARGET",
+          "measured_master_seconds": 45.44,
+          "required_minimum_seconds": 45.76,
+          "voice_checkpoint_preserved": true
         }
       ]
     }
   ],
-  "checked_at": "2026-12-08T08:54:22.762447+00:00"
+  "checked_at": "2026-12-08T08:56:51.363Z"
 }
