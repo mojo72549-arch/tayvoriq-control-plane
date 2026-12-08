@@ -6,6 +6,35 @@ from tayvoriq_ready_portfolio import transition
 
 
 class ReadyPortfolioTest(unittest.TestCase):
+    def test_published_previous_review_does_not_block_recall(self):
+        inventory, decision, _ = transition(self.request, self.decision, self.delivery,
+            self.pointer, {}, self.command, 'now')
+        pointer = dict(state='COMPLETED', request_id='previous-story', golden_path_run_id=99,
+            source_context_sha256='c'*64)
+        previous = dict(state='APPROVED', request_id='previous-story', review_id='99',
+            source_context_sha256='c'*64, decision_id='approved-99', telegram_message_id=88)
+        publication = dict(state='YOUTUBE_PUBLISHED', review_id='99', decision_id='approved-99',
+            telegram_message_id=88, youtube=dict(status='uploaded', video_id='published-video'))
+        command = {**self.command, 'operation':'resume', 'id':'recall-test'}
+        recalled, pending, restored = transition(self.request, decision, self.delivery, pointer,
+            inventory, command, 'later', previous, publication)
+        self.assertEqual(restored['golden_path_run_id'], 10)
+        self.assertEqual(pending['state'], 'PENDING')
+        self.assertFalse(restored['allow_publish'])
+        self.assertEqual(recalled['videos'][0]['recall_key'], 'recall-test')
+        for bad_pointer, bad_decision, bad_publication in [
+                ({**pointer, 'state':'ACTIVE'}, previous, publication),
+                (pointer, {**previous, 'state':'PENDING'}, publication),
+                (pointer, previous, None),
+                (pointer, previous, {**publication, 'state':'IN_PUBLICATION'}),
+                (pointer, previous, {**publication, 'review_id':'98'}),
+                (pointer, previous, {**publication, 'decision_id':'other'}),
+                (pointer, {**previous, 'source_context_sha256':'d'*64}, publication)]:
+            with self.subTest(pointer=bad_pointer, publication=bad_publication):
+                with self.assertRaisesRegex(AssertionError, 'FINISH_OR_PARK'):
+                    transition(self.request, decision, self.delivery, bad_pointer, inventory,
+                        command, 'later', bad_decision, bad_publication)
+
     def setUp(self):
         self.request = dict(request_id='story-test', golden_path_run_id=10, source_context_sha256='a'*64,
             topic='Test', production_completion=dict(state='REVIEW_READY', quality_gates_weakened=False,
@@ -43,3 +72,4 @@ class ReadyPortfolioTest(unittest.TestCase):
             busy=dict(state=state,request_id='another-film',golden_path_run_id=99)
             with self.assertRaisesRegex(AssertionError,'CURRENT_WORK'):
                 transition(self.request,decision,self.delivery,busy,inventory,{**self.command,'operation':'resume'},'later')
+

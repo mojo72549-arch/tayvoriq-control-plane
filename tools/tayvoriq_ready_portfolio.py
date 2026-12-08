@@ -9,7 +9,25 @@ POINTER = '.github/state/tayvoriq-active-production-request.json'
 INVENTORY = 'state/tayvoriq-ready-portfolio.json'
 
 
-def transition(request, decision, delivery, pointer, inventory, command, now):
+def published_current(pointer, decision, publication):
+    if not isinstance(decision, dict) or not isinstance(publication, dict):
+        return False
+    run = str(pointer.get('golden_path_run_id', ''))
+    return (pointer.get('state') == 'COMPLETED'
+            and decision.get('state') == 'APPROVED'
+            and decision.get('request_id') == pointer.get('request_id')
+            and decision.get('source_context_sha256') == pointer.get('source_context_sha256')
+            and str(decision.get('review_id')) == run == str(publication.get('review_id'))
+            and publication.get('state') == 'YOUTUBE_PUBLISHED'
+            and bool(decision.get('decision_id'))
+            and decision['decision_id'] == publication.get('decision_id')
+            and decision.get('telegram_message_id') == publication.get('telegram_message_id')
+            and publication.get('youtube', {}).get('status') == 'uploaded'
+            and bool(publication.get('youtube', {}).get('video_id')))
+
+
+def transition(request, decision, delivery, pointer, inventory, command, now,
+               current_decision=None, current_publication=None):
     rid, run = command['request_id'], command['run_id']
     assert re.fullmatch(r'[A-Za-z0-9_-]{4,80}', rid) and type(run) is int and run > 0
     assert request['request_id'] == decision['request_id'] == delivery['request_id'] == rid
@@ -52,7 +70,8 @@ def transition(request, decision, delivery, pointer, inventory, command, now):
             return inventory, decision, pointer
         assert command['operation'] == 'resume' and old and old['status'] == 'HELD', 'HELD_VIDEO_REQUIRED'
         assert decision['state'] == 'HELD', 'HELD_DECISION_REQUIRED'
-        assert pointer.get('state') == 'IDLE', 'FINISH_OR_PARK_CURRENT_WORK_FIRST'
+        assert (pointer.get('state') == 'IDLE'
+                or published_current(pointer, current_decision, current_publication)), 'FINISH_OR_PARK_CURRENT_WORK_FIRST'
         pointer = deepcopy(old['pointer'])
         pointer.update(state='COMPLETED', reason='contabo-review-delivered', updated_at=now, allow_publish=False)
         decision['state'] = 'PENDING'
@@ -67,9 +86,14 @@ def apply(root, command):
     path = f'.automation/tayvoriq-artifact-decisions/{run}.json'
     assert not (root / f'.automation/tayvoriq-publications/{run}.json').exists(), 'VIDEO_ALREADY_IN_PUBLICATION'
     inventory = read(INVENTORY) if (root / INVENTORY).exists() else dict(schema='tayvoriq-ready-portfolio-v1', videos=[])
+    pointer = read(POINTER)
+    current_run = pointer.get('golden_path_run_id')
+    optional = lambda p: read(p) if (root / p).is_file() else None
     values = transition(read(f'requests/{rid}.json'), read(path),
-        read(f'run-status/contabo/review-deliveries/{run}.json'), read(POINTER), inventory,
-        command, datetime.now(timezone.utc).isoformat())
+        read(f'run-status/contabo/review-deliveries/{run}.json'), pointer, inventory,
+        command, datetime.now(timezone.utc).isoformat(),
+        optional(f'.automation/tayvoriq-artifact-decisions/{current_run}.json'),
+        optional(f'.automation/tayvoriq-publications/{current_run}.json'))
     for name, value in zip([INVENTORY, path, POINTER], values):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
@@ -78,3 +102,4 @@ def apply(root, command):
 if __name__ == '__main__':
     import sys
     apply(Path('.'), json.loads(Path(sys.argv[1]).read_text()))
+
