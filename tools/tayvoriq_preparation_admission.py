@@ -34,7 +34,18 @@ def admit(payload,command,api):
     pointer=api(repository,'contents/.github/state/tayvoriq-active-production-request.json',token)
     current=json.loads(base64.b64decode(pointer['content']))
     rid='story-'+command['action_id']
-    assert current['state']=='IDLE' or current.get('request_id')==rid,'CURRENT_PRODUCTION_MUST_FINISH_FIRST'
+    available=current['state']=='IDLE' or current.get('request_id')==rid
+    if not available and current.get('state')=='COMPLETED':
+        from tayvoriq_ready_portfolio import published_current
+        previous=current.get('golden_path_run_id')
+        try:
+            decision=api(repository,f'contents/.automation/tayvoriq-artifact-decisions/{previous}.json',token)
+            publication=api(repository,f'contents/.automation/tayvoriq-publications/{previous}.json',token)
+            available=published_current(current,json.loads(base64.b64decode(decision['content'])),
+                json.loads(base64.b64decode(publication['content'])))
+        except urllib.error.HTTPError as error:
+            if error.code!=404:raise
+    assert available,'CURRENT_PRODUCTION_MUST_FINISH_FIRST'
     path='contents/config/story-episodes/'+plan['episode_id']+'.json'
     try:
         old=api(repository,path+'?ref=main',token)

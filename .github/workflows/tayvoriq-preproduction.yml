@@ -1,0 +1,22 @@
+name: TAYVORIQ Preproduction Stock
+on:
+  push:
+    branches: [main]
+    paths: [.github/run-now/tayvoriq-preproduction.json]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: tayvoriq-preproduction-stock
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Observe preparations and hold checked videos in stock
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STUDIO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: python3 tools/tayvoriq_preproduction.py
