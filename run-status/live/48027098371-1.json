@@ -6,17 +6,20 @@
   "worker_run_id": 48027151771,
   "source_context_sha256": "e81a139e8772a254e4cd0541e75953bae967a79918bb4fa51068e3315f662de3",
   "production_profile": "story_explainer_v1",
-  "updated_at": "2026-12-08T09:16:19.429611+00:00",
-  "observed_at": "2026-12-08T09:16:19.429611+00:00",
+  "updated_at": "2026-12-08T09:16:41.328733+00:00",
+  "observed_at": "2026-12-08T09:16:41.328733+00:00",
   "current": {
-    "phase": "render",
-    "at": "2026-12-08T09:15:12.426912+00:00",
+    "phase": "quality",
+    "at": "2026-12-08T09:16:21.621423+00:00",
     "status": "started"
   },
   "completed_phases": [
     "script",
     "scenes",
-    "voice"
+    "voice",
+    "visuals",
+    "captions",
+    "render"
   ],
   "events": [
     {
@@ -38,6 +41,11 @@
       "phase": "render",
       "at": "2026-12-08T09:15:12.426912+00:00",
       "state": "RENDER_RUNNING"
+    },
+    {
+      "phase": "quality",
+      "at": "2026-12-08T09:16:21.621423+00:00",
+      "state": "RENDERED"
     }
   ]
 }
