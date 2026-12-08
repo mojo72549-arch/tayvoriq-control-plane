@@ -1,6 +1,6 @@
 {
   "request_id": "story-bertha-benz-20261208",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:bertha-benz-20261208",
@@ -482,6 +482,11 @@
       "state": "APPROVED",
       "at": "2026-12-08T08:51:19Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-08T08:51:19Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "5f9510c86e2a743c097cdec1c7fdf576e24e2230bcf5de985861860cd6a31077",
@@ -506,6 +511,15 @@
     "original_images_reviewed": true,
     "final_export_check": "PRIVATE_FULL_QUALITY_GATE"
   },
-  "story_pending_at": "2026-12-08T08:51:19Z",
-  "story_dispatch_submitted_at": "2026-12-08T08:51:19Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 48023565410,
+  "active_story_implementation_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257",
+  "story_dispatches": [
+    {
+      "run_id": 48023565410,
+      "accepted_at": "2026-12-08T08:51:19Z",
+      "implementation_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257"
+    }
+  ]
 }
