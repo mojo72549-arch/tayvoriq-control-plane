@@ -53,10 +53,24 @@ def advance(row, allow_admission=True):
             if stock:
                 assert stock['publish_allowed'] is False
                 row.update(state='STOCKED',detail='Geprüftes Video liegt im Portfolio und wartet auf deinen Abruf.')
-            elif row.get('state')!='PARK_REQUESTED':
+            else:
+                binding=read(CONTROL,f'.automation/tayvoriq-artifact-decisions/{run}.json',public)
+                bound=(binding or {}).get('data',{})
+                if (bound.get('state')!='PENDING' or bound.get('request_id')!=row['request_id']
+                        or str(bound.get('review_id'))!=str(run)):
+                    row.update(state='PRODUCTION_RUNNING',detail='Der Freigabedatensatz wird noch gebunden. Erst danach wird die Fassung geparkt.')
+                    return
+                now=datetime.now(timezone.utc)
+                previous=row.get('park_requested_at')
+                if (row.get('state')=='PARK_REQUESTED' and previous
+                        and (now-datetime.fromisoformat(previous)).total_seconds()<90):return
+                if row.get('park_attempts',0)>=3:
+                    row.update(state='BLOCKED',detail='Die Portfolio-Ablage wurde noch nicht bestätigt. Geprüfte Fassung und Freigabebindung bleiben erhalten.')
+                    return
                 dispatch(dict(id='preproduction-park-'+row['action_id'],operation='park',
                     request_id=row['request_id'],run_id=run,portfolio='TAYVORIQ · Videovorrat',actor='authorized_preproduction'))
-                row.update(state='PARK_REQUESTED',detail='Geprüfte Fassung wird im Portfolio abgelegt.')
+                row.update(state='PARK_REQUESTED',detail='Geprüfte Fassung wird im Portfolio abgelegt.',
+                    park_requested_at=now.isoformat(),park_attempts=row.get('park_attempts',0)+1)
         else:
             row.update(state='PRODUCTION_RUNNING',detail='Geprüfter Master wird an den kanonischen Review gebunden.')
         return

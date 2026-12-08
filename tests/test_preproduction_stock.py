@@ -33,6 +33,8 @@ class PreproductionTest(unittest.TestCase):
         def read(repo,path,token):
             if path.startswith('requests/'):
                 return dict(data=dict(production_completion=dict(state='REVIEW_READY',quality_gates_weakened=False,golden_path_run_id=20)))
+            if 'artifact-decisions/' in path:
+                return dict(data=dict(state='PENDING',request_id=self.row['request_id'],review_id='20'))
             return dict(data=dict(videos=[]))
         with patch.object(stock,'read',side_effect=read),patch.object(stock,'dispatch') as dispatch:
             stock.advance(self.row)
@@ -41,6 +43,29 @@ class PreproductionTest(unittest.TestCase):
         self.assertFalse(command.get('content_approved',False))
         self.assertNotIn('approve',command.values())
         self.assertEqual(self.row['state'],'PARK_REQUESTED')
+
+    def test_quality_ready_without_a_bound_decision_waits_before_parking(self):
+        def read(repo,path,token):
+            if path.startswith('requests/'):
+                return dict(data=dict(production_completion=dict(state='REVIEW_READY',quality_gates_weakened=False,golden_path_run_id=20)))
+            return None
+        with patch.object(stock,'read',side_effect=read),patch.object(stock,'dispatch') as dispatch:
+            stock.advance(self.row)
+        dispatch.assert_not_called()
+        self.assertEqual(self.row['state'],'PRODUCTION_RUNNING')
+
+    def test_an_unconfirmed_old_park_is_reconciled_after_binding(self):
+        self.row['state']='PARK_REQUESTED'
+        def read(repo,path,token):
+            if path.startswith('requests/'):
+                return dict(data=dict(production_completion=dict(state='REVIEW_READY',quality_gates_weakened=False,golden_path_run_id=20)))
+            if 'artifact-decisions/' in path:
+                return dict(data=dict(state='PENDING',request_id=self.row['request_id'],review_id='20'))
+            return None
+        with patch.object(stock,'read',side_effect=read),patch.object(stock,'dispatch') as dispatch:
+            stock.advance(self.row)
+        self.assertEqual(dispatch.call_count,1)
+        self.assertEqual(self.row['park_attempts'],1)
 
     def test_stock_is_confirmed_only_from_the_bound_inventory(self):
         def read(repo,path,token):
