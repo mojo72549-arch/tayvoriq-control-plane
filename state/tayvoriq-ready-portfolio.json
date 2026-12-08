@@ -2,6 +2,48 @@
   "schema": "tayvoriq-ready-portfolio-v1",
   "videos": [
     {
+      "request_id": "story-bertha-benz-20261208",
+      "run_id": 48023565410,
+      "topic": "Warum Bertha Benz ihr Auto in einer Apotheke betankte.",
+      "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
+      "pointer": {
+        "schema": "tayvoriq-active-production-request-v1",
+        "state": "COMPLETED",
+        "request_id": "story-bertha-benz-20261208",
+        "selection_id": "bertha-benz-apotheke",
+        "approval_key": "story:chat_direct_user_authorization:bertha-benz-20261208",
+        "approved_at": "2026-12-08T08:51:19Z",
+        "contract_sha256": "5f9510c86e2a743c097cdec1c7fdf576e24e2230bcf5de985861860cd6a31077",
+        "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
+        "golden_path_run_id": 48023565410,
+        "recovery_generation": 0,
+        "production_profile": "story_explainer_v1",
+        "execution_backend": "contabo_private_runner",
+        "execution_repository": "mojo72549-arch/shorts-agent-studio",
+        "allow_recovery": false,
+        "allow_publish": false,
+        "allow_notifications": true,
+        "reason": "contabo-review-delivered",
+        "updated_at": "2026-12-08T09:08:22.467689+00:00",
+        "execution_run_id": 48023626295,
+        "completed_at": "2026-12-08T09:08:22.467689+00:00"
+      },
+      "produced_at": "2026-12-08T09:08:22.467689+00:00",
+      "files_sha256": {
+        "short_youtube.mp4": "73dafef2b785d32f8bab2c5143e3d93d8fcb4e2643b5cf8639f8b7ea457aa52f",
+        "tiktok_caption.txt": "49d1f1b886e3b39d2daa7acd128eecb65fc07a042526bc12ed4f5cab9aab7085",
+        "index.html": "7ccc6d1b0a68f3977ccd3968fe739e7f1c455468c4f474d7393e3a4c009e5994",
+        "publication_quality_gate.json": "7113056f623db423b006be4d991059ddbb64d4349b4266202260fb522ec234c0",
+        "short_tiktok.mp4": "73dafef2b785d32f8bab2c5143e3d93d8fcb4e2643b5cf8639f8b7ea457aa52f",
+        "job.json": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+        "preapproval_ai_audit.json": "8b842f94fa2e60ad62307e98095c818dcbab512f73bb66a6330d953d027798f0"
+      },
+      "status": "HELD",
+      "portfolio": "TAYVORIQ · Videovorrat",
+      "parked_at": "2026-12-08T09:12:27.112496+00:00",
+      "publish_allowed": false
+    },
+    {
       "request_id": "story-bosch-achtstunden-20261207",
       "run_id": 47826417122,
       "topic": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
