@@ -2,6 +2,48 @@
   "schema": "tayvoriq-ready-portfolio-v1",
   "videos": [
     {
+      "request_id": "story-jeans-nieten-20261208",
+      "run_id": 48027098371,
+      "topic": "Warum haben Jeans diese kleinen Metallnieten?",
+      "source_context_sha256": "e81a139e8772a254e4cd0541e75953bae967a79918bb4fa51068e3315f662de3",
+      "pointer": {
+        "schema": "tayvoriq-active-production-request-v1",
+        "state": "COMPLETED",
+        "request_id": "story-jeans-nieten-20261208",
+        "selection_id": "jeans-nieten",
+        "approval_key": "story:chat_direct_user_authorization:jeans-nieten-20261208",
+        "approved_at": "2026-12-08T09:12:48Z",
+        "contract_sha256": "78826162b5bfefb09b9504341931358942b91d77da4042ae3d9e64810f25b94a",
+        "source_context_sha256": "e81a139e8772a254e4cd0541e75953bae967a79918bb4fa51068e3315f662de3",
+        "golden_path_run_id": 48027098371,
+        "recovery_generation": 0,
+        "production_profile": "story_explainer_v1",
+        "execution_backend": "contabo_private_runner",
+        "execution_repository": "mojo72549-arch/shorts-agent-studio",
+        "allow_recovery": false,
+        "allow_publish": false,
+        "allow_notifications": true,
+        "reason": "contabo-review-delivered",
+        "updated_at": "2026-12-08T09:27:59.601146+00:00",
+        "execution_run_id": 48027151771,
+        "completed_at": "2026-12-08T09:27:59.601146+00:00"
+      },
+      "produced_at": "2026-12-08T09:27:59.601146+00:00",
+      "files_sha256": {
+        "short_youtube.mp4": "0f5c64d4bea67eb595f7869180bd6606db348337b4e1f8d61caa13298d928183",
+        "tiktok_caption.txt": "3d46f6f3ae785e30bd745c7c7e1e8be3f1e2e54f42b64eef1b59acb8fa2700b7",
+        "publication_quality_gate.json": "c8a8b474bec16bbbfe80a632cc959742d849d82044981ff07a6cda7c7fe1b667",
+        "job.json": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+        "short_tiktok.mp4": "0f5c64d4bea67eb595f7869180bd6606db348337b4e1f8d61caa13298d928183",
+        "index.html": "2444fd11e403048c21cac72723d38a82daf629dcc5c819362779c280fdbf6616",
+        "preapproval_ai_audit.json": "47abc1f80de75424fb86afc01fdac717cb20890f04a01afa0198d6beb32c3dd0"
+      },
+      "status": "HELD",
+      "portfolio": "TAYVORIQ · Videovorrat",
+      "parked_at": "2026-12-08T09:32:58.958844+00:00",
+      "publish_allowed": false
+    },
+    {
       "request_id": "story-bertha-benz-20261208",
       "run_id": 48023565410,
       "topic": "Warum Bertha Benz ihr Auto in einer Apotheke betankte.",
