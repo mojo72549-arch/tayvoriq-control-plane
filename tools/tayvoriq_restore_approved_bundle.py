@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -50,6 +51,14 @@ def restore_bundle(destination, decision, review_id, download=urlopen):
                 and decision.get('platform_metadata')):
             caption.write_text(decision['platform_metadata']['tiktok']['caption'] + '\n')
         verify_package(temporary, decision, review_id)
+        job = json.loads(job_path.read_text())
+        if job.get('story_evidence_sha256'):
+            expected = job['story_evidence_sha256']
+            if not re.fullmatch(r'[a-f0-9]{64}', expected):
+                raise ValueError('STORY_EVIDENCE_HASH_INVALID')
+            receive(('story-evidence.json', expected))
+            if hashlib.sha256((temporary / 'story-evidence.json').read_bytes()).hexdigest() != expected:
+                raise ValueError('STORY_EVIDENCE_CHANGED')
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(temporary, destination)
     return destination

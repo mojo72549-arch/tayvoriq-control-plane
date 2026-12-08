@@ -63,6 +63,21 @@ class RestoreApprovedBundleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'TELEGRAM_BOUND_APPROVAL_REQUIRED'):
                 restore_bundle(Path(root)/'bundle',{**self.decision,'state':'PENDING'},'100',self.download)
 
+    def test_story_evidence_bound_by_the_approved_job_is_restored_and_checked(self):
+        self.files['story-evidence.json']=b'Original story proof'
+        self.job['story_evidence_sha256']=hashlib.sha256(self.files['story-evidence.json']).hexdigest()
+        self.files['job.json']=(json.dumps(self.job,ensure_ascii=False,indent=2)+'\n').encode()
+        self.decision['files_sha256']['job.json']=hashlib.sha256(self.files['job.json']).hexdigest()
+        with tempfile.TemporaryDirectory() as root:
+            target=restore_bundle(Path(root)/'bundle',self.decision,'100',self.download)
+            self.assertEqual((target/'story-evidence.json').read_bytes(),b'Original story proof')
+        self.files['story-evidence.json']=b'Changed story proof'
+        with tempfile.TemporaryDirectory() as root:
+            target=Path(root)/'bundle'
+            with self.assertRaisesRegex(ValueError,'STORY_EVIDENCE_CHANGED'):
+                restore_bundle(target,self.decision,'100',self.download)
+            self.assertFalse(target.exists())
+
 
 if __name__ == '__main__':
     unittest.main()
