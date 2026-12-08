@@ -1,0 +1,409 @@
+{
+  "profile": "story_explainer_v1",
+  "format": "licensed_documentary_short_v1",
+  "episode_id": "jeans-nieten",
+  "language": "de",
+  "title": "Warum haben Jeans diese kleinen Metallnieten?",
+  "question": "Wofür sind die kleinen Nieten an den Jeanstaschen da?",
+  "target_duration": 52,
+  "verified_at": "2026-12-08T08:59:34.882342+00:00",
+  "content_type": "work_history",
+  "sources": [
+    {
+      "id": "levis",
+      "publisher": "Levi Strauss & Co.",
+      "url": "https://www.levistrauss.com/2019/07/04/the-history-of-denim/",
+      "reporting_origin": "Eigene Unternehmens- und Produktgeschichte",
+      "supports": "Jacob Davis entwickelte Nieten an Belastungspunkten. Partnerschaft mit dem bayerisch geborenen Stoffhändler Levi Strauss. US-Patent vom 20. Mai 1873."
+    },
+    {
+      "id": "archives",
+      "publisher": "U.S. National Archives",
+      "url": "https://prologue.blogs.archives.gov/2010/05/20/forever-in-blue-jeansand-in-court/",
+      "reporting_origin": "Darstellung archivierter Patent- und Gerichtsunterlagen samt Zeugenaussage von Jacob Davis",
+      "supports": "Patent 139121 vom 20. Mai 1873; Metallnieten an Taschenöffnungen sollten das Aufreißen der Nähte verhindern."
+    },
+    {
+      "id": "museum",
+      "publisher": "Levi Strauss Museum Buttenheim",
+      "url": "https://levi-strauss-museum.de/levi-und-die-jeans/die-jeans/",
+      "reporting_origin": "Museale Chronik von Entwicklung und Patent der Nietenhose",
+      "supports": "Jacob Davis verstärkte 1872 beanspruchte Taschenecken an Arbeitshosen; gemeinsame Patentierung mit Levi Strauss am 20. Mai 1873."
+    }
+  ],
+  "assets": [
+    {
+      "id": "niet",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Rivets_-_Flickr_-_flickrohit.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rivets_-_Flickr_-_flickrohit.jpg",
+      "author": "rohit gowaikar from pune, india",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "original_sha1": "72cd2c8466fee151b51a0306d44229bd0e0f0df9",
+      "captured_at": "Nahaufnahme heutiger Jeans",
+      "crop": null,
+      "sha1": "72cd2c8466fee151b51a0306d44229bd0e0f0df9"
+    },
+    {
+      "id": "strauss",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Levi_Strauss_1.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Levi_Strauss_1.jpg",
+      "author": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "original_sha1": "4df512ee66a78420e6caaf8493a6222a7d8da21b",
+      "captured_at": "Historisches Porträt",
+      "crop": null,
+      "sha1": "4df512ee66a78420e6caaf8493a6222a7d8da21b"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "jeans-1",
+      "beat": "hook",
+      "visual": "document_photo",
+      "caption": "Taschennähte",
+      "spoken": "Die Nieten an deiner Jeans sollen verhindern, dass die Taschennähte aufreißen.",
+      "critical": [
+        "Nieten",
+        "Taschennähte"
+      ],
+      "asset_ids": [
+        "niet"
+      ],
+      "source_keys": [
+        "levis",
+        "archives",
+        "museum"
+      ],
+      "claim_ids": [
+        "claim-1"
+      ]
+    },
+    {
+      "id": "jeans-2",
+      "beat": "setup",
+      "visual": "document_photo",
+      "caption": "Arbeitshosen",
+      "spoken": "Die Idee entstand für Arbeitshosen. Gerade an den Ecken der Taschen wurde der Stoff stark belastet. Dort konnten die Nähte nachgeben.",
+      "critical": [
+        "Arbeitshosen"
+      ],
+      "asset_ids": [
+        "niet"
+      ],
+      "source_keys": [
+        "levis",
+        "archives",
+        "museum"
+      ],
+      "claim_ids": [
+        "claim-2"
+      ]
+    },
+    {
+      "id": "jeans-3",
+      "beat": "turn",
+      "visual": "document_photo",
+      "caption": "Metallnieten",
+      "spoken": "Ein Schneider verstärkte diese Stellen mit kleinen Metallnieten. So sollte die Verbindung den Belastungen besser standhalten.",
+      "critical": [
+        "Metallnieten"
+      ],
+      "asset_ids": [
+        "niet"
+      ],
+      "source_keys": [
+        "levis",
+        "archives",
+        "museum"
+      ],
+      "claim_ids": [
+        "claim-3"
+      ]
+    },
+    {
+      "id": "jeans-4",
+      "beat": "setup",
+      "visual": "portrait",
+      "caption": "Bayern",
+      "spoken": "Für die Vermarktung tat er sich mit dem aus Bayern stammenden Stoffhändler Levi Strauss zusammen.",
+      "critical": [
+        "Bayern"
+      ],
+      "asset_ids": [
+        "strauss"
+      ],
+      "source_keys": [
+        "levis",
+        "archives"
+      ],
+      "claim_ids": [
+        "claim-4"
+      ]
+    },
+    {
+      "id": "jeans-5",
+      "beat": "answer",
+      "visual": "portrait",
+      "caption": "achtzehnhundertdreiundsiebzig",
+      "spoken": "Im Mai achtzehnhundertdreiundsiebzig erhielten die beiden ein amerikanisches Patent für die verstärkten Taschenöffnungen.",
+      "critical": [
+        "achtzehnhundertdreiundsiebzig"
+      ],
+      "asset_ids": [
+        "strauss"
+      ],
+      "source_keys": [
+        "levis",
+        "archives",
+        "museum"
+      ],
+      "claim_ids": [
+        "claim-5"
+      ]
+    },
+    {
+      "id": "jeans-6",
+      "beat": "present",
+      "visual": "document_photo",
+      "caption": "Verstärkung",
+      "spoken": "Genau dieses Detail wurde zu einem Kennzeichen der Jeans. Die kleinen Punkte waren ursprünglich also eine praktische Verstärkung für Arbeitskleidung.",
+      "critical": [
+        "Verstärkung"
+      ],
+      "asset_ids": [
+        "niet"
+      ],
+      "source_keys": [
+        "levis",
+        "archives",
+        "museum"
+      ],
+      "claim_ids": [
+        "claim-6"
+      ]
+    },
+    {
+      "id": "jeans-7",
+      "beat": "present",
+      "visual": "document_photo",
+      "caption": "Taschenecken",
+      "spoken": "Wenn du deine Jeans ansiehst, steckt an den Taschenecken ein Stück Technikgeschichte. Eine kleine Lösung für eine Naht, die halten sollte.",
+      "critical": [
+        "Taschenecken"
+      ],
+      "asset_ids": [
+        "niet"
+      ],
+      "source_keys": [
+        "levis",
+        "archives"
+      ],
+      "claim_ids": [
+        "claim-7"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-1",
+      "text": "Die Nieten an deiner Jeans sollen verhindern, dass die Taschennähte aufreißen.",
+      "source_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "claim-2",
+      "text": "Die Idee entstand für Arbeitshosen. Gerade an den Ecken der Taschen wurde der Stoff stark belastet. Dort konnten die Nähte nachgeben.",
+      "source_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "claim-3",
+      "text": "Ein Schneider verstärkte diese Stellen mit kleinen Metallnieten. So sollte die Verbindung den Belastungen besser standhalten.",
+      "source_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "claim-4",
+      "text": "Für die Vermarktung tat er sich mit dem aus Bayern stammenden Stoffhändler Levi Strauss zusammen.",
+      "source_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "claim-5",
+      "text": "Im Mai achtzehnhundertdreiundsiebzig erhielten die beiden ein amerikanisches Patent für die verstärkten Taschenöffnungen.",
+      "source_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "claim-6",
+      "text": "Genau dieses Detail wurde zu einem Kennzeichen der Jeans. Die kleinen Punkte waren ursprünglich also eine praktische Verstärkung für Arbeitskleidung.",
+      "source_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "claim-7",
+      "text": "Wenn du deine Jeans ansiehst, steckt an den Taschenecken ein Stück Technikgeschichte. Eine kleine Lösung für eine Naht, die halten sollte.",
+      "source_ids": [
+        0,
+        1
+      ]
+    }
+  ],
+  "media_credits": "Nietenaufnahme: rohit gowaikar, CC BY-SA 2.0; historisches Porträt Levi Strauss gemeinfrei. Ausschnitte und Kamerabewegungen: TAYVORIQ. Musik: Bach / Kimiko Ishizaka, CC0 1.0.\nrohit gowaikar from pune, india · https://commons.wikimedia.org/wiki/File:Rivets_-_Flickr_-_flickrohit.jpg · https://creativecommons.org/licenses/by-sa/2.0\nUnknown authorUnknown author · https://commons.wikimedia.org/wiki/File:Levi_Strauss_1.jpg · https://creativecommons.org/publicdomain/mark/1.0/",
+  "tiktok_media_credits": "Nietendetail: rohit gowaikar, CC BY-SA 2.0. Historisches Porträt gemeinfrei. Schnitt: TAYVORIQ. Musik: Bach / Kimiko Ishizaka, CC0.",
+  "platform_description": "Wozu dienen die Nieten an den Jeanstaschen? Jacob Davis und Levi Strauss ließen die Verstärkung 1873 patentieren. Die praktische Idee sollte aufreißende Nähte an Arbeitshosen verhindern.",
+  "youtube_tags": [
+    "Jeans",
+    "Nieten",
+    "Levi Strauss",
+    "Jacob Davis",
+    "Erfindungen",
+    "TAYVORIQ"
+  ],
+  "tiktok_hashtags": [
+    "#Jeans",
+    "#Erfindungen",
+    "#Geschichte",
+    "#Wissen",
+    "#TAYVORIQ"
+  ],
+  "music_selection": {
+    "profile_id": "neutral_documentary",
+    "track_sha256": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+    "auditioned": true,
+    "reviewer": "retained_local_clap_audio_audit",
+    "review_method": "local_clap_audio_audition",
+    "human_audition": false,
+    "fit_reason": "Zurückhaltende Dokumentar-Klavierbegleitung für eine historische Alltagserfindung.",
+    "script_sha256": "3a4fc76d01a943914c98157e68009146228230ab980ba0e93b21a33b7dced5da",
+    "audio_review": {
+      "schema": "tayvoriq-music-audio-review-v1",
+      "method": "local_clap_audio_audition",
+      "model": "laion/clap-htsat-unfused",
+      "model_revision": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a",
+      "track_sha256": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+      "profile_id": "neutral_documentary",
+      "topic": "historical working hours at Bosch",
+      "checks": [
+        {
+          "start_seconds": 0,
+          "similarity_scores": {
+            "Quiet gentle instrumental piano background music for a factual documentary.": 9.783825874328613,
+            "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.3476247787475586,
+            "Dark frightening horror suspense drone music.": 1.2482072114944458,
+            "A sad funeral melody with ominous atmosphere.": 7.023673057556152,
+            "A bright triumphant corporate advertising jingle.": 5.339423179626465
+          },
+          "passed": true
+        },
+        {
+          "start_seconds": 20,
+          "similarity_scores": {
+            "Quiet gentle instrumental piano background music for a factual documentary.": 10.416793823242188,
+            "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.4637144804000854,
+            "Dark frightening horror suspense drone music.": 1.111196517944336,
+            "A sad funeral melody with ominous atmosphere.": 7.167285442352295,
+            "A bright triumphant corporate advertising jingle.": 4.969387054443359
+          },
+          "passed": true
+        },
+        {
+          "start_seconds": 40,
+          "similarity_scores": {
+            "Quiet gentle instrumental piano background music for a factual documentary.": 10.145601272583008,
+            "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.596959114074707,
+            "Dark frightening horror suspense drone music.": 0.811444878578186,
+            "A sad funeral melody with ominous atmosphere.": 6.74393367767334,
+            "A bright triumphant corporate advertising jingle.": 4.556493759155273
+          },
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "human_audition": false,
+      "license_proof": {
+        "composer": "Johann Sebastian Bach",
+        "performer": "Kimiko Ishizaka",
+        "title": "Prelude No. 1 in C major, BWV 846",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg",
+        "license": "CC0 1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source_sha256": "abce13d492fbc909db3a00b27c66774220441bb31903f93cf2aef2d4084d93d2",
+        "recorded_at": "2015",
+        "source_excerpt_seconds": [
+          0,
+          62
+        ]
+      },
+      "limitation": "Automated audio/theme comparison; final editorial judgement remains part of the video review."
+    },
+    "audit_reused_from_run": 47825181222
+  },
+  "growth_brief": {
+    "audience_question": "Wofür sind die kleinen Nieten an den Jeanstaschen da?",
+    "hook_candidates": [
+      "Die Nieten an deiner Jeans sollen verhindern, dass die Taschennähte aufreißen.",
+      "Diese kleinen Punkte halten deine Jeans zusammen.",
+      "Warum sitzen ausgerechnet an den Jeanstaschen Metallnieten?"
+    ],
+    "chosen_hook": "Die Nieten an deiner Jeans sollen verhindern, dass die Taschennähte aufreißen.",
+    "first_frame": "Geprüfte Nahaufnahme einer Kupferniete an Jeansstoff",
+    "first_payoff_seconds": 8,
+    "first_payoff": "sollen verhindern, dass die Taschennähte aufreißen.",
+    "measured_first_payoff_seconds": 3.64
+  },
+  "production_assets": {
+    "artifact_run_id": 48024242288,
+    "artifact_name": "tayvoriq-licensed-short-inputs",
+    "files_sha256": {
+      "narration.flac": "cc16c27687ff2a09b53336fa01cae90bd7202d07423acf94eb8ffb5db9c259a0",
+      "recognition.json": "cbf03455f5c06b18fdedd7f2a66e4cf3c4397a6cc220504751ec46d4198cc91c",
+      "speech-proof.json": "b05bca7dd67f2fa23beaa1eb40721d69676f93b0269833b29040f64c0e3ff3eb",
+      "score.m4a": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+      "music-review.json": "b1a740c0d5535185f792aaeb228eb07563a9ccff3618023c94af2b7929521ba3",
+      "music-license.json": "86b6f4291be8c71d4fa3f6fd979b1509eb67666308093a3f56bf937c137175ad",
+      "media/niet.jpg": "51380209a03d74abe86210a3e33dcb4d67b752c7b7b4851bc81e2e6c48419e09",
+      "media/strauss.jpg": "38656128b9cfa6c7edff7c867132590d54f6b4a71e4f2c0a5a6a6f879ff148fa"
+    }
+  },
+  "production_route": {
+    "schema": "tayvoriq-licensed-documentary-short-v1",
+    "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+    "implementation_sha": "953acbf1af582c37f8b46d265fac5ece49c55006",
+    "verification_run_id": 48024242288,
+    "additional_cost_budget_eur": 0,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "verification_receipt": {
+      "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+      "tested_sha": "953acbf1af582c37f8b46d265fac5ece49c55006",
+      "run_id": 48024242288,
+      "plan_sha256": "93c0bcf0af9978daa5c4d799943acd4d34c4b8b430a8baa16c593f6f081e9285",
+      "quality_gates_weakened": false,
+      "verified_visual_scenes": 7,
+      "postmux_verified": true,
+      "artifact_id": 16151637534
+    },
+    "original_images_reviewed": true,
+    "final_export_check": "PRIVATE_FULL_QUALITY_GATE"
+  }
+}
