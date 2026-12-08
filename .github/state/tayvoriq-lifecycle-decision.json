@@ -1,15 +1,14 @@
 {
   "action": "NONE",
-  "state": "STORY_WATCHDOG_OWNED",
-  "reason": "STORY_PROFILE_RECOVERY_OWNER",
-  "request_id": "story-bosch-achtstunden-20261207",
-  "run_id": "47826417122",
+  "state": "BLOCKED",
+  "reason": "CANONICAL_OWNER_MISMATCH",
+  "request_id": "",
+  "run_id": "0",
   "generation": "0",
   "request_status": "",
   "request_substate": "",
   "decision_key": "",
   "dispatch_verified": false,
-  "topic": "Warum führte Bosch schon 1906 den Achtstundentag ein?",
   "decision_owner": "tayvoriq-agent-orchestrator-v2",
   "last_dispatch": {
     "decision_key": "e759787587d99038f0635cb7773d153fb0d1cee4659d31a856fa40aec0b041a1",
@@ -21,6 +20,6 @@
     "executor_run_id": 47516020465,
     "executor_workflow": "tayvoriq-contabo-controller.yml"
   },
-  "checked_at": "2026-12-08T07:28:58.276557+00:00",
-  "orchestrator_run_id": 48010955717
+  "checked_at": "2026-12-08T14:45:09.271802+00:00",
+  "orchestrator_run_id": 48085064381
 }
