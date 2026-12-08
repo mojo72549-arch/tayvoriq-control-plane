@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_id": "48023565410",
   "request_id": "story-bertha-benz-20261208",
   "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
@@ -61,5 +61,8 @@
       "buttons_confirmed": true,
       "confirmed_at": "2026-12-08T15:20:05.229Z"
     }
-  ]
+  ],
+  "decision_id": "554522074133069558",
+  "decided_at": "2026-12-08T15:24:10.543Z",
+  "decided_via": "telegram_callback"
 }
