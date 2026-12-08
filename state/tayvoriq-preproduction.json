@@ -51,7 +51,7 @@
       },
       "state": "PRODUCTION_RUNNING",
       "publication_authorized": false,
-      "detail": "Geprüfter Master wird an den kanonischen Review gebunden.",
+      "detail": "Der Freigabedatensatz wird noch gebunden. Erst danach wird die Fassung geparkt.",
       "attempts": [
         {
           "run_id": 48017146747,
@@ -67,8 +67,9 @@
           "required_minimum_seconds": 45.76,
           "voice_checkpoint_preserved": true
         }
-      ]
+      ],
+      "review_run_id": 48027098371
     }
   ],
-  "checked_at": "2026-12-08T09:27:26.215492+00:00"
+  "checked_at": "2026-12-08T09:28:09.505110+00:00"
 }
