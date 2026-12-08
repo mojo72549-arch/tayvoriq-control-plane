@@ -49,9 +49,9 @@
         "niet": "72cd2c8466fee151b51a0306d44229bd0e0f0df9",
         "strauss": "4df512ee66a78420e6caaf8493a6222a7d8da21b"
       },
-      "state": "PRODUCTION_RUNNING",
+      "state": "PARK_REQUESTED",
       "publication_authorized": false,
-      "detail": "Der Freigabedatensatz wird noch gebunden. Erst danach wird die Fassung geparkt.",
+      "detail": "Geprüfte Fassung wird im Portfolio abgelegt.",
       "attempts": [
         {
           "run_id": 48017146747,
@@ -68,8 +68,10 @@
           "voice_checkpoint_preserved": true
         }
       ],
-      "review_run_id": 48027098371
+      "review_run_id": 48027098371,
+      "park_requested_at": "2026-12-08T09:32:46.048310+00:00",
+      "park_attempts": 1
     }
   ],
-  "checked_at": "2026-12-08T09:31:41.908138+00:00"
+  "checked_at": "2026-12-08T09:32:46.338220+00:00"
 }
