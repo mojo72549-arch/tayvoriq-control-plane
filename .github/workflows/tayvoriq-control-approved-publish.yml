@@ -308,12 +308,19 @@ jobs:
           path: implementation
           persist-credentials: false
       - uses: actions/download-artifact@v4
+        id: bundle
+        continue-on-error: true
         if: steps.decision.outputs.approved == 'true'
         with:
           name: tayvoriq-approved-replay-${{ steps.decision.outputs.review_id }}
           path: approved-artifact
           github-token: ${{ github.token }}
           run-id: ${{ steps.decision.outputs.artifact_run_id || steps.decision.outputs.review_id }}
+      - name: Recover the exact approved files when the Actions artifact is missing
+        if: steps.decision.outputs.approved == 'true' && steps.bundle.outcome != 'success'
+        env:
+          REVIEW_ID: ${{ steps.decision.outputs.review_id }}
+        run: python3 tools/tayvoriq_restore_approved_bundle.py "$REVIEW_ID"
       - uses: actions/setup-python@v5
         if: steps.decision.outputs.approved == 'true'
         with:
@@ -367,3 +374,23 @@ jobs:
           set -euo pipefail
           python tools/tayvoriq_artifact_publication_claim.py "$REVIEW_ID" record --receipt "$APPROVED_JOB_DIR/publish_result.json"
           PYTHONPATH=implementation/tools python tools/tayvoriq_artifact_approval_notice.py "$APPROVED_JOB_DIR"
+      - name: Report a stopped approved publication to Telegram
+        if: failure() && steps.decision.outputs.approved == 'true'
+        env:
+          REVIEW_ID: ${{ steps.decision.outputs.review_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from urllib.request import Request, urlopen
+          text = ('TAYVORIQ · Veröffentlichung gestoppt\n\n'
+              'Deine Freigabe ist gespeichert. Der Upload wurde nicht als erfolgreich bestätigt. '
+              'Eine erneute Freigabe ist nicht nötig.\n\nFassung ' + os.environ['REVIEW_ID'] + '\n'
+              + os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY']
+              + '/actions/runs/' + os.environ['GITHUB_RUN_ID'])
+          request = Request('https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/sendMessage',
+              data=json.dumps(dict(chat_id=os.environ['TELEGRAM_CHAT_ID'], text=text)).encode(),
+              headers={'Content-Type':'application/json'})
+          with urlopen(request, timeout=30) as response:
+              assert json.load(response)['ok'] is True, 'TELEGRAM_PUBLICATION_STOP_UNCONFIRMED'
+          PY
+
