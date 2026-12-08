@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "48023565410",
+  "run_attempt": "1",
+  "source_request_id": "story-bertha-benz-20261208",
+  "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
+  "studio_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+      "outputs": {
+        "execution_run_id": 48023626295,
+        "implementation_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+      "outputs": {
+        "youtube_shorts": 7,
+        "tiktok": 7
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "8b842f94fa2e60ad62307e98095c818dcbab512f73bb66a6330d953d027798f0",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "8b842f94fa2e60ad62307e98095c818dcbab512f73bb66a6330d953d027798f0",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+      "outputs": {
+        "subtitle_scenes": 14
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "7d7dfc98c4a18060065da377639a5c9a90bd2cfb68c31fc6da7f8e8583236e28",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "8b842f94fa2e60ad62307e98095c818dcbab512f73bb66a6330d953d027798f0",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin. Im August achtzehnhundertachtundachtzig fuhr sie mit ihren beiden Söhnen von Mannheim nach Pforzheim. Ohne ihren Mann vorher einzuweihen. Die Strecke führte über größtenteils unbefestigte Wege. Nach mehr als zwölf Stunden und über hundert Kilometern kamen sie an. Unterwegs ging ihnen in Wiesloch der Kraftstoff aus. Ein Tankstellennetz wie heute gab es noch nicht. Der Apotheker verkaufte ihr Ligroin. Das wurde eigentlich als Reinigungsmittel angeboten, konnte aber auch den Motor antreiben. Mit diesem Nachschub konnte die Fahrt weitergehen. Bertha Benz zeigte damit praktisch, wozu das noch skeptisch betrachtete Automobil fähig war. Die Stadtapotheke in Wiesloch gilt deshalb heute als erste Tankstelle der Welt. Hinter der Autogeschichte stand auch eine Frau am Steuer.",
+    "tiktok": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin. Im August achtzehnhundertachtundachtzig fuhr sie mit ihren beiden Söhnen von Mannheim nach Pforzheim. Ohne ihren Mann vorher einzuweihen. Die Strecke führte über größtenteils unbefestigte Wege. Nach mehr als zwölf Stunden und über hundert Kilometern kamen sie an. Unterwegs ging ihnen in Wiesloch der Kraftstoff aus. Ein Tankstellennetz wie heute gab es noch nicht. Der Apotheker verkaufte ihr Ligroin. Das wurde eigentlich als Reinigungsmittel angeboten, konnte aber auch den Motor antreiben. Mit diesem Nachschub konnte die Fahrt weitergehen. Bertha Benz zeigte damit praktisch, wozu das noch skeptisch betrachtete Automobil fähig war. Die Stadtapotheke in Wiesloch gilt deshalb heute als erste Tankstelle der Welt. Hinter der Autogeschichte stand auch eine Frau am Steuer."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 48026329282,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 48023626295,
+    "observation_attempt": 1,
+    "telegram_message_id": 4185
+  }
+}
