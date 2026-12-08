@@ -8,7 +8,7 @@ permissions:
   actions: write
 concurrency:
   group: tayvoriq-preproduction-stock
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   observe:
     runs-on: ubuntu-latest

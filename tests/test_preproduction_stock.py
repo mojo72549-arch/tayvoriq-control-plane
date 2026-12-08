@@ -46,5 +46,18 @@ class PreproductionTest(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'BRIEF_CHANGED'):stock.advance(self.row)
         admit.assert_not_called()
 
+    def test_an_old_phase_receipt_does_not_stop_a_bound_repair(self):
+        def read(repo,path,token):
+            return dict(data=dict(run_id=9,head_sha='c'*40,brief_sha256='b'*64,state='STOPPED')) if 'documentary-preparation/' in path else None
+        with patch.object(stock,'read',side_effect=read),patch.object(stock,'admit') as admit:
+            stock.advance(self.row)
+        self.assertEqual(self.row['state'],'QUEUED');admit.assert_not_called()
+
+    def test_another_ready_master_waits_for_the_current_admission(self):
+        def read(repo,path,token):return dict(data={}) if 'short-ready/' in path else None
+        with patch.object(stock,'read',side_effect=read),patch.object(stock,'admit') as admit:
+            stock.advance(self.row,False)
+        self.assertEqual(self.row['state'],'WAITING_FOR_CURRENT');admit.assert_not_called()
+
 
 if __name__=='__main__':unittest.main()

@@ -6,8 +6,8 @@
       "action_id": "bertha-benz-20261208",
       "request_id": "story-bertha-benz-20261208",
       "title": "Warum Bertha Benz ihr Auto in einer Apotheke betankte.",
-      "run_id": 48016656983,
-      "head_sha": "eb572a3c20a8570fa22d6ad610d3fbfa5b32e709",
+      "run_id": 48019638466,
+      "head_sha": "bcccf69767e9d294fa106d4ecd47481c741ef6bd",
       "brief_sha256": "94ce704fb024a4411e24ca0b0a6bfcde527173e716ec18c8f6ba924414061bde",
       "script_sha256": "5eee8f7e11c839cd816fa47f93424ee933bdfa398c386ad620b974eff360deab",
       "original_images_sha1": {
@@ -15,9 +15,17 @@
         "motorwagen": "b7a919b64a0b6c2141922d4d27c593ee6ec9c0c5",
         "apotheke": "1c62945be13a8ff81fc2dac4e610b4a37d53bc2d"
       },
-      "state": "BLOCKED",
+      "state": "QUEUED",
       "publication_authorized": false,
-      "detail": "Die gezielte Produktionsprüfung braucht eine Korrektur. Aufnahme und Prüfbefund bleiben erhalten."
+      "detail": "Vorhandene Aufnahme bleibt erhalten. Der korrigierte Zahlenvergleich wird erneut geprüft.",
+      "attempts": [
+        {
+          "run_id": 48016656983,
+          "head_sha": "eb572a3c20a8570fa22d6ad610d3fbfa5b32e709",
+          "outcome": "NUMBER_TEXT_EQUIVALENCE_FIXED",
+          "voice_checkpoint_preserved": true
+        }
+      ]
     },
     {
       "episode_id": "jeans-nieten",
@@ -37,5 +45,5 @@
       "detail": "Erzähler B nimmt den geprüften Sprechertext dieser Folge auf."
     }
   ],
-  "checked_at": "2026-12-08T08:27:47.267452+00:00"
+  "checked_at": "2026-12-08T08:27:56.637Z"
 }

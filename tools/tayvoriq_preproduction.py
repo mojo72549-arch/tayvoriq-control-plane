@@ -39,7 +39,7 @@ def dispatch(command):
         assert response.status==204,'PORTFOLIO_PARK_NOT_ACCEPTED'
 
 
-def advance(row):
+def advance(row, allow_admission=True):
     public=os.environ['GITHUB_TOKEN'];private=os.environ['STUDIO_TOKEN']
     request=read(CONTROL,'requests/'+row['request_id']+'.json',public)
     if request:
@@ -61,7 +61,7 @@ def advance(row):
             row.update(state='PRODUCTION_RUNNING',detail='Geprüfter Master wird an den kanonischen Review gebunden.')
         return
     observed=read(STUDIO,'state/tayvoriq-documentary-preparation/'+row['episode_id']+'.json',private)
-    if observed:
+    if observed and observed['data'].get('run_id')==row['run_id'] and observed['data'].get('head_sha')==row['head_sha']:
         value=observed['data']
         assert value['run_id']==row['run_id'] and value['head_sha']==row['head_sha'],'PREPARATION_CHANGED'
         assert value['brief_sha256']==row['brief_sha256'],'BRIEF_CHANGED'
@@ -71,6 +71,9 @@ def advance(row):
             return
     ready=read(STUDIO,'state/tayvoriq-short-ready/'+str(row['run_id'])+'.json',private)
     if ready:
+        if not allow_admission:
+            row.update(state='WAITING_FOR_CURRENT',detail='Master geprüft. Die vorherige Vorproduktion wird zuerst ins Portfolio gelegt.')
+            return
         try:
             admit(ready['data'],row,api)
             row.update(state='ADMITTED',detail='Geprüfter Master für den Videovorrat übernommen. Review wird gebunden.')
@@ -86,12 +89,13 @@ def main():
         assert file and file['data']['schema']=='tayvoriq-preproduction-v1'
         before=json.dumps(file['data'],sort_keys=True)
         # Refresh both phase receipts; admit only one canonical review at a time.
+        occupied=False
         for row in file['data']['items']:
             if row['state'] in {'STOCKED','BLOCKED'}:continue
-            try:advance(row)
+            try:advance(row,not occupied)
             except (urllib.error.HTTPError,TimeoutError) as error:
                 print('Will reconcile exact preproduction state:',type(error).__name__,flush=True)
-            if row['state'] in {'ADMITTED','PRODUCTION_RUNNING','PARK_REQUESTED','WAITING_FOR_CURRENT'}:break
+            occupied=occupied or row['state'] in {'ADMITTED','PRODUCTION_RUNNING','PARK_REQUESTED','WAITING_FOR_CURRENT'}
         if json.dumps(file['data'],sort_keys=True)!=before or tick%4==0:
             file['data']['checked_at']=datetime.now(timezone.utc).isoformat()
             api(CONTROL,'contents/'+QUEUE,token,dict(branch='main',sha=file['sha'],
