@@ -1,0 +1,510 @@
+{
+  "request_id": "story-bertha-benz-20261208",
+  "status": "APPROVED",
+  "source": "story_topic_approval",
+  "approved_via": "chat_direct_user_authorization",
+  "approval_key": "story:chat_direct_user_authorization:bertha-benz-20261208",
+  "approved_at": "2026-12-08T08:51:19Z",
+  "telegram_message_id": null,
+  "selection_id": "bertha-benz-apotheke",
+  "trend_id": "1",
+  "topic": "Warum Bertha Benz ihr Auto in einer Apotheke betankte.",
+  "trend_scope": "world_society",
+  "language": "Deutsch",
+  "platform": "youtube_tiktok",
+  "mode": "full",
+  "target_duration": 52,
+  "production_profile": "story_explainer_v1",
+  "story_plan_sha256": "877f7561b16d92e4ed15c771979a40237d306cd38f28a8539297fd2bd594e5bf",
+  "approval_required_before_youtube_publish": true,
+  "tiktok_delivery": "telegram_manual",
+  "content_angle": "Warum gilt eine Apotheke in Wiesloch als erste Tankstelle der Welt?",
+  "source_context": {
+    "story_plan": {
+      "profile": "story_explainer_v1",
+      "format": "licensed_documentary_short_v1",
+      "episode_id": "bertha-benz-apotheke",
+      "language": "de",
+      "title": "Warum Bertha Benz ihr Auto in einer Apotheke betankte.",
+      "question": "Warum gilt eine Apotheke in Wiesloch als erste Tankstelle der Welt?",
+      "target_duration": 52,
+      "verified_at": "2026-12-08T08:44:53.939285+00:00",
+      "content_type": "work_history",
+      "sources": [
+        {
+          "id": "benz",
+          "publisher": "Mercedes-Benz Group",
+          "url": "https://group.mercedes-benz.com/unternehmen/tradition/gruender-wegbereiter/bertha-benz.html",
+          "reporting_origin": "Eigene Unternehmensgeschichte, archivische Darstellung",
+          "supports": "Fernfahrt 1888 mit zwei Söhnen; Mannheim nach Pforzheim; mehr als zwölf Stunden und über 100 Kilometer; Benzin aus einer Apotheke."
+        },
+        {
+          "id": "wiesloch",
+          "publisher": "Stadt Wiesloch, Museum Stadt-Apotheke",
+          "url": "https://www.wiesloch.de/kultur--freizeit/museen/apothekenmuseum",
+          "reporting_origin": "Städtische Darstellung des örtlichen Apothekenmuseums",
+          "supports": "Fernfahrt am 5. August 1888; Kraftstoffnachschub Ligroin, als Antifleckenmittel angeboten; Bezeichnung erste Tankstelle der Welt."
+        },
+        {
+          "id": "pforzheim",
+          "publisher": "Stadt Pforzheim, Institut für Stadtgeschichte",
+          "url": "https://www.pforzheim.de/stadt/stadtgeschichte/historische-stelen/bertha-benz.html",
+          "reporting_origin": "Städtisches Archiv und historische Informationstafel",
+          "supports": "Fernfahrt im August 1888 mit beiden Söhnen von Mannheim nach Pforzheim, über 100 Kilometer, Beitrag zum Durchbruch des Automobils."
+        }
+      ],
+      "assets": [
+        {
+          "id": "bertha",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Berthabenzportrait.jpg",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Berthabenzportrait.jpg",
+          "author": "Bühler, Mannheim",
+          "license": "Public domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "fdd436e2eeedc5817a4c388b1af66bdc802ed859",
+          "captured_at": "Historisches Original",
+          "crop": null,
+          "sha1": "fdd436e2eeedc5817a4c388b1af66bdc802ed859"
+        },
+        {
+          "id": "motorwagen",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Benz-Patent-Motorwagen_-_Illustrirte_Zeitung_1888.jpg",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Benz-Patent-Motorwagen_-_Illustrirte_Zeitung_1888.jpg",
+          "author": "G. Franz",
+          "license": "Public domain",
+          "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "original_sha1": "b7a919b64a0b6c2141922d4d27c593ee6ec9c0c5",
+          "captured_at": "Historisches Original",
+          "crop": null,
+          "sha1": "b7a919b64a0b6c2141922d4d27c593ee6ec9c0c5"
+        },
+        {
+          "id": "apotheke",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Landappbw_82205_1822_Apotheke_Stadt-Apotheke_Wiesloch_Wiesloch%2C_Hauptstra%C3%9Fe.jpg",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Landappbw_82205_1822_Apotheke_Stadt-Apotheke_Wiesloch_Wiesloch,_Hauptstra%C3%9Fe.jpg",
+          "author": "Christina",
+          "license": "CC0",
+          "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "original_sha1": "1c62945be13a8ff81fc2dac4e610b4a37d53bc2d",
+          "captured_at": "Heutige Ansicht",
+          "crop": null,
+          "sha1": "1c62945be13a8ff81fc2dac4e610b4a37d53bc2d"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "bertha-1",
+          "beat": "hook",
+          "visual": "architecture",
+          "caption": "Ligroin",
+          "spoken": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin.",
+          "critical": [
+            "Ligroin"
+          ],
+          "asset_ids": [
+            "apotheke"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch"
+          ],
+          "claim_ids": [
+            "claim-1"
+          ]
+        },
+        {
+          "id": "bertha-2",
+          "beat": "setup",
+          "visual": "portrait",
+          "caption": "achtzehnhundertachtundachtzig",
+          "spoken": "Im August achtzehnhundertachtundachtzig fuhr sie mit ihren beiden Söhnen von Mannheim nach Pforzheim. Ohne ihren Mann vorher einzuweihen.",
+          "critical": [
+            "achtzehnhundertachtundachtzig",
+            "Mannheim",
+            "Pforzheim"
+          ],
+          "asset_ids": [
+            "bertha"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch",
+            "pforzheim"
+          ],
+          "claim_ids": [
+            "claim-2"
+          ]
+        },
+        {
+          "id": "bertha-3",
+          "beat": "obstacle",
+          "visual": "document_photo",
+          "caption": "zwölf Stunden",
+          "spoken": "Die Strecke führte über größtenteils unbefestigte Wege. Nach mehr als zwölf Stunden und über hundert Kilometern kamen sie an.",
+          "critical": [
+            "zwölf Stunden",
+            "hundert Kilometern"
+          ],
+          "asset_ids": [
+            "motorwagen"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch",
+            "pforzheim"
+          ],
+          "claim_ids": [
+            "claim-3"
+          ]
+        },
+        {
+          "id": "bertha-4",
+          "beat": "obstacle",
+          "visual": "architecture",
+          "caption": "Wiesloch",
+          "spoken": "Unterwegs ging ihnen in Wiesloch der Kraftstoff aus. Ein Tankstellennetz wie heute gab es noch nicht.",
+          "critical": [
+            "Wiesloch"
+          ],
+          "asset_ids": [
+            "apotheke"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch"
+          ],
+          "claim_ids": [
+            "claim-4"
+          ]
+        },
+        {
+          "id": "bertha-5",
+          "beat": "turn",
+          "visual": "architecture",
+          "caption": "Reinigungsmittel",
+          "spoken": "Der Apotheker verkaufte ihr Ligroin. Das wurde eigentlich als Reinigungsmittel angeboten, konnte aber auch den Motor antreiben.",
+          "critical": [
+            "Ligroin",
+            "Reinigungsmittel"
+          ],
+          "asset_ids": [
+            "apotheke"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch"
+          ],
+          "claim_ids": [
+            "claim-5"
+          ]
+        },
+        {
+          "id": "bertha-6",
+          "beat": "answer",
+          "visual": "document_photo",
+          "caption": "Bertha Benz",
+          "spoken": "Mit diesem Nachschub konnte die Fahrt weitergehen. Bertha Benz zeigte damit praktisch, wozu das noch skeptisch betrachtete Automobil fähig war.",
+          "critical": [
+            "Bertha Benz"
+          ],
+          "asset_ids": [
+            "motorwagen"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch",
+            "pforzheim"
+          ],
+          "claim_ids": [
+            "claim-6"
+          ]
+        },
+        {
+          "id": "bertha-7",
+          "beat": "present",
+          "visual": "portrait",
+          "caption": "erste Tankstelle",
+          "spoken": "Die Stadtapotheke in Wiesloch gilt deshalb heute als erste Tankstelle der Welt. Hinter der Autogeschichte stand auch eine Frau am Steuer.",
+          "critical": [
+            "erste Tankstelle"
+          ],
+          "asset_ids": [
+            "bertha"
+          ],
+          "source_keys": [
+            "benz",
+            "wiesloch"
+          ],
+          "claim_ids": [
+            "claim-7"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-1",
+          "text": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "claim-2",
+          "text": "Im August achtzehnhundertachtundachtzig fuhr sie mit ihren beiden Söhnen von Mannheim nach Pforzheim. Ohne ihren Mann vorher einzuweihen.",
+          "source_ids": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "claim-3",
+          "text": "Die Strecke führte über größtenteils unbefestigte Wege. Nach mehr als zwölf Stunden und über hundert Kilometern kamen sie an.",
+          "source_ids": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "claim-4",
+          "text": "Unterwegs ging ihnen in Wiesloch der Kraftstoff aus. Ein Tankstellennetz wie heute gab es noch nicht.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "claim-5",
+          "text": "Der Apotheker verkaufte ihr Ligroin. Das wurde eigentlich als Reinigungsmittel angeboten, konnte aber auch den Motor antreiben.",
+          "source_ids": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "claim-6",
+          "text": "Mit diesem Nachschub konnte die Fahrt weitergehen. Bertha Benz zeigte damit praktisch, wozu das noch skeptisch betrachtete Automobil fähig war.",
+          "source_ids": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "claim-7",
+          "text": "Die Stadtapotheke in Wiesloch gilt deshalb heute als erste Tankstelle der Welt. Hinter der Autogeschichte stand auch eine Frau am Steuer.",
+          "source_ids": [
+            0,
+            1
+          ]
+        }
+      ],
+      "media_credits": "Historisches Porträt und Illustration von 1888 gemeinfrei; heutige Apothekenansicht CC0. Ausschnitte und Kamerabewegungen: TAYVORIQ. Musik: Bach / Kimiko Ishizaka, CC0 1.0.\nBühler, Mannheim · https://commons.wikimedia.org/wiki/File:Berthabenzportrait.jpg · https://creativecommons.org/publicdomain/mark/1.0/\nG. Franz · https://commons.wikimedia.org/wiki/File:Benz-Patent-Motorwagen_-_Illustrirte_Zeitung_1888.jpg · https://creativecommons.org/publicdomain/mark/1.0/\nChristina · https://commons.wikimedia.org/wiki/File:Landappbw_82205_1822_Apotheke_Stadt-Apotheke_Wiesloch_Wiesloch,_Hauptstra%C3%9Fe.jpg · http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "tiktok_media_credits": "Historische Originale gemeinfrei, heutige Apothekenansicht CC0. Schnitt: TAYVORIQ. Musik: Bach / Kimiko Ishizaka, CC0.",
+      "platform_description": "Bertha Benz auf der Fernfahrt 1888: Warum eine Apotheke in Wiesloch als erste Tankstelle der Welt gilt und welche Rolle Ligroin spielte.",
+      "youtube_tags": [
+        "Bertha Benz",
+        "Wiesloch",
+        "Automobil",
+        "Baden-Württemberg",
+        "Geschichte",
+        "TAYVORIQ"
+      ],
+      "tiktok_hashtags": [
+        "#BerthaBenz",
+        "#Wiesloch",
+        "#AutoGeschichte",
+        "#Wissen",
+        "#TAYVORIQ"
+      ],
+      "music_selection": {
+        "profile_id": "neutral_documentary",
+        "track_sha256": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+        "auditioned": true,
+        "reviewer": "retained_local_clap_audio_audit",
+        "review_method": "local_clap_audio_audition",
+        "human_audition": false,
+        "fit_reason": "Zurückhaltende, ruhige Klavierbegleitung für eine historische Pioniergeschichte; die Stimme bleibt im Vordergrund.",
+        "script_sha256": "5eee8f7e11c839cd816fa47f93424ee933bdfa398c386ad620b974eff360deab",
+        "audio_review": {
+          "schema": "tayvoriq-music-audio-review-v1",
+          "method": "local_clap_audio_audition",
+          "model": "laion/clap-htsat-unfused",
+          "model_revision": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a",
+          "track_sha256": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+          "profile_id": "neutral_documentary",
+          "topic": "historical working hours at Bosch",
+          "checks": [
+            {
+              "start_seconds": 0,
+              "similarity_scores": {
+                "Quiet gentle instrumental piano background music for a factual documentary.": 9.783825874328613,
+                "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.3476247787475586,
+                "Dark frightening horror suspense drone music.": 1.2482072114944458,
+                "A sad funeral melody with ominous atmosphere.": 7.023673057556152,
+                "A bright triumphant corporate advertising jingle.": 5.339423179626465
+              },
+              "passed": true
+            },
+            {
+              "start_seconds": 20,
+              "similarity_scores": {
+                "Quiet gentle instrumental piano background music for a factual documentary.": 10.416793823242188,
+                "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.4637144804000854,
+                "Dark frightening horror suspense drone music.": 1.111196517944336,
+                "A sad funeral melody with ominous atmosphere.": 7.167285442352295,
+                "A bright triumphant corporate advertising jingle.": 4.969387054443359
+              },
+              "passed": true
+            },
+            {
+              "start_seconds": 40,
+              "similarity_scores": {
+                "Quiet gentle instrumental piano background music for a factual documentary.": 10.145601272583008,
+                "Dramatic cinematic epic orchestral trailer music with loud drums.": 1.596959114074707,
+                "Dark frightening horror suspense drone music.": 0.811444878578186,
+                "A sad funeral melody with ominous atmosphere.": 6.74393367767334,
+                "A bright triumphant corporate advertising jingle.": 4.556493759155273
+              },
+              "passed": true
+            }
+          ],
+          "passed": true,
+          "human_audition": false,
+          "license_proof": {
+            "composer": "Johann Sebastian Bach",
+            "performer": "Kimiko Ishizaka",
+            "title": "Prelude No. 1 in C major, BWV 846",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg",
+            "license": "CC0 1.0",
+            "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "source_sha256": "abce13d492fbc909db3a00b27c66774220441bb31903f93cf2aef2d4084d93d2",
+            "recorded_at": "2015",
+            "source_excerpt_seconds": [
+              0,
+              62
+            ]
+          },
+          "limitation": "Automated audio/theme comparison; final editorial judgement remains part of the video review."
+        },
+        "audit_reused_from_run": 47825181222
+      },
+      "growth_brief": {
+        "audience_question": "Warum gilt eine Apotheke in Wiesloch als erste Tankstelle der Welt?",
+        "hook_candidates": [
+          "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin.",
+          "Die erste Tankstelle war eine Apotheke.",
+          "Warum stand am Anfang der Autogeschichte eine Apotheke?"
+        ],
+        "chosen_hook": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin.",
+        "first_frame": "Heutige Ansicht der tatsächlichen Stadtapotheke Wiesloch",
+        "first_payoff_seconds": 8,
+        "first_payoff": "Der Treibstoff hieß Ligroin.",
+        "measured_first_payoff_seconds": 4.84
+      },
+      "production_assets": {
+        "artifact_run_id": 48022300457,
+        "artifact_name": "tayvoriq-licensed-short-inputs",
+        "files_sha256": {
+          "narration.flac": "5ff88a5739fb5790c5d23283c857c7628f3d59e8d956b74e0782e9954616e78d",
+          "recognition.json": "a4eefc3ef92af6233aab469cfbf0d4abc0e3179a18e7adfd96691b7340ac7b37",
+          "speech-proof.json": "0823ccb01ab40949bb2b3a1cba0ae5121aa267779633b464c0e1efc7f17a03da",
+          "score.m4a": "f143134f597830a08d7d262bf654ee7d9a9a07c23efdf208e1cd557d24d38f66",
+          "music-review.json": "b1a740c0d5535185f792aaeb228eb07563a9ccff3618023c94af2b7929521ba3",
+          "music-license.json": "86b6f4291be8c71d4fa3f6fd979b1509eb67666308093a3f56bf937c137175ad",
+          "media/bertha.jpg": "cea5f79b190795f1f606c883c73b1753456aed2b1836c6981aab087577753612",
+          "media/motorwagen.jpg": "1e94ff8595b93cf9a9079b2d488a95e2a1aef6f42360d79fe148d9a529b5ef15",
+          "media/apotheke.jpg": "35a36a65ab9f402b1c0e51726c3ceef963fdd95704e6504dbc1e6a6feef85a18"
+        }
+      },
+      "production_route": {
+        "schema": "tayvoriq-licensed-documentary-short-v1",
+        "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+        "implementation_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257",
+        "verification_run_id": 48022300457,
+        "additional_cost_budget_eur": 0,
+        "contract_tests_passed": true,
+        "ffmpeg_smoke_passed": true,
+        "verification_receipt": {
+          "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+          "tested_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257",
+          "run_id": 48022300457,
+          "plan_sha256": "526bc653f08777a35628f5e239ab17fd4b68241135f5e38a204a375d0551a948",
+          "quality_gates_weakened": false,
+          "verified_visual_scenes": 7,
+          "postmux_verified": true,
+          "artifact_id": 16151630037
+        },
+        "original_images_reviewed": true,
+        "final_export_check": "PRIVATE_FULL_QUALITY_GATE"
+      }
+    },
+    "sources": [
+      {
+        "id": "benz",
+        "publisher": "Mercedes-Benz Group",
+        "url": "https://group.mercedes-benz.com/unternehmen/tradition/gruender-wegbereiter/bertha-benz.html",
+        "reporting_origin": "Eigene Unternehmensgeschichte, archivische Darstellung",
+        "supports": "Fernfahrt 1888 mit zwei Söhnen; Mannheim nach Pforzheim; mehr als zwölf Stunden und über 100 Kilometer; Benzin aus einer Apotheke."
+      },
+      {
+        "id": "wiesloch",
+        "publisher": "Stadt Wiesloch, Museum Stadt-Apotheke",
+        "url": "https://www.wiesloch.de/kultur--freizeit/museen/apothekenmuseum",
+        "reporting_origin": "Städtische Darstellung des örtlichen Apothekenmuseums",
+        "supports": "Fernfahrt am 5. August 1888; Kraftstoffnachschub Ligroin, als Antifleckenmittel angeboten; Bezeichnung erste Tankstelle der Welt."
+      },
+      {
+        "id": "pforzheim",
+        "publisher": "Stadt Pforzheim, Institut für Stadtgeschichte",
+        "url": "https://www.pforzheim.de/stadt/stadtgeschichte/historische-stelen/bertha-benz.html",
+        "reporting_origin": "Städtisches Archiv und historische Informationstafel",
+        "supports": "Fernfahrt im August 1888 mit beiden Söhnen von Mannheim nach Pforzheim, über 100 Kilometer, Beitrag zum Durchbruch des Automobils."
+      }
+    ],
+    "independent_news_count": 3,
+    "verified_at": "2026-12-08T08:44:53.939285+00:00",
+    "quality_gates_weakened": false,
+    "fallback_editorial_answers": {
+      "what_happened": "Warum Bertha Benz ihr Auto in einer Apotheke betankte.",
+      "why_happening": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin.",
+      "who_is_affected": "Menschen, deren Alltag mit dem beschriebenen Thema verbunden ist.",
+      "personal_impact": "Die Stadtapotheke in Wiesloch gilt deshalb heute als erste Tankstelle der Welt. Hinter der Autogeschichte stand auch eine Frau am Steuer.",
+      "action_now": "Die Stadtapotheke in Wiesloch gilt deshalb heute als erste Tankstelle der Welt. Hinter der Autogeschichte stand auch eine Frau am Steuer."
+    }
+  },
+  "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
+  "primary_hook": "An einer Apotheke tankte Bertha Benz ihr Auto. Der Treibstoff hieß Ligroin.",
+  "state_history": [
+    {
+      "state": "APPROVED",
+      "at": "2026-12-08T08:51:19Z",
+      "actor": "chat_direct_user_authorization"
+    }
+  ],
+  "contract_sha256": "5f9510c86e2a743c097cdec1c7fdf576e24e2230bcf5de985861860cd6a31077",
+  "series_pilot_route": {
+    "schema": "tayvoriq-licensed-documentary-short-v1",
+    "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+    "implementation_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257",
+    "verification_run_id": 48022300457,
+    "additional_cost_budget_eur": 0,
+    "contract_tests_passed": true,
+    "ffmpeg_smoke_passed": true,
+    "verification_receipt": {
+      "state": "LICENSED_DOCUMENTARY_SHORT_VERIFIED",
+      "tested_sha": "8ad0594cc3ad6edf83798f6688d47e5efdbc7257",
+      "run_id": 48022300457,
+      "plan_sha256": "526bc653f08777a35628f5e239ab17fd4b68241135f5e38a204a375d0551a948",
+      "quality_gates_weakened": false,
+      "verified_visual_scenes": 7,
+      "postmux_verified": true,
+      "artifact_id": 16151630037
+    },
+    "original_images_reviewed": true,
+    "final_export_check": "PRIVATE_FULL_QUALITY_GATE"
+  },
+  "story_pending_at": "2026-12-08T08:51:19Z"
+}

@@ -1,13 +1,13 @@
 {
   "schema": "tayvoriq-active-production-request-v1",
-  "state": "COMPLETED",
-  "request_id": "story-bosch-achtstunden-20261207",
-  "selection_id": "bosch-achtstundentag-1906",
-  "approval_key": "story:chat_direct_user_authorization:bosch-achtstunden-20261207",
-  "approved_at": "2026-12-07T13:03:25Z",
-  "contract_sha256": "fd767ea903cb070f76eec26d8a1442af66cba040e25f260aa031d2990b8c967c",
-  "source_context_sha256": "3d349665148073719082fb76c1c6b55633392f0138cec74ebbd327d81ab2995a",
-  "golden_path_run_id": 47826417122,
+  "state": "ACTIVE",
+  "request_id": "story-bertha-benz-20261208",
+  "selection_id": "bertha-benz-apotheke",
+  "approval_key": "story:chat_direct_user_authorization:bertha-benz-20261208",
+  "approved_at": "2026-12-08T08:51:19Z",
+  "contract_sha256": "5f9510c86e2a743c097cdec1c7fdf576e24e2230bcf5de985861860cd6a31077",
+  "source_context_sha256": "95f6aa115fb4760116429154c751cbbc644926099a3cc7805607881c12409c32",
+  "golden_path_run_id": 0,
   "recovery_generation": 0,
   "production_profile": "story_explainer_v1",
   "execution_backend": "contabo_private_runner",
@@ -15,8 +15,6 @@
   "allow_recovery": false,
   "allow_publish": false,
   "allow_notifications": true,
-  "reason": "contabo-review-delivered",
-  "updated_at": "2026-12-08T07:28:12.563509+00:00",
-  "execution_run_id": 47826473095,
-  "completed_at": "2026-12-07T13:14:03.398772+00:00"
+  "reason": "story-controller-dispatch-pending",
+  "updated_at": "2026-12-08T08:51:19Z"
 }
