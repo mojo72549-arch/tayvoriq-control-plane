@@ -11,9 +11,6 @@ on:
       delivery_key:
         type: string
         required: false
-  workflow_run:
-    workflows: [Deploy Telegram Approval Worker]
-    types: [completed]
 permissions:
   contents: write
 concurrency:
@@ -21,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deliver:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
