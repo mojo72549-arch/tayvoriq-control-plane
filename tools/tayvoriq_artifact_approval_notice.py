@@ -1,51 +1,125 @@
-"""Confirm the YouTube receipt and hand the TikTok upload package to Telegram."""
-from __future__ import annotations
-
+"""After confirmed YouTube publication, remove review and deliver the TikTok package."""
+import base64
+from copy import deepcopy
+import hashlib
 import json
 import os
-import re
-import sys
 from pathlib import Path
+import sys
 
 import requests
+from tayvoriq_artifact_approval import validate_decision
 
 
-def deliver_package(job, youtube_url, review_id):
-    if not re.fullmatch(r'[0-9]{1,20}', review_id):
-        raise ValueError('TIKTOK_REVIEW_ID_INVALID')
+def telegram(method, data, files=None):
+    response = requests.post('https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/' + method,
+        data=data, files=files, timeout=(10, 180))
+    payload = response.json()
+    if (method == 'deleteMessage' and response.status_code == 400
+            and payload.get('description', '').lower() == 'bad request: message to delete not found'):
+        return True
+    response.raise_for_status()
+    if payload.get('ok') is not True:
+        raise ValueError('TELEGRAM_HANDOFF_UNCONFIRMED:' + method)
+    return payload['result']
+
+
+def deliver_package(job, decision, publication, save, replace_messages=()):
+    rid = str(decision.get('review_id', ''))
+    validate_decision(decision, rid)
+    youtube = publication.get('youtube') or {}
+    if (publication.get('state') != 'YOUTUBE_PUBLISHED' or str(publication.get('review_id')) != rid
+            or publication.get('decision_id') != decision['decision_id']
+            or publication.get('telegram_message_id') != decision['telegram_message_id']
+            or youtube.get('status') != 'uploaded' or youtube.get('privacy_status') != 'public'
+            or not youtube.get('video_id')
+            or youtube.get('url') != 'https://www.youtube.com/watch?v=' + youtube['video_id']):
+        raise ValueError('CONFIRMED_YOUTUBE_PUBLICATION_REQUIRED')
+    job = Path(job)
+    for name in ['short_tiktok.mp4', 'tiktok_caption.txt']:
+        if hashlib.sha256((job / name).read_bytes()).hexdigest() != decision['files_sha256'][name]:
+            raise ValueError('APPROVED_REVIEW_FILE_CHANGED:' + name)
     caption = (job / 'tiktok_caption.txt').read_text(encoding='utf-8').strip()
-    heading = f'YouTube veröffentlicht\n{youtube_url}\n\nTikTok-Uploadpaket zur manuellen Veröffentlichung\n'
-    text = heading + caption if len(heading + caption) <= 1024 else caption
-    video = job / 'short_tiktok.mp4'
-    token = os.environ['TELEGRAM_BOT_TOKEN']
-    chat_id = os.environ['TELEGRAM_CHAT_ID']
-    try:
+    if not caption or len(caption.encode('utf-16-le')) // 2 > 4096:
+        raise ValueError('TIKTOK_DESCRIPTION_INVALID')
+    chat = str(os.environ['TELEGRAM_CHAT_ID'])
+    handoff = deepcopy(publication.get('telegram_handoff') or {})
+    handoff.setdefault('deleted_review_messages', [])
+
+    def remember(key, value):
+        handoff[key] = value
+        save(deepcopy(handoff))
+
+    def sent(method, data, files=None):
+        message = telegram(method, {'chat_id':chat, **data}, files)
+        if (type(message.get('message_id')) is not int or message['message_id'] <= 0
+                or str((message.get('chat') or {}).get('id')) != chat):
+            raise ValueError('TELEGRAM_HANDOFF_MESSAGE_UNCONFIRMED')
+        return message
+
+    messages = [decision['telegram_message_id'], *(row['message_id'] for row in
+        decision.get('telegram_review_copies', []) if str(row.get('chat_id')) == chat)]
+    for message_id in dict.fromkeys(messages):
+        if message_id not in handoff['deleted_review_messages']:
+            telegram('deleteMessage', {'chat_id':chat, 'message_id':message_id})
+            remember('deleted_review_messages', handoff['deleted_review_messages'] + [message_id])
+    if not handoff.get('youtube_message_id'):
+        message = sent('sendMessage', {'text':'✅ YouTube veröffentlicht\n\n' + youtube['url']})
+        remember('youtube_message_id', message['message_id'])
+    if not handoff.get('tiktok_document_message_id'):
+        video = job / 'short_tiktok.mp4'
         with video.open('rb') as stream:
-            response = requests.post(f'https://api.telegram.org/bot{token}/sendDocument',
-                                     data={'chat_id': chat_id, 'caption': text[:1024],
-                                           'disable_content_type_detection': 'true', 'protect_content': 'false'},
-                                     files={'document': (f'TAYVORIQ_TikTok_{review_id}.mp4', stream, 'video/mp4')},
-                                     timeout=(10, 180))
-        response.raise_for_status()
-        payload = response.json()
-        message = payload.get('result') or {}
-        media = message.get('document') or message.get('video') or {}
-        if (payload.get('ok') is not True or type(message.get('message_id')) is not int
-                or message['message_id'] <= 0 or str((message.get('chat') or {}).get('id')) != chat_id
-                or message.get('has_protected_content') or not media.get('file_id')
-                or (media.get('file_size') is not None and media['file_size'] != video.stat().st_size)):
-            raise ValueError('telegram message has no matching downloadable attachment')
-    except (requests.RequestException, ValueError, OSError) as exc:
-        raise RuntimeError(f'TIKTOK_PACKAGE_DELIVERY_UNCONFIRMED:{type(exc).__name__}') from None
-    print(f'TIKTOK_PACKAGE_DELIVERED:{message["message_id"]}')
-    return message['message_id']
+            message = sent('sendDocument', {'caption':'TikTok-Video zum Herunterladen', 'protect_content':'false',
+                'disable_content_type_detection':'true'},
+                {'document':(f'TAYVORIQ_TikTok_{rid}.mp4', stream, 'video/mp4')})
+        media = message.get('document') or {}
+        if (message.get('has_protected_content') or not media.get('file_id')
+                or media.get('file_size', video.stat().st_size) != video.stat().st_size):
+            raise ValueError('TIKTOK_DOWNLOAD_UNCONFIRMED')
+        remember('tiktok_document_message_id', message['message_id'])
+    if not handoff.get('tiktok_description_message_id'):
+        message = sent('sendMessage', {'text':caption, 'disable_web_page_preview':'true'})
+        remember('tiktok_description_message_id', message['message_id'])
+    for message_id in replace_messages:
+        if type(message_id) is not int or message_id <= 0 or message_id in messages:
+            raise ValueError('OBSOLETE_PACKAGE_MESSAGE_INVALID')
+        if message_id not in handoff.get('replaced_package_messages', []):
+            telegram('deleteMessage', {'chat_id':chat, 'message_id':message_id})
+            remember('replaced_package_messages', handoff.get('replaced_package_messages', []) + [message_id])
+    remember('state', 'DELIVERED')
+    print('YOUTUBE_REVIEW_REMOVED_TIKTOK_PACKAGE_DELIVERED')
+    return handoff
 
 
 def main():
     job = Path(sys.argv[1])
-    youtube = json.loads((job / 'publish_result.json').read_text())['results']['youtube_shorts']
-    deliver_package(job, youtube['url'], job.name)
+    rid = job.name
+    root = 'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/'
+    headers = {'Authorization':'Bearer ' + os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json'}
+
+    def read(path):
+        response = requests.get(root + path + '?ref=main', headers=headers, timeout=30)
+        response.raise_for_status()
+        file = response.json()
+        return file['sha'], json.loads(base64.b64decode(file['content']))
+
+    path = '.automation/tayvoriq-publications/' + rid + '.json'
+    _, publication = read(path)
+    _, decision = read('.automation/tayvoriq-artifact-decisions/' + rid + '.json')
+
+    def save(handoff):
+        sha, latest = read(path)
+        if latest.get('decision_id') != publication['decision_id'] or latest.get('youtube') != publication['youtube']:
+            raise ValueError('PUBLICATION_CHANGED_DURING_HANDOFF')
+        latest['telegram_handoff'] = handoff
+        response = requests.put(root + path, headers=headers, timeout=30, json=dict(branch='main', sha=sha,
+            message='Record ordered Telegram handoff after verified YouTube publication',
+            content=base64.b64encode((json.dumps(latest, ensure_ascii=False, indent=2)+'\n').encode()).decode()))
+        response.raise_for_status()
+
+    deliver_package(job, decision, publication, save, [int(value) for value in sys.argv[2:]])
 
 
 if __name__ == '__main__':
     main()
+

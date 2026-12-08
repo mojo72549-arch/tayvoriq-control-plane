@@ -1,0 +1,52 @@
+name: TAYVORIQ Published Telegram Handoff
+on:
+  push:
+    branches: [main]
+    paths: [.github/run-now/tayvoriq-telegram-published-handoff.json]
+permissions:
+  contents: write
+concurrency:
+  group: tayvoriq-published-telegram-handoff
+  cancel-in-progress: false
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate the already published YouTube review
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          command=json.loads(Path('.github/run-now/tayvoriq-telegram-published-handoff.json').read_text())
+          rid=str(command['review_id'])
+          assert re.fullmatch(r'[0-9]{1,20}',rid),'INVALID_REVIEW_ID'
+          publication=json.loads(Path('.automation/tayvoriq-publications/'+rid+'.json').read_text())
+          assert publication['state']=='YOUTUBE_PUBLISHED','CONFIRMED_YOUTUBE_PUBLICATION_REQUIRED'
+          assert publication['decision_id']==command['existing_decision_id'],'APPROVAL_CHANGED'
+          assert all(type(mid) is int and mid>0 for mid in command.get('replace_messages',[]))
+          with open(os.environ['GITHUB_ENV'],'a') as out:out.write('REVIEW_ID='+rid+'\n')
+          PY
+      - name: Test the ordered Telegram handoff
+        run: |
+          python3 -m pip install -q requests
+          python3 -m unittest discover -s tests -p test_artifact_approval_notice.py
+      - name: Restore only the existing approved package
+        run: python3 tools/tayvoriq_restore_approved_bundle.py "$REVIEW_ID"
+      - name: Remove the completed review and deliver TikTok download and description
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          command=json.loads(Path('.github/run-now/tayvoriq-telegram-published-handoff.json').read_text())
+          root='approved-artifact/implementation/site/tayvoriq/runs/'+os.environ['REVIEW_ID']
+          subprocess.run(['python3','tools/tayvoriq_artifact_approval_notice.py',root,
+              *map(str,command.get('replace_messages',[]))],check=True)
+          PY
