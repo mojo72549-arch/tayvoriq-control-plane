@@ -510,5 +510,27 @@
       "implementation_sha": "953acbf1af582c37f8b46d265fac5ece49c55006"
     }
   ],
-  "execution_backend": "contabo_private_runner"
+  "execution_backend": "contabo_private_runner",
+  "codefix_recovery": {
+    "status": "REPLAY_DISPATCHED",
+    "request_substate": "DISPATCHED",
+    "replay_run_id": 48027098371,
+    "replay_implementation_sha": "953acbf1af582c37f8b46d265fac5ece49c55006",
+    "codefix_detection_reason": "production-green-implementation-changed",
+    "active_pointer_verified": true,
+    "exact_source_request_required": true,
+    "same_generation_replay_required": true,
+    "quality_gates_weakened": false
+  },
+  "contabo_handoff": {
+    "schema": "tayvoriq-contabo-handoff-v1",
+    "controller_run_id": 48027098371,
+    "worker_run_id": 48027151771,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "checkpoint_release": "",
+    "request_id": "story-jeans-nieten-20261208",
+    "source_context_sha256": "e81a139e8772a254e4cd0541e75953bae967a79918bb4fa51068e3315f662de3",
+    "contract_sha256": "78826162b5bfefb09b9504341931358942b91d77da4042ae3d9e64810f25b94a",
+    "quality_gates_weakened": false
+  }
 }
