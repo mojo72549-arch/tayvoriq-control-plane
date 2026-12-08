@@ -15,9 +15,9 @@
         "motorwagen": "b7a919b64a0b6c2141922d4d27c593ee6ec9c0c5",
         "apotheke": "1c62945be13a8ff81fc2dac4e610b4a37d53bc2d"
       },
-      "state": "PRODUCTION_RUNNING",
+      "state": "PARK_REQUESTED",
       "publication_authorized": false,
-      "detail": "Geprüfter Master wird an den kanonischen Review gebunden.",
+      "detail": "Geprüfte Fassung wird im Portfolio abgelegt.",
       "attempts": [
         {
           "run_id": 48016656983,
@@ -31,7 +31,8 @@
           "outcome": "EDITORIAL_METADATA_CONTRACT_COMPLETED",
           "voice_checkpoint_preserved": true
         }
-      ]
+      ],
+      "review_run_id": 48023565410
     },
     {
       "episode_id": "jeans-nieten",
@@ -67,5 +68,5 @@
       ]
     }
   ],
-  "checked_at": "2026-12-08T09:07:14.656388+00:00"
+  "checked_at": "2026-12-08T09:08:40.417788+00:00"
 }
