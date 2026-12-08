@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "run_id": "48027098371",
+  "run_attempt": "1",
+  "source_request_id": "story-jeans-nieten-20261208",
+  "source_context_sha256": "e81a139e8772a254e4cd0541e75953bae967a79918bb4fa51068e3315f662de3",
+  "studio_sha": "953acbf1af582c37f8b46d265fac5ece49c55006",
+  "checkpoint_restored": true,
+  "tools": [],
+  "findings": [],
+  "stations": [
+    {
+      "id": "sources",
+      "state": "success",
+      "detail": "Der freigegebene Quellenkontext ist unverändert im geprüften Videopaket gebunden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+      "outputs": {}
+    },
+    {
+      "id": "preflight",
+      "state": "success",
+      "detail": "Die gespeicherten Dateien stammen aus dem erfolgreich abgeschlossenen, an diesen Auftrag gebundenen Contabo-Lauf.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+      "outputs": {
+        "execution_run_id": 48027151771,
+        "implementation_sha": "953acbf1af582c37f8b46d265fac5ece49c55006"
+      }
+    },
+    {
+      "id": "script",
+      "state": "success",
+      "detail": "Beide deutschen Skripte sind vorhanden und im fertigen Video geprüft. Der gespeicherte Text wurde wiederverwendet.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+      "outputs": {}
+    },
+    {
+      "id": "scenes",
+      "state": "success",
+      "detail": "Die Szenenpläne beider Ausgaben sind im geprüften Paket vorhanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+      "outputs": {
+        "youtube_shorts": 7,
+        "tiktok": 7
+      }
+    },
+    {
+      "id": "voice",
+      "state": "success",
+      "detail": "Beide Sprecheraufnahmen sind im fertigen Export mit dem gesprochenen Text abgeglichen und bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "47abc1f80de75424fb86afc01fdac717cb20890f04a01afa0198d6beb32c3dd0",
+      "outputs": {}
+    },
+    {
+      "id": "visuals",
+      "state": "success",
+      "detail": "Die Motive beider Ausgaben haben die vollständige Einzelprüfung bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "47abc1f80de75424fb86afc01fdac717cb20890f04a01afa0198d6beb32c3dd0",
+      "outputs": {}
+    },
+    {
+      "id": "captions",
+      "state": "success",
+      "detail": "Die Untertitel für alle geplanten Szenen sind in beiden Exporten belegt.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+      "outputs": {
+        "subtitle_scenes": 14
+      }
+    },
+    {
+      "id": "render",
+      "state": "success",
+      "detail": "YouTube- und TikTok-Datei sind vollständig vorhanden und haben die technische Abschlussprüfung bestanden.",
+      "artifact": "bound-review/job.json",
+      "artifact_sha256": "1ef93006b9925de6bb9199b68e993b43de870b99c7c2d0e572d6d70833219b3f",
+      "outputs": {}
+    },
+    {
+      "id": "quality",
+      "state": "success",
+      "detail": "Fakten, Stimme, Bilder, Untertitel und Tonmischung sind für beide fertigen Ausgaben bestanden.",
+      "artifact": "bound-review/preapproval_ai_audit.json",
+      "artifact_sha256": "47abc1f80de75424fb86afc01fdac717cb20890f04a01afa0198d6beb32c3dd0",
+      "outputs": {}
+    }
+  ],
+  "scores": [],
+  "scripts": {
+    "youtube_shorts": "Die Nieten an deiner Jeans sollen verhindern, dass die Taschennähte aufreißen. Die Idee entstand für Arbeitshosen. Gerade an den Ecken der Taschen wurde der Stoff stark belastet. Dort konnten die Nähte nachgeben. Ein Schneider verstärkte diese Stellen mit kleinen Metallnieten. So sollte die Verbindung den Belastungen besser standhalten. Für die Vermarktung tat er sich mit dem aus Bayern stammenden Stoffhändler Levi Strauss zusammen. Im Mai achtzehnhundertdreiundsiebzig erhielten die beiden ein amerikanisches Patent für die verstärkten Taschenöffnungen. Genau dieses Detail wurde zu einem Kennzeichen der Jeans. Die kleinen Punkte waren ursprünglich also eine praktische Verstärkung für Arbeitskleidung. Wenn du deine Jeans ansiehst, steckt an den Taschenecken ein Stück Technikgeschichte. Eine kleine Lösung für eine Naht, die halten sollte.",
+    "tiktok": "Die Nieten an deiner Jeans sollen verhindern, dass die Taschennähte aufreißen. Die Idee entstand für Arbeitshosen. Gerade an den Ecken der Taschen wurde der Stoff stark belastet. Dort konnten die Nähte nachgeben. Ein Schneider verstärkte diese Stellen mit kleinen Metallnieten. So sollte die Verbindung den Belastungen besser standhalten. Für die Vermarktung tat er sich mit dem aus Bayern stammenden Stoffhändler Levi Strauss zusammen. Im Mai achtzehnhundertdreiundsiebzig erhielten die beiden ein amerikanisches Patent für die verstärkten Taschenöffnungen. Genau dieses Detail wurde zu einem Kennzeichen der Jeans. Die kleinen Punkte waren ursprünglich also eine praktische Verstärkung für Arbeitskleidung. Wenn du deine Jeans ansiehst, steckt an den Taschenecken ein Stück Technikgeschichte. Eine kleine Lösung für eine Naht, die halten sollte."
+  },
+  "provenance": {
+    "kind": "immutable-delivered-review",
+    "artifact_run_id": 48029684864,
+    "execution_repository": "mojo72549-arch/shorts-agent-studio",
+    "execution_run_id": 48027151771,
+    "observation_attempt": 1,
+    "telegram_message_id": 4187
+  }
+}
