@@ -1,6 +1,6 @@
 {
   "request_id": "story-jeans-nieten-20261208",
-  "status": "APPROVED",
+  "status": "DISPATCHED",
   "source": "story_topic_approval",
   "approved_via": "chat_direct_user_authorization",
   "approval_key": "story:chat_direct_user_authorization:jeans-nieten-20261208",
@@ -470,6 +470,11 @@
       "state": "APPROVED",
       "at": "2026-12-08T09:12:48Z",
       "actor": "chat_direct_user_authorization"
+    },
+    {
+      "state": "DISPATCHED",
+      "at": "2026-12-08T09:12:48Z",
+      "actor": "story-dispatcher"
     }
   ],
   "contract_sha256": "78826162b5bfefb09b9504341931358942b91d77da4042ae3d9e64810f25b94a",
@@ -494,6 +499,15 @@
     "original_images_reviewed": true,
     "final_export_check": "PRIVATE_FULL_QUALITY_GATE"
   },
-  "story_pending_at": "2026-12-08T09:12:48Z",
-  "story_dispatch_submitted_at": "2026-12-08T09:12:48Z"
+  "story_pending_at": null,
+  "story_dispatch_submitted_at": null,
+  "golden_path_run_id": 48027098371,
+  "active_story_implementation_sha": "953acbf1af582c37f8b46d265fac5ece49c55006",
+  "story_dispatches": [
+    {
+      "run_id": 48027098371,
+      "accepted_at": "2026-12-08T09:12:48Z",
+      "implementation_sha": "953acbf1af582c37f8b46d265fac5ece49c55006"
+    }
+  ]
 }
