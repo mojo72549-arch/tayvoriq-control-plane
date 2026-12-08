@@ -31,9 +31,10 @@ class ReadyPortfolioTest(unittest.TestCase):
                 (pointer, previous, {**publication, 'decision_id':'other'}),
                 (pointer, {**previous, 'source_context_sha256':'d'*64}, publication)]:
             with self.subTest(pointer=bad_pointer, publication=bad_publication):
-                with self.assertRaisesRegex(AssertionError, 'FINISH_OR_PARK'):
-                    transition(self.request, decision, self.delivery, bad_pointer, inventory,
-                        command, 'later', bad_decision, bad_publication)
+                _, pending, kept = transition(self.request, decision, self.delivery, bad_pointer, inventory,
+                    command, 'later', bad_decision, bad_publication)
+                self.assertEqual(kept, bad_pointer)
+                self.assertEqual(pending['state'], 'PENDING')
 
     def setUp(self):
         self.request = dict(request_id='story-test', golden_path_run_id=10, source_context_sha256='a'*64,
@@ -70,6 +71,9 @@ class ReadyPortfolioTest(unittest.TestCase):
         inventory,decision,pointer=transition(self.request,self.decision,self.delivery,self.pointer,{},self.command,'now')
         for state in ['ACTIVE','COMPLETED']:
             busy=dict(state=state,request_id='another-film',golden_path_run_id=99)
-            with self.assertRaisesRegex(AssertionError,'CURRENT_WORK'):
-                transition(self.request,decision,self.delivery,busy,inventory,{**self.command,'operation':'resume'},'later')
+            stock, pending, kept = transition(self.request,decision,self.delivery,busy,inventory,
+                {**self.command,'operation':'resume','id':'independent-recall'},'later')
+            self.assertEqual(kept,busy)
+            self.assertEqual(pending['state'],'PENDING')
+            self.assertEqual(stock['videos'][0]['status'],'AWAITING_TELEGRAM')
 

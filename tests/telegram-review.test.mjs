@@ -12,12 +12,13 @@ function fixture(t){
     controller_run_id:100,message_id:123,file_id:'verified-file',files_sha256:files};
   const request={request_id:pointer.request_id,source_context_sha256:hash,topic:'Unsere Uhrzeit',production_completion:{
     state:'REVIEW_READY',golden_path_run_id:100,quality_gates_weakened:false,telegram_message_id:123}};
+  const inventory={schema:'tayvoriq-ready-portfolio-v1',videos:[]};
   const calls=[],writes=[];let version='version-1';let failWrite=false;
   const content=data=>Response.json({encoding:'base64',sha:version,content:Buffer.from(JSON.stringify(data)).toString('base64')});
   t.mock.method(globalThis,'fetch',async(url,options={})=>{
     const body=options.body?JSON.parse(options.body):null;calls.push({url,body});
     if(url.endsWith('?ref=main'))return content(url.includes('active-production-request')?pointer:
-      url.includes('/requests/')?request:url.includes('review-deliveries')?delivery:binding);
+      url.includes('ready-portfolio.json')?inventory:url.includes('/requests/')?request:url.includes('review-deliveries')?delivery:binding);
     if(url.endsWith('.json')&&options.method==='PUT'){
       if(url.includes('/tayvoriq-operator-access/'))return Response.json({content:{sha:'grant-version'}});
       assert.equal(body.sha,version);if(failWrite)return new Response('',{status:409});
@@ -33,7 +34,7 @@ function fixture(t){
     if(url.includes('api.telegram.org'))return Response.json({ok:true,result:{message_id:201}});
     throw Error('Unexpected request');
   });
-  return {pointer,delivery,request,calls,writes,get binding(){return binding;},set failWrite(v){failWrite=v;}};
+  return {pointer,delivery,request,inventory,calls,writes,get binding(){return binding;},set failWrite(v){failWrite=v;}};
 }
 function webhook(data,secret='secret',chat=42){
   return new Request('https://worker.example/',{method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':secret},
@@ -87,3 +88,26 @@ test('wrong webhook secrets and other chats cannot send videos',async t=>{
   const f=fixture(t);assert.equal((await worker.fetch(webhook({},'wrong'),env)).status,401);
   assert.equal((await worker.fetch(webhook({},'secret',43),env)).status,200);assert.equal(f.calls.length,0);
 });
+
+for(const action of ['approve','reject'])test('a recalled stock video remains actionable during another production: '+action,async t=>{
+  const f=fixture(t),stored=structuredClone(f.pointer);
+  f.binding.portfolio_hold={state:'RESUMED'};
+  f.inventory.videos.push({status:'AWAITING_TELEGRAM',publish_allowed:false,recall_key:'stock-one',
+    request_id:stored.request_id,run_id:100,source_context_sha256:hash,pointer:stored,files_sha256:files});
+  Object.assign(f.pointer,{state:'ACTIVE',request_id:'other-production',golden_path_run_id:101});
+  await deliverCurrentReview(env,'stock-one',{request_id:stored.request_id,run_id:100});
+  const callback={callback_query:{id:'clicked',data:'tayvoriq:artifact:'+action+':100',message:{message_id:200,chat:{id:42}}},message:undefined};
+  assert.equal((await worker.fetch(webhook(callback),env)).status,200);
+  assert.equal(f.binding.state,action==='approve'?'APPROVED':'REJECTED');
+  assert.equal(f.pointer.golden_path_run_id,101);assert.equal(f.pointer.state,'ACTIVE');
+});
+for(const change of [r=>r.status='HELD',r=>r.files_sha256={...files,'short_youtube.mp4':'b'.repeat(64)},
+  r=>r.source_context_sha256='b'.repeat(64),r=>r.publish_allowed=true])test('an invalid stock binding cannot bypass the current-review guard',async t=>{
+  const f=fixture(t),stored=structuredClone(f.pointer);f.binding.portfolio_hold={state:'RESUMED'};
+  const row={status:'AWAITING_TELEGRAM',publish_allowed:false,recall_key:'stock-one',
+    request_id:stored.request_id,run_id:100,source_context_sha256:hash,pointer:stored,files_sha256:files};
+  change(row);f.inventory.videos.push(row);Object.assign(f.pointer,{state:'ACTIVE',golden_path_run_id:101});
+  await assert.rejects(deliverCurrentReview(env,'stock-one',{request_id:stored.request_id,run_id:100}),/REVIEW_CHANGED/);
+  assert.equal(f.calls.filter(x=>x.url.endsWith('/sendVideo')).length,0);
+});
+

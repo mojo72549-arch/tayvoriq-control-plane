@@ -1,3 +1,4 @@
+import {portfolioReviewPointer} from './portfolio-review-binding.js';
 export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return new Response('ok');
@@ -582,7 +583,11 @@ async function decideArtifactReview(env, callback, chatId, action, reviewId) {
     const file = await current.json();
     if (file.encoding !== 'base64' || !file.sha) throw new Error('binding unreadable');
     const binding = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
-    const active=(await reviewRepoFile(env,'.github/state/tayvoriq-active-production-request.json'))?.data;
+    let active=(await reviewRepoFile(env,'.github/state/tayvoriq-active-production-request.json'))?.data;
+    if(binding.portfolio_hold?.state==='RESUMED'&&(active?.state!=='COMPLETED'
+        ||String(active.golden_path_run_id)!==reviewId||active.request_id!==binding.request_id)){
+      active=portfolioReviewPointer((await reviewRepoFile(env,'state/tayvoriq-ready-portfolio.json'))?.data,binding);
+    }
     if (binding.schema !== 'tayvoriq-artifact-approval' || String(binding.review_id) !== reviewId
         || active?.schema!=='tayvoriq-active-production-request-v1'||active.state!=='COMPLETED'
         ||String(active.golden_path_run_id)!==reviewId||!binding.request_id||active.request_id!==binding.request_id

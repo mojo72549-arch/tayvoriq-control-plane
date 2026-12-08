@@ -1,5 +1,6 @@
 // Re-send the current immutable review without re-rendering or authorizing publication.
 import {createControlLink} from './tayvoriq-control-access.js';
+import {portfolioReviewPointer} from './portfolio-review-binding.js';
 const pointerPath='.github/state/tayvoriq-active-production-request.json';
 const decode=file=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
 const encode=data=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(data,null,2)+'\n'),c=>String.fromCharCode(c)).join(''));
@@ -20,7 +21,15 @@ async function telegram(env,method,body){
 }
 export async function deliverCurrentReview(env,key,expected={}){
   if(!/^[A-Za-z0-9._:-]{1,100}$/.test(key||''))throw Error('INVALID_REVIEW_REQUEST');
-  const pointer=(await repo(env,pointerPath)).data,rid=String(pointer.golden_path_run_id||'');
+  let pointer=(await repo(env,pointerPath)).data;
+  if(expected.run_id&&(pointer.state!=='COMPLETED'||String(pointer.golden_path_run_id)!==String(expected.run_id))){
+    if(!/^\d{1,20}$/.test(String(expected.run_id)))throw Error('INVALID_REVIEW_REQUEST');
+    const [stock,decision]=await Promise.all([repo(env,'state/tayvoriq-ready-portfolio.json'),
+      repo(env,'.automation/tayvoriq-artifact-decisions/'+expected.run_id+'.json')]);
+    pointer=portfolioReviewPointer(stock.data,decision.data);
+    if(!pointer)throw Error('REVIEW_CHANGED');
+  }
+  const rid=String(pointer.golden_path_run_id||'');
   if(pointer.schema!=='tayvoriq-active-production-request-v1'||pointer.state!=='COMPLETED'||!/^\d{1,20}$/.test(rid)
       ||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(pointer.request_id||''))throw Error('NO_PENDING_REVIEW');
   if((expected.request_id&&expected.request_id!==pointer.request_id)||(expected.run_id&&String(expected.run_id)!==rid))throw Error('REVIEW_CHANGED');
@@ -75,3 +84,4 @@ export async function currentReview(request,env){
   try{await deliverCurrentReview(env,'telegram-'+update.update_id);return new Response('review delivered');}
   catch{await telegram(env,'sendMessage',{chat_id:env.TELEGRAM_CHAT_ID,text:'Das offene Video konnte gerade nicht erneut zugestellt werden oder wurde bereits entschieden. Mit /review kannst du den aktuellen Stand erneut abrufen.'});return new Response('review unavailable');}
 }
+

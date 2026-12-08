@@ -65,15 +65,14 @@ def transition(request, decision, delivery, pointer, inventory, command, now,
                 last_parked=dict(request_id=rid, run_id=run))
     else:
         if (command['operation'] == 'resume' and old and old['status'] == 'AWAITING_TELEGRAM'
-                and old.get('recall_key') == command.get('id') and decision['state'] == 'PENDING'
-                and pointer.get('request_id') == rid and pointer.get('golden_path_run_id') == run):
+                and old.get('recall_key') == command.get('id') and decision['state'] == 'PENDING'):
             return inventory, decision, pointer
         assert command['operation'] == 'resume' and old and old['status'] == 'HELD', 'HELD_VIDEO_REQUIRED'
         assert decision['state'] == 'HELD', 'HELD_DECISION_REQUIRED'
-        assert (pointer.get('state') == 'IDLE'
-                or published_current(pointer, current_decision, current_publication)), 'FINISH_OR_PARK_CURRENT_WORK_FIRST'
-        pointer = deepcopy(old['pointer'])
-        pointer.update(state='COMPLETED', reason='contabo-review-delivered', updated_at=now, allow_publish=False)
+        # A stock recall must not displace or interrupt another production/review.
+        if pointer.get('state') == 'IDLE' or published_current(pointer, current_decision, current_publication):
+            pointer = deepcopy(old['pointer'])
+            pointer.update(state='COMPLETED', reason='contabo-review-delivered', updated_at=now, allow_publish=False)
         decision['state'] = 'PENDING'
         decision['portfolio_hold'].update(state='RESUMED', resumed_at=now)
         old.update(status='AWAITING_TELEGRAM', recalled_at=now, recall_key=command.get('id'), publish_allowed=False)
