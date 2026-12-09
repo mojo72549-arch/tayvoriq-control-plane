@@ -12,6 +12,7 @@ from tayvoriq_preparation_admission import admit
 CONTROL = 'mojo72549-arch/tayvoriq-control-plane'
 STUDIO = 'mojo72549-arch/shorts-agent-studio'
 QUEUE = 'state/tayvoriq-preproduction.json'
+TERMINAL_STATES = {'STOCKED', 'BLOCKED', 'STOPPED'}
 
 
 def api(repository, path, token, body=None):
@@ -105,7 +106,7 @@ def main():
         # Refresh both phase receipts; admit only one canonical review at a time.
         occupied=False
         for row in file['data']['items']:
-            if row['state'] in {'STOCKED','BLOCKED'}:continue
+            if row['state'] in TERMINAL_STATES:continue
             try:advance(row,not occupied)
             except (urllib.error.HTTPError,TimeoutError) as error:
                 print('Will reconcile exact preproduction state:',type(error).__name__,flush=True)
@@ -121,7 +122,7 @@ def main():
                 print('Queue changed concurrently; reload exact bindings before reconciling.',flush=True)
                 time.sleep(2)
                 continue
-        if all(r['state'] in {'STOCKED','BLOCKED'} for r in file['data']['items']):return
+        if all(r['state'] in TERMINAL_STATES for r in file['data']['items']):return
         time.sleep(20)
     raise RuntimeError('PREPRODUCTION_OBSERVATION_DEADLINE_REACHED')
 
