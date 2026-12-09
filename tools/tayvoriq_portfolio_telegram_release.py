@@ -115,7 +115,17 @@ def deliver_review(job, path, file, decision):
         edited = telegram('editMessageReplyMarkup', {'chat_id': chat, 'message_id': message_id,
                                                      'reply_markup': json.dumps(keyboard)})
     except requests.HTTPError as error:
-        if error.response is None or 'message is not modified' not in error.response.json().get('description', '').lower():
+        if error.response is None:
+            raise
+        detail = error.response.json().get('description', '').lower()
+        if 'message to edit not found' in detail:
+            latest, record = read_remote(path)
+            if record.get('state') == 'PENDING' and record.get('portfolio_delivery', {}).get('id') == delivery['id']:
+                queue = {key: delivery[key] for key in ('id', 'requested_at')}
+                write(path, {**record, 'telegram_message_id': None,
+                             'portfolio_delivery': {**queue, 'state': 'QUEUED'}}, latest)
+            return
+        if 'message is not modified' not in detail:
             raise
         edited = True
     if edited is not True and (edited.get('message_id') != message_id or edited.get('reply_markup') != keyboard):
@@ -136,15 +146,34 @@ def youtube_result(job):
     return result
 
 
-def verify_youtube(video_id, key, *, request=requests.get, pause=time.sleep):
-    if not VIDEO_ID.fullmatch(video_id) or not key:
+def youtube_access_token():
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    names = ('YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN')
+    values = [os.environ.get(name, '').strip() for name in names]
+    if not all(values):
+        raise RuntimeError('YOUTUBE_CREDENTIALS_UNAVAILABLE')
+    client_id, client_secret, refresh_token = values
+    creds = Credentials(token=None, client_id=client_id, client_secret=client_secret,
+                        refresh_token=refresh_token, token_uri='https://oauth2.googleapis.com/token',
+                        scopes=['https://www.googleapis.com/auth/youtube'])
+    creds.refresh(Request())
+    if not creds.token:
+        raise RuntimeError('YOUTUBE_VERIFICATION_ACCESS_UNCONFIRMED')
+    return creds.token
+
+
+def verify_youtube(video_id, access_token, *, request=requests.get, pause=time.sleep):
+    if not VIDEO_ID.fullmatch(video_id) or not access_token:
         raise ValueError('YOUTUBE_PUBLIC_VERIFICATION_UNAVAILABLE')
     for delay in (0, 8, 15, 25, 40):
         if delay:
             pause(delay)
         try:
             response = request('https://www.googleapis.com/youtube/v3/videos',
-                               params={'part': 'status,snippet', 'id': video_id, 'key': key}, timeout=(5, 15))
+                               params={'part': 'status,snippet', 'id': video_id},
+                               headers={'Authorization': 'Bearer ' + access_token}, timeout=(5, 15))
             if not response.ok:
                 continue
             rows = response.json().get('items') or []
@@ -166,11 +195,8 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
     verify_package(job, decision, rid)
     path = PUBLICATIONS / review_path.name
 
+    access_token = youtube_access_token() if phase in {'publish', 'verify'} else None
     if phase == 'publish':
-        key = os.environ.get('YOUTUBE_API_KEY', '').strip()
-        if not key or any(not os.environ.get(name) for name in
-                          ('YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN')):
-            raise RuntimeError('YOUTUBE_CREDENTIALS_UNAVAILABLE')
         _, current = read_remote(review_path)
         if current != decision:
             raise RuntimeError('PORTFOLIO_APPROVAL_CHANGED')
@@ -198,7 +224,7 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         phase = 'verify'
 
     if phase == 'verify':
-        verification = verify_youtube(publication['youtube']['video_id'], os.environ['YOUTUBE_API_KEY'])
+        verification = verify_youtube(publication['youtube']['video_id'], access_token)
         if not verification:
             print('Upload receipt stored. YouTube verification will resume automatically.')
             return

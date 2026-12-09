@@ -82,7 +82,6 @@ jobs:
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       YOUTUBE_CATEGORY_ID: '28'
       PYTHONUTF8: '1'
     steps:
@@ -139,17 +138,17 @@ jobs:
           import json, os
           from pathlib import Path
           from tayvoriq_artifact_approval_notice import telegram
-          from tayvoriq_portfolio_telegram_release import verify_youtube, VIDEO_ID
+          from tayvoriq_portfolio_telegram_release import verify_youtube, youtube_access_token, VIDEO_ID
           bot = telegram('getMe', {})
           assert bot.get('username', '').lower() == 'tayvoriq_agent_bot', 'PORTFOLIO_TELEGRAM_BOT_UNCONFIRMED'
           chat = telegram('getChat', {'chat_id': os.environ['TELEGRAM_CHAT_ID']})
           assert chat.get('type') == 'private' and str(chat.get('id')) == os.environ['TELEGRAM_CHAT_ID'], 'PORTFOLIO_TELEGRAM_CHAT_UNCONFIRMED'
-          assert all(os.environ.get(key) for key in ('YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN', 'YOUTUBE_API_KEY')), 'YOUTUBE_CREDENTIALS_UNAVAILABLE'
+          access_token = youtube_access_token()
           records = json.loads(Path('state/tayvoriq-video-archive.json').read_text())['records']
           known = [r['platforms']['youtube']['video_id'] for r in records[:10]
                    if r.get('platforms', {}).get('youtube', {}).get('status') == 'PUBLISHED'
                    and VIDEO_ID.fullmatch(r['platforms']['youtube'].get('video_id') or '')]
-          assert known and verify_youtube(known[0], os.environ['YOUTUBE_API_KEY']), 'YOUTUBE_PUBLIC_VERIFICATION_UNAVAILABLE'
+          assert known and verify_youtube(known[0], access_token), 'YOUTUBE_PUBLIC_VERIFICATION_UNAVAILABLE'
           print('The private Telegram chat and public YouTube verification are reachable. No message sent and no upload attempted.')
           PY
       - name: Run the next authorized action
