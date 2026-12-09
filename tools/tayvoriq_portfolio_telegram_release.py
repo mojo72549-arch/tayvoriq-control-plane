@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import time
+from urllib.parse import urlparse
 from urllib.error import HTTPError
 
 import requests
@@ -146,7 +147,7 @@ def youtube_result(job):
     return result
 
 
-def youtube_access_token():
+def verify_youtube_upload_access():
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
 
@@ -157,35 +158,35 @@ def youtube_access_token():
     client_id, client_secret, refresh_token = values
     creds = Credentials(token=None, client_id=client_id, client_secret=client_secret,
                         refresh_token=refresh_token, token_uri='https://oauth2.googleapis.com/token',
-                        scopes=['https://www.googleapis.com/auth/youtube'])
+                        scopes=['https://www.googleapis.com/auth/youtube.upload'])
     creds.refresh(Request())
     if not creds.token:
         raise RuntimeError('YOUTUBE_VERIFICATION_ACCESS_UNCONFIRMED')
-    return creds.token
 
 
-def verify_youtube(video_id, access_token, *, request=requests.get, pause=time.sleep):
-    if not VIDEO_ID.fullmatch(video_id) or not access_token:
+def verify_youtube(video_id, *, request=requests.get, pause=time.sleep):
+    """Confirm that YouTube serves an embed for the exact uploaded video."""
+    if not VIDEO_ID.fullmatch(video_id):
         raise ValueError('YOUTUBE_PUBLIC_VERIFICATION_UNAVAILABLE')
     for delay in (0, 8, 15, 25, 40):
         if delay:
             pause(delay)
         try:
-            response = request('https://www.googleapis.com/youtube/v3/videos',
-                               params={'part': 'status,snippet', 'id': video_id},
-                               headers={'Authorization': 'Bearer ' + access_token}, timeout=(5, 15))
+            response = request('https://www.youtube.com/oembed',
+                               params={'url': 'https://www.youtube.com/watch?v=' + video_id, 'format': 'json'},
+                               timeout=(5, 15))
             if not response.ok:
                 continue
-            rows = response.json().get('items') or []
+            data = response.json()
         except (requests.RequestException, ValueError):
             continue
-        for row in rows:
-            status = row.get('status') or {}
-            if (row.get('id') == video_id and status.get('privacyStatus') == 'public'
-                    and status.get('uploadStatus') == 'processed'):
-                return {'provider': 'youtube_data_api', 'video_id': video_id, 'visibility': 'public',
-                        'upload_status': 'processed', 'channel_id': (row.get('snippet') or {}).get('channelId'),
-                        'verified_at': now()}
+        embed = re.search(r'src="([^"]+)"', str(data.get('html') or ''))
+        target = urlparse(embed.group(1)) if embed else None
+        if (data.get('provider_name') == 'YouTube' and data.get('type') == 'video'
+                and target and target.scheme == 'https' and target.hostname in {'www.youtube.com', 'www.youtube-nocookie.com'}
+                and target.path == '/embed/' + video_id):
+            return {'provider': 'youtube_oembed', 'video_id': video_id, 'embed_verified': True,
+                    'verified_at': now()}
     return None
 
 
@@ -195,8 +196,8 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
     verify_package(job, decision, rid)
     path = PUBLICATIONS / review_path.name
 
-    access_token = youtube_access_token() if phase in {'publish', 'verify'} else None
     if phase == 'publish':
+        verify_youtube_upload_access()
         _, current = read_remote(review_path)
         if current != decision:
             raise RuntimeError('PORTFOLIO_APPROVAL_CHANGED')
@@ -224,11 +225,14 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         phase = 'verify'
 
     if phase == 'verify':
-        verification = verify_youtube(publication['youtube']['video_id'], access_token)
+        if publication['youtube'].get('confirmed_privacy_status') != 'public':
+            raise RuntimeError('YOUTUBE_PUBLIC_VISIBILITY_UNCONFIRMED')
+        verification = verify_youtube(publication['youtube']['video_id'])
         if not verification:
             print('Upload receipt stored. YouTube verification will resume automatically.')
             return
-        publication = {**publication, 'state': 'YOUTUBE_PUBLISHED', 'youtube_verification': verification,
+        publication = {**publication, 'state': 'YOUTUBE_PUBLISHED',
+                       'youtube_verification': {**verification, 'visibility': 'public'},
                        'published_at': verification['verified_at'], 'tiktok_status': 'MANUAL_UPLOAD_REQUIRED'}
         write(path, publication, pub_file)
     elif phase != 'handoff':

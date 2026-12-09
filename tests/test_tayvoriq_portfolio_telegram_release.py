@@ -84,30 +84,28 @@ class PortfolioReleaseTest(unittest.TestCase):
                                              'telegram_handoff': {'state': 'DELIVERED'}}))
         self.assertIsNone(work_for(approved, {'state': 'YOUTUBE_UPLOADED', 'decision_id': 'other-click'}))
 
-    def test_public_verification_waits_for_matching_processed_video(self):
+    def test_youtube_public_embed_must_match_the_uploaded_video(self):
         video_id = 'abcdefghijk'
 
         class Response:
             ok = True
 
-            def __init__(self, rows):
-                self.rows = rows
+            def __init__(self, value):
+                self.value = value
 
             def json(self):
-                return {'items': self.rows}
+                return self.value
 
-        def row(id, privacy, upload):
-            return {'id': id, 'status': {'privacyStatus': privacy, 'uploadStatus': upload}}
+        def embed(id, host='www.youtube.com'):
+            return {'provider_name': 'YouTube', 'type': 'video',
+                    'html': f'<iframe src="https://{host}/embed/{id}?feature=oembed"></iframe>'}
 
-        results = iter([Response([]), Response([row(video_id, 'private', 'processed')]),
-                        Response([row(video_id, 'public', 'uploaded')]),
-                        Response([row('lmnopqrstuv', 'public', 'processed')]),
-                        Response([row(video_id, 'public', 'processed')])])
-        with patch('tayvoriq_portfolio_telegram_release.now', return_value='2026-12-09T15:00:00+00:00'):
-            data = verify_youtube(video_id, 'fake-key', request=lambda *a, **k: next(results), pause=lambda _: None)
+        results = iter([Response({}), Response(embed(video_id, 'outside.invalid')),
+                        Response(embed('lmnopqrstuv')), Response(embed(video_id))])
+        data = verify_youtube(video_id, request=lambda *a, **k: next(results), pause=lambda _: None)
         self.assertEqual(data['video_id'], video_id)
-        self.assertEqual(data['visibility'], 'public')
-        self.assertIsNone(verify_youtube(video_id, 'fake-key', request=lambda *a, **k: Response([]), pause=lambda _: None))
+        self.assertTrue(data['embed_verified'])
+        self.assertIsNone(verify_youtube(video_id, request=lambda *a, **k: Response({}), pause=lambda _: None))
 
 
 if __name__ == '__main__':
