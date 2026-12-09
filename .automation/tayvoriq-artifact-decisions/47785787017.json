@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_id": "47785787017",
   "request_id": "story-zacke-evening-20261207",
   "source_context_sha256": "ebabf29dd38a11790a2adb4786a1e24532c18031f6be0f286a981b8499d84211",
@@ -64,5 +64,8 @@
       "buttons_confirmed": true,
       "confirmed_at": "2026-12-09T05:59:50.581Z"
     }
-  ]
+  ],
+  "decision_id": "554522075879593870",
+  "decided_at": "2026-12-09T05:59:59.733Z",
+  "decided_via": "telegram_callback"
 }
