@@ -87,11 +87,19 @@
         "cab": "29eedac84b44ec59665b8eb45b4bd32a200c3453",
         "bridge": "acee6a03fa6809b52c52c9ea39df68dc4eb89327"
       },
-      "run_id": 48304767903,
-      "head_sha": "1b594cddb197f72f2f3feb848f061d2a502cc532",
-      "state": "BLOCKED",
+      "run_id": 48307874512,
+      "head_sha": "41b92989366782dfb862e046f08cc1b696fc89b2",
+      "state": "QUEUED",
       "publication_authorized": false,
-      "detail": "Die gezielte Produktionsprüfung braucht eine Korrektur. Aufnahme und Prüfbefund bleiben erhalten."
+      "detail": "Die gezielte Sprachkorrektur ist auf Contabo eingeplant.",
+      "attempts": [
+        {
+          "run_id": 48304767903,
+          "head_sha": "1b594cddb197f72f2f3feb848f061d2a502cc532",
+          "outcome": "PRONUNCIATION_RETAKE_REQUIRED",
+          "voice_checkpoint_preserved": true
+        }
+      ]
     }
   ],
   "checked_at": "2026-12-09T12:57:07.290172+00:00"
