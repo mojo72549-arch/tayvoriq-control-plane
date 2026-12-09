@@ -220,6 +220,51 @@ def send(preview, path):
     print('Telegram confirmed the MP4 in the configured private chat.')
 
 
+def send_tiktok_cut(preview, path):
+    command_path = Path('.github/run-now/tayvoriq-telegram-cut-tiktok.json')
+    if not command_path.is_file():
+        return
+    command = json.loads(command_path.read_text())
+    if not all(command.get(key) == preview[key] for key in ('id', 'sha256')):
+        return
+    decision = read_record(f"state/tayvoriq-portfolio-cut-decisions/{preview['id']}.json")
+    if (not decision or decision.get('schema') != 'tayvoriq-portfolio-cut-decision-v1'
+            or decision.get('state') != 'APPROVED'
+            or not all(decision.get(key) == preview[key] for key in ('id', 'sha256'))):
+        raise ValueError('The selected cut does not have a recorded editorial approval')
+    caption = command['caption']
+    if not isinstance(caption, str) or not caption.strip() or len(caption) > 800:
+        raise ValueError('Invalid TikTok caption')
+    receipt_file = f"run-status/telegram-cut-tiktok-deliveries/{preview['id']}.json"
+    if repository_file(receipt_file):
+        print('This exact TikTok cut already has a delivery receipt.')
+        return
+    token = os.environ['TELEGRAM_BOT_TOKEN']
+    owner = os.environ['TELEGRAM_CHAT_ID']
+    if not token or not owner:
+        raise ValueError('Missing Telegram delivery configuration')
+    receipt = repository_file(receipt_file,cut_record(preview,'SENDING'))['content']['sha']
+    filename = 'TAYVORIQ_' + preview['id'] + '_TikTok.mp4'
+    text = '🎵 TikTok · Schnittfassung zum Download\n\nBeschreibung zum Kopieren\n\n' + caption
+    result = subprocess.run([
+        'curl', '--silent', '--show-error', '--max-time', '90',
+        '--form-string', f'chat_id={owner}', '--form-string', f'caption={text}',
+        '--form-string', 'protect_content=false',
+        '--form', f'document=@{path};filename={filename};type=video/mp4',
+        f'https://api.telegram.org/bot{token}/sendDocument'
+    ],capture_output=True,check=False)
+    reply = json.loads(result.stdout) if result.returncode == 0 else {}
+    message = reply.get('result', {})
+    document = message.get('document', {})
+    if (reply.get('ok') is not True or str(message.get('chat', {}).get('id')) != owner
+            or document.get('file_name') != filename or document.get('file_size') != preview['size_bytes']
+            or not document.get('file_id')):
+        raise RuntimeError('Telegram did not confirm the requested TikTok download')
+    message_id = verify_markup(message,owner,None)
+    repository_file(receipt_file,cut_record(preview,'DELIVERED',message_id=message_id,filename=filename),receipt)
+    print('Telegram confirmed the MP4 and the caption for the approved cut.')
+
+
 if __name__ == '__main__':
     action, = sys.argv[1:]
     if action == 'resolve':
@@ -234,3 +279,5 @@ if __name__ == '__main__':
             assemble(binding, video)
             if action == 'deliver':
                 send(binding, video)
+            elif action == 'tiktok-cut':
+                send_tiktok_cut(binding, video)

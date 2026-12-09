@@ -9,6 +9,7 @@ on:
       - .github/workflows/tayvoriq-telegram-cut.yml
       - tools/tayvoriq_telegram_cut.py
       - .github/run-now/tayvoriq-telegram-cut-buttons.json
+      - .github/run-now/tayvoriq-telegram-cut-tiktok.json
 
 permissions:
   contents: write
@@ -55,3 +56,10 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 tools/tayvoriq_telegram_cut.py add-buttons
+      - name: Deliver the requested TikTok download for the approved cut
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 tools/tayvoriq_telegram_cut.py tiktok-cut
