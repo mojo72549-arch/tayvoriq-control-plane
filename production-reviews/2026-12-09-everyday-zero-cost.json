@@ -1,0 +1,74 @@
+{
+  "schema": "tayvoriq-zero-cost-review-cuts-v1",
+  "additional_cost_eur": 0,
+  "paid_compute_used": false,
+  "paid_api_used": false,
+  "publication_state": "FINAL_VIDEO_APPROVAL_REQUIRED",
+  "editorial_state": "HUMAN_REVIEW_REQUIRED",
+  "episodes": [
+    {
+      "episode_id": "alltag-zweite-brotdose",
+      "duration": 67.36,
+      "master_sha256": "d3db9974c4b6906bb8a14609560c411b9267777285052ad5da6fc8ba1ea05652",
+      "preview_url": "https://tayvoriq-control-center.vercel.app/media/alltag-zweite-brotdose-review.mp4",
+      "technical_checks": {
+        "portrait_1080x1920": true,
+        "h264": true,
+        "audio_aac": true,
+        "duration_55_to_100_seconds": true,
+        "audio_video_sync": true,
+        "file_hash_matches": true,
+        "peak_below_minus_one": true,
+        "integrated_loudness_suitable": true,
+        "all_7_scene_transcripts_checked": true,
+        "at_most_two_caption_lines": true
+      },
+      "technical_pass": true,
+      "final_audio_check": {
+        "pass": true,
+        "error_ratio": 0.019,
+        "source": "Decoded final MP4 after mixing"
+      },
+      "audio_metrics": {
+        "integrated_lufs": "-17.59",
+        "true_peak_dbtp": "-1.63"
+      },
+      "editorial_limitations": [
+        "Zweite Dose, Abendgespräch und zwei fertig gepackte Dosen sind im kostenlosen Material nicht konkret nachgespielt."
+      ],
+      "footage_license": "https://www.pexels.com/license/"
+    },
+    {
+      "episode_id": "alltag-fehler-kassenzettel",
+      "duration": 66.79,
+      "master_sha256": "bfe83a5f41d95a50ef242cc2a7984c27f2a02f9189e725a7a20e9b3ef9276cb0",
+      "preview_url": "https://tayvoriq-control-center.vercel.app/media/alltag-fehler-kassenzettel-review.mp4",
+      "technical_checks": {
+        "portrait_1080x1920": true,
+        "h264": true,
+        "audio_aac": true,
+        "duration_55_to_100_seconds": true,
+        "audio_video_sync": true,
+        "file_hash_matches": true,
+        "peak_below_minus_one": true,
+        "integrated_loudness_suitable": true,
+        "all_7_scene_transcripts_checked": true,
+        "at_most_two_caption_lines": true
+      },
+      "technical_pass": true,
+      "final_audio_check": {
+        "pass": true,
+        "error_ratio": 0.069,
+        "source": "Decoded final MP4 after mixing"
+      },
+      "audio_metrics": {
+        "integrated_lufs": "-17.52",
+        "true_peak_dbtp": "-1.76"
+      },
+      "editorial_limitations": [
+        "Handlung wird teilweise durch Symbolaufnahmen erzählt; Warteschlange, Storno und Rückzahlung sind nicht konkret nachgespielt."
+      ],
+      "footage_license": "https://www.pexels.com/license/"
+    }
+  ]
+}
