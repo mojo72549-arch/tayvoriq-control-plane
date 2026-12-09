@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from tayvoriq_artifact_approval import FILES, validate_decision
-from tayvoriq_portfolio_telegram_release import DECISIONS, plan, verify_youtube, work_for
+from tayvoriq_portfolio_telegram_release import DECISIONS, deliver_review, plan, verify_youtube, work_for
 
 
 def decision(**changes):
@@ -26,6 +26,41 @@ class PortfolioReleaseTest(unittest.TestCase):
             self.assertEqual(plan(root), [])
             path.write_text(json.dumps(decision(portfolio_delivery={'state': 'QUEUED'})))
             self.assertEqual(plan(root)[0]['asset_sha'], 'b' * 40)
+
+    def test_video_is_bound_before_buttons_are_attached(self):
+        state = decision(title='Example', portfolio_delivery={'id': 'clicked', 'state': 'QUEUED'})
+        phases = []
+        latest = state
+
+        def write(path, data, file):
+            nonlocal latest
+            latest = data
+            phases.append(('persist', data['portfolio_delivery']['state']))
+
+        def telegram(method, body, files=None):
+            phases.append(('telegram', method))
+            if method == 'sendVideo':
+                self.assertIn('video', files)
+                self.assertNotIn('reply_markup', body)
+                return {'message_id': 24, 'chat': {'id': 42}, 'video': {'file_id': 'file', 'file_size': 12000}}
+            buttons = json.loads(body['reply_markup'])['inline_keyboard'][0]
+            self.assertEqual(buttons[0]['callback_data'], 'tayvoriq:portfolio:approve:123')
+            return {'message_id': 24, 'reply_markup': json.loads(body['reply_markup'])}
+
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory)
+            (job / 'short_youtube.mp4').write_bytes(b'test')
+            with patch.dict('os.environ', TELEGRAM_CHAT_ID='42'), patch(
+                    'tayvoriq_portfolio_telegram_release.verify_evidence'), patch(
+                    'tayvoriq_portfolio_telegram_release.write', side_effect=write), patch(
+                    'tayvoriq_portfolio_telegram_release.read_remote', side_effect=lambda path: ({}, latest)), patch(
+                    'tayvoriq_portfolio_telegram_release.telegram', side_effect=telegram):
+                deliver_review(job, DECISIONS / '123.json', {}, state)
+        self.assertEqual(phases, [('telegram', 'sendVideo'), ('persist', 'SENT'),
+                                  ('telegram', 'editMessageReplyMarkup'), ('persist', 'READY')])
+        self.assertTrue(latest['portfolio_delivery']['buttons_confirmed'])
+        self.assertEqual(latest['telegram_message_id'], 24)
+        self.assertEqual(latest['state'], 'PENDING')
 
     def test_only_bound_telegram_approval_can_publish(self):
         approved = decision(state='APPROVED', decision_id='click', telegram_message_id=41,

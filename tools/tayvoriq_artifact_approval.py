@@ -17,7 +17,7 @@ def validate_decision(decision, review_id):
             or decision.get('state') != 'APPROVED'
             or decision.get('decided_via') not in {'telegram_callback', 'control_center'}
             or not decision.get('decision_id')):
-        raise ValueError('BOUND_APPROVAL_REQUIRED')
+        raise ValueError('TELEGRAM_BOUND_APPROVAL_REQUIRED')
     if decision.get('review_channel') == 'control_center':
         if (decision.get('decided_via') != 'control_center'
                 or decision.get('decision_id') != f'control-center-approval-{review_id}'
