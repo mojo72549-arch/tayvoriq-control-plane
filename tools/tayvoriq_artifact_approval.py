@@ -1,4 +1,4 @@
-"""Check the immutable bundle attached to an authenticated Telegram decision."""
+"""Check the immutable bundle attached to an authenticated review decision."""
 from __future__ import annotations
 
 import hashlib
@@ -16,8 +16,18 @@ def validate_decision(decision, review_id):
             or str(decision.get('review_id')) != review_id or decision.get('schema') != 'tayvoriq-artifact-approval'
             or decision.get('state') != 'APPROVED'
             or decision.get('decided_via') not in {'telegram_callback', 'control_center'}
-            or not decision.get('decision_id') or type(decision.get('telegram_message_id')) is not int
-            or decision['telegram_message_id'] < 1):
+            or not decision.get('decision_id')):
+        raise ValueError('BOUND_APPROVAL_REQUIRED')
+    if decision.get('review_channel') == 'control_center':
+        if (decision.get('decided_via') != 'control_center'
+                or decision.get('decision_id') != f'control-center-approval-{review_id}'
+                or decision.get('telegram_message_id') is not None
+                or not re.fullmatch(r'[a-z0-9-]{3,60}', str(decision.get('portfolio_release_id') or ''))
+                or not re.fullmatch(r'[0-9a-f]{40}', str(decision.get('studio_asset_sha') or ''))
+                or not re.fullmatch(r'[0-9a-f]{64}', str(decision.get('source_context_sha256') or ''))
+                or type(decision.get('size_bytes')) is not int or decision['size_bytes'] < 1):
+            raise ValueError('CONTROL_CENTER_BOUND_APPROVAL_REQUIRED')
+    elif type(decision.get('telegram_message_id')) is not int or decision['telegram_message_id'] < 1:
         raise ValueError('TELEGRAM_BOUND_APPROVAL_REQUIRED')
     if not re.fullmatch(r'[0-9a-f]{40}', str(decision.get('studio_sha') or '')):
         raise ValueError('APPROVED_STUDIO_SHA_INVALID')

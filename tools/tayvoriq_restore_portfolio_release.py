@@ -1,0 +1,35 @@
+"""Restore a reviewed portfolio master from its pinned private checkout."""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from tayvoriq_artifact_approval import validate_decision, verify_package
+from tayvoriq_telegram_cut import assemble
+
+
+def restore(review_id, asset_path):
+    if not review_id.isdecimal():
+        raise ValueError('Invalid review ID')
+    decision_path = Path('.automation/tayvoriq-artifact-decisions') / (review_id + '.json')
+    decision = json.loads(decision_path.read_text(encoding='utf-8'))
+    validate_decision(decision, review_id)
+    if (decision.get('review_channel') != 'control_center'
+            or asset_path != 'portfolio/telegram-cuts/' + decision['portfolio_release_id']):
+        raise ValueError('Release path does not match the approval')
+    assets = Path('studio-cut') / asset_path / 'release'
+    proof = json.loads((assets / 'publication-preparation.json').read_text(encoding='utf-8'))
+    if (proof['review_id'] != decision['review_id']
+            or proof['source_context_sha256'] != decision['source_context_sha256']
+            or proof['files_sha256'] != decision['files_sha256']):
+        raise ValueError('Release evidence does not match the approval')
+    target = Path('approved-artifact/implementation/site/tayvoriq/runs') / review_id
+    shutil.copytree(assets, target)
+    assemble(dict(id=decision['portfolio_release_id'], asset_path=asset_path,
+                  sha256=proof['media_sha256'], size_bytes=decision['size_bytes']), target / 'short_youtube.mp4')
+    shutil.copyfile(target / 'short_youtube.mp4', target / 'short_tiktok.mp4')
+    verify_package(target, decision, review_id)
+
+
+if __name__ == '__main__':
+    restore(*sys.argv[1:])

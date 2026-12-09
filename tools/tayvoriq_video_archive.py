@@ -149,6 +149,14 @@ def build(root):
                          'request': f'requests/{request["request_id"]}.json' if request else None,
                          'production': str(evidence_files[-1].relative_to(root)) if bound else None},
         }
+        if approval.get('review_channel') == 'control_center' and publication.get('review_channel') == 'control_center':
+            release_id = str(approval.get('portfolio_release_id') or '')
+            if re.fullmatch(r'[a-z0-9-]{3,60}', release_id):
+                record['control_center_release'] = {'id': release_id, 'review_id': int(rid)}
+                record['request_id'] = record['request_id'] or approval.get('request_id')
+                record['source_context_sha256'] = record['source_context_sha256'] or approval.get('source_context_sha256')
+                record['history'].append({'state': 'VIDEO_APPROVED', 'at': approval.get('decided_at'),
+                                          'actor': 'control_center'})
         if review_delivered and review_url:
             for platform in ('youtube', 'tiktok'):
                 record['videos'][platform] = record['videos'][platform] or review_url + f'short_{platform}.mp4'
