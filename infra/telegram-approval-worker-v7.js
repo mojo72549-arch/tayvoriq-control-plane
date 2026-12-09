@@ -2,6 +2,7 @@ import {performanceTelegram} from './telegram-performance.js';
 import {storyTelegram} from './telegram-story.js';
 import {currentReview} from './telegram-review.js';
 import {portfolioTelegram} from './telegram-portfolio.js';
+import {portfolioReleaseReview} from './telegram-portfolio-release.js';
 import { controlAccess } from './tayvoriq-control-access.js';
 import v6 from './telegram-approval-worker-v6.js';
 import { requestResearchTick } from './tayvoriq-research-clock.js';
@@ -21,7 +22,7 @@ import { requestResearchTick } from './tayvoriq-research-clock.js';
  */
 export default {
   async fetch(request, env) {
-    return await portfolioTelegram(request, env) || await currentReview(request, env)
+    return await portfolioReleaseReview(request, env) || await portfolioTelegram(request, env) || await currentReview(request, env)
       || await performanceTelegram(request, env) || await storyTelegram(request, env)
       || await controlAccess(request, env) || v6.fetch(request, env);
   },

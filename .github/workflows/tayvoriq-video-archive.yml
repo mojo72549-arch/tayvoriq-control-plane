@@ -12,6 +12,7 @@ on:
   workflow_run:
     workflows:
       - TAYVORIQ Control Approved Publish V2
+      - TAYVORIQ Portfolio Telegram Publication
       - TAYVORIQ Auto-Publish Approved Review
       - TAYVORIQ YouTube Publish Approved
     types: [completed]

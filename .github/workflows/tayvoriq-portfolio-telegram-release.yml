@@ -1,0 +1,163 @@
+name: TAYVORIQ Portfolio Telegram Publication
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.automation/tayvoriq-artifact-decisions/*.json'
+      - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
+      - 'tools/tayvoriq_portfolio_telegram_release.py'
+      - 'tools/tayvoriq_artifact_approval.py'
+      - 'tools/tayvoriq_artifact_approval_notice.py'
+      - 'tools/tayvoriq_restore_portfolio_release.py'
+      - 'tests/test_tayvoriq_portfolio_telegram_release.py'
+  pull_request:
+    paths:
+      - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
+      - 'tools/tayvoriq_portfolio_telegram_release.py'
+      - 'tools/tayvoriq_artifact_approval.py'
+      - 'tools/tayvoriq_artifact_approval_notice.py'
+      - 'tools/tayvoriq_restore_portfolio_release.py'
+      - 'tests/test_tayvoriq_portfolio_telegram_release.py'
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      reviews: ${{ steps.plan.outputs.reviews }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install --quiet requests
+      - name: Test release and recovery transitions
+        env:
+          PYTHONPATH: tools
+        run: |
+          python3 -m unittest discover -s tests -p test_tayvoriq_portfolio_telegram_release.py
+          python3 -m unittest discover -s tests -p test_artifact_approval_notice.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_artifact_approval.py
+      - name: Read durable pending work
+        if: github.event_name != 'pull_request'
+        id: plan
+        env:
+          PYTHONPATH: tools
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then args+=(--check-pending); fi
+          reviews=$(python3 tools/tayvoriq_portfolio_telegram_release.py plan "${args[@]}")
+          echo "reviews=$reviews" >> "$GITHUB_OUTPUT"
+
+  review:
+    if: github.event_name != 'pull_request' && needs.plan.outputs.reviews != '[]'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        review: ${{ fromJSON(needs.plan.outputs.reviews) }}
+    concurrency:
+      group: tayvoriq-portfolio-review-${{ matrix.review.review_id }}
+      cancel-in-progress: false
+    env:
+      REVIEW_ID: ${{ matrix.review.review_id }}
+      ASSET_PATH: ${{ matrix.review.asset_path }}
+      GH_TOKEN: ${{ github.token }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      YOUTUBE_CATEGORY_ID: '28'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/shorts-agent-studio
+          ref: ${{ matrix.review.asset_sha }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: studio-cut
+          sparse-checkout: ${{ matrix.review.asset_path }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/shorts-agent-studio
+          ref: ${{ matrix.review.studio_sha }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: implementation
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore and verify the exact immutable master
+        run: |
+          set -euo pipefail
+          command -v ffprobe >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m pip install -q requests pillow google-api-python-client google-auth google-auth-httplib2
+          PYTHONPATH=tools python tools/tayvoriq_restore_portfolio_release.py "$REVIEW_ID" "$ASSET_PATH"
+          job="$GITHUB_WORKSPACE/approved-artifact/implementation/site/tayvoriq/runs/$REVIEW_ID"
+          echo "PORTFOLIO_JOB=$job" >> "$GITHUB_ENV"
+          cd implementation
+          PYTHONPATH=.:tools python - "$job" <<'PY'
+          import sys
+          from pathlib import Path
+          from tayvoriq_publication_quality_gate_v2 import TARGET_MAP, validate_job
+          report = validate_job(Path(sys.argv[1]), TARGET_MAP['youtube_tiktok'])
+          if report.get('passed') is not True:
+              raise SystemExit(report)
+          print('The production quality gate passed for YouTube and TikTok.')
+          PY
+      - name: Verify configured publication connections without sending
+        if: matrix.review.preflight
+        env:
+          PYTHONPATH: tools
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tayvoriq_artifact_approval_notice import telegram
+          from tayvoriq_portfolio_telegram_release import verify_youtube, VIDEO_ID
+          bot = telegram('getMe', {})
+          assert bot.get('username', '').lower() == 'tayvoriq_agent_bot', 'PORTFOLIO_TELEGRAM_BOT_UNCONFIRMED'
+          chat = telegram('getChat', {'chat_id': os.environ['TELEGRAM_CHAT_ID']})
+          assert chat.get('type') == 'private' and str(chat.get('id')) == os.environ['TELEGRAM_CHAT_ID'], 'PORTFOLIO_TELEGRAM_CHAT_UNCONFIRMED'
+          assert all(os.environ.get(key) for key in ('YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN', 'YOUTUBE_API_KEY')), 'YOUTUBE_CREDENTIALS_UNAVAILABLE'
+          records = json.loads(Path('state/tayvoriq-video-archive.json').read_text())['records']
+          known = [r['platforms']['youtube']['video_id'] for r in records[:10]
+                   if r.get('platforms', {}).get('youtube', {}).get('status') == 'PUBLISHED'
+                   and VIDEO_ID.fullmatch(r['platforms']['youtube'].get('video_id') or '')]
+          assert known and verify_youtube(known[0], os.environ['YOUTUBE_API_KEY']), 'YOUTUBE_PUBLIC_VERIFICATION_UNAVAILABLE'
+          print('The private Telegram chat and public YouTube verification are reachable. No message sent and no upload attempted.')
+          PY
+      - name: Run the next authorized action
+        if: matrix.review.preflight == false
+        env:
+          PYTHONPATH: tools
+        run: python tools/tayvoriq_portfolio_telegram_release.py run --review-id "$REVIEW_ID" --job "$PORTFOLIO_JOB"
+      - name: Retain the YouTube receipt for reconciliation
+        if: always() && env.PORTFOLIO_JOB != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: tayvoriq-portfolio-receipt-${{ matrix.review.review_id }}-${{ github.run_id }}
+          path: ${{ env.PORTFOLIO_JOB }}/publish_result.json
+          if-no-files-found: ignore
+          retention-days: 30

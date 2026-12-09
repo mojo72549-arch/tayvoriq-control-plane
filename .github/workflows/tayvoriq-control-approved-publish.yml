@@ -293,7 +293,7 @@ jobs:
                   raise SystemExit('EXPECTED_ONE_REVIEW_DECISION')
               else:path = Path(changes[0])
           record = json.loads(path.read_text())
-          if record.get('state') in {'PENDING', 'REJECTED'}:
+          if record.get('review_channel') == 'portfolio_telegram' or record.get('state') in {'PENDING', 'REJECTED'}:
               raise SystemExit(0)
           validate_decision(record, path.stem)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:

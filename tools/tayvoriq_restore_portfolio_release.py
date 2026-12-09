@@ -4,7 +4,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from tayvoriq_artifact_approval import validate_decision, verify_package
+from tayvoriq_artifact_approval import validate_decision, validate_portfolio_binding, verify_evidence
 from tayvoriq_telegram_cut import assemble
 
 
@@ -13,10 +13,18 @@ def restore(review_id, asset_path):
         raise ValueError('Invalid review ID')
     decision_path = Path('.automation/tayvoriq-artifact-decisions') / (review_id + '.json')
     decision = json.loads(decision_path.read_text(encoding='utf-8'))
-    validate_decision(decision, review_id)
-    if (decision.get('review_channel') != 'control_center'
-            or asset_path != 'portfolio/telegram-cuts/' + decision['portfolio_release_id']):
-        raise ValueError('Release path does not match the approval')
+    if decision.get('review_channel') == 'portfolio_telegram':
+        validate_portfolio_binding(decision, review_id)
+        if decision.get('state') == 'APPROVED':
+            validate_decision(decision, review_id)
+        elif decision.get('state') != 'PENDING':
+            raise ValueError('Portfolio release cannot be restored for this decision')
+    elif decision.get('review_channel') == 'control_center':
+        validate_decision(decision, review_id)
+    else:
+        raise ValueError('Unsupported portfolio review channel')
+    if asset_path != 'portfolio/telegram-cuts/' + decision['portfolio_release_id']:
+        raise ValueError('Release path does not match the review')
     assets = Path('studio-cut') / asset_path / 'release'
     proof = json.loads((assets / 'publication-preparation.json').read_text(encoding='utf-8'))
     if (proof['review_id'] != decision['review_id']
@@ -28,7 +36,7 @@ def restore(review_id, asset_path):
     assemble(dict(id=decision['portfolio_release_id'], asset_path=asset_path,
                   sha256=proof['media_sha256'], size_bytes=decision['size_bytes']), target / 'short_youtube.mp4')
     shutil.copyfile(target / 'short_youtube.mp4', target / 'short_tiktok.mp4')
-    verify_package(target, decision, review_id)
+    verify_evidence(target, decision['files_sha256'], review_id)
 
 
 if __name__ == '__main__':

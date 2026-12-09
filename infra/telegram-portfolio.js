@@ -64,7 +64,7 @@ async function availableCut(env, id) {
   const backlog = await control(env, 'contents/state/tayvoriq-portfolio-backlog.json?ref=main');
   const previews = backlog?.schema === 'tayvoriq-portfolio-backlog-v1'
     ? backlog.batches.flatMap(batch => batch.items)
-      .filter(item => item.state === 'CUT_READY' && item.placement === 'VIDEOVORRAT' && item.telegram_preview?.id === id)
+      .filter(item => item.state === 'CUT_READY' && item.placement === 'VIDEOVORRAT' && !item.control_center_release && item.telegram_preview?.id === id)
     : [];
   const preview = previews.length === 1 ? previews[0].telegram_preview : null;
   return preview && /^[a-f0-9]{64}$/.test(preview.sha256 || '')

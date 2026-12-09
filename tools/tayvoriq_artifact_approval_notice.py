@@ -24,7 +24,7 @@ def telegram(method, data, files=None):
     return payload['result']
 
 
-def deliver_package(job, decision, publication, save, replace_messages=()):
+def deliver_package(job, decision, publication, save, replace_messages=(), *, keep_review=False):
     rid = str(decision.get('review_id', ''))
     validate_decision(decision, rid)
     youtube = publication.get('youtube') or {}
@@ -59,7 +59,7 @@ def deliver_package(job, decision, publication, save, replace_messages=()):
 
     messages = [decision['telegram_message_id'], *(row['message_id'] for row in
         decision.get('telegram_review_copies', []) if str(row.get('chat_id')) == chat)]
-    for message_id in dict.fromkeys(messages):
+    for message_id in dict.fromkeys([] if keep_review else messages):
         if message_id not in handoff['deleted_review_messages']:
             telegram('deleteMessage', {'chat_id':chat, 'message_id':message_id})
             remember('deleted_review_messages', handoff['deleted_review_messages'] + [message_id])
