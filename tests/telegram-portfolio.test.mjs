@@ -22,6 +22,8 @@ function setup(t, overrides={}) {
     calls.push({url, body:opts.body?JSON.parse(opts.body):null});
     if(url.endsWith('/dispatches'))return new Response(null,{status:overrides.dispatchStatus||204});
     if(url.endsWith('/sendMessage'))return Response.json({ok:true});
+    if(url.includes('tayvoriq-portfolio-backlog.json'))return Response.json({
+      schema:'tayvoriq-portfolio-backlog-v1',batches:[{items:overrides.cuts||[]}]});
     if(url.includes('tayvoriq-ready-portfolio.json'))return Response.json({
       schema:'tayvoriq-ready-portfolio-v1', videos:overrides.videos||[video]});
     if(url.includes('tayvoriq-artifact-decisions'))return Response.json(overrides.decision||decision);
@@ -72,4 +74,21 @@ test('a failed dispatch does not claim delivery or acceptance',async t=>{
   const {reply}=setup(t,{dispatchStatus:503});
   await worker.fetch(command('/abruf '+run),env);
   assert.match(reply(),/nicht bestätigt/);
+});
+
+test('a filed preview queues its exact MP4 only for the owner',async t=>{
+  const sha256='b'.repeat(64),id='chiba-monorail-v2';
+  const {dispatch,reply,calls}=setup(t,{cuts:[{state:'CUT_READY',placement:'VIDEOVORRAT',
+    telegram_preview:{id,sha256,studio_commit:'c'.repeat(40)}}]});
+  const text='/start schnitt_'+id;
+  assert.equal((await worker.fetch(command(text,{secret:'invalid'}),env)).status,401);
+  assert.equal(await (await worker.fetch(command(text,{user:92}),env)).text(),'ignored');
+  assert.deepEqual(calls,[]);
+  assert.equal((await worker.fetch(command(text),env)).status,200);
+  assert.deepEqual(dispatch(),[{event_type:'tayvoriq_telegram_cut',client_payload:{id,sha256,update_id:41}}]);
+  assert.match(reply(),/Schnittfassung kommt/);
+  calls.length=0;
+  await worker.fetch(command('/start schnitt_chiba-monorail-v1'),env);
+  assert.deepEqual(dispatch(),[]);
+  assert.match(reply(),/gerade nicht im Videovorrat/);
 });

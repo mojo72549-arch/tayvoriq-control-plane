@@ -60,12 +60,33 @@ async function requestVideo(env, run) {
   return 'Abruf angefordert. Das Video kommt zur Freigabe in diesen Chat.';
 }
 
+async function requestCut(env, id, updateId) {
+  const backlog = await control(env, 'contents/state/tayvoriq-portfolio-backlog.json?ref=main');
+  const previews = backlog?.schema === 'tayvoriq-portfolio-backlog-v1'
+    ? backlog.batches.flatMap(batch => batch.items)
+      .filter(item => item.state === 'CUT_READY' && item.placement === 'VIDEOVORRAT' && item.telegram_preview?.id === id)
+    : [];
+  const preview = previews.length === 1 ? previews[0].telegram_preview : null;
+  if (!preview || !/^[a-f0-9]{64}$/.test(preview.sha256 || '')
+      || !/^[a-f0-9]{40}$/.test(preview.studio_commit || '')) {
+    return 'Diese Schnittfassung ist gerade nicht im Videovorrat abrufbar.';
+  }
+  await control(env, 'dispatches', {
+    event_type: 'tayvoriq_telegram_cut',
+    client_payload: {id, sha256: preview.sha256, update_id: updateId}
+  });
+  return 'Abruf angefordert. Die Schnittfassung kommt in diesen Chat.';
+}
+
 export async function portfolioTelegram(request, env) {
   if (request.method !== 'POST') return null;
-  let message;
-  try { ({message} = await request.clone().json()); } catch { return null; }
-  const match = commandPattern.exec(String(message?.text || '').trim());
-  if (!match) return null;
+  let update;
+  try { update = await request.clone().json(); } catch { return null; }
+  const {message} = update;
+  const command = String(message?.text || '').trim();
+  const match = commandPattern.exec(command);
+  const cut = /^\/start(?:@\w+)?\s+schnitt_([a-z0-9][a-z0-9-]{2,43})$/.exec(command);
+  if (!match && !cut) return null;
 
   if (!env.TELEGRAM_WEBHOOK_SECRET
       || request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -76,12 +97,20 @@ export async function portfolioTelegram(request, env) {
       || String(message.chat.id) !== owner || String(message.from.id) !== owner) {
     return new Response('ignored');
   }
-  const run = Number(match[1]);
-  if (!Number.isSafeInteger(run)) return new Response('invalid video', {status: 400});
+  const run = match ? Number(match[1]) : null;
+  if (match && !Number.isSafeInteger(run)) return new Response('invalid video', {status: 400});
+  if (cut && (!Number.isSafeInteger(update.update_id) || update.update_id <= 0)) {
+    return new Response('invalid update', {status: 400});
+  }
 
   let reply;
-  try { reply = await requestVideo(env, run); }
-  catch { reply = 'Der Videoabruf konnte gerade nicht bestätigt werden. Öffne den Link erneut oder sende /abruf ' + run + '.'; }
+  try {
+    reply = cut ? await requestCut(env, cut[1], update.update_id) : await requestVideo(env, run);
+  } catch {
+    reply = cut
+      ? 'Der Abruf der Schnittfassung konnte gerade nicht bestätigt werden. Öffne den Abruflink erneut.'
+      : 'Der Videoabruf konnte gerade nicht bestätigt werden. Öffne den Link erneut oder sende /abruf ' + run + '.';
+  }
   // A reply failure must not cause another dispatch of an already accepted recall.
   await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
     method: 'POST',

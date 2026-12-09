@@ -1,0 +1,49 @@
+name: TAYVORIQ Schnittfassung in Telegram abrufen
+
+on:
+  repository_dispatch:
+    types: [tayvoriq_telegram_cut]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/tayvoriq-telegram-cut.yml
+      - tools/tayvoriq_telegram_cut.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tayvoriq-telegram-cut-${{ github.event.client_payload.update_id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: binding
+        name: Resolve the selected stored MP4
+        env:
+          CHECK_PREVIEW_ID: chiba-monorail-v2
+        run: python3 tools/tayvoriq_telegram_cut.py resolve
+      - uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/shorts-agent-studio
+          ref: ${{ steps.binding.outputs.studio_commit }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: studio-cut
+          sparse-checkout: ${{ steps.binding.outputs.asset_path }}
+          persist-credentials: false
+      - name: Verify the exact private MP4 without delivery
+        if: github.event_name == 'push'
+        run: python3 tools/tayvoriq_telegram_cut.py check
+      - name: Verify and deliver the requested MP4
+        if: github.event_name == 'repository_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 tools/tayvoriq_telegram_cut.py deliver
