@@ -22,25 +22,26 @@
   "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
   "review_required": true,
   "production_route": {
-    "state": "FREE_MEDIA_MATCH_REQUIRED",
-    "blocker": "MATCHING_FREE_MEDIA_REQUIRED",
-    "detail": "0 EUR Zusatzkosten: vorhandene eigene Medien und kostenlose Pexels-Clips auf Szenenbezug und durchgängige Figuren prüfen. Keine bezahlte GPU und keine bezahlten API-Credits.",
+    "state": "ZERO_COST_REVIEW_CUT_RENDERED",
+    "blocker": "EDITORIAL_REVIEW_REQUIRED",
+    "detail": "Bewegte Schnittfassung mit lokaler CPU-Produktion und 0 EUR Zusatzkosten erstellt. Redaktionelle Prüfung der Symbolaufnahmen und finale Videofreigabe sind offen.",
     "additional_cost_budget_eur": 0,
     "new_external_provider_requires_explicit_approval": true,
     "requested_total_budget_usd": 0,
     "approved_total_budget_usd": 0,
-    "implementation_verified": false,
-    "remaining_technical_blockers": [
-      "FREE_MEDIA_SUBJECT_MATCH_NOT_VERIFIED",
-      "CHARACTER_CONTINUITY_NOT_VERIFIED",
-      "FREE_RENDER_ROUTE_NOT_VERIFIED"
-    ],
+    "implementation_verified": true,
+    "remaining_technical_blockers": [],
     "production_packet": "preproduction/2026-12-09-everyday-motion-production.json",
     "paid_compute_allowed": false,
     "paid_api_allowed": false,
-    "paid_credits_allowed": false
+    "paid_credits_allowed": false,
+    "remaining_editorial_checks": [
+      "SCENE_ACTION_MATCH_REQUIRES_REVIEW",
+      "FINAL_VIDEO_APPROVAL_REQUIRED"
+    ],
+    "review_packet": "production-reviews/2026-12-09-everyday-zero-cost.json"
   },
-  "preparation_note": "0 € Zusatzkosten sind festgelegt. Sprechertext und Szenenplan sind vorbereitet. Kostenlose bewegte Aufnahmen müssen noch zur Handlung und zu den wiederkehrenden Figuren passen; diese Bildprüfung ist noch offen.",
+  "preparation_note": "Schnittfassung produziert und technisch geprüft. Redaktionelle Freigabe offen; einzelne Handlungen werden über Symbolaufnahmen erzählt.",
   "audio_direction": {
     "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
     "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
@@ -88,100 +89,120 @@
     {
       "id": "vater",
       "name": "Jonas",
-      "description": "Etwa 35, kurze braune Haare, dunkelgrüne Jacke, Stofftasche."
+      "description": "Vater in weißem T-Shirt und Jeans; an der Kasse außerhalb des Bildes."
     },
     {
       "id": "tochter",
       "name": "Mila",
-      "description": "Etwa 8, roter Pullover unter offener Jacke, bleibt neben Jonas."
+      "description": "Mädchen mit langen dunklen Haaren, weißes T-Shirt; gleiche Darstellerin im Außenabschnitt."
     },
     {
       "id": "kassiererin",
       "name": "Nora",
-      "description": "Etwa 22, braunes Haar im Zopf, neutrale dunkelblaue Arbeitskleidung ohne reale Marke."
+      "description": "Rothaarige Verkäuferin, schwarzes Oberteil und dunkle Schürze; bei Fehler und Unsicherheit nur Hände und Tresen zeigen."
     }
   ],
   "props": [
-    "Neutraler Kassenzettel",
-    "Eine Packung Windeln",
-    "Brot und Milch",
-    "Stofftasche",
-    "Unveränderte Supermarktkasse"
+    "Ein Glas mit Süßwaren",
+    "Kassenzettel",
+    "Gleiche Ladenkasse",
+    "Papiertragetasche"
   ],
   "scenes": [
     {
       "id": "hook",
-      "from": 0,
-      "to": 9,
+      "from": 1.5,
+      "to": 10.04,
       "beat": "hook",
       "spoken": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter.",
-      "visual": "Supermarktkasse in Übersicht: Jonas prüft Bon, Mila neben ihm. Eine Person im Hintergrund schaut auf die Uhr. Keine karikierte aufgebrachte Menge.",
+      "visual": "Beleg, Hände und Tresen einer Ladenkasse. Die wartende Schlange und Jonas bleiben außerhalb des Bildes.",
       "sound": "Kassengeräusch, Einkaufswagen, leises Seufzen.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Supermarktkasse in Übersicht: Jonas prüft Bon, Mila neben ihm. Eine Person im Hintergrund schaut auf die Uhr. Keine karikierte aufgebrachte Menge.",
+      "planned_from": 0,
+      "planned_to": 9
     },
     {
       "id": "error",
-      "from": 9,
-      "to": 19,
+      "from": 10.29,
+      "to": 21.91,
       "beat": "obstacle",
-      "spoken": "Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig.",
-      "visual": "Detail Bon neben einer einzigen Packung Windeln. Keine generierte lesbare Zahlenwand; genaue doppelte Buchung bei Bedarf mit kontrollierter Grafik zeigen. Nora nimmt den Bon.",
+      "spoken": "Das Glas steht zweimal drauf, sagte Jonas. Wir haben nur eins. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig.",
+      "visual": "Nahaufnahme von Glas und Beleg. Kein lesbarer doppelter Posten im kostenlosen Material; keine erkennbare Kassiererin bei der Fehleraussage.",
       "sound": "Papier raschelt, Musik zunächst sparsam.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Detail eines Glases und eines Belegs. Hände an derselben Ladenkasse. Der konkrete doppelte Eintrag ist im kostenlosen Material nicht sichtbar.",
+      "planned_from": 9,
+      "planned_to": 19
     },
     {
       "id": "pressure",
-      "from": 19,
-      "to": 29,
+      "from": 22.16,
+      "to": 31.22,
       "beat": "tension",
       "spoken": "Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen.",
-      "visual": "Halbnahe auf Nora und Jonas, anschließend kurze Blickrichtung zur Schlange. Nora bleibt dieselbe Person an derselben Kasse.",
+      "visual": "Hände und Waren an derselben Kasse. Nervosität und erster Arbeitstag werden erzählt und nicht mit einem erkennbaren Gesicht verknüpft.",
       "sound": "Ein Seufzer aus dem Hintergrund, dann ruhiger.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Halbnahe auf Nora und Jonas, anschließend kurze Blickrichtung zur Schlange. Nora bleibt dieselbe Person an derselben Kasse.",
+      "planned_from": 19,
+      "planned_to": 29
     },
     {
       "id": "decision",
-      "from": 29,
-      "to": 42,
+      "from": 31.47,
+      "to": 40.05,
       "beat": "action",
       "spoken": "Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren.",
-      "visual": "Jonas legt den Bon ruhig ab, entspannte Hände. Nora zeigt die Buchung und ruft Kollegin per sichtbarer Handbewegung oder Klingel. Keine unleserliche Display-Nahaufnahme.",
+      "visual": "Beleg und ruhige Hände am Tresen. Storno und Ruf nach einer Kollegin sind nicht konkret nachgespielt.",
       "sound": "Knopf oder Klingel, sachliche Raumgeräusche.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Jonas legt den Bon ruhig ab, entspannte Hände. Nora zeigt die Buchung und ruft Kollegin per sichtbarer Handbewegung oder Klingel. Keine unleserliche Display-Nahaufnahme.",
+      "planned_from": 29,
+      "planned_to": 42
     },
     {
       "id": "repair",
-      "from": 42,
-      "to": 52,
+      "from": 40.3,
+      "to": 48.7,
       "beat": "turn",
       "spoken": "Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte.",
-      "visual": "Korrektur wird abgeschlossen, Beleg und Rückzahlung sachlich zeigen. Jonas nimmt dieselbe Stofftasche. Nora atmet erleichtert aus.",
+      "visual": "Kartenzahlung, Tasche und Hände an derselben Kasse. Rückzahlung und Dank werden sinngemäß erzählt.",
       "sound": "Belegdrucker, Tasche raschelt.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Korrektur wird abgeschlossen, Beleg und Rückzahlung sachlich zeigen. Jonas nimmt dieselbe Stofftasche. Nora atmet erleichtert aus.",
+      "planned_from": 42,
+      "planned_to": 52
     },
     {
       "id": "question",
-      "from": 52,
-      "to": 65,
+      "from": 48.95,
+      "to": 59.05,
       "beat": "reflection",
       "spoken": "Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen.",
-      "visual": "Vor dem Supermarkt, Jonas und Mila gehen wenige Schritte und bleiben stehen. Er wendet sich ihr auf Augenhöhe zu; gleiche Kleidung und Tasche.",
+      "visual": "Ein Vater und seine Tochter an einer Holzbrücke. Dieselben Darsteller im gesamten Außenabschnitt, keine Dialog-Lippensynchronisation.",
       "sound": "Tür öffnet, dezente Straßengeräusche, Stimme vorn.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Vor dem Supermarkt, Jonas und Mila gehen wenige Schritte und bleiben stehen. Er wendet sich ihr auf Augenhöhe zu; gleiche Kleidung und Tasche.",
+      "planned_from": 52,
+      "planned_to": 65
     },
     {
       "id": "ending",
-      "from": 65,
-      "to": 75,
+      "from": 59.3,
+      "to": 66.54,
       "beat": "closing",
       "spoken": "Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
-      "visual": "Nahaufnahme der Hände, danach beide gemeinsam von hinten weggehen. Ruhiges Ende ohne Werbetafel oder zusätzliche Moral-Texte.",
+      "visual": "Nahaufnahme derselben Hände beim Gehen. Das Kind hält die Hand seines Vaters.",
       "sound": "Schritte und warmer kurzer musikalischer Abschluss.",
-      "claim_ids": []
+      "claim_ids": [],
+      "planned_visual": "Nahaufnahme der Hände, danach beide gemeinsam von hinten weggehen. Ruhiges Ende ohne Werbetafel oder zusätzliche Moral-Texte.",
+      "planned_from": 65,
+      "planned_to": 75
     }
   ],
-  "script": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter. Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig. Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen. Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren. Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte. Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen. Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
-  "word_count": 158,
+  "script": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter. Das Glas steht zweimal drauf, sagte Jonas. Wir haben nur eins. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig. Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen. Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren. Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte. Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen. Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
+  "word_count": 157,
   "estimated_spoken_seconds": 73,
   "metadata": {
     "title": "Der Fehler auf dem Kassenzettel | TAYVORIQ",
@@ -218,5 +239,21 @@
         "no_negative_sensitive_portrayal_of_identifiable_people"
       ]
     }
-  ]
+  ],
+  "zero_cost_adaptations": [
+    "Doppelte Buchung eines Glases; Umsetzung als gekennzeichnete fiktive Erzählung mit passenden Symbolaufnahmen."
+  ],
+  "review_limitations": [
+    "Handlung wird teilweise durch Symbolaufnahmen erzählt; Warteschlange, Storno und Rückzahlung sind nicht konkret nachgespielt."
+  ],
+  "review_cut": {
+    "src": "/media/alltag-fehler-kassenzettel-review.mp4",
+    "duration": 66.79,
+    "master_sha256": "bfe83a5f41d95a50ef242cc2a7984c27f2a02f9189e725a7a20e9b3ef9276cb0",
+    "additional_cost_eur": 0,
+    "state": "EDITORIAL_REVIEW_REQUIRED",
+    "limitations": [
+      "Warteschlange und Storno werden erzählt; die Aufnahmen zeigen Kasse, Beleg und Vater mit Tochter."
+    ]
+  }
 }
