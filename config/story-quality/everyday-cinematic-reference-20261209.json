@@ -46,6 +46,36 @@
       "Bewegung, Licht und Bildschärfe am tatsächlich erzeugten Video geprüft",
       "Zusatzkosten 0 EUR nachgewiesen"
     ],
-    "full_revision_requires": "Bestätigte Produktionsroute und bestandene Prüfung der Probesequenz"
+    "full_revision_requires": "Bestätigte Produktionsroute und bestandene Prüfung der Probesequenz",
+    "shots": [
+      {
+        "shot": 1,
+        "seconds": 3,
+        "framing": "Halbnahe auf beide Jungen am Tisch",
+        "action": "Leo öffnet seinen Rucksack. Ben sitzt neben ihm und schaut auf den leeren Platz vor sich."
+      },
+      {
+        "shot": 2,
+        "seconds": 4,
+        "framing": "Detail auf Hände und dieselbe grüne Brotdose",
+        "action": "Leo schiebt die zweite Dose langsam zu Ben. Ben nimmt sie und öffnet den Deckel; Brot wird sichtbar."
+      },
+      {
+        "shot": 3,
+        "seconds": 3,
+        "framing": "Gemeinsame Halbnahe derselben Jungen",
+        "action": "Ben nimmt ein Brot; beide tauschen einen kurzen natürlichen Blick und ein kleines Lächeln."
+      }
+    ],
+    "production_prompt": "Original fictional everyday scene, cinematic live action, vertical 9:16, 10 seconds across three connected shots in the same modest school classroom. Leo: fictional 10-year-old boy, short brown hair, black rectangular glasses, dark blue hoodie. Ben: fictional 10-year-old boy, short curly dark hair, plain grey sweater. Keep both identities, clothes, seat positions, props and soft window light consistent in every shot. First 3 seconds: medium two-shot, Leo opens his backpack while Ben's tabletop is empty. Next 4 seconds: close-up of their hands, Leo slides a second closed green lunchbox across the wooden table to Ben; Ben receives it, opens its hinged lid and finds bread. Final 3 seconds: medium two-shot, Ben takes a piece of bread and the boys exchange a small, natural smile. Restrained performances, physically plausible hand and object contact, deliberate focus and grounded camera movement. Only ambient classroom sound; characters do not speak. Image contains no captions, logos or title cards; spoken captions are added in the final edit.",
+    "additional_provider_candidate": {
+      "provider": "Runway",
+      "consent": "PENDING",
+      "purpose": "Read model and free allowance availability, then create this pilot only if confirmed free.",
+      "data": "Own fictional three-shot scene plan; no reference video, personal footage or voice recording transmitted.",
+      "maximum_additional_cost_eur": 0,
+      "purchased_credits_allowed": false,
+      "new_subscription_allowed": false
+    }
   }
 }
