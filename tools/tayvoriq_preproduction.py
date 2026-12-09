@@ -103,9 +103,18 @@ def main():
         file=read(CONTROL,QUEUE,token)
         assert file and file['data']['schema']=='tayvoriq-preproduction-v1'
         before=json.dumps(file['data'],sort_keys=True)
+        backlog=read(CONTROL,'state/tayvoriq-portfolio-backlog.json',token)
+        filed_requests={
+            item['request_id']
+            for batch in (backlog or {}).get('data',{}).get('batches',[])
+            for item in batch.get('items',[])
+            if item.get('placement')=='VIDEOVORRAT' and item.get('state')=='CUT_READY' and item.get('request_id')
+        }
         # Refresh both phase receipts; admit only one canonical review at a time.
         occupied=False
         for row in file['data']['items']:
+            if row['request_id'] in filed_requests and row['state'] not in TERMINAL_STATES:
+                row.update(state='STOPPED',detail='Die vorhandene Schnittfassung wurde im Videovorrat abgelegt.',publication_authorized=False)
             if row['state'] in TERMINAL_STATES:continue
             try:advance(row,not occupied)
             except (urllib.error.HTTPError,TimeoutError) as error:
