@@ -1,0 +1,184 @@
+{
+  "schema": "tayvoriq-everyday-fiction-plan-v1",
+  "profile": "everyday_fiction_v1",
+  "language": "de",
+  "series_id": "geschichten-die-bleiben",
+  "season_id": "alltag-pilot-20261209",
+  "series_name": "Geschichten, die bleiben",
+  "season_name": "Alltagsgeschichten · Pilot",
+  "content_type": "fiction",
+  "status": "PREPARED",
+  "created_at": "2026-12-09T17:53:25.237Z",
+  "requested_via": "chatgpt_control_center",
+  "user_authorization": "Okay mach mal über den ControlCenter 2 Folgen",
+  "target_duration": 75,
+  "estimated_wpm": 130,
+  "platforms": [
+    "youtube",
+    "tiktok"
+  ],
+  "sources": [],
+  "claims": [],
+  "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
+  "review_required": true,
+  "production_route": {
+    "state": "UNVERIFIED",
+    "blocker": "CONTINUOUS_CHARACTER_MOTION_ROUTE_REQUIRED",
+    "detail": "Vor dem Renderstart passende bewegte Szenen mit durchgängigen Figuren, Sprecherprofil und Qualitätsprüfung verifizieren.",
+    "additional_cost_budget_eur": 0,
+    "new_external_provider_requires_explicit_approval": true
+  },
+  "preparation_note": "Sprechertext und Szenenplan vorbereitet. Bewegte Szenen mit durchgängigen Figuren und bestehendem freigegebenem Sprecherprofil müssen vor dem Produktionsstart verifiziert werden.",
+  "audio_direction": {
+    "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
+    "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
+    "dialogue": "Dialogstellen durch dieselbe Erzählerstimme natürlich lesen; keine synthetischen Kinderstimmen erforderlich."
+  },
+  "visual_contract": {
+    "aspect_ratio": "9:16",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "motion": "Handlung und natürliche Bewegung innerhalb der Einstellung; Schwenks über Standbilder genügen nicht.",
+    "continuity": "Gesichter, Alter, Kleidung, Schauplatz, Requisiten und Blickrichtungen über alle Szenen erhalten.",
+    "captions": "Nur unten, maximal zwei gut lesbare Zeilen; keine zweite Textebene im Bild.",
+    "disclosure": "Fiktion in Beschreibung und gut lesbarer Einblendung kennzeichnen.",
+    "prohibited": [
+      "Unpassende Symbolclips",
+      "Willkürliche neue Gesichter",
+      "Stumme Mundbewegungen, die gesprochenen Dialog suggerieren",
+      "Unbegründete dramatische Musik",
+      "Behauptung einer wahren Begebenheit"
+    ]
+  },
+  "quality_checks": [
+    "Hook sofort verständlich",
+    "Jede Szene zeigt die konkret erzählte Handlung",
+    "Figuren und Requisiten durchgehend konsistent",
+    "Auflösung vollständig im selben Video",
+    "Fiktion klar gekennzeichnet",
+    "Sprache und Untertitel synchron",
+    "Musik verdeckt Sprache nicht",
+    "Finale Prüfung vor Telegram-Review"
+  ],
+  "publication": {
+    "youtube": "FINAL_VIDEO_APPROVAL_REQUIRED",
+    "tiktok": "MANUAL_UPLOAD_PACKAGE",
+    "auto_publish": false
+  },
+  "episode_id": "alltag-fehler-kassenzettel",
+  "episode_number": 2,
+  "title": "Der Fehler auf dem Kassenzettel",
+  "question": "Bleibt ein Vater ruhig, als die Schlange hinter ihm ungeduldig wird? Fiktive Geschichte über Fehler und Respekt.",
+  "theme": "Ein Fehler verdient eine Korrektur; der Mensch dahinter verdient Respekt.",
+  "characters": [
+    {
+      "id": "vater",
+      "name": "Jonas",
+      "description": "Etwa 35, kurze braune Haare, dunkelgrüne Jacke, Stofftasche."
+    },
+    {
+      "id": "tochter",
+      "name": "Mila",
+      "description": "Etwa 8, roter Pullover unter offener Jacke, bleibt neben Jonas."
+    },
+    {
+      "id": "kassiererin",
+      "name": "Nora",
+      "description": "Etwa 22, braunes Haar im Zopf, neutrale dunkelblaue Arbeitskleidung ohne reale Marke."
+    }
+  ],
+  "props": [
+    "Neutraler Kassenzettel",
+    "Eine Packung Windeln",
+    "Brot und Milch",
+    "Stofftasche",
+    "Unveränderte Supermarktkasse"
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "from": 0,
+      "to": 9,
+      "beat": "hook",
+      "spoken": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter.",
+      "visual": "Supermarktkasse in Übersicht: Jonas prüft Bon, Mila neben ihm. Eine Person im Hintergrund schaut auf die Uhr. Keine karikierte aufgebrachte Menge.",
+      "sound": "Kassengeräusch, Einkaufswagen, leises Seufzen.",
+      "claim_ids": []
+    },
+    {
+      "id": "error",
+      "from": 9,
+      "to": 19,
+      "beat": "obstacle",
+      "spoken": "Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig.",
+      "visual": "Detail Bon neben einer einzigen Packung Windeln. Keine generierte lesbare Zahlenwand; genaue doppelte Buchung bei Bedarf mit kontrollierter Grafik zeigen. Nora nimmt den Bon.",
+      "sound": "Papier raschelt, Musik zunächst sparsam.",
+      "claim_ids": []
+    },
+    {
+      "id": "pressure",
+      "from": 19,
+      "to": 29,
+      "beat": "tension",
+      "spoken": "Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen.",
+      "visual": "Halbnahe auf Nora und Jonas, anschließend kurze Blickrichtung zur Schlange. Nora bleibt dieselbe Person an derselben Kasse.",
+      "sound": "Ein Seufzer aus dem Hintergrund, dann ruhiger.",
+      "claim_ids": []
+    },
+    {
+      "id": "decision",
+      "from": 29,
+      "to": 42,
+      "beat": "action",
+      "spoken": "Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren.",
+      "visual": "Jonas legt den Bon ruhig ab, entspannte Hände. Nora zeigt die Buchung und ruft Kollegin per sichtbarer Handbewegung oder Klingel. Keine unleserliche Display-Nahaufnahme.",
+      "sound": "Knopf oder Klingel, sachliche Raumgeräusche.",
+      "claim_ids": []
+    },
+    {
+      "id": "repair",
+      "from": 42,
+      "to": 52,
+      "beat": "turn",
+      "spoken": "Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte.",
+      "visual": "Korrektur wird abgeschlossen, Beleg und Rückzahlung sachlich zeigen. Jonas nimmt dieselbe Stofftasche. Nora atmet erleichtert aus.",
+      "sound": "Belegdrucker, Tasche raschelt.",
+      "claim_ids": []
+    },
+    {
+      "id": "question",
+      "from": 52,
+      "to": 65,
+      "beat": "reflection",
+      "spoken": "Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen.",
+      "visual": "Vor dem Supermarkt, Jonas und Mila gehen wenige Schritte und bleiben stehen. Er wendet sich ihr auf Augenhöhe zu; gleiche Kleidung und Tasche.",
+      "sound": "Tür öffnet, dezente Straßengeräusche, Stimme vorn.",
+      "claim_ids": []
+    },
+    {
+      "id": "ending",
+      "from": 65,
+      "to": 75,
+      "beat": "closing",
+      "spoken": "Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
+      "visual": "Nahaufnahme der Hände, danach beide gemeinsam von hinten weggehen. Ruhiges Ende ohne Werbetafel oder zusätzliche Moral-Texte.",
+      "sound": "Schritte und warmer kurzer musikalischer Abschluss.",
+      "claim_ids": []
+    }
+  ],
+  "script": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter. Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig. Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen. Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren. Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte. Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen. Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
+  "word_count": 158,
+  "estimated_spoken_seconds": 73,
+  "metadata": {
+    "title": "Der Fehler auf dem Kassenzettel | TAYVORIQ",
+    "description": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden. Ein Fehler verdient eine Korrektur; der Mensch dahinter verdient Respekt.",
+    "hashtags": [
+      "#TAYVORIQ",
+      "#Alltagsgeschichten",
+      "#Respekt",
+      "#shorts"
+    ]
+  }
+}

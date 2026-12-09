@@ -1,0 +1,183 @@
+{
+  "schema": "tayvoriq-everyday-fiction-plan-v1",
+  "profile": "everyday_fiction_v1",
+  "language": "de",
+  "series_id": "geschichten-die-bleiben",
+  "season_id": "alltag-pilot-20261209",
+  "series_name": "Geschichten, die bleiben",
+  "season_name": "Alltagsgeschichten · Pilot",
+  "content_type": "fiction",
+  "status": "PREPARED",
+  "created_at": "2026-12-09T17:53:25.237Z",
+  "requested_via": "chatgpt_control_center",
+  "user_authorization": "Okay mach mal über den ControlCenter 2 Folgen",
+  "target_duration": 75,
+  "estimated_wpm": 130,
+  "platforms": [
+    "youtube",
+    "tiktok"
+  ],
+  "sources": [],
+  "claims": [],
+  "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
+  "review_required": true,
+  "production_route": {
+    "state": "UNVERIFIED",
+    "blocker": "CONTINUOUS_CHARACTER_MOTION_ROUTE_REQUIRED",
+    "detail": "Vor dem Renderstart passende bewegte Szenen mit durchgängigen Figuren, Sprecherprofil und Qualitätsprüfung verifizieren.",
+    "additional_cost_budget_eur": 0,
+    "new_external_provider_requires_explicit_approval": true
+  },
+  "preparation_note": "Sprechertext und Szenenplan vorbereitet. Bewegte Szenen mit durchgängigen Figuren und bestehendem freigegebenem Sprecherprofil müssen vor dem Produktionsstart verifiziert werden.",
+  "audio_direction": {
+    "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
+    "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
+    "dialogue": "Dialogstellen durch dieselbe Erzählerstimme natürlich lesen; keine synthetischen Kinderstimmen erforderlich."
+  },
+  "visual_contract": {
+    "aspect_ratio": "9:16",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "motion": "Handlung und natürliche Bewegung innerhalb der Einstellung; Schwenks über Standbilder genügen nicht.",
+    "continuity": "Gesichter, Alter, Kleidung, Schauplatz, Requisiten und Blickrichtungen über alle Szenen erhalten.",
+    "captions": "Nur unten, maximal zwei gut lesbare Zeilen; keine zweite Textebene im Bild.",
+    "disclosure": "Fiktion in Beschreibung und gut lesbarer Einblendung kennzeichnen.",
+    "prohibited": [
+      "Unpassende Symbolclips",
+      "Willkürliche neue Gesichter",
+      "Stumme Mundbewegungen, die gesprochenen Dialog suggerieren",
+      "Unbegründete dramatische Musik",
+      "Behauptung einer wahren Begebenheit"
+    ]
+  },
+  "quality_checks": [
+    "Hook sofort verständlich",
+    "Jede Szene zeigt die konkret erzählte Handlung",
+    "Figuren und Requisiten durchgehend konsistent",
+    "Auflösung vollständig im selben Video",
+    "Fiktion klar gekennzeichnet",
+    "Sprache und Untertitel synchron",
+    "Musik verdeckt Sprache nicht",
+    "Finale Prüfung vor Telegram-Review"
+  ],
+  "publication": {
+    "youtube": "FINAL_VIDEO_APPROVAL_REQUIRED",
+    "tiktok": "MANUAL_UPLOAD_PACKAGE",
+    "auto_publish": false
+  },
+  "episode_id": "alltag-zweite-brotdose",
+  "episode_number": 1,
+  "title": "Die zweite Brotdose",
+  "question": "Warum braucht sein Sohn plötzlich zwei Brotdosen? Fiktive Geschichte über Hilfsbereitschaft und Würde.",
+  "theme": "Helfen, ohne jemanden bloßzustellen.",
+  "characters": [
+    {
+      "id": "vater",
+      "name": "Daniel",
+      "description": "Etwa 38, kurze dunkle Haare, grauer Pullover, schlichte Küche; warm, zunächst irritiert."
+    },
+    {
+      "id": "sohn",
+      "name": "Leo",
+      "description": "Etwa 10, braune kurze Haare, dunkelblauer Hoodie, gelber Rucksack."
+    },
+    {
+      "id": "freund",
+      "name": "Ben",
+      "description": "Etwa 10, lockige Haare, grüner Hoodie; Freund auf Augenhöhe, ohne Elendsdarstellung."
+    }
+  ],
+  "props": [
+    "Blaue Brotdose von Leo",
+    "Grüne zweite Brotdose",
+    "Gelber Rucksack",
+    "Zwei Äpfel"
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "from": 0,
+      "to": 8,
+      "beat": "hook",
+      "spoken": "Seit Montag wollte Leo jeden Morgen zwei Brotdosen. Sein Vater lachte. Hast du jetzt doppelt so viel Hunger? Leo zuckte nur mit den Schultern.",
+      "visual": "Küche morgens: Leo stellt die grüne Dose neben die blaue. Daniel hält mit dem Brotmesser inne, Blickwechsel, keine übertriebene Mimik.",
+      "sound": "Klick des Dosendeckels, leises Küchengeräusch.",
+      "claim_ids": []
+    },
+    {
+      "id": "routine",
+      "from": 8,
+      "to": 17,
+      "beat": "setup",
+      "spoken": "Am Dienstag wieder. Am Mittwoch auch. Beide Dosen kamen leer zurück. Daniel dachte an getauschte Pausenbrote. Leo erzählte nichts.",
+      "visual": "Zwei kurze zeitlich klare Wiederholungen am selben Küchentisch. Leo legt nachmittags beide leeren Dosen auf die Arbeitsplatte.",
+      "sound": "Deckel öffnen, Rucksack-Reißverschluss.",
+      "claim_ids": []
+    },
+    {
+      "id": "discovery",
+      "from": 17,
+      "to": 27,
+      "beat": "turn",
+      "spoken": "Am Donnerstag holte Daniel ihn früher ab. Durch den Zaun sah er seinen Sohn auf einer Bank. Neben ihm saß Ben. Vor Ben lag kein Frühstück.",
+      "visual": "Schulhof-Totale aus Daniels Blickrichtung. Danach Bank auf Augenhöhe: Leo mit Rucksack, Ben neben ihm, beide unaufgeregt.",
+      "sound": "Gedämpfte Schulhofgeräusche.",
+      "claim_ids": []
+    },
+    {
+      "id": "sharing",
+      "from": 27,
+      "to": 39,
+      "beat": "action",
+      "spoken": "Leo öffnete seinen Rucksack und schob Ben die grüne Dose hin. Kein großes Gespräch. Ben nahm ein Brot. Dann lachten beide über etwas, das Daniel nicht hören konnte.",
+      "visual": "Nahaufnahme: dieselbe grüne Dose gleitet über die Bank. Ben öffnet sie; Schnitt auf gemeinsame entspannte Reaktion. Kein inszenierter Dankesblick zum Vater.",
+      "sound": "Dose über Holz, sehr leise warme Musik.",
+      "claim_ids": []
+    },
+    {
+      "id": "question",
+      "from": 39,
+      "to": 50,
+      "beat": "reflection",
+      "spoken": "Abends fragte er vorsichtig: Die zweite Dose ist für Ben, oder? Leo nickte. Warum hast du mir nichts gesagt?",
+      "visual": "Zurück in derselben Küche am Abend. Daniel kniet oder sitzt auf Leos Augenhöhe. Leo schaut kurz auf die grüne Dose.",
+      "sound": "Ruhiger Raum, Musik zurücknehmen.",
+      "claim_ids": []
+    },
+    {
+      "id": "answer",
+      "from": 50,
+      "to": 65,
+      "beat": "answer",
+      "spoken": "Leo strich über den Deckel. Du hättest ihn vielleicht gefragt, warum er nichts dabeihat. Er schwieg kurz. Ich wollte, dass er einfach mitessen kann.",
+      "visual": "Detail auf Leos Hand am Dosendeckel, dann ruhige Nahaufnahme des Jungen, Gegenreaktion des Vaters. Bei Erzählerdialog keine falsche Lippensynchronität.",
+      "sound": "Eine kurze echte Sprechpause vor dem letzten Satz.",
+      "claim_ids": []
+    },
+    {
+      "id": "ending",
+      "from": 65,
+      "to": 75,
+      "beat": "closing",
+      "spoken": "Am nächsten Morgen standen zwei gepackte Brotdosen auf dem Tisch. Daniel legte einen zweiten Apfel daneben. Und fragte nicht weiter.",
+      "visual": "Gleiche Küche, Morgenlicht wie im Einstieg. Daniel legt zweiten Apfel zu den Dosen. Leo bemerkt ihn, kurzer Blick zum Vater, nimmt beides mit.",
+      "sound": "Apfel auf Tisch, Schlussmusik weich ausklingen.",
+      "claim_ids": []
+    }
+  ],
+  "script": "Seit Montag wollte Leo jeden Morgen zwei Brotdosen. Sein Vater lachte. Hast du jetzt doppelt so viel Hunger? Leo zuckte nur mit den Schultern. Am Dienstag wieder. Am Mittwoch auch. Beide Dosen kamen leer zurück. Daniel dachte an getauschte Pausenbrote. Leo erzählte nichts. Am Donnerstag holte Daniel ihn früher ab. Durch den Zaun sah er seinen Sohn auf einer Bank. Neben ihm saß Ben. Vor Ben lag kein Frühstück. Leo öffnete seinen Rucksack und schob Ben die grüne Dose hin. Kein großes Gespräch. Ben nahm ein Brot. Dann lachten beide über etwas, das Daniel nicht hören konnte. Abends fragte er vorsichtig: Die zweite Dose ist für Ben, oder? Leo nickte. Warum hast du mir nichts gesagt? Leo strich über den Deckel. Du hättest ihn vielleicht gefragt, warum er nichts dabeihat. Er schwieg kurz. Ich wollte, dass er einfach mitessen kann. Am nächsten Morgen standen zwei gepackte Brotdosen auf dem Tisch. Daniel legte einen zweiten Apfel daneben. Und fragte nicht weiter.",
+  "word_count": 160,
+  "estimated_spoken_seconds": 74,
+  "metadata": {
+    "title": "Die zweite Brotdose | TAYVORIQ",
+    "description": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden. Helfen, ohne jemanden bloßzustellen.",
+    "hashtags": [
+      "#TAYVORIQ",
+      "#Alltagsgeschichten",
+      "#Respekt",
+      "#shorts"
+    ]
+  }
+}
