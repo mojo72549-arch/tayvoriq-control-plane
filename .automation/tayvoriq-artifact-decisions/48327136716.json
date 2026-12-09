@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "chiba-monorail-v3",
   "review_id": 48327136716,
@@ -28,5 +28,8 @@
     "sent_at": "2026-12-09T16:13:45.608246+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-09T16:13:47.984709+00:00"
-  }
+  },
+  "decided_via": "telegram_callback",
+  "decided_at": "2026-12-09T16:14:33.896Z",
+  "decision_id": "554522075474467155"
 }
