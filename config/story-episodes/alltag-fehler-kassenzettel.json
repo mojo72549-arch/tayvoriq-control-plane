@@ -22,26 +22,29 @@
   "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
   "review_required": true,
   "production_route": {
-    "state": "ZERO_COST_REVIEW_CUT_RENDERED",
-    "blocker": "EDITORIAL_REVIEW_REQUIRED",
-    "detail": "Bewegte Schnittfassung mit lokaler CPU-Produktion und 0 EUR Zusatzkosten erstellt. Redaktionelle Prüfung der Symbolaufnahmen und finale Videofreigabe sind offen.",
+    "state": "VISUAL_STYLE_REWORK_REQUIRED",
+    "blocker": "ZERO_COST_CINEMATIC_ROUTE_NOT_VERIFIED",
+    "detail": "Die vorhandene Stockfassung erfüllt das neu geforderte filmische Qualitätsziel nicht. Ein passender Produktionsweg mit 0 EUR Zusatzkosten ist noch nicht bestätigt; kein neuer Produktionslauf gestartet.",
     "additional_cost_budget_eur": 0,
     "new_external_provider_requires_explicit_approval": true,
     "requested_total_budget_usd": 0,
     "approved_total_budget_usd": 0,
-    "implementation_verified": true,
-    "remaining_technical_blockers": [],
+    "implementation_verified": false,
+    "remaining_technical_blockers": [
+      "ZERO_COST_CINEMATIC_ROUTE_NOT_VERIFIED"
+    ],
     "production_packet": "preproduction/2026-12-09-everyday-motion-production.json",
     "paid_compute_allowed": false,
     "paid_api_allowed": false,
     "paid_credits_allowed": false,
     "remaining_editorial_checks": [
-      "SCENE_ACTION_MATCH_REQUIRES_REVIEW",
+      "CINEMATIC_SCENE_ACTION_MATCH",
+      "CHARACTER_CONTINUITY",
       "FINAL_VIDEO_APPROVAL_REQUIRED"
     ],
     "review_packet": "production-reviews/2026-12-09-everyday-zero-cost.json"
   },
-  "preparation_note": "Schnittfassung produziert und technisch geprüft. Redaktionelle Freigabe offen; einzelne Handlungen werden über Symbolaufnahmen erzählt.",
+  "preparation_note": "Bildgestaltung überarbeiten. Referenz: https://www.youtube.com/shorts/Mf7GQmiz5WA. Bisherige Fassung bleibt zum Vergleich erhalten. Filmische Produktionsroute mit 0 EUR Zusatzkosten noch offen.",
   "audio_direction": {
     "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
     "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
@@ -251,9 +254,19 @@
     "duration": 66.79,
     "master_sha256": "bfe83a5f41d95a50ef242cc2a7984c27f2a02f9189e725a7a20e9b3ef9276cb0",
     "additional_cost_eur": 0,
-    "state": "EDITORIAL_REVIEW_REQUIRED",
+    "state": "VISUAL_STYLE_REWORK_REQUIRED",
     "limitations": [
       "Warteschlange und Storno werden erzählt; die Aufnahmen zeigen Kasse, Beleg und Vater mit Tochter."
-    ]
+    ],
+    "reference_url": "https://www.youtube.com/shorts/Mf7GQmiz5WA",
+    "quality_goal": "Filmisch inszenierte Alltagsgeschichte mit durchgängigen Figuren und sichtbarer Handlung."
+  },
+  "visual_revision": {
+    "state": "VISUAL_STYLE_REWORK_REQUIRED",
+    "reference_url": "https://www.youtube.com/shorts/Mf7GQmiz5WA",
+    "reference_inspection": "PREVIEW_ONLY_PLAYBACK_UNAVAILABLE",
+    "brief": "config/story-quality/everyday-cinematic-reference-20261209.json",
+    "production_started": false,
+    "preserve_existing_script_and_audio": true
   }
 }
