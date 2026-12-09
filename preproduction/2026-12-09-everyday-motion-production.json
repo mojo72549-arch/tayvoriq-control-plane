@@ -1,0 +1,859 @@
+{
+  "schema": "tayvoriq-everyday-motion-production-v1",
+  "request_id": "everyday-motion-20261209-two-episodes",
+  "state": "AWAITING_COMPUTE_BUDGET_APPROVAL",
+  "content_authorized": true,
+  "compute_authorized": false,
+  "budget": {
+    "currency": "USD",
+    "proposed_total_cap": 6,
+    "approved_total": 0,
+    "provider": "Thunder Compute",
+    "gpu": "RTX A6000",
+    "max_concurrent_instances": 1,
+    "listed_gpu_hourly_rate_usd": 0.35,
+    "rate_note": "GPU list price; CPU and storage extras must be included before start.",
+    "pricing_source": "https://www.thundercompute.com/pricing",
+    "pricing_checked_on": "2026-12-09"
+  },
+  "execution_order": [
+    "alltag-zweite-brotdose",
+    "alltag-fehler-kassenzettel"
+  ],
+  "reference_test_before_full_render": true,
+  "continuity_policy": "Generate one reference per character and reuse its identity across shots. Independently regenerated faces do not satisfy this contract.",
+  "remaining_technical_work": [
+    "verify reference-conditioned renderer",
+    "use full 75-second duration instead of legacy 35-second master limit",
+    "connect verified output to existing review delivery"
+  ],
+  "data_sent_to_compute": [
+    "fictional scripts",
+    "scene descriptions",
+    "fictional character descriptions"
+  ],
+  "episodes": [
+    {
+      "episode_id": "alltag-zweite-brotdose",
+      "title": "Die zweite Brotdose",
+      "target_duration": 75,
+      "fps": 24,
+      "script": "Seit Montag wollte Leo jeden Morgen zwei Brotdosen. Sein Vater lachte. Hast du jetzt doppelt so viel Hunger? Leo zuckte nur mit den Schultern. Am Dienstag wieder. Am Mittwoch auch. Beide Dosen kamen leer zurück. Daniel dachte an getauschte Pausenbrote. Leo erzählte nichts. Am Donnerstag holte Daniel ihn früher ab. Durch den Zaun sah er seinen Sohn auf einer Bank. Neben ihm saß Ben. Vor Ben lag kein Frühstück. Leo öffnete seinen Rucksack und schob Ben die grüne Dose hin. Kein großes Gespräch. Ben nahm ein Brot. Dann lachten beide über etwas, das Daniel nicht hören konnte. Abends fragte er vorsichtig: Die zweite Dose ist für Ben, oder? Leo nickte. Warum hast du mir nichts gesagt? Leo strich über den Deckel. Du hättest ihn vielleicht gefragt, warum er nichts dabeihat. Er schwieg kurz. Ich wollte, dass er einfach mitessen kann. Am nächsten Morgen standen zwei gepackte Brotdosen auf dem Tisch. Daniel legte einen zweiten Apfel daneben. Und fragte nicht weiter.",
+      "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
+      "locks": {
+        "script_sha256": "a447bfd0930333a57aab730571bd8c05fb0c542fed07f15078db8d2461573c88",
+        "scenes_sha256": "8e6000a15e5d025afa4adbe6a5795a908608f74b8c6513fe761a50cf2382e351",
+        "characters_sha256": "fd29781e1037029e70c017555cb0c8341f517a6c04dc21294f133cab73b68e4d"
+      },
+      "character_references": [
+        {
+          "id": "alltag-zweite-brotdose:vater",
+          "character": {
+            "id": "vater",
+            "name": "Daniel",
+            "description": "Etwa 38, kurze dunkle Haare, grauer Pullover, schlichte Küche; warm, zunächst irritiert."
+          },
+          "state": "REQUIRED_NOT_GENERATED"
+        },
+        {
+          "id": "alltag-zweite-brotdose:sohn",
+          "character": {
+            "id": "sohn",
+            "name": "Leo",
+            "description": "Etwa 10, braune kurze Haare, dunkelblauer Hoodie, gelber Rucksack."
+          },
+          "state": "REQUIRED_NOT_GENERATED"
+        },
+        {
+          "id": "alltag-zweite-brotdose:freund",
+          "character": {
+            "id": "freund",
+            "name": "Ben",
+            "description": "Etwa 10, lockige Haare, grüner Hoodie; Freund auf Augenhöhe, ohne Elendsdarstellung."
+          },
+          "state": "REQUIRED_NOT_GENERATED"
+        }
+      ],
+      "props": [
+        "Blaue Brotdose von Leo",
+        "Grüne zweite Brotdose",
+        "Gelber Rucksack",
+        "Zwei Äpfel"
+      ],
+      "shots": [
+        {
+          "id": "hook-1",
+          "scene_id": "hook",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 0,
+          "to_frame": 96,
+          "duration_sec": 4.0,
+          "visual_direction": "Küche morgens: Leo stellt die grüne Dose neben die blaue. Daniel hält mit dem Brotmesser inne, Blickwechsel, keine übertriebene Mimik.",
+          "sound_direction": "Klick des Dosendeckels, leises Küchengeräusch.",
+          "narration_scope": "Seit Montag wollte Leo jeden Morgen zwei Brotdosen. Sein Vater lachte. Hast du jetzt doppelt so viel Hunger? Leo zuckte nur mit den Schultern.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "hook-2",
+          "scene_id": "hook",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 96,
+          "to_frame": 192,
+          "duration_sec": 4.0,
+          "visual_direction": "Küche morgens: Leo stellt die grüne Dose neben die blaue. Daniel hält mit dem Brotmesser inne, Blickwechsel, keine übertriebene Mimik.",
+          "sound_direction": "Klick des Dosendeckels, leises Küchengeräusch.",
+          "narration_scope": "Seit Montag wollte Leo jeden Morgen zwei Brotdosen. Sein Vater lachte. Hast du jetzt doppelt so viel Hunger? Leo zuckte nur mit den Schultern.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "routine-1",
+          "scene_id": "routine",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 192,
+          "to_frame": 300,
+          "duration_sec": 4.5,
+          "visual_direction": "Zwei kurze zeitlich klare Wiederholungen am selben Küchentisch. Leo legt nachmittags beide leeren Dosen auf die Arbeitsplatte.",
+          "sound_direction": "Deckel öffnen, Rucksack-Reißverschluss.",
+          "narration_scope": "Am Dienstag wieder. Am Mittwoch auch. Beide Dosen kamen leer zurück. Daniel dachte an getauschte Pausenbrote. Leo erzählte nichts.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "routine-2",
+          "scene_id": "routine",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 300,
+          "to_frame": 408,
+          "duration_sec": 4.5,
+          "visual_direction": "Zwei kurze zeitlich klare Wiederholungen am selben Küchentisch. Leo legt nachmittags beide leeren Dosen auf die Arbeitsplatte.",
+          "sound_direction": "Deckel öffnen, Rucksack-Reißverschluss.",
+          "narration_scope": "Am Dienstag wieder. Am Mittwoch auch. Beide Dosen kamen leer zurück. Daniel dachte an getauschte Pausenbrote. Leo erzählte nichts.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "discovery-1",
+          "scene_id": "discovery",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 408,
+          "to_frame": 528,
+          "duration_sec": 5.0,
+          "visual_direction": "Schulhof-Totale aus Daniels Blickrichtung. Danach Bank auf Augenhöhe: Leo mit Rucksack, Ben neben ihm, beide unaufgeregt.",
+          "sound_direction": "Gedämpfte Schulhofgeräusche.",
+          "narration_scope": "Am Donnerstag holte Daniel ihn früher ab. Durch den Zaun sah er seinen Sohn auf einer Bank. Neben ihm saß Ben. Vor Ben lag kein Frühstück.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn",
+            "alltag-zweite-brotdose:freund"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "discovery-2",
+          "scene_id": "discovery",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 528,
+          "to_frame": 648,
+          "duration_sec": 5.0,
+          "visual_direction": "Schulhof-Totale aus Daniels Blickrichtung. Danach Bank auf Augenhöhe: Leo mit Rucksack, Ben neben ihm, beide unaufgeregt.",
+          "sound_direction": "Gedämpfte Schulhofgeräusche.",
+          "narration_scope": "Am Donnerstag holte Daniel ihn früher ab. Durch den Zaun sah er seinen Sohn auf einer Bank. Neben ihm saß Ben. Vor Ben lag kein Frühstück.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn",
+            "alltag-zweite-brotdose:freund"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "sharing-1",
+          "scene_id": "sharing",
+          "scene_part": 1,
+          "scene_parts": 3,
+          "from_frame": 648,
+          "to_frame": 744,
+          "duration_sec": 4.0,
+          "visual_direction": "Nahaufnahme: dieselbe grüne Dose gleitet über die Bank. Ben öffnet sie; Schnitt auf gemeinsame entspannte Reaktion. Kein inszenierter Dankesblick zum Vater.",
+          "sound_direction": "Dose über Holz, sehr leise warme Musik.",
+          "narration_scope": "Leo öffnete seinen Rucksack und schob Ben die grüne Dose hin. Kein großes Gespräch. Ben nahm ein Brot. Dann lachten beide über etwas, das Daniel nicht hören konnte.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:sohn",
+            "alltag-zweite-brotdose:freund"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "sharing-2",
+          "scene_id": "sharing",
+          "scene_part": 2,
+          "scene_parts": 3,
+          "from_frame": 744,
+          "to_frame": 840,
+          "duration_sec": 4.0,
+          "visual_direction": "Nahaufnahme: dieselbe grüne Dose gleitet über die Bank. Ben öffnet sie; Schnitt auf gemeinsame entspannte Reaktion. Kein inszenierter Dankesblick zum Vater.",
+          "sound_direction": "Dose über Holz, sehr leise warme Musik.",
+          "narration_scope": "Leo öffnete seinen Rucksack und schob Ben die grüne Dose hin. Kein großes Gespräch. Ben nahm ein Brot. Dann lachten beide über etwas, das Daniel nicht hören konnte.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:sohn",
+            "alltag-zweite-brotdose:freund"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "sharing-3",
+          "scene_id": "sharing",
+          "scene_part": 3,
+          "scene_parts": 3,
+          "from_frame": 840,
+          "to_frame": 936,
+          "duration_sec": 4.0,
+          "visual_direction": "Nahaufnahme: dieselbe grüne Dose gleitet über die Bank. Ben öffnet sie; Schnitt auf gemeinsame entspannte Reaktion. Kein inszenierter Dankesblick zum Vater.",
+          "sound_direction": "Dose über Holz, sehr leise warme Musik.",
+          "narration_scope": "Leo öffnete seinen Rucksack und schob Ben die grüne Dose hin. Kein großes Gespräch. Ben nahm ein Brot. Dann lachten beide über etwas, das Daniel nicht hören konnte.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:sohn",
+            "alltag-zweite-brotdose:freund"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "question-1",
+          "scene_id": "question",
+          "scene_part": 1,
+          "scene_parts": 3,
+          "from_frame": 936,
+          "to_frame": 1024,
+          "duration_sec": 3.6666666666666665,
+          "visual_direction": "Zurück in derselben Küche am Abend. Daniel kniet oder sitzt auf Leos Augenhöhe. Leo schaut kurz auf die grüne Dose.",
+          "sound_direction": "Ruhiger Raum, Musik zurücknehmen.",
+          "narration_scope": "Abends fragte er vorsichtig: Die zweite Dose ist für Ben, oder? Leo nickte. Warum hast du mir nichts gesagt?",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "question-2",
+          "scene_id": "question",
+          "scene_part": 2,
+          "scene_parts": 3,
+          "from_frame": 1024,
+          "to_frame": 1112,
+          "duration_sec": 3.6666666666666665,
+          "visual_direction": "Zurück in derselben Küche am Abend. Daniel kniet oder sitzt auf Leos Augenhöhe. Leo schaut kurz auf die grüne Dose.",
+          "sound_direction": "Ruhiger Raum, Musik zurücknehmen.",
+          "narration_scope": "Abends fragte er vorsichtig: Die zweite Dose ist für Ben, oder? Leo nickte. Warum hast du mir nichts gesagt?",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "question-3",
+          "scene_id": "question",
+          "scene_part": 3,
+          "scene_parts": 3,
+          "from_frame": 1112,
+          "to_frame": 1200,
+          "duration_sec": 3.6666666666666665,
+          "visual_direction": "Zurück in derselben Küche am Abend. Daniel kniet oder sitzt auf Leos Augenhöhe. Leo schaut kurz auf die grüne Dose.",
+          "sound_direction": "Ruhiger Raum, Musik zurücknehmen.",
+          "narration_scope": "Abends fragte er vorsichtig: Die zweite Dose ist für Ben, oder? Leo nickte. Warum hast du mir nichts gesagt?",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "answer-1",
+          "scene_id": "answer",
+          "scene_part": 1,
+          "scene_parts": 3,
+          "from_frame": 1200,
+          "to_frame": 1320,
+          "duration_sec": 5.0,
+          "visual_direction": "Detail auf Leos Hand am Dosendeckel, dann ruhige Nahaufnahme des Jungen, Gegenreaktion des Vaters. Bei Erzählerdialog keine falsche Lippensynchronität.",
+          "sound_direction": "Eine kurze echte Sprechpause vor dem letzten Satz.",
+          "narration_scope": "Leo strich über den Deckel. Du hättest ihn vielleicht gefragt, warum er nichts dabeihat. Er schwieg kurz. Ich wollte, dass er einfach mitessen kann.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "answer-2",
+          "scene_id": "answer",
+          "scene_part": 2,
+          "scene_parts": 3,
+          "from_frame": 1320,
+          "to_frame": 1440,
+          "duration_sec": 5.0,
+          "visual_direction": "Detail auf Leos Hand am Dosendeckel, dann ruhige Nahaufnahme des Jungen, Gegenreaktion des Vaters. Bei Erzählerdialog keine falsche Lippensynchronität.",
+          "sound_direction": "Eine kurze echte Sprechpause vor dem letzten Satz.",
+          "narration_scope": "Leo strich über den Deckel. Du hättest ihn vielleicht gefragt, warum er nichts dabeihat. Er schwieg kurz. Ich wollte, dass er einfach mitessen kann.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "answer-3",
+          "scene_id": "answer",
+          "scene_part": 3,
+          "scene_parts": 3,
+          "from_frame": 1440,
+          "to_frame": 1560,
+          "duration_sec": 5.0,
+          "visual_direction": "Detail auf Leos Hand am Dosendeckel, dann ruhige Nahaufnahme des Jungen, Gegenreaktion des Vaters. Bei Erzählerdialog keine falsche Lippensynchronität.",
+          "sound_direction": "Eine kurze echte Sprechpause vor dem letzten Satz.",
+          "narration_scope": "Leo strich über den Deckel. Du hättest ihn vielleicht gefragt, warum er nichts dabeihat. Er schwieg kurz. Ich wollte, dass er einfach mitessen kann.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "ending-1",
+          "scene_id": "ending",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 1560,
+          "to_frame": 1680,
+          "duration_sec": 5.0,
+          "visual_direction": "Gleiche Küche, Morgenlicht wie im Einstieg. Daniel legt zweiten Apfel zu den Dosen. Leo bemerkt ihn, kurzer Blick zum Vater, nimmt beides mit.",
+          "sound_direction": "Apfel auf Tisch, Schlussmusik weich ausklingen.",
+          "narration_scope": "Am nächsten Morgen standen zwei gepackte Brotdosen auf dem Tisch. Daniel legte einen zweiten Apfel daneben. Und fragte nicht weiter.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "ending-2",
+          "scene_id": "ending",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 1680,
+          "to_frame": 1800,
+          "duration_sec": 5.0,
+          "visual_direction": "Gleiche Küche, Morgenlicht wie im Einstieg. Daniel legt zweiten Apfel zu den Dosen. Leo bemerkt ihn, kurzer Blick zum Vater, nimmt beides mit.",
+          "sound_direction": "Apfel auf Tisch, Schlussmusik weich ausklingen.",
+          "narration_scope": "Am nächsten Morgen standen zwei gepackte Brotdosen auf dem Tisch. Daniel legte einen zweiten Apfel daneben. Und fragte nicht weiter.",
+          "reference_ids": [
+            "alltag-zweite-brotdose:vater",
+            "alltag-zweite-brotdose:sohn"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        }
+      ],
+      "audio_direction": {
+        "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
+        "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
+        "dialogue": "Dialogstellen durch dieselbe Erzählerstimme natürlich lesen; keine synthetischen Kinderstimmen erforderlich."
+      },
+      "visual_contract": {
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "motion": "Handlung und natürliche Bewegung innerhalb der Einstellung; Schwenks über Standbilder genügen nicht.",
+        "continuity": "Gesichter, Alter, Kleidung, Schauplatz, Requisiten und Blickrichtungen über alle Szenen erhalten.",
+        "captions": "Nur unten, maximal zwei gut lesbare Zeilen; keine zweite Textebene im Bild.",
+        "disclosure": "Fiktion in Beschreibung und gut lesbarer Einblendung kennzeichnen.",
+        "prohibited": [
+          "Unpassende Symbolclips",
+          "Willkürliche neue Gesichter",
+          "Stumme Mundbewegungen, die gesprochenen Dialog suggerieren",
+          "Unbegründete dramatische Musik",
+          "Behauptung einer wahren Begebenheit"
+        ]
+      },
+      "pilot_checks": [
+        "same character across two different shots",
+        "same clothing and props",
+        "natural action without morphing"
+      ],
+      "gates_required": [
+        "identity_continuity",
+        "scene_relevance",
+        "natural_motion",
+        "voice",
+        "subtitles",
+        "fiction_disclosure",
+        "technical_export"
+      ],
+      "implementation_verified": false,
+      "production_started": false
+    },
+    {
+      "episode_id": "alltag-fehler-kassenzettel",
+      "title": "Der Fehler auf dem Kassenzettel",
+      "target_duration": 75,
+      "fps": 24,
+      "script": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter. Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig. Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen. Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren. Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte. Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen. Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
+      "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
+      "locks": {
+        "script_sha256": "45a6b462d8f4e4fdf20e5f01c398331949c69e46e533fa996ad4ff170e612a14",
+        "scenes_sha256": "87728aab1240cc8e5cf41b3333ba0f8e8165760443a93fe417be4ad45338cc75",
+        "characters_sha256": "46d7f5beaacafb599daaf50106a53a2e8e1fdca25699f4ba42d6adbb1570e7c3"
+      },
+      "character_references": [
+        {
+          "id": "alltag-fehler-kassenzettel:vater",
+          "character": {
+            "id": "vater",
+            "name": "Jonas",
+            "description": "Etwa 35, kurze braune Haare, dunkelgrüne Jacke, Stofftasche."
+          },
+          "state": "REQUIRED_NOT_GENERATED"
+        },
+        {
+          "id": "alltag-fehler-kassenzettel:tochter",
+          "character": {
+            "id": "tochter",
+            "name": "Mila",
+            "description": "Etwa 8, roter Pullover unter offener Jacke, bleibt neben Jonas."
+          },
+          "state": "REQUIRED_NOT_GENERATED"
+        },
+        {
+          "id": "alltag-fehler-kassenzettel:kassiererin",
+          "character": {
+            "id": "kassiererin",
+            "name": "Nora",
+            "description": "Etwa 22, braunes Haar im Zopf, neutrale dunkelblaue Arbeitskleidung ohne reale Marke."
+          },
+          "state": "REQUIRED_NOT_GENERATED"
+        }
+      ],
+      "props": [
+        "Neutraler Kassenzettel",
+        "Eine Packung Windeln",
+        "Brot und Milch",
+        "Stofftasche",
+        "Unveränderte Supermarktkasse"
+      ],
+      "shots": [
+        {
+          "id": "hook-1",
+          "scene_id": "hook",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 0,
+          "to_frame": 108,
+          "duration_sec": 4.5,
+          "visual_direction": "Supermarktkasse in Übersicht: Jonas prüft Bon, Mila neben ihm. Eine Person im Hintergrund schaut auf die Uhr. Keine karikierte aufgebrachte Menge.",
+          "sound_direction": "Kassengeräusch, Einkaufswagen, leises Seufzen.",
+          "narration_scope": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "hook-2",
+          "scene_id": "hook",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 108,
+          "to_frame": 216,
+          "duration_sec": 4.5,
+          "visual_direction": "Supermarktkasse in Übersicht: Jonas prüft Bon, Mila neben ihm. Eine Person im Hintergrund schaut auf die Uhr. Keine karikierte aufgebrachte Menge.",
+          "sound_direction": "Kassengeräusch, Einkaufswagen, leises Seufzen.",
+          "narration_scope": "Hinter Jonas wurde die Schlange unruhig. Er stand noch immer an der Kasse und hielt den Bon fest. Papa, gehen wir?, fragte seine Tochter.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "error-1",
+          "scene_id": "error",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 216,
+          "to_frame": 336,
+          "duration_sec": 5.0,
+          "visual_direction": "Detail Bon neben einer einzigen Packung Windeln. Keine generierte lesbare Zahlenwand; genaue doppelte Buchung bei Bedarf mit kontrollierter Grafik zeigen. Nora nimmt den Bon.",
+          "sound_direction": "Papier raschelt, Musik zunächst sparsam.",
+          "narration_scope": "Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "error-2",
+          "scene_id": "error",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 336,
+          "to_frame": 456,
+          "duration_sec": 5.0,
+          "visual_direction": "Detail Bon neben einer einzigen Packung Windeln. Keine generierte lesbare Zahlenwand; genaue doppelte Buchung bei Bedarf mit kontrollierter Grafik zeigen. Nora nimmt den Bon.",
+          "sound_direction": "Papier raschelt, Musik zunächst sparsam.",
+          "narration_scope": "Die Windeln stehen zweimal drauf, sagte Jonas. Wir haben nur eine Packung. Die junge Kassiererin griff nach dem Bon. Ihre Hände zitterten ein wenig.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "pressure-1",
+          "scene_id": "pressure",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 456,
+          "to_frame": 576,
+          "duration_sec": 5.0,
+          "visual_direction": "Halbnahe auf Nora und Jonas, anschließend kurze Blickrichtung zur Schlange. Nora bleibt dieselbe Person an derselben Kasse.",
+          "sound_direction": "Ein Seufzer aus dem Hintergrund, dann ruhiger.",
+          "narration_scope": "Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "pressure-2",
+          "scene_id": "pressure",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 576,
+          "to_frame": 696,
+          "duration_sec": 5.0,
+          "visual_direction": "Halbnahe auf Nora und Jonas, anschließend kurze Blickrichtung zur Schlange. Nora bleibt dieselbe Person an derselben Kasse.",
+          "sound_direction": "Ein Seufzer aus dem Hintergrund, dann ruhiger.",
+          "narration_scope": "Jemand hinter ihm seufzte hörbar. Nora wurde rot. Das tut mir leid. Heute ist mein erster Tag. Jonas sah kurz auf die wartenden Menschen.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "decision-1",
+          "scene_id": "decision",
+          "scene_part": 1,
+          "scene_parts": 3,
+          "from_frame": 696,
+          "to_frame": 800,
+          "duration_sec": 4.333333333333333,
+          "visual_direction": "Jonas legt den Bon ruhig ab, entspannte Hände. Nora zeigt die Buchung und ruft Kollegin per sichtbarer Handbewegung oder Klingel. Keine unleserliche Display-Nahaufnahme.",
+          "sound_direction": "Knopf oder Klingel, sachliche Raumgeräusche.",
+          "narration_scope": "Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "decision-2",
+          "scene_id": "decision",
+          "scene_part": 2,
+          "scene_parts": 3,
+          "from_frame": 800,
+          "to_frame": 904,
+          "duration_sec": 4.333333333333333,
+          "visual_direction": "Jonas legt den Bon ruhig ab, entspannte Hände. Nora zeigt die Buchung und ruft Kollegin per sichtbarer Handbewegung oder Klingel. Keine unleserliche Display-Nahaufnahme.",
+          "sound_direction": "Knopf oder Klingel, sachliche Raumgeräusche.",
+          "narration_scope": "Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "decision-3",
+          "scene_id": "decision",
+          "scene_part": 3,
+          "scene_parts": 3,
+          "from_frame": 904,
+          "to_frame": 1008,
+          "duration_sec": 4.333333333333333,
+          "visual_direction": "Jonas legt den Bon ruhig ab, entspannte Hände. Nora zeigt die Buchung und ruft Kollegin per sichtbarer Handbewegung oder Klingel. Keine unleserliche Display-Nahaufnahme.",
+          "sound_direction": "Knopf oder Klingel, sachliche Raumgeräusche.",
+          "narration_scope": "Dann legte er den Bon auf den Tresen. Wir schauen einfach noch einmal. Nora fand die doppelte Buchung und rief eine Kollegin zum Stornieren.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "repair-1",
+          "scene_id": "repair",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 1008,
+          "to_frame": 1128,
+          "duration_sec": 5.0,
+          "visual_direction": "Korrektur wird abgeschlossen, Beleg und Rückzahlung sachlich zeigen. Jonas nimmt dieselbe Stofftasche. Nora atmet erleichtert aus.",
+          "sound_direction": "Belegdrucker, Tasche raschelt.",
+          "narration_scope": "Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "repair-2",
+          "scene_id": "repair",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 1128,
+          "to_frame": 1248,
+          "duration_sec": 5.0,
+          "visual_direction": "Korrektur wird abgeschlossen, Beleg und Rückzahlung sachlich zeigen. Jonas nimmt dieselbe Stofftasche. Nora atmet erleichtert aus.",
+          "sound_direction": "Belegdrucker, Tasche raschelt.",
+          "narration_scope": "Die Rückzahlung dauerte zwei Minuten. Als Jonas die Tasche nahm, sagte Nora leise: Danke, dass Sie ruhig geblieben sind. Er nickte.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter",
+            "alltag-fehler-kassenzettel:kassiererin"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "question-1",
+          "scene_id": "question",
+          "scene_part": 1,
+          "scene_parts": 3,
+          "from_frame": 1248,
+          "to_frame": 1352,
+          "duration_sec": 4.333333333333333,
+          "visual_direction": "Vor dem Supermarkt, Jonas und Mila gehen wenige Schritte und bleiben stehen. Er wendet sich ihr auf Augenhöhe zu; gleiche Kleidung und Tasche.",
+          "sound_direction": "Tür öffnet, dezente Straßengeräusche, Stimme vorn.",
+          "narration_scope": "Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "question-2",
+          "scene_id": "question",
+          "scene_part": 2,
+          "scene_parts": 3,
+          "from_frame": 1352,
+          "to_frame": 1456,
+          "duration_sec": 4.333333333333333,
+          "visual_direction": "Vor dem Supermarkt, Jonas und Mila gehen wenige Schritte und bleiben stehen. Er wendet sich ihr auf Augenhöhe zu; gleiche Kleidung und Tasche.",
+          "sound_direction": "Tür öffnet, dezente Straßengeräusche, Stimme vorn.",
+          "narration_scope": "Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "question-3",
+          "scene_id": "question",
+          "scene_part": 3,
+          "scene_parts": 3,
+          "from_frame": 1456,
+          "to_frame": 1560,
+          "duration_sec": 4.333333333333333,
+          "visual_direction": "Vor dem Supermarkt, Jonas und Mila gehen wenige Schritte und bleiben stehen. Er wendet sich ihr auf Augenhöhe zu; gleiche Kleidung und Tasche.",
+          "sound_direction": "Tür öffnet, dezente Straßengeräusche, Stimme vorn.",
+          "narration_scope": "Draußen fragte Mila: Warum hast du nicht geschimpft? Jonas blieb stehen. Weil ich mein Geld zurückwollte. Dafür musste ich sie nicht kleinmachen.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "ending-1",
+          "scene_id": "ending",
+          "scene_part": 1,
+          "scene_parts": 2,
+          "from_frame": 1560,
+          "to_frame": 1680,
+          "duration_sec": 5.0,
+          "visual_direction": "Nahaufnahme der Hände, danach beide gemeinsam von hinten weggehen. Ruhiges Ende ohne Werbetafel oder zusätzliche Moral-Texte.",
+          "sound_direction": "Schritte und warmer kurzer musikalischer Abschluss.",
+          "narration_scope": "Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        },
+        {
+          "id": "ending-2",
+          "scene_id": "ending",
+          "scene_part": 2,
+          "scene_parts": 2,
+          "from_frame": 1680,
+          "to_frame": 1800,
+          "duration_sec": 5.0,
+          "visual_direction": "Nahaufnahme der Hände, danach beide gemeinsam von hinten weggehen. Ruhiges Ende ohne Werbetafel oder zusätzliche Moral-Texte.",
+          "sound_direction": "Schritte und warmer kurzer musikalischer Abschluss.",
+          "narration_scope": "Mila dachte kurz nach. Dann nahm sie seine Hand. Der Fehler war korrigiert. Und niemand musste dafür gedemütigt werden.",
+          "reference_ids": [
+            "alltag-fehler-kassenzettel:vater",
+            "alltag-fehler-kassenzettel:tochter"
+          ],
+          "reference_state": "REQUIRED_NOT_GENERATED",
+          "motion_required": true,
+          "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        }
+      ],
+      "audio_direction": {
+        "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
+        "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
+        "dialogue": "Dialogstellen durch dieselbe Erzählerstimme natürlich lesen; keine synthetischen Kinderstimmen erforderlich."
+      },
+      "visual_contract": {
+        "aspect_ratio": "9:16",
+        "resolution": [
+          1080,
+          1920
+        ],
+        "motion": "Handlung und natürliche Bewegung innerhalb der Einstellung; Schwenks über Standbilder genügen nicht.",
+        "continuity": "Gesichter, Alter, Kleidung, Schauplatz, Requisiten und Blickrichtungen über alle Szenen erhalten.",
+        "captions": "Nur unten, maximal zwei gut lesbare Zeilen; keine zweite Textebene im Bild.",
+        "disclosure": "Fiktion in Beschreibung und gut lesbarer Einblendung kennzeichnen.",
+        "prohibited": [
+          "Unpassende Symbolclips",
+          "Willkürliche neue Gesichter",
+          "Stumme Mundbewegungen, die gesprochenen Dialog suggerieren",
+          "Unbegründete dramatische Musik",
+          "Behauptung einer wahren Begebenheit"
+        ]
+      },
+      "pilot_checks": [
+        "same character across two different shots",
+        "same clothing and props",
+        "natural action without morphing"
+      ],
+      "gates_required": [
+        "identity_continuity",
+        "scene_relevance",
+        "natural_motion",
+        "voice",
+        "subtitles",
+        "fiction_disclosure",
+        "technical_export"
+      ],
+      "implementation_verified": false,
+      "production_started": false
+    }
+  ],
+  "quality_gates_weakened": false,
+  "youtube_publish": "FINAL_VIDEO_APPROVAL_REQUIRED",
+  "tiktok_publish": "MANUAL"
+}
