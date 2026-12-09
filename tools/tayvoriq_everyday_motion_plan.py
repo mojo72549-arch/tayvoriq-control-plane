@@ -51,7 +51,7 @@ def compile_episode(plan):
                 'visual_direction': scene['visual'], 'sound_direction': scene.get('sound', ''),
                 'narration_scope': scene['spoken'],
                 'reference_ids': [plan['episode_id'] + ':' + who for who in cast],
-                'reference_state': 'REQUIRED_NOT_GENERATED',
+                'reference_state': 'MEDIA_CONTINUITY_NOT_VERIFIED',
                 'motion_required': True,
                 'negative_prompt': 'identity change, different clothing, face morphing, extra fingers, '
                                    'duplicate objects, burned-in text, static slideshow, false lip sync'
@@ -60,7 +60,7 @@ def compile_episode(plan):
     if cursor != plan['target_duration']:
         raise ValueError('TARGET_DURATION_NOT_COVERED')
     refs = [{'id': plan['episode_id'] + ':' + who,
-             'character': character, 'state': 'REQUIRED_NOT_GENERATED'}
+             'character': character, 'state': 'MEDIA_CONTINUITY_NOT_VERIFIED'}
             for who, character in characters.items()]
     return {
         'episode_id': plan['episode_id'], 'title': plan['title'],
@@ -69,6 +69,7 @@ def compile_episode(plan):
         'locks': {'script_sha256': digest(script), 'scenes_sha256': digest(scenes),
                   'characters_sha256': digest(plan['characters'])},
         'character_references': refs, 'props': plan['props'], 'shots': shots,
+        'free_media_candidates': plan.get('free_media_candidates', []),
         'audio_direction': plan['audio_direction'], 'visual_contract': plan['visual_contract'],
         'pilot_checks': ['same character across two different shots',
                          'same clothing and props', 'natural action without morphing'],
@@ -85,23 +86,22 @@ def batch(plans):
     return {
         'schema': 'tayvoriq-everyday-motion-production-v1',
         'request_id': 'everyday-motion-20261209-two-episodes',
-        'state': 'AWAITING_COMPUTE_BUDGET_APPROVAL',
+        'state': 'FREE_MEDIA_MATCH_REQUIRED',
         'content_authorized': True, 'compute_authorized': False,
-        'budget': {'currency': 'USD', 'proposed_total_cap': 6, 'approved_total': 0,
-                   'provider': 'Thunder Compute', 'gpu': 'RTX A6000',
-                   'max_concurrent_instances': 1,
-                   'listed_gpu_hourly_rate_usd': 0.35,
-                   'rate_note': 'GPU list price; CPU and storage extras must be included before start.',
-                   'pricing_source': 'https://www.thundercompute.com/pricing',
-                   'pricing_checked_on': '2026-12-09'},
+        'budget': {'currency': 'EUR', 'proposed_total_cap': 0, 'approved_total': 0,
+                   'additional_cost_cap': 0, 'paid_compute_allowed': False,
+                   'paid_api_allowed': False, 'paid_credits_allowed': False,
+                   'allowed_compute': ['existing_contabo'],
+                   'allowed_media': ['pexels', 'existing_owned_media'],
+                   'note': 'Use existing fixed-cost infrastructure only. No additional GPU or API spending.'},
         'execution_order': [e['episode_id'] for e in episodes],
-        'reference_test_before_full_render': True,
-        'continuity_policy': 'Generate one reference per character and reuse its identity across shots. '
-                             'Independently regenerated faces do not satisfy this contract.',
-        'remaining_technical_work': ['verify reference-conditioned renderer',
-                                     'use full 75-second duration instead of legacy 35-second master limit',
+        'media_match_before_full_render': True,
+        'continuity_policy': 'Use footage with consistent identifiable characters across shots. '
+                             'Mismatched actors and slideshows do not satisfy this contract.',
+        'remaining_technical_work': ['verify suitable free clips and their visual continuity',
+                                     'verify full 75-second master on existing infrastructure',
                                      'connect verified output to existing review delivery'],
-        'data_sent_to_compute': ['fictional scripts', 'scene descriptions', 'fictional character descriptions'],
+        'data_sent_to_new_compute_provider': [],
         'episodes': episodes, 'quality_gates_weakened': False,
         'youtube_publish': 'FINAL_VIDEO_APPROVAL_REQUIRED', 'tiktok_publish': 'MANUAL'
     }

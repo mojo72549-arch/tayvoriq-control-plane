@@ -24,13 +24,18 @@ class MotionContract(unittest.TestCase):
             for i, shot in enumerate(plan['shots']):
                 self.assertLessEqual(shot['duration_sec'], 5)
                 self.assertTrue(set(shot['reference_ids']).issubset(refs))
-                self.assertEqual(shot['reference_state'], 'REQUIRED_NOT_GENERATED')
+                self.assertEqual(shot['reference_state'], 'MEDIA_CONTINUITY_NOT_VERIFIED')
                 if i: self.assertEqual(shot['from_frame'], plan['shots'][i - 1]['to_frame'])
 
     def test_budget_and_production_do_not_become_authorized_by_preparation(self):
         request = motion.batch(self.plans)
         self.assertFalse(request['compute_authorized'])
         self.assertEqual(request['budget']['approved_total'], 0)
+        self.assertEqual(request['budget']['proposed_total_cap'], 0)
+        self.assertFalse(request['budget']['paid_compute_allowed'])
+        self.assertFalse(request['budget']['paid_api_allowed'])
+        self.assertFalse(request['budget']['paid_credits_allowed'])
+        self.assertEqual(request['state'], 'FREE_MEDIA_MATCH_REQUIRED')
         self.assertTrue(all(not p['production_started'] and not p['implementation_verified']
                             for p in request['episodes']))
 

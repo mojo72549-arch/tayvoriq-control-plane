@@ -1,37 +1,38 @@
 {
   "schema": "tayvoriq-everyday-motion-production-v1",
   "request_id": "everyday-motion-20261209-two-episodes",
-  "state": "AWAITING_COMPUTE_BUDGET_APPROVAL",
+  "state": "FREE_MEDIA_MATCH_REQUIRED",
   "content_authorized": true,
   "compute_authorized": false,
   "budget": {
-    "currency": "USD",
-    "proposed_total_cap": 6,
+    "currency": "EUR",
+    "proposed_total_cap": 0,
     "approved_total": 0,
-    "provider": "Thunder Compute",
-    "gpu": "RTX A6000",
-    "max_concurrent_instances": 1,
-    "listed_gpu_hourly_rate_usd": 0.35,
-    "rate_note": "GPU list price; CPU and storage extras must be included before start.",
-    "pricing_source": "https://www.thundercompute.com/pricing",
-    "pricing_checked_on": "2026-12-09"
+    "additional_cost_cap": 0,
+    "paid_compute_allowed": false,
+    "paid_api_allowed": false,
+    "paid_credits_allowed": false,
+    "allowed_compute": [
+      "existing_contabo"
+    ],
+    "allowed_media": [
+      "pexels",
+      "existing_owned_media"
+    ],
+    "note": "Use existing fixed-cost infrastructure only. No additional GPU or API spending."
   },
   "execution_order": [
     "alltag-zweite-brotdose",
     "alltag-fehler-kassenzettel"
   ],
-  "reference_test_before_full_render": true,
-  "continuity_policy": "Generate one reference per character and reuse its identity across shots. Independently regenerated faces do not satisfy this contract.",
+  "media_match_before_full_render": true,
+  "continuity_policy": "Use footage with consistent identifiable characters across shots. Mismatched actors and slideshows do not satisfy this contract.",
   "remaining_technical_work": [
-    "verify reference-conditioned renderer",
-    "use full 75-second duration instead of legacy 35-second master limit",
+    "verify suitable free clips and their visual continuity",
+    "verify full 75-second master on existing infrastructure",
     "connect verified output to existing review delivery"
   ],
-  "data_sent_to_compute": [
-    "fictional scripts",
-    "scene descriptions",
-    "fictional character descriptions"
-  ],
+  "data_sent_to_new_compute_provider": [],
   "episodes": [
     {
       "episode_id": "alltag-zweite-brotdose",
@@ -53,7 +54,7 @@
             "name": "Daniel",
             "description": "Etwa 38, kurze dunkle Haare, grauer Pullover, schlichte Küche; warm, zunächst irritiert."
           },
-          "state": "REQUIRED_NOT_GENERATED"
+          "state": "MEDIA_CONTINUITY_NOT_VERIFIED"
         },
         {
           "id": "alltag-zweite-brotdose:sohn",
@@ -62,7 +63,7 @@
             "name": "Leo",
             "description": "Etwa 10, braune kurze Haare, dunkelblauer Hoodie, gelber Rucksack."
           },
-          "state": "REQUIRED_NOT_GENERATED"
+          "state": "MEDIA_CONTINUITY_NOT_VERIFIED"
         },
         {
           "id": "alltag-zweite-brotdose:freund",
@@ -71,7 +72,7 @@
             "name": "Ben",
             "description": "Etwa 10, lockige Haare, grüner Hoodie; Freund auf Augenhöhe, ohne Elendsdarstellung."
           },
-          "state": "REQUIRED_NOT_GENERATED"
+          "state": "MEDIA_CONTINUITY_NOT_VERIFIED"
         }
       ],
       "props": [
@@ -96,7 +97,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -115,7 +116,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -134,7 +135,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -153,7 +154,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -173,7 +174,7 @@
             "alltag-zweite-brotdose:sohn",
             "alltag-zweite-brotdose:freund"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -193,7 +194,7 @@
             "alltag-zweite-brotdose:sohn",
             "alltag-zweite-brotdose:freund"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -212,7 +213,7 @@
             "alltag-zweite-brotdose:sohn",
             "alltag-zweite-brotdose:freund"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -231,7 +232,7 @@
             "alltag-zweite-brotdose:sohn",
             "alltag-zweite-brotdose:freund"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -250,7 +251,7 @@
             "alltag-zweite-brotdose:sohn",
             "alltag-zweite-brotdose:freund"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -269,7 +270,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -288,7 +289,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -307,7 +308,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -326,7 +327,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -345,7 +346,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -364,7 +365,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -383,7 +384,7 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -402,9 +403,54 @@
             "alltag-zweite-brotdose:vater",
             "alltag-zweite-brotdose:sohn"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        }
+      ],
+      "free_media_candidates": [
+        {
+          "provider": "Pexels",
+          "id": "8616852",
+          "url": "https://www.pexels.com/video/boy-opening-his-lunchbox-8616852/",
+          "creator": "Yan Krukau",
+          "description": "Boy opening his lunchbox; children sharing lunch at school",
+          "candidate_for": [
+            "discovery",
+            "sharing"
+          ],
+          "duration_seconds": 23,
+          "metadata_checked_on": "2026-12-09",
+          "download_verified": false,
+          "visual_match": "UNVERIFIED",
+          "continuity": "UNVERIFIED",
+          "license_url": "https://www.pexels.com/license/",
+          "usage_checks_required": [
+            "scene_subject_match",
+            "same_cast_across_shots",
+            "no_negative_sensitive_portrayal_of_identifiable_people"
+          ]
+        },
+        {
+          "provider": "Pexels",
+          "id": "8616863",
+          "url": "https://www.pexels.com/video/kids-eating-at-the-table-8616863/",
+          "creator": "Yan Krukau",
+          "description": "Children sharing snacks during a classroom break",
+          "candidate_for": [
+            "sharing"
+          ],
+          "duration_seconds": 22,
+          "metadata_checked_on": "2026-12-09",
+          "download_verified": false,
+          "visual_match": "UNVERIFIED",
+          "continuity": "UNVERIFIED",
+          "license_url": "https://www.pexels.com/license/",
+          "usage_checks_required": [
+            "scene_subject_match",
+            "same_cast_across_shots",
+            "no_negative_sensitive_portrayal_of_identifiable_people"
+          ]
         }
       ],
       "audio_direction": {
@@ -467,7 +513,7 @@
             "name": "Jonas",
             "description": "Etwa 35, kurze braune Haare, dunkelgrüne Jacke, Stofftasche."
           },
-          "state": "REQUIRED_NOT_GENERATED"
+          "state": "MEDIA_CONTINUITY_NOT_VERIFIED"
         },
         {
           "id": "alltag-fehler-kassenzettel:tochter",
@@ -476,7 +522,7 @@
             "name": "Mila",
             "description": "Etwa 8, roter Pullover unter offener Jacke, bleibt neben Jonas."
           },
-          "state": "REQUIRED_NOT_GENERATED"
+          "state": "MEDIA_CONTINUITY_NOT_VERIFIED"
         },
         {
           "id": "alltag-fehler-kassenzettel:kassiererin",
@@ -485,7 +531,7 @@
             "name": "Nora",
             "description": "Etwa 22, braunes Haar im Zopf, neutrale dunkelblaue Arbeitskleidung ohne reale Marke."
           },
-          "state": "REQUIRED_NOT_GENERATED"
+          "state": "MEDIA_CONTINUITY_NOT_VERIFIED"
         }
       ],
       "props": [
@@ -512,7 +558,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -532,7 +578,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -552,7 +598,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -572,7 +618,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -592,7 +638,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -612,7 +658,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -632,7 +678,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -652,7 +698,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -672,7 +718,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -692,7 +738,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -712,7 +758,7 @@
             "alltag-fehler-kassenzettel:tochter",
             "alltag-fehler-kassenzettel:kassiererin"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -731,7 +777,7 @@
             "alltag-fehler-kassenzettel:vater",
             "alltag-fehler-kassenzettel:tochter"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -750,7 +796,7 @@
             "alltag-fehler-kassenzettel:vater",
             "alltag-fehler-kassenzettel:tochter"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -769,7 +815,7 @@
             "alltag-fehler-kassenzettel:vater",
             "alltag-fehler-kassenzettel:tochter"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -788,7 +834,7 @@
             "alltag-fehler-kassenzettel:vater",
             "alltag-fehler-kassenzettel:tochter"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
         },
@@ -807,9 +853,34 @@
             "alltag-fehler-kassenzettel:vater",
             "alltag-fehler-kassenzettel:tochter"
           ],
-          "reference_state": "REQUIRED_NOT_GENERATED",
+          "reference_state": "MEDIA_CONTINUITY_NOT_VERIFIED",
           "motion_required": true,
           "negative_prompt": "identity change, different clothing, face morphing, extra fingers, duplicate objects, burned-in text, static slideshow, false lip sync"
+        }
+      ],
+      "free_media_candidates": [
+        {
+          "provider": "Pexels",
+          "id": "8421356",
+          "url": "https://www.pexels.com/video/people-at-the-cashier-counter-8421356/",
+          "creator": "Kampus Production",
+          "description": "Cashier processes vegetables at grocery checkout",
+          "candidate_for": [
+            "hook",
+            "error",
+            "repair"
+          ],
+          "duration_seconds": 8,
+          "metadata_checked_on": "2026-12-09",
+          "download_verified": false,
+          "visual_match": "UNVERIFIED",
+          "continuity": "UNVERIFIED",
+          "license_url": "https://www.pexels.com/license/",
+          "usage_checks_required": [
+            "scene_subject_match",
+            "same_cast_across_shots",
+            "no_negative_sensitive_portrayal_of_identifiable_people"
+          ]
         }
       ],
       "audio_direction": {

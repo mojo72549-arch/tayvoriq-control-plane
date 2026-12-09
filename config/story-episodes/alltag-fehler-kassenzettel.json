@@ -22,21 +22,25 @@
   "fiction_disclosure": "Fiktive Alltagsgeschichte. Figuren und Handlung sind erfunden.",
   "review_required": true,
   "production_route": {
-    "state": "AWAITING_COMPUTE_BUDGET_APPROVAL",
-    "blocker": "COMPUTE_BUDGET_APPROVAL_REQUIRED",
-    "detail": "Referenztest und bewegte Szenen über die bestehende Thunder-Compute-/Wan-Strecke vorbereiten. Aktuell sind 0 Zusatzkosten freigegeben; vorgeschlagen sind insgesamt höchstens 6 USD für beide Folgen.",
+    "state": "FREE_MEDIA_MATCH_REQUIRED",
+    "blocker": "MATCHING_FREE_MEDIA_REQUIRED",
+    "detail": "0 EUR Zusatzkosten: vorhandene eigene Medien und kostenlose Pexels-Clips auf Szenenbezug und durchgängige Figuren prüfen. Keine bezahlte GPU und keine bezahlten API-Credits.",
     "additional_cost_budget_eur": 0,
     "new_external_provider_requires_explicit_approval": true,
-    "requested_total_budget_usd": 6,
+    "requested_total_budget_usd": 0,
     "approved_total_budget_usd": 0,
     "implementation_verified": false,
     "remaining_technical_blockers": [
-      "REFERENCE_CONSISTENCY_NOT_VERIFIED",
-      "FICTION_RENDER_ROUTE_NOT_VERIFIED"
+      "FREE_MEDIA_SUBJECT_MATCH_NOT_VERIFIED",
+      "CHARACTER_CONTINUITY_NOT_VERIFIED",
+      "FREE_RENDER_ROUTE_NOT_VERIFIED"
     ],
-    "production_packet": "preproduction/2026-12-09-everyday-motion-production.json"
+    "production_packet": "preproduction/2026-12-09-everyday-motion-production.json",
+    "paid_compute_allowed": false,
+    "paid_api_allowed": false,
+    "paid_credits_allowed": false
   },
-  "preparation_note": "Sprechertext und Szenenplan sind vorbereitet. Für den Kontinuitätstest und die bewegten Szenen fehlt die Freigabe des vorgeschlagenen Gesamtbudgets von höchstens 6 USD für beide Folgen. Die angepasste Produktionsroute muss den Bildtest noch bestehen.",
+  "preparation_note": "0 € Zusatzkosten sind festgelegt. Sprechertext und Szenenplan sind vorbereitet. Kostenlose bewegte Aufnahmen müssen noch zur Handlung und zu den wiederkehrenden Figuren passen; diese Bildprüfung ist noch offen.",
   "audio_direction": {
     "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
     "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
@@ -189,5 +193,30 @@
       "#shorts"
     ]
   },
-  "production_status": "AWAITING_COMPUTE_BUDGET_APPROVAL"
+  "production_status": "FREE_MEDIA_MATCH_REQUIRED",
+  "free_media_candidates": [
+    {
+      "provider": "Pexels",
+      "id": "8421356",
+      "url": "https://www.pexels.com/video/people-at-the-cashier-counter-8421356/",
+      "creator": "Kampus Production",
+      "description": "Cashier processes vegetables at grocery checkout",
+      "candidate_for": [
+        "hook",
+        "error",
+        "repair"
+      ],
+      "duration_seconds": 8,
+      "metadata_checked_on": "2026-12-09",
+      "download_verified": false,
+      "visual_match": "UNVERIFIED",
+      "continuity": "UNVERIFIED",
+      "license_url": "https://www.pexels.com/license/",
+      "usage_checks_required": [
+        "scene_subject_match",
+        "same_cast_across_shots",
+        "no_negative_sensitive_portrayal_of_identifiable_people"
+      ]
+    }
+  ]
 }
