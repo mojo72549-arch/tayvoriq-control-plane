@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "48327136716",
+      "request_id": "story-chiba-monorail-20261209",
+      "run_id": 48327136716,
+      "topic": "Japan – Warum hängt dieser Zug unter der Schiene? Die Chiba Urban Monorail als ungewöhnliche Lösung für den Stadtverkehr.",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-09T16:15:48.850554+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=CAeqVowtDPc",
+          "video_id": "CAeqVowtDPc",
+          "published_at": "2026-12-09T16:15:48.850554+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "9ae16550cec0ad38f4c366fbf8fc2e19b7fe9ee9f5b000529840ef0a1ac2a3cf",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-09T16:14:33.896Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-09T16:15:48.850554+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/48327136716.json"
+      },
+      "control_center_release": {
+        "id": "chiba-monorail-v3",
+        "review_id": 48327136716
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "48023565410",
       "request_id": "story-bertha-benz-20261208",
       "run_id": 48023565410,
