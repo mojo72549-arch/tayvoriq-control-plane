@@ -60,17 +60,20 @@ async function requestVideo(env, run) {
   return 'Abruf angefordert. Das Video kommt zur Freigabe in diesen Chat.';
 }
 
-async function requestCut(env, id, updateId) {
+async function availableCut(env, id) {
   const backlog = await control(env, 'contents/state/tayvoriq-portfolio-backlog.json?ref=main');
   const previews = backlog?.schema === 'tayvoriq-portfolio-backlog-v1'
     ? backlog.batches.flatMap(batch => batch.items)
       .filter(item => item.state === 'CUT_READY' && item.placement === 'VIDEOVORRAT' && item.telegram_preview?.id === id)
     : [];
   const preview = previews.length === 1 ? previews[0].telegram_preview : null;
-  if (!preview || !/^[a-f0-9]{64}$/.test(preview.sha256 || '')
-      || !/^[a-f0-9]{40}$/.test(preview.studio_commit || '')) {
-    return 'Diese Schnittfassung ist gerade nicht im Videovorrat abrufbar.';
-  }
+  return preview && /^[a-f0-9]{64}$/.test(preview.sha256 || '')
+    && /^[a-f0-9]{40}$/.test(preview.studio_commit || '') ? preview : null;
+}
+
+async function requestCut(env, id, updateId) {
+  const preview = await availableCut(env, id);
+  if (!preview) return 'Diese Schnittfassung ist gerade nicht im Videovorrat abrufbar.';
   await control(env, 'dispatches', {
     event_type: 'tayvoriq_telegram_cut',
     client_payload: {id, sha256: preview.sha256, update_id: updateId}
@@ -78,25 +81,106 @@ async function requestCut(env, id, updateId) {
   return 'Abruf angefordert. Die Schnittfassung kommt in diesen Chat.';
 }
 
+const cutReviewActions = /^tcut:(ok|no|cancel|voice|visuals|content):([a-z0-9][a-z0-9-]{2,43})$/;
+const cutReasons = {voice:'Stimme oder Ton',visuals:'Bildmaterial',content:'Inhalt oder Text'};
+
+function cutKeyboard(id, needsReason = false) {
+  const button = (text, action) => ({text,callback_data:'tcut:'+action+':'+id});
+  return {inline_keyboard: needsReason
+    ? [...Object.entries(cutReasons).map(([action,text])=>[button(text,action)]),[button('Zurück','cancel')]]
+    : [[button('✅ Schnitt freigeben','ok'),button('❌ Ablehnen','no')]]};
+}
+
+async function telegramCutAction(env, method, body) {
+  const response = await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method, {
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+    signal:AbortSignal.timeout(8000)
+  });
+  const result = await response.json();
+  if (method === 'editMessageReplyMarkup' && response.status === 400
+      && String(result.description || '').toLowerCase().startsWith('bad request: message is not modified')) return;
+  if (!response.ok || result.ok !== true) throw Error('TELEGRAM_CUT_ACTION_UNCONFIRMED');
+}
+
+async function decideCut(env, preview, action, previous) {
+  const file = 'contents/state/tayvoriq-portfolio-cut-decisions/'+preview.id+'.json';
+  if (previous) return previous;
+  const decision = {
+    schema:'tayvoriq-portfolio-cut-decision-v1',id:preview.id,sha256:preview.sha256,
+    state:action === 'ok' ? 'APPROVED' : 'REJECTED',
+    ...(action === 'ok' ? {} : {reason:action}),
+    publication_authorized:false,decided_at:new Date().toISOString()
+  };
+  const response = await fetch('https://api.github.com/repos/'+env.GITHUB_REPOSITORY+'/'+file, {
+    method:'PUT',headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json',
+      'Content-Type':'application/json','User-Agent':'tayvoriq-telegram-cut-review'},
+    body:JSON.stringify({branch:'main',message:'Record decision on portfolio cut '+preview.id,
+      content:btoa(JSON.stringify(decision,null,2)+'\n')}),
+    signal:AbortSignal.timeout(8000)
+  });
+  if (response.status === 201) return decision;
+  if (response.status === 409 || response.status === 422) {
+    const saved = await control(env,file+'?ref=main');
+    if (saved?.id === preview.id && saved.sha256 === preview.sha256) return saved;
+  }
+  throw Error('PORTFOLIO_CUT_DECISION_UNCONFIRMED');
+}
+
+async function reviewCut(env, callback, action, id) {
+  const messageId = callback.message?.message_id;
+  if (!Number.isSafeInteger(messageId) || messageId <= 0 || !callback.id
+      || callback.message.from?.is_bot !== true) return new Response('ignored');
+  const answer = (text,alert=false) => telegramCutAction(env,'answerCallbackQuery',{
+    callback_query_id:callback.id,text,show_alert:alert});
+  const edit = (reply_markup) => telegramCutAction(env,'editMessageReplyMarkup',{
+    chat_id:env.TELEGRAM_CHAT_ID,message_id:messageId,reply_markup});
+  try {
+    const preview = await availableCut(env,id);
+    if (!preview) {
+      await answer('Diese Schnittfassung ist nicht mehr aktuell.',true);
+      return new Response('stale cut');
+    }
+    const previous = await control(env,'contents/state/tayvoriq-portfolio-cut-decisions/'+id+'.json?ref=main');
+    if (previous && (previous.schema !== 'tayvoriq-portfolio-cut-decision-v1'
+      || previous.id !== id || previous.sha256 !== preview.sha256
+      || !['APPROVED','REJECTED'].includes(previous.state))) throw Error('CUT_DECISION_BINDING_CHANGED');
+    if (!previous && (action === 'no' || action === 'cancel')) {
+      await edit(cutKeyboard(id,action === 'no'));
+      await answer(action === 'no' ? 'Wähle den Ablehnungsgrund.' : 'Entscheidung offen.');
+      return new Response('ok');
+    }
+    const decision = await decideCut(env,preview,action,previous);
+    await answer(decision.state === 'APPROVED' ? 'Schnittfreigabe gespeichert.' : 'Ablehnung und Grund gespeichert.');
+    await edit({inline_keyboard:[]}).catch(()=>{});
+  } catch {
+    await answer('Die Entscheidung konnte gerade nicht bestätigt werden.',true).catch(()=>{});
+  }
+  return new Response('ok');
+}
+
 export async function portfolioTelegram(request, env) {
   if (request.method !== 'POST') return null;
   let update;
   try { update = await request.clone().json(); } catch { return null; }
-  const {message} = update;
+  const {message,callback_query:callback} = update;
   const command = String(message?.text || '').trim();
   const match = commandPattern.exec(command);
   const cut = /^\/start(?:@\w+)?\s+schnitt_([a-z0-9][a-z0-9-]{2,43})$/.exec(command);
-  if (!match && !cut) return null;
+  const review = cutReviewActions.exec(String(callback?.data || ''));
+  if (!match && !cut && !review) return null;
 
   if (!env.TELEGRAM_WEBHOOK_SECRET
       || request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.TELEGRAM_WEBHOOK_SECRET) {
     return new Response('unauthorized', {status: 401});
   }
   const owner = String(env.TELEGRAM_CHAT_ID || '');
-  if (!owner || message.chat?.type !== 'private' || message.from?.is_bot !== false
-      || String(message.chat.id) !== owner || String(message.from.id) !== owner) {
+  const chat = review ? callback.message?.chat : message?.chat;
+  const from = review ? callback.from : message?.from;
+  if (!owner || chat?.type !== 'private' || from?.is_bot !== false
+      || String(chat.id) !== owner || String(from.id) !== owner) {
     return new Response('ignored');
   }
+  if (review) return reviewCut(env,callback,review[1],review[2]);
   const run = match ? Number(match[1]) : null;
   if (match && !Number.isSafeInteger(run)) return new Response('invalid video', {status: 400});
   if (cut && (!Number.isSafeInteger(update.update_id) || update.update_id <= 0)) {

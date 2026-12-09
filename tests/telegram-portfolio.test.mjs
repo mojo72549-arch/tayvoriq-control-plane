@@ -18,10 +18,20 @@ function command(text, {secret='secret', user=91, chat=91, type='private'}={}) {
 
 function setup(t, overrides={}) {
   const calls = [];
+  let cutDecision;
   t.mock.method(globalThis, 'fetch', async (url, opts) => {
     calls.push({url, body:opts.body?JSON.parse(opts.body):null});
     if(url.endsWith('/dispatches'))return new Response(null,{status:overrides.dispatchStatus||204});
-    if(url.endsWith('/sendMessage'))return Response.json({ok:true});
+    if(url.endsWith('/sendMessage')||url.endsWith('/answerCallbackQuery')
+      ||url.endsWith('/editMessageReplyMarkup'))return Response.json({ok:true});
+    if(url.includes('tayvoriq-portfolio-cut-decisions/')){
+      if(opts.method==='PUT'){
+        if(cutDecision)return new Response(null,{status:422});
+        cutDecision=JSON.parse(atob(JSON.parse(opts.body).content));
+        return Response.json({}, {status:201});
+      }
+      return cutDecision?Response.json(cutDecision):new Response(null,{status:404});
+    }
     if(url.includes('tayvoriq-portfolio-backlog.json'))return Response.json({
       schema:'tayvoriq-portfolio-backlog-v1',batches:[{items:overrides.cuts||[]}]});
     if(url.includes('tayvoriq-ready-portfolio.json'))return Response.json({
@@ -91,4 +101,35 @@ test('a filed preview queues its exact MP4 only for the owner',async t=>{
   await worker.fetch(command('/start schnitt_chiba-monorail-v1'),env);
   assert.deepEqual(dispatch(),[]);
   assert.match(reply(),/gerade nicht im Videovorrat/);
+});
+
+test('only the owner can record one decision on the exact draft without a publication dispatch',async t=>{
+  const id='chiba-monorail-v2',sha256='d'.repeat(64);
+  const {calls,dispatch}=setup(t,{cuts:[{state:'CUT_READY',placement:'VIDEOVORRAT',
+    telegram_preview:{id,sha256,studio_commit:'c'.repeat(40)}}]});
+  const callback=(action,{secret='secret',user=91,cut=id}={})=>new Request('https://worker.example/telegram',{
+    method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':secret},
+    body:JSON.stringify({callback_query:{
+      id:'cb',data:'tcut:'+action+':'+cut,from:{id:user,is_bot:false},
+      message:{message_id:7,from:{is_bot:true},chat:{id:91,type:'private'}}
+    }})
+  });
+  assert.equal((await worker.fetch(callback('ok',{secret:'bad'}),env)).status,401);
+  assert.equal(await (await worker.fetch(callback('ok',{user:92}),env)).text(),'ignored');
+  assert.deepEqual(calls,[]);
+  await worker.fetch(callback('ok',{cut:'chiba-monorail-v1'}),env);
+  assert.equal(calls.some(x=>x.body?.content),false);
+  calls.length=0;
+  await worker.fetch(callback('no'),env);
+  assert.deepEqual(calls.find(x=>x.url.endsWith('/editMessageReplyMarkup')).body.reply_markup.inline_keyboard[0][0],
+    {text:'Stimme oder Ton',callback_data:'tcut:voice:'+id});
+  assert.equal(calls.some(x=>x.body?.content),false);
+  await worker.fetch(callback('voice'),env);
+  const decisions=calls.filter(x=>x.body?.content);
+  const saved=JSON.parse(atob(decisions[0].body.content));
+  assert.deepEqual([saved.id,saved.sha256,saved.state,saved.reason,saved.publication_authorized],
+    [id,sha256,'REJECTED','voice',false]);
+  await worker.fetch(callback('ok'),env);
+  assert.equal(calls.filter(x=>x.body?.content).length,1);
+  assert.deepEqual(dispatch(),[]);
 });

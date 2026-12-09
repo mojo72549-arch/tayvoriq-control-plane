@@ -1,4 +1,5 @@
 """Verify and deliver an owner-requested portfolio MP4."""
+import base64
 import hashlib
 import json
 import os
@@ -80,19 +81,16 @@ def assemble(preview, path):
     print(f"Verified portfolio MP4: {preview['id']} ({size} bytes)")
 
 
-def delivery_receipt(preview, state=None, sha=None):
-    url = (f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/contents/"
-           f"run-status/telegram-cut-deliveries/{preview['update_id']}.json")
+def repository_file(path, record=None, sha=None):
+    url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/contents/{path}"
     data = None
-    if state:
-        import base64
-        receipt = {'id': preview['id'], 'sha256': preview['sha256'], 'state': state}
+    if record:
         data = json.dumps({
-            'branch': 'main', 'message': f'Telegram cut delivery {state.lower()}',
-            'content': base64.b64encode(json.dumps(receipt).encode()).decode(),
+            'branch': 'main', 'message': f"Record Telegram cut {record['state'].lower()}",
+            'content': base64.b64encode(json.dumps(record).encode()).decode(),
             **({'sha': sha} if sha else {})
         }).encode()
-    req = Request(url, data=data, method='PUT' if state else 'GET', headers={
+    req = Request(url, data=data, method='PUT' if record else 'GET', headers={
         'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}",
         'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json',
         'User-Agent': 'tayvoriq-telegram-cut'
@@ -101,9 +99,95 @@ def delivery_receipt(preview, state=None, sha=None):
         with urlopen(req, timeout=15) as response:
             return json.load(response)
     except HTTPError as error:
-        if state is None and error.code == 404:
+        if record is None and error.code == 404:
             return None
         raise
+
+
+def read_record(path):
+    existing = repository_file(path)
+    return json.loads(base64.b64decode(existing['content'])) if existing else None
+
+
+def receipt_path(preview):
+    return f"run-status/telegram-cut-deliveries/{preview['update_id']}.json"
+
+
+def cut_record(preview, state, **extra):
+    return {'id': preview['id'], 'sha256': preview['sha256'], 'state': state, **extra}
+
+
+def review_markup(preview):
+    path = f"state/tayvoriq-portfolio-cut-decisions/{preview['id']}.json"
+    decision = read_record(path)
+    if decision and decision.get('sha256') == preview['sha256']:
+        return None
+    return {'inline_keyboard': [[
+        {'text': '✅ Schnitt freigeben', 'callback_data': 'tcut:ok:' + preview['id']},
+        {'text': '❌ Ablehnen', 'callback_data': 'tcut:no:' + preview['id']}
+    ]]}
+
+
+def telegram(method, body):
+    token = os.environ['TELEGRAM_BOT_TOKEN']
+    req = Request(f'https://api.telegram.org/bot{token}/{method}',
+                  data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+    try:
+        with urlopen(req, timeout=25) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        result = json.load(error)
+        if (method == 'editMessageReplyMarkup' and error.code == 400
+                and str(result.get('description', '')).casefold().startswith('bad request: message is not modified')):
+            return True
+        raise RuntimeError(f'Telegram {method} was not accepted (HTTP {error.code})') from None
+    if result.get('ok') is not True:
+        raise RuntimeError(f'Telegram {method} was not confirmed')
+    return result['result']
+
+
+def verify_markup(message, owner, markup):
+    message_id = message.get('message_id')
+    if type(message_id) is not int or message_id <= 0 or str(message.get('chat', {}).get('id')) != owner:
+        raise ValueError('Telegram response does not belong to the configured private chat')
+    if markup and message.get('reply_markup') != markup:
+        changed = telegram('editMessageReplyMarkup', {'chat_id': owner, 'message_id': message_id, 'reply_markup': markup})
+        if changed is not True and changed.get('reply_markup') != markup:
+            raise RuntimeError('Telegram did not confirm the requested inline buttons')
+    return message_id
+
+
+def add_buttons(preview):
+    command_path = Path('.github/run-now/tayvoriq-telegram-cut-buttons.json')
+    if not command_path.is_file():
+        return
+    command = json.loads(command_path.read_text())
+    update_id = command.get('update_id')
+    if (command.get('id') != preview['id'] or command.get('sha256') != preview['sha256']
+            or type(update_id) is not int or update_id <= 0):
+        raise ValueError('The delivered cut binding does not match')
+    delivered = read_record(receipt_path({**preview, 'update_id': update_id}))
+    if not (delivered and delivered.get('state') == 'DELIVERED'
+            and all(delivered.get(key) == preview[key] for key in ('id', 'sha256'))):
+        raise ValueError('Original Telegram delivery is not confirmed')
+    card = f"run-status/telegram-cut-review-cards/{preview['id']}-{update_id}.json"
+    markup = review_markup(preview)
+    if repository_file(card) or not markup:
+        print('The delivered cut already has a decision or a reserved Telegram card.')
+        return
+    owner = os.environ['TELEGRAM_CHAT_ID']
+    if not owner or not os.environ['TELEGRAM_BOT_TOKEN']:
+        raise ValueError('Missing Telegram delivery configuration')
+    claim = repository_file(card,cut_record(preview,'SENDING'))['content']['sha']
+    message = telegram('sendMessage', {
+        'chat_id': owner, 'reply_markup': markup,
+        'text': '🎬 Chiba Urban Monorail · Rückmeldung zur Schnittfassung\n\n'
+                'Hier kannst du die zugestellte Fassung freigeben oder mit Grund ablehnen. '
+                'Die Upload-Freigabe setzt eine bestätigte Qualitätsprüfung voraus.'
+    })
+    message_id = verify_markup(message,owner,markup)
+    repository_file(card,cut_record(preview,'DELIVERED',message_id=message_id,buttons_confirmed=True),claim)
+    print('Telegram confirmed both buttons for the already delivered cut.')
 
 
 def send(preview, path):
@@ -111,14 +195,17 @@ def send(preview, path):
     owner = os.environ['TELEGRAM_CHAT_ID']
     if not token or not owner:
         raise ValueError('Missing Telegram delivery configuration')
-    if delivery_receipt(preview):
+    receipt_file = receipt_path(preview)
+    if repository_file(receipt_file):
         print('This Telegram update was already handled.')
         return
-    receipt = delivery_receipt(preview, 'SENDING')['content']['sha']
+    markup = review_markup(preview)
+    receipt = repository_file(receipt_file,cut_record(preview,'SENDING'))['content']['sha']
     result = subprocess.run([
         'curl', '--silent', '--show-error', '--max-time', '90',
         '--form-string', f'chat_id={owner}', '--form-string', 'supports_streaming=true',
         '--form-string', 'caption=' + ('🎬 TAYVORIQ · Schnittfassung\n\n' + preview['topic'])[:1000],
+        *(['--form-string', 'reply_markup=' + json.dumps(markup,ensure_ascii=False)] if markup else []),
         '--form', f'video=@{path};filename={preview["id"]}.mp4;type=video/mp4',
         f'https://api.telegram.org/bot{token}/sendVideo',
     ], capture_output=True, check=False)
@@ -127,7 +214,9 @@ def send(preview, path):
     if (reply.get('ok') is not True or str(message.get('chat', {}).get('id')) != owner
             or not message.get('video', {}).get('file_id')):
         raise RuntimeError('Telegram cut delivery was not confirmed')
-    delivery_receipt(preview, 'DELIVERED', receipt)
+    message_id = verify_markup(message,owner,markup)
+    repository_file(receipt_file,cut_record(preview,'DELIVERED',
+        message_id=message_id,buttons_confirmed=bool(markup)),receipt)
     print('Telegram confirmed the MP4 in the configured private chat.')
 
 
@@ -138,8 +227,10 @@ if __name__ == '__main__':
     else:
         temp = Path(os.environ['RUNNER_TEMP'])
         binding = json.loads((temp / 'telegram-cut.json').read_text())
-        video = temp / (binding['id'] + '.mp4')
-        assemble(binding, video)
-        if action == 'deliver':
-            send(binding, video)
-
+        if action == 'add-buttons':
+            add_buttons(binding)
+        else:
+            video = temp / (binding['id'] + '.mp4')
+            assemble(binding, video)
+            if action == 'deliver':
+                send(binding, video)
