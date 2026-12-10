@@ -39,7 +39,7 @@
       8,
       12
     ],
-    "status": "BLOCKED_ZERO_COST_RENDER_ROUTE",
+    "status": "CPU_EXPERIMENT_PREPARING",
     "acceptance": [
       "Figuren und Requisiten konsistent",
       "Konkrete erzählte Handlung sichtbar",
@@ -84,7 +84,42 @@
       "current_use": "PAUSED_PREFER_EXISTING_TAYVORIQ_ORCHESTRATOR",
       "check_result": "CATALOG_AND_BALANCE_READS_RETURNED_NO_RESULT"
     },
-    "production_started": false
+    "production_started": false,
+    "cpu_experiment": {
+      "authorization": "Ja okay in einer kurzen 10 Sekunden Szene ausprobieren bitte!",
+      "workflow": ".github/workflows/tayvoriq-cinematic-cpu-pilot.yml",
+      "run_id": "48520860370",
+      "source_repository": "mojo72549-arch/shorts-agent-studio",
+      "model": "Lightricks/LTX-Video/ltxv-2b-0.9.6-distilled-04-25.safetensors",
+      "implementation_commit": "50f0aef1297574a4b29acbdb874e3a363a6d5f2e",
+      "device": "cpu",
+      "execution_target": "existing_contabo",
+      "threads": 6,
+      "max_rss_gib": 38,
+      "additional_cost_budget_eur": 0,
+      "new_instances_created": 0,
+      "external_generation_calls": 0,
+      "framing": "Eine durchgehende Halbnahe; dieselben zwei Jungen und eine grüne Brotdose.",
+      "target_native_resolution": [
+        288,
+        512
+      ],
+      "target_duration_seconds": 10,
+      "audio": "none",
+      "state": "PREPARING_LOCAL_RUNTIME",
+      "quality_passed": false,
+      "publication_approved": false,
+      "previous_starts": [
+        {
+          "run_id": "48520110805",
+          "result": "DEPENDENCY_CONFLICT_NO_GENERATION"
+        },
+        {
+          "run_id": "48520539839",
+          "result": "UNAVAILABLE_PACKAGE_VERSION_NO_GENERATION"
+        }
+      ]
+    }
   },
   "orchestration": {
     "controller": "existing_tayvoriq_orchestrator",
@@ -102,10 +137,11 @@
     "additional_cost_budget_eur": 0,
     "runway_browser_login_required_for_selected_route": false,
     "remaining_work": [
-      "Eigenes Drei-Einstellungs-Pilotprofil ergänzen; bestehenden 6–8-Shot-Vertrag erhalten.",
-      "Gemeinsame Figurenanker und Kontinuität am Pilotvideo prüfen.",
-      "GPU-freien CPU-Weg testen oder bestätigte kostenlose GPU-Ressource anbinden."
-    ]
+      "Den autorisierten CPU-Pilot technisch starten und tatsächliche Ausgabe prüfen.",
+      "Gesichter, Hände, Brotdose und konkrete Übergabe am bewegten Ergebnis beurteilen.",
+      "Erst nach positiver Prüfung die vollständigen Folgen weiterentwickeln."
+    ],
+    "cpu_generation_candidate": "Lightricks/LTX-Video/ltxv-2b-0.9.6-distilled-04-25.safetensors"
   },
   "resource_preflight": {
     "state": "BLOCKED_NO_LOCAL_CUDA_DEVICE",
