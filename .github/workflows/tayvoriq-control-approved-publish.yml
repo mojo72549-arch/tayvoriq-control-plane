@@ -401,23 +401,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REVIEW_ID: ${{ steps.decision.outputs.review_id }}
         run: python3 tools/tayvoriq_artifact_publication_claim.py "$REVIEW_ID" stop
-      - name: Report a stopped approved publication to Telegram
+      - name: Report the actual upload and Telegram handoff status
         if: failure() && steps.decision.outputs.approved == 'true' && steps.decision.outputs.center != 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           REVIEW_ID: ${{ steps.decision.outputs.review_id }}
-        run: |
-          python3 - <<'PY'
-          import json, os
-          from urllib.request import Request, urlopen
-          text = ('TAYVORIQ · Veröffentlichung gestoppt\n\n'
-              'Deine Freigabe ist gespeichert. Der Upload wurde nicht als erfolgreich bestätigt. '
-              'Eine erneute Freigabe ist nicht nötig.\n\nFassung ' + os.environ['REVIEW_ID'] + '\n'
-              + os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY']
-              + '/actions/runs/' + os.environ['GITHUB_RUN_ID'])
-          request = Request('https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/sendMessage',
-              data=json.dumps(dict(chat_id=os.environ['TELEGRAM_CHAT_ID'], text=text)).encode(),
-              headers={'Content-Type':'application/json'})
-          with urlopen(request, timeout=30) as response:
-              assert json.load(response)['ok'] is True, 'TELEGRAM_PUBLICATION_STOP_UNCONFIRMED'
-          PY
+        run: python3 tools/tayvoriq_publication_failure_notice.py "$REVIEW_ID"
+
 

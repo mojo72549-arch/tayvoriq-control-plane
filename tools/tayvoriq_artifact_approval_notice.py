@@ -18,10 +18,31 @@ def telegram(method, data, files=None):
     if (method == 'deleteMessage' and response.status_code == 400
             and payload.get('description', '').lower() == 'bad request: message to delete not found'):
         return True
+    if (method == 'editMessageReplyMarkup' and response.status_code == 400
+            and (payload.get('description', '').lower().startswith('bad request: message is not modified')
+                or payload.get('description', '').lower() == 'bad request: message to edit not found')):
+        return True
     response.raise_for_status()
     if payload.get('ok') is not True:
         raise ValueError('TELEGRAM_HANDOFF_UNCONFIRMED:' + method)
     return payload['result']
+
+
+def retire_review_message(chat, message_id):
+    """Telegram cannot delete reviews older than 48 hours; retire their buttons."""
+    data = {'chat_id':chat, 'message_id':message_id}
+    try:
+        telegram('deleteMessage', data)
+        return 'deleted_review_messages'
+    except requests.HTTPError as error:
+        response = error.response
+        if (response is None or response.status_code != 400
+                or response.json().get('description', '').lower() not in {
+                    "bad request: message can't be deleted",
+                    "bad request: message can't be deleted for everyone"}):
+            raise
+    telegram('editMessageReplyMarkup', {**data, 'reply_markup':json.dumps({'inline_keyboard':[]})})
+    return 'cleared_review_messages'
 
 
 def deliver_package(job, decision, publication, save, replace_messages=(), *, keep_review=False):
@@ -45,6 +66,7 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
     chat = str(os.environ['TELEGRAM_CHAT_ID'])
     handoff = deepcopy(publication.get('telegram_handoff') or {})
     handoff.setdefault('deleted_review_messages', [])
+    handoff.setdefault('cleared_review_messages', [])
 
     def remember(key, value):
         handoff[key] = value
@@ -60,9 +82,9 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
     messages = [decision['telegram_message_id'], *(row['message_id'] for row in
         decision.get('telegram_review_copies', []) if str(row.get('chat_id')) == chat)]
     for message_id in dict.fromkeys([] if keep_review else messages):
-        if message_id not in handoff['deleted_review_messages']:
-            telegram('deleteMessage', {'chat_id':chat, 'message_id':message_id})
-            remember('deleted_review_messages', handoff['deleted_review_messages'] + [message_id])
+        if message_id not in handoff['deleted_review_messages'] + handoff['cleared_review_messages']:
+            outcome = retire_review_message(chat, message_id)
+            remember(outcome, handoff[outcome] + [message_id])
     if not handoff.get('youtube_message_id'):
         message = sent('sendMessage', {'text':'✅ YouTube veröffentlicht\n\n' + youtube['url']})
         remember('youtube_message_id', message['message_id'])
@@ -87,7 +109,7 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
             telegram('deleteMessage', {'chat_id':chat, 'message_id':message_id})
             remember('replaced_package_messages', handoff.get('replaced_package_messages', []) + [message_id])
     remember('state', 'DELIVERED')
-    print('YOUTUBE_REVIEW_REMOVED_TIKTOK_PACKAGE_DELIVERED')
+    print('YOUTUBE_REVIEW_RETIRED_TIKTOK_PACKAGE_DELIVERED')
     return handoff
 
 
@@ -122,4 +144,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 

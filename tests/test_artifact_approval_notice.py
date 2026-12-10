@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import requests
+
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import tayvoriq_artifact_approval_notice as notice
 from tayvoriq_artifact_approval import FILES
@@ -74,5 +76,60 @@ class PublishedHandoffTest(unittest.TestCase):
         self.fail_description=False;self.calls.clear();self.run_handoff()
         self.assertEqual([x[0] for x in self.calls],['sendMessage'])
 
+    def test_old_review_loses_its_buttons_and_tiktok_delivery_remains_idempotent(self):
+        original = notice.telegram.side_effect
+        def too_old(method, data, files=None):
+            if method == 'deleteMessage' and data['message_id'] == 10:
+                self.calls.append((method, data, files))
+                response = requests.Response()
+                response.status_code = 400
+                response._content = b'{"ok":false,"description":"Bad Request: message can\'t be deleted"}'
+                raise requests.HTTPError(response=response)
+            return original(method, data, files)
+        notice.telegram.side_effect = too_old
+        result = self.run_handoff()
+        self.assertEqual([x[0] for x in self.calls],
+            ['deleteMessage', 'editMessageReplyMarkup', 'deleteMessage', 'sendMessage', 'sendDocument', 'sendMessage'])
+        self.assertEqual(result['cleared_review_messages'], [10])
+        self.assertEqual(result['deleted_review_messages'], [11])
+        self.assertEqual(result['state'], 'DELIVERED')
+        self.publication['telegram_handoff'] = result
+        self.calls.clear()
+        self.run_handoff()
+        self.assertEqual(self.calls, [])
+
+
+class TelegramCleanupTest(unittest.TestCase):
+    def setUp(self):
+        self.environment = patch.dict(os.environ, TELEGRAM_BOT_TOKEN='test-token')
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+
+    def response(self, status, description):
+        import json
+        response = requests.Response()
+        response.status_code = status
+        response._content = json.dumps(dict(ok=False, description=description)).encode()
+        return response
+
+    def test_already_removed_review_or_buttons_are_safe_to_retry(self):
+        for method, description in [('deleteMessage', 'message to delete not found'),
+                ('editMessageReplyMarkup', 'message to edit not found'),
+                ('editMessageReplyMarkup', 'message is not modified'),
+                ('editMessageReplyMarkup', 'message is not modified: specified new reply markup is exactly the same')]:
+            with self.subTest(method=method, description=description), patch.object(notice.requests,
+                    'post', return_value=self.response(400, 'Bad Request: ' + description)):
+                self.assertTrue(notice.telegram(method, dict(chat_id='42', message_id=10)))
+
+    def test_permission_and_network_failures_are_not_treated_as_cleaned_reviews(self):
+        for status, description in [(403, 'Forbidden'), (429, 'Too Many Requests'),
+                (500, 'Internal Server Error'), (400, 'Bad Request: chat not found')]:
+            with self.subTest(status=status), patch.object(notice.requests, 'post',
+                    return_value=self.response(status, description)) as post:
+                with self.assertRaises(requests.HTTPError):
+                    notice.retire_review_message('42', 10)
+                self.assertEqual(post.call_count, 1)
+
 
 if __name__=='__main__':unittest.main()
+
