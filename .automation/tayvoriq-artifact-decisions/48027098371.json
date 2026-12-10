@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "HELD",
+  "state": "PENDING",
   "review_id": "48027098371",
   "request_id": "story-jeans-nieten-20261208",
   "source_context_sha256": "e81a139e8772a254e4cd0541e75953bae967a79918bb4fa51068e3315f662de3",
@@ -46,8 +46,9 @@
     }
   },
   "portfolio_hold": {
-    "state": "HELD",
+    "state": "RESUMED",
     "at": "2026-12-08T09:32:58.958844+00:00",
-    "publication_authorized": false
+    "publication_authorized": false,
+    "resumed_at": "2026-12-10T16:17:49.715744+00:00"
   }
 }
