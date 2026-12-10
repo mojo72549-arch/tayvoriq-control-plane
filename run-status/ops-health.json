@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-10T07:24:06.930070Z",
+  "generated_at": "2026-12-10T18:11:33.870156Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,57 +11,56 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-10",
-    "first_deferred_at_epoch": 1796877320.0,
-    "attempts": 3,
-    "retry_at_epoch": 1796878200.5415556,
+    "first_deferred_at_epoch": 1796925923.0,
+    "attempts": 1,
+    "retry_at_epoch": 1796926274.2646337,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1796878200.5415747,
-    "provider_retry_at_epoch": 1796878200.5415556,
+    "last_deferred_at_epoch": 1796926274.264643,
+    "provider_retry_at_epoch": 1796926274.2646337,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1796878220.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1796926823.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "48474313151.1",
+    "last_research_attempt": "48611983805.1",
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "2a9d19eaf7ba28d3ec5e59930efa7de063ddc370087568bf60c6d22906e9e5c4",
+      "71fcc8055ede0ec59fe292e5ca8cb2dcc3132709511d02ac37728e48f954c30d"
+    ],
+    "resume_selection": "20261210-evening-agentv2",
     "source_pair_timeouts": {
       "qwen3.5:4b": [
-        "f3849a0a13263eed11082c8cc4747f3bc936d43168f4c9d71207c2a7f7897624",
-        "b7fa528b568611f1f6be755e265d41564fd32da53fc10077d49a46f51cc4186d",
-        "e40a88e57b6e74dc48c3eb6ba6374d616e4e16f5bb0f5da517cbbe48b2676c41",
-        "54d83bc58ad7c946ebb1dd3fe102abc01cf9d1779d37bb9138a8d5c8e8c38e70",
-        "482a84a09b91d8676a4399edf2f47ff24b1e60980f33f9288eb7901af5194357",
-        "82164f5bbb4ee3fb28c7ecee2143006a4816d885b53d4b7a58de6c7a12a17c92"
+        "71fcc8055ede0ec59fe292e5ca8cb2dcc3132709511d02ac37728e48f954c30d",
+        "2a9d19eaf7ba28d3ec5e59930efa7de063ddc370087568bf60c6d22906e9e5c4"
       ],
       "qwen2.5:3b": [
-        "b7fa528b568611f1f6be755e265d41564fd32da53fc10077d49a46f51cc4186d",
-        "54d83bc58ad7c946ebb1dd3fe102abc01cf9d1779d37bb9138a8d5c8e8c38e70",
-        "482a84a09b91d8676a4399edf2f47ff24b1e60980f33f9288eb7901af5194357",
-        "82164f5bbb4ee3fb28c7ecee2143006a4816d885b53d4b7a58de6c7a12a17c92"
+        "71fcc8055ede0ec59fe292e5ca8cb2dcc3132709511d02ac37728e48f954c30d",
+        "2a9d19eaf7ba28d3ec5e59930efa7de063ddc370087568bf60c6d22906e9e5c4"
       ]
     },
     "fallback_source_pairs": [
-      "b7fa528b568611f1f6be755e265d41564fd32da53fc10077d49a46f51cc4186d",
-      "54d83bc58ad7c946ebb1dd3fe102abc01cf9d1779d37bb9138a8d5c8e8c38e70",
-      "482a84a09b91d8676a4399edf2f47ff24b1e60980f33f9288eb7901af5194357",
-      "82164f5bbb4ee3fb28c7ecee2143006a4816d885b53d4b7a58de6c7a12a17c92"
+      "71fcc8055ede0ec59fe292e5ca8cb2dcc3132709511d02ac37728e48f954c30d",
+      "2a9d19eaf7ba28d3ec5e59930efa7de063ddc370087568bf60c6d22906e9e5c4"
     ],
-    "last_issue": "RESEARCH_TIME_BUDGET_EXHAUSTED",
-    "status_detail": "Die Themenprüfung hat ihr Zeitlimit erreicht."
+    "last_worker_run_id": 48612036084,
+    "last_research_route": "LOCAL_FALLBACK"
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
-    "request_id": "story-zacke-evening-20261207",
-    "golden_path_run_id": 47785787017,
-    "pointer_updated_at": "2026-12-09T05:59:40.176230+00:00",
+    "request_id": "story-jeans-nieten-20261208",
+    "golden_path_run_id": 48027098371,
+    "pointer_updated_at": "2026-12-10T16:17:49.715744+00:00",
     "current_scope": "research"
   },
   "request": {
-    "request_id": "story-zacke-evening-20261207",
-    "topic": "In Stuttgart fährt dein Fahrrad vorne mit – aber nur bergauf.",
+    "request_id": "story-jeans-nieten-20261208",
+    "topic": "Warum haben Jeans diese kleinen Metallnieten?",
     "trend_id": "1",
     "slot": null,
     "state": "DISPATCHED",
@@ -76,19 +75,19 @@
     "follow_conversion_gate": null,
     "return_viewer_gate": null,
     "golden_path_v5_state": null,
-    "source_count": 4,
+    "source_count": 3,
     "quality_gates_weakened": false,
-    "path": "requests/story-zacke-evening-20261207.json"
+    "path": "requests/story-jeans-nieten-20261208.json"
   },
   "run": {
-    "id": 47785787017,
+    "id": 48027098371,
     "historical": true,
     "status": "completed",
     "conclusion": "success",
-    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/47785787017",
-    "created_at": "2026-12-07T09:01:19Z",
-    "updated_at": "2026-12-07T09:18:49Z",
-    "attempt": 2,
+    "html_url": "https://github.com/mojo72549-arch/tayvoriq-control-plane/actions/runs/48027098371",
+    "created_at": "2026-12-08T09:12:54Z",
+    "updated_at": "2026-12-08T09:28:07Z",
+    "attempt": 1,
     "progress": 100,
     "current_step": null,
     "last_successful_step": "Complete job",
@@ -167,7 +166,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -177,7 +176,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -195,14 +194,14 @@
     "status": "yellow",
     "detail": "Historischer Auftrag: kein Video-Review im aktuellen Recherche-Slot",
     "last_step": "Send Telegram review",
-    "message_id": 4169
+    "message_id": 4187
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
-    "replay_run_id": 47785787017,
+    "replay_run_id": 48027098371,
     "fresh_recovery_run_id": null,
     "recovery_generation": 0,
     "owner": "tayvoriq-agent-orchestrator-v2",
@@ -213,22 +212,12 @@
   },
   "events": [
     {
-      "at": "2026-12-07T09:01:13Z",
+      "at": "2026-12-08T09:12:48Z",
       "title": "DISPATCHED",
       "detail": "story-dispatcher"
     },
     {
-      "at": "2026-12-07T08:59:15Z",
-      "title": "DISPATCHED",
-      "detail": "story-dispatcher"
-    },
-    {
-      "at": "2026-12-07T08:57:15Z",
-      "title": "DISPATCHED",
-      "detail": "story-dispatcher"
-    },
-    {
-      "at": "2026-12-07T08:57:15Z",
+      "at": "2026-12-08T09:12:48Z",
       "title": "APPROVED",
       "detail": "chat_direct_user_authorization"
     }
