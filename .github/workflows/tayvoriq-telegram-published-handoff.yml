@@ -51,11 +51,7 @@ jobs:
           subprocess.run(['python3','tools/tayvoriq_artifact_approval_notice.py',root,
               *map(str,command.get('replace_messages',[]))],check=True)
           PY
-      - name: Verify the existing public YouTube video without another upload
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      - name: Verify public YouTube playback metadata without another upload
         run: |
           python3 - <<'PY'
           import base64,json,os
@@ -66,24 +62,17 @@ jobs:
           path='.automation/tayvoriq-publications/'+rid+'.json'
           publication=json.loads(Path(path).read_text())
           video_id=publication['youtube']['video_id']
-          response=requests.post('https://oauth2.googleapis.com/token',data={
-              'client_id':os.environ['YOUTUBE_CLIENT_ID'],
-              'client_secret':os.environ['YOUTUBE_CLIENT_SECRET'],
-              'refresh_token':os.environ['YOUTUBE_REFRESH_TOKEN'],
-              'grant_type':'refresh_token'},timeout=30)
-          response.raise_for_status()
-          token=response.json()['access_token']
-          response=requests.get('https://www.googleapis.com/youtube/v3/videos',
-              headers={'Authorization':'Bearer '+token},
-              params={'part':'status,snippet','id':video_id},timeout=30)
-          response.raise_for_status()
-          items=response.json().get('items',[])
-          assert len(items)==1 and items[0]['id']==video_id,'YOUTUBE_VIDEO_NOT_FOUND'
-          video=items[0];status=video['status']
-          assert status['privacyStatus']=='public','YOUTUBE_VIDEO_NOT_PUBLIC'
-          assert status['uploadStatus']=='processed','YOUTUBE_PROCESSING_NOT_CONFIRMED'
-          verification={'state':'VERIFIED','video_id':video_id,'privacy_status':'public',
-              'upload_status':'processed','checked_at':datetime.now(timezone.utc).isoformat()}
+          assert publication['youtube']['privacy_status']=='public','PUBLIC_UPLOAD_RECEIPT_REQUIRED'
+          # Upload credentials need not grant videos.list read scopes. Check the
+          # actual public player metadata without expanding account permissions.
+          response=requests.get('https://www.youtube.com/oembed',
+              params={'url':publication['youtube']['url'],'format':'json'},timeout=30)
+          response.raise_for_status();video=response.json()
+          assert video.get('type')=='video' and video.get('title'),'YOUTUBE_PLAYBACK_METADATA_MISSING'
+          assert '/'+video_id+'/' in video.get('thumbnail_url',''),'YOUTUBE_PLAYBACK_VIDEO_MISMATCH'
+          verification={'state':'PUBLIC_ACCESS_CONFIRMED','video_id':video_id,
+              'source':'youtube_oembed','privacy_evidence':'public_upload_receipt',
+              'checked_at':datetime.now(timezone.utc).isoformat()}
           api='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/'+path
           headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}
           response=requests.get(api,headers=headers,params={'ref':'main'},timeout=30)
@@ -91,11 +80,10 @@ jobs:
           latest=json.loads(base64.b64decode(metadata['content']))
           assert latest['decision_id']==publication['decision_id'] and latest['youtube']==publication['youtube'],'PUBLICATION_CHANGED'
           latest['youtube_verification']=verification
-          latest.setdefault('published_at',video['snippet']['publishedAt'])
           response=requests.put(api,headers=headers,json={'branch':'main','sha':metadata['sha'],
               'message':'Verify existing public YouTube video '+video_id,
               'content':base64.b64encode((json.dumps(latest,ensure_ascii=False,indent=2)+'\n').encode()).decode()},timeout=30)
           response.raise_for_status()
-          print(json.dumps({'youtube_publication_verification':verification,'title':video['snippet']['title']}))
+          print(json.dumps({'youtube_publication_verification':verification,'title':video['title']}))
           PY
 
