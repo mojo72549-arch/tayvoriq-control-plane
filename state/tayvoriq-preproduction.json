@@ -113,12 +113,21 @@
         "bookmarks": "bbba08202157b2bbc598be390221356d31b08e39",
         "paper": "2e63e22c0e3d0728b76e536830b8b045faebd656"
       },
-      "state": "BLOCKED",
+      "state": "QUEUED",
       "publication_authorized": false,
-      "detail": "Die gezielte Produktionsprüfung braucht eine Korrektur. Aufnahme und Prüfbefund bleiben erhalten.",
-      "run_id": 48648274011,
-      "head_sha": "8b3c5c1a42b29af48e32005a29e94d30f4c864d7",
-      "target_date": "2026-12-11"
+      "detail": "Vorhandene Sprachaufnahme bleibt erhalten. Sprach- und Endprüfung sowie Ablage im privaten Videovorrat werden gezielt fortgesetzt.",
+      "run_id": 48655425014,
+      "head_sha": "e603916b1cd7a310fcf119592bbfb55ad60abb07",
+      "target_date": "2026-12-11",
+      "attempts": [
+        {
+          "run_id": 48648274011,
+          "head_sha": "8b3c5c1a42b29af48e32005a29e94d30f4c864d7",
+          "outcome": "SPEECH_AUDIT_AND_ARTIFACT_QUOTA_REPAIR",
+          "voice_checkpoint_preserved": true
+        }
+      ],
+      "storage_transport": "private_pinned_portfolio"
     },
     {
       "episode_id": "london-grosser-gestank",
@@ -133,12 +142,21 @@
         "parliament": "bc0bbd2f55a502e2c1ee4073ebd078d7f4836b2e",
         "pumping": "668faf17c937c7dc338b13a9e3e4c298b885c67c"
       },
-      "state": "MASTER_VERIFIED",
+      "state": "QUEUED",
       "publication_authorized": false,
       "target_date": "2026-12-11",
-      "detail": "Beide Plattformfassungen haben die vollständige Endprüfung bestanden. Die Telegram-Videofreigabe wird gebunden.",
-      "run_id": 48648859027,
-      "head_sha": "46cc56b787df68e34de7945ed674f397ed87634c"
+      "detail": "Vorhandene Sprachaufnahme bleibt erhalten. Sprach- und Endprüfung sowie Ablage im privaten Videovorrat werden gezielt fortgesetzt.",
+      "run_id": 48654311368,
+      "head_sha": "bcdebc39b50d84ba1de272d4959a1806a2b3611e",
+      "attempts": [
+        {
+          "run_id": 48648859027,
+          "head_sha": "46cc56b787df68e34de7945ed674f397ed87634c",
+          "outcome": "VERIFIED_MASTER_ARTIFACT_QUOTA_REPAIR",
+          "voice_checkpoint_preserved": true
+        }
+      ],
+      "storage_transport": "private_pinned_portfolio"
     }
   ],
   "checked_at": "2026-12-10T21:49:25.292242+00:00"
