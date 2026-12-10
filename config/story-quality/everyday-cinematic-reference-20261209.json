@@ -22,7 +22,7 @@
   "paid_compute_allowed": false,
   "paid_api_allowed": false,
   "production_started": false,
-  "blocker": "EXISTING_CUDA_RENDERER_NOT_RUNNABLE_ON_VERIFIED_FREE_WORKER",
+  "blocker": "CPU_PILOT_OUTPUT_AND_VISUAL_QUALITY_NOT_YET_VERIFIED",
   "quality_goal": {
     "format": "Eigene filmisch inszenierte Alltagsgeschichte, 9:16",
     "characters": "Gesichter, Alter, Kleidung und Requisiten über zusammenhängende Einstellungen konsistent halten.",
@@ -39,7 +39,7 @@
       8,
       12
     ],
-    "status": "CPU_EXPERIMENT_PREPARING",
+    "status": "CPU_MODEL_TEST_RUNNING",
     "acceptance": [
       "Figuren und Requisiten konsistent",
       "Konkrete erzählte Handlung sichtbar",
@@ -88,7 +88,7 @@
     "cpu_experiment": {
       "authorization": "Ja okay in einer kurzen 10 Sekunden Szene ausprobieren bitte!",
       "workflow": ".github/workflows/tayvoriq-cinematic-cpu-pilot.yml",
-      "run_id": "48520860370",
+      "run_id": "48521234586",
       "source_repository": "mojo72549-arch/shorts-agent-studio",
       "model": "Lightricks/LTX-Video/ltxv-2b-0.9.6-distilled-04-25.safetensors",
       "implementation_commit": "50f0aef1297574a4b29acbdb874e3a363a6d5f2e",
@@ -106,7 +106,7 @@
       ],
       "target_duration_seconds": 10,
       "audio": "none",
-      "state": "PREPARING_LOCAL_RUNTIME",
+      "state": "MODEL_TEST_RUNNING",
       "quality_passed": false,
       "publication_approved": false,
       "previous_starts": [
@@ -117,8 +117,16 @@
         {
           "run_id": "48520539839",
           "result": "UNAVAILABLE_PACKAGE_VERSION_NO_GENERATION"
+        },
+        {
+          "run_id": "48520860370",
+          "result": "PYAV_SOURCE_BUILD_PREREQUISITES_MISSING_NO_GENERATION"
         }
-      ]
+      ],
+      "setup_completed": true,
+      "actual_model_test_started_at": "2026-12-10T10:07:27Z",
+      "generated_frames": 0,
+      "generated_frames_confirmation": "No completed output yet confirmed; active worker retains actual generation progress locally."
     }
   },
   "orchestration": {
