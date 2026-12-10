@@ -23,15 +23,16 @@
   "review_required": true,
   "production_route": {
     "state": "VISUAL_STYLE_REWORK_REQUIRED",
-    "blocker": "ZERO_COST_CINEMATIC_ROUTE_NOT_VERIFIED",
-    "detail": "Die vorhandene Stockfassung erfüllt das neu geforderte filmische Qualitätsziel nicht. Ein passender Produktionsweg mit 0 EUR Zusatzkosten ist noch nicht bestätigt; kein neuer Produktionslauf gestartet.",
+    "blocker": "EXISTING_CUDA_RENDERER_NOT_RUNNABLE_ON_VERIFIED_FREE_WORKER",
+    "detail": "Eigener Orchestrator ist bevorzugt. Contabo-Hardwarecheck abgeschlossen: 12 CPU-Kerne, rund 47 GB RAM, keine nutzbare CUDA-GPU nachgewiesen. Vorhandener Wan-Filmrenderer benötigt CUDA; ein geprüfter 0-EUR-Renderweg und die Figurenkontinuität für den neuen Pilot fehlen.",
     "additional_cost_budget_eur": 0,
     "new_external_provider_requires_explicit_approval": true,
     "requested_total_budget_usd": 0,
     "approved_total_budget_usd": 0,
     "implementation_verified": false,
     "remaining_technical_blockers": [
-      "ZERO_COST_CINEMATIC_ROUTE_NOT_VERIFIED"
+      "EXISTING_CUDA_RENDERER_NOT_RUNNABLE_ON_VERIFIED_FREE_WORKER",
+      "FICTION_PILOT_CONTRACT_AND_CHARACTER_ANCHORS_REQUIRED"
     ],
     "production_packet": "preproduction/2026-12-09-everyday-motion-production.json",
     "paid_compute_allowed": false,
@@ -44,7 +45,7 @@
     ],
     "review_packet": "production-reviews/2026-12-09-everyday-zero-cost.json"
   },
-  "preparation_note": "Bildgestaltung überarbeiten. Referenz: https://www.youtube.com/shorts/Mf7GQmiz5WA. Bisherige Fassung bleibt zum Vergleich erhalten. Filmische Produktionsroute mit 0 EUR Zusatzkosten noch offen.",
+  "preparation_note": "Bildgestaltung überarbeiten. Eigener Orchestrator gewählt; Hardwareprüfung auf Contabo beendet. Noch kein neues Pilotvideo produziert, da der kostenfreie Filmrenderweg nicht verifiziert ist.",
   "audio_direction": {
     "voice": "Bestehende freigegebene deutsche Erzählerstimme; tief, lebendig, menschlich; keine neue Stimme ungefragt einsetzen.",
     "music": "Leise warme Musik, ohne sentimentale Überhöhung; Sprache jederzeit klar verständlich.",
@@ -267,6 +268,8 @@
     "reference_inspection": "PREVIEW_ONLY_PLAYBACK_UNAVAILABLE",
     "brief": "config/story-quality/everyday-cinematic-reference-20261209.json",
     "production_started": false,
-    "preserve_existing_script_and_audio": true
+    "preserve_existing_script_and_audio": true,
+    "controller": "existing_tayvoriq_orchestrator",
+    "resource_check_run_id": "48502245744"
   }
 }
