@@ -22,7 +22,7 @@
   "paid_compute_allowed": false,
   "paid_api_allowed": false,
   "production_started": false,
-  "blocker": "CPU_PILOT_SCENE_ACTION_AND_FRAMING_REWORK_REQUIRED",
+  "blocker": "USER_REJECTED_VISUAL_QUALITY_NEW_FILM_ROUTE_UNVERIFIED",
   "quality_goal": {
     "format": "Eigene filmisch inszenierte Alltagsgeschichte, 9:16",
     "characters": "Gesichter, Alter, Kleidung und Requisiten über zusammenhängende Einstellungen konsistent halten.",
@@ -39,7 +39,7 @@
       8,
       12
     ],
-    "status": "CPU_PILOT_RENDERED_VISUAL_REWORK_REQUIRED",
+    "status": "USER_REJECTED_NEW_COMEDY_DRAFTS_PREPARED",
     "acceptance": [
       "Figuren und Requisiten konsistent",
       "Konkrete erzählte Handlung sichtbar",
@@ -106,7 +106,7 @@
       ],
       "target_duration_seconds": 10,
       "audio": "none",
-      "state": "GENERATED_VISUAL_REWORK_REQUIRED",
+      "state": "USER_REJECTED",
       "quality_passed": false,
       "publication_approved": false,
       "previous_starts": [
@@ -188,5 +188,17 @@
     "source_workflow": ".github/workflows/tayvoriq-cinematic-resource-check.yml",
     "production_started": false,
     "new_instances_created": 0
+  },
+  "user_feedback": {
+    "message": "Nein Quali ist schlecht und wir brauchen auch eine sinnvolle und witzige Inhalte !",
+    "date": "2026-12-10",
+    "pilot_verdict": "USER_REJECTED",
+    "required_content": "Sinnvolle, witzige Alltagskomödie mit sichtbarer Pointe."
+  },
+  "comedy_revision": {
+    "brief": "config/story-quality/everyday-comedy-revision-20261210.json",
+    "revision_id": "alltag-comedy-20261210-v1",
+    "state": "DIALOGUE_AND_SCENE_DRAFTS_READY_VISUAL_ROUTE_UNVERIFIED",
+    "production_started": false
   }
 }

@@ -1,0 +1,202 @@
+{
+  "schema": "tayvoriq-everyday-comedy-revision-v1",
+  "revision_id": "alltag-comedy-20261210-v1",
+  "state": "DIALOGUE_AND_SCENE_DRAFTS_READY_VISUAL_ROUTE_UNVERIFIED",
+  "user_feedback": "Nein Quali ist schlecht und wir brauchen auch eine sinnvolle und witzige Inhalte !",
+  "feedback_date": "2026-12-10",
+  "additional_cost_budget_eur": 0,
+  "paid_compute_allowed": false,
+  "paid_api_allowed": false,
+  "production_started": false,
+  "publication_approved": false,
+  "rejected_pilot": {
+    "run_id": "48521234586",
+    "state": "USER_REJECTED",
+    "reason": "Bildqualität abgelehnt; Inhalt soll sinnvoll und witzig sein.",
+    "preserve_as_comparison": true
+  },
+  "editorial_rules": [
+    "Wiedererkennbare Alltagssituation mit einem klaren Widerspruch ab dem ersten Moment.",
+    "Die Pointe verändert die Situation; sie wird durch Blick, Handlung und kurze Dialoge getragen.",
+    "Die sinnvolle Aussage steckt im Verhalten. Kein erklärender Moral-Abschluss.",
+    "Weder Armut noch ein Fehler der Kassiererin sind die Zielscheibe des Witzes.",
+    "Originale fiktive Figuren, keine Übernahme der Figuren oder Handlung der Referenz.",
+    "Nur gesprochener Text als Untertitel unten; keine zusätzlichen Marken- oder Titeltafeln."
+  ],
+  "visual_requirements": {
+    "format": "9:16",
+    "target_master": [
+      1080,
+      1920
+    ],
+    "minimum_native_frame": [
+      720,
+      1280
+    ],
+    "resolution_is_a_target_not_a_verified_capability": true,
+    "required": [
+      "Erkennbare, gleichbleibende Figuren und Kleidung.",
+      "Alle für die Pointe wichtigen Personen und Gegenstände im Bild.",
+      "Natürliche Mimik, Blickrichtungen, Kontakt und verständlicher Dialog.",
+      "Die geplante Handlung und Pointe müssen tatsächlich sichtbar stattfinden."
+    ],
+    "next_checkpoint": "Zuerst einen überzeugenden Bildausschnitt mit der vollständigen Besetzung und den Requisiten prüfen.",
+    "current_blocker": "Der getestete CPU-Weg hat den gewünschten Bildstandard und die Szenenhandlung nicht erreicht. Ein verbesserter 0-€-Filmweg ist noch nicht bestätigt.",
+    "automatic_repeat_of_rejected_settings": false
+  },
+  "drafts": [
+    {
+      "episode_id": "alltag-zweite-brotdose",
+      "draft_id": "alltag-nur-kurz-am-handy-v1",
+      "title": "Nur kurz am Handy",
+      "content_type": "fiction",
+      "genre": "Alltagskomödie",
+      "target_duration": 10,
+      "state": "DRAFT_NOT_RENDERED",
+      "premise": "Papa verbietet Handys beim Essen, während er selbst auf seines starrt.",
+      "meaning": "Aufmerksamkeit und Vorbildsein in der Familie.",
+      "comedy_mechanism": "Der Sohn wendet Papas eigene Regel auf ihn an; Papas Blick und das Weglegen liefern die Auflösung.",
+      "characters": [
+        {
+          "name": "Tom",
+          "description": "Fiktiver Vater, etwa 40, kurze dunkle Haare, dunkles blaues Hemd; sitzt links und hält ein schwarzes Handy."
+        },
+        {
+          "name": "Leo",
+          "description": "Fiktiver Sohn, etwa 10, braune Haare, schwarze Brille, grauer Hoodie; sitzt rechts. Beide Gesichter sind gemeinsam sichtbar."
+        }
+      ],
+      "beats": [
+        {
+          "from": 0,
+          "to": 2,
+          "shot": "Gemeinsame Halbnahe am Esstisch, beide Gesichter und Papas Handy sichtbar.",
+          "action": "Tom schaut weiter auf sein Handy und ermahnt Leo.",
+          "dialogue": [
+            {
+              "speaker": "Tom",
+              "text": "Beim Essen keine Handys!"
+            }
+          ]
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "shot": "Kurze nähere Einstellung auf Leo, mit Tom und dem Handy erkennbar im Gegenschuss.",
+          "action": "Leo schaut zuerst aufs Handy, dann zu Papa. Trocken, ohne gespielte Empörung.",
+          "dialogue": [
+            {
+              "speaker": "Leo",
+              "text": "Soll ich dir schreiben, damit du mir zuhörst?"
+            }
+          ]
+        },
+        {
+          "from": 6,
+          "to": 10,
+          "shot": "Zurück auf beide am selben Tisch, gleiche Plätze und Kleidung.",
+          "action": "Tom hält kurz inne, legt sein Handy mit dem Display nach unten ab und schaut Leo an. Leo grinst. Die kleine Pause trägt die Pointe.",
+          "dialogue": []
+        }
+      ],
+      "captions": "Nur die zwei gesprochenen Sätze unten, genau zum Dialog.",
+      "audio": "Kurze natürliche Dialoge; leises Besteck und ein dezentes Handygeräusch. Keine Musik, die die Pointe vorwegnimmt.",
+      "ending": "Augenkontakt und Leos Grinsen. Keine angehängte Lebensweisheit.",
+      "metadata": {
+        "title": "Beim Essen keine Handys … sagt Papa | TAYVORIQ",
+        "description": "Fiktive Alltagskomödie. Figuren und Handlung sind erfunden.",
+        "hashtags": [
+          "#TAYVORIQ",
+          "#Alltag",
+          "#Humor",
+          "#shorts"
+        ]
+      },
+      "script": "Tom: Beim Essen keine Handys!\nLeo: Soll ich dir schreiben, damit du mir zuhörst?",
+      "spoken_words": 12
+    },
+    {
+      "episode_id": "alltag-fehler-kassenzettel",
+      "draft_id": "alltag-meinen-bon-bitte-auch-v1",
+      "title": "Meinen Bon bitte auch",
+      "content_type": "fiction",
+      "genre": "Alltagskomödie",
+      "target_duration": 10,
+      "state": "DRAFT_NOT_RENDERED",
+      "premise": "Ein Kunde drängelt an der Kasse – bis sein Vordermann Geld zurückbekommt.",
+      "meaning": "Erst verstehen, dann urteilen. Einen Fehler kann man freundlich korrigieren.",
+      "comedy_mechanism": "Der Drängler wechselt sofort vom Beschleunigen zum gründlichen Prüfen, sobald er selbst profitieren könnte.",
+      "characters": [
+        {
+          "name": "Jonas",
+          "description": "Fiktiver Kunde, etwa 35, grüne Jacke, vorne am Tresen mit einem Bon und genau einer Milchpackung."
+        },
+        {
+          "name": "Nora",
+          "description": "Fiktive Kassiererin, etwa 30, schlichtes dunkelblaues Oberteil, hinter derselben Ladenkasse."
+        },
+        {
+          "name": "Ralf",
+          "description": "Fiktiver wartender Kunde, etwa 45, beige Jacke, direkt hinter Jonas; sein eigener Bon ist griffbereit."
+        }
+      ],
+      "beats": [
+        {
+          "from": 0,
+          "to": 2,
+          "shot": "Kurze Übersicht der Kasse: Jonas vorne, Ralf dahinter und Nora an der Kasse eindeutig zugeordnet.",
+          "action": "Ralf lehnt sich ungeduldig vor.",
+          "dialogue": [
+            {
+              "speaker": "Ralf",
+              "text": "Geht das auch schneller?"
+            }
+          ]
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "shot": "Jonas und Nora im Gespräch; kurzer Detailblick auf den Bon mit zwei Milchzeilen und die einzelne Milchpackung.",
+          "action": "Jonas zeigt ruhig die doppelte Buchung. Nora prüft und bestätigt den Fehler.",
+          "dialogue": [
+            {
+              "speaker": "Jonas",
+              "text": "Die Milch ist doppelt."
+            },
+            {
+              "speaker": "Nora",
+              "text": "Stimmt. Zwei Euro zurück."
+            }
+          ]
+        },
+        {
+          "from": 6,
+          "to": 10,
+          "shot": "Reaktion auf denselben Ralf, anschließend kurzer gemeinsamer Blick von Nora und Jonas.",
+          "action": "Ralf holt sofort seinen eigenen Bon hervor und ist plötzlich auffallend höflich.",
+          "dialogue": [
+            {
+              "speaker": "Ralf",
+              "text": "Meinen Bon bitte auch noch mal."
+            }
+          ]
+        }
+      ],
+      "captions": "Nur die gesprochenen Sätze unten. Die zwei Milchzeilen sind eine lesbare Requisite, kein zusätzlicher Titel.",
+      "audio": "Natürliche kurze Stimmen, ein Kassenton und Beleggeräusch. Eine kleine Pause vor Ralfs letzter Zeile.",
+      "ending": "Noras trockener Blick auf Ralf; Jonas unterdrückt ein Grinsen. Kein erklärender Moral-Satz.",
+      "metadata": {
+        "title": "Wenn der Drängler plötzlich seinen Bon prüft | TAYVORIQ",
+        "description": "Fiktive Alltagskomödie. Figuren, Handlung und Preise sind erfunden.",
+        "hashtags": [
+          "#TAYVORIQ",
+          "#Alltag",
+          "#Humor",
+          "#shorts"
+        ]
+      },
+      "script": "Ralf: Geht das auch schneller?\nJonas: Die Milch ist doppelt.\nNora: Stimmt. Zwei Euro zurück.\nRalf: Meinen Bon bitte auch noch mal.",
+      "spoken_words": 18
+    }
+  ]
+}
