@@ -106,8 +106,8 @@
       "action_id": "postit-vorrat-20261211",
       "request_id": "story-postit-vorrat-20261211",
       "title": "Warum Post-its ausgerechnet schwachen Kleber brauchen",
-      "brief_sha256": "5b846905738a7bed19e30ccb347647c78b2cc986adc416ecfe42ae1c185dc5f1",
-      "script_sha256": "bc789820f45d88fd2f1ae120eb3b07f55dadec80a5ff3edabd78279719ba02ed",
+      "brief_sha256": "9ab5e9e46db2f1b4eec501ac75992981ed11acb2545d4f1b8b2d22163974d200",
+      "script_sha256": "b1df519284b1018d4ad2b464dfd086dd17bb07f3f3b1dc37c3d31c779f80d212",
       "original_images_sha1": {
         "notes": "223d7e5c0aececda4911bf82fec1e12446c75d3e",
         "bookmarks": "bbba08202157b2bbc598be390221356d31b08e39",
@@ -115,9 +115,9 @@
       },
       "state": "QUEUED",
       "publication_authorized": false,
-      "detail": "Vorhandene Sprachaufnahme bleibt erhalten. Sprach- und Endprüfung sowie Ablage im privaten Videovorrat werden gezielt fortgesetzt.",
-      "run_id": 48655425014,
-      "head_sha": "e603916b1cd7a310fcf119592bbfb55ad60abb07",
+      "detail": "Nur zwei undeutlich gesprochene Sätze werden mit derselben Erzählerstimme ersetzt. Die übrige Aufnahme und sämtliche Qualitätsprüfungen bleiben erhalten.",
+      "run_id": 48657662868,
+      "head_sha": "f27435dd56bc24490bf421f74846a1b606a3d09f",
       "target_date": "2026-12-11",
       "attempts": [
         {
@@ -125,9 +125,22 @@
           "head_sha": "8b3c5c1a42b29af48e32005a29e94d30f4c864d7",
           "outcome": "SPEECH_AUDIT_AND_ARTIFACT_QUOTA_REPAIR",
           "voice_checkpoint_preserved": true
+        },
+        {
+          "run_id": 48655425014,
+          "head_sha": "e603916b1cd7a310fcf119592bbfb55ad60abb07",
+          "outcome": "TWO_PRONUNCIATION_ERRORS_CONFIRMED",
+          "voice_checkpoint_preserved": true
         }
       ],
-      "storage_transport": "private_pinned_portfolio"
+      "storage_transport": "private_pinned_portfolio",
+      "pronunciation_repair": {
+        "original_brief_sha256": "5b846905738a7bed19e30ccb347647c78b2cc986adc416ecfe42ae1c185dc5f1",
+        "original_script_sha256": "bc789820f45d88fd2f1ae120eb3b07f55dadec80a5ff3edabd78279719ba02ed",
+        "scope": "two_sentences",
+        "reason": "Papierschreifen / Reispapier in actual ASR",
+        "unchanged_audio_preserved": true
+      }
     },
     {
       "episode_id": "london-grosser-gestank",
@@ -142,10 +155,10 @@
         "parliament": "bc0bbd2f55a502e2c1ee4073ebd078d7f4836b2e",
         "pumping": "668faf17c937c7dc338b13a9e3e4c298b885c67c"
       },
-      "state": "MASTER_VERIFIED",
+      "state": "STOCKED",
       "publication_authorized": false,
       "target_date": "2026-12-11",
-      "detail": "Beide Plattformfassungen haben die vollständige Endprüfung bestanden. Die Telegram-Videofreigabe wird gebunden.",
+      "detail": "Für den 11.12. vorproduziert: beide Plattformfassungen vollständig geprüft und im Videovorrat gesichert. Telegram-Freigabe wird bereitgestellt.",
       "run_id": 48654311368,
       "head_sha": "bcdebc39b50d84ba1de272d4959a1806a2b3611e",
       "attempts": [
@@ -156,8 +169,10 @@
           "voice_checkpoint_preserved": true
         }
       ],
-      "storage_transport": "private_pinned_portfolio"
+      "storage_transport": "private_pinned_portfolio",
+      "review_run_id": 48654311368,
+      "storage_run_id": 48656572674
     }
   ],
-  "checked_at": "2026-12-10T22:01:20.716521+00:00"
+  "checked_at": "2026-12-10T22:02:01.946Z"
 }

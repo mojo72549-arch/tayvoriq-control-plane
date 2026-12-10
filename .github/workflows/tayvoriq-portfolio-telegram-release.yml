@@ -157,6 +157,7 @@ jobs:
           PYTHONPATH: tools
         run: python tools/tayvoriq_portfolio_telegram_release.py run --review-id "$REVIEW_ID" --job "$PORTFOLIO_JOB"
       - name: Retain the YouTube receipt for reconciliation
+        continue-on-error: true
         if: always() && env.PORTFOLIO_JOB != ''
         uses: actions/upload-artifact@v4
         with:

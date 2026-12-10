@@ -376,6 +376,7 @@ jobs:
         working-directory: implementation
         run: PYTHONPATH=.:tools python tools/tayvoriq_publish_approved_v2.py --job-dir "$APPROVED_JOB_DIR" --approval FREIGEBEN --targets youtube --youtube-privacy public
       - name: Retain the upload receipt for reconciliation
+        continue-on-error: true
         if: always() && steps.decision.outputs.approved == 'true' && env.APPROVED_JOB_DIR != ''
         uses: actions/upload-artifact@v4
         with:
