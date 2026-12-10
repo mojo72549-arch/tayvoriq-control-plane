@@ -22,7 +22,7 @@
   "paid_compute_allowed": false,
   "paid_api_allowed": false,
   "production_started": false,
-  "blocker": "CPU_PILOT_OUTPUT_AND_VISUAL_QUALITY_NOT_YET_VERIFIED",
+  "blocker": "CPU_PILOT_SCENE_ACTION_AND_FRAMING_REWORK_REQUIRED",
   "quality_goal": {
     "format": "Eigene filmisch inszenierte Alltagsgeschichte, 9:16",
     "characters": "Gesichter, Alter, Kleidung und Requisiten über zusammenhängende Einstellungen konsistent halten.",
@@ -39,7 +39,7 @@
       8,
       12
     ],
-    "status": "CPU_MODEL_TEST_RUNNING",
+    "status": "CPU_PILOT_RENDERED_VISUAL_REWORK_REQUIRED",
     "acceptance": [
       "Figuren und Requisiten konsistent",
       "Konkrete erzählte Handlung sichtbar",
@@ -106,7 +106,7 @@
       ],
       "target_duration_seconds": 10,
       "audio": "none",
-      "state": "MODEL_TEST_RUNNING",
+      "state": "GENERATED_VISUAL_REWORK_REQUIRED",
       "quality_passed": false,
       "publication_approved": false,
       "previous_starts": [
@@ -125,8 +125,31 @@
       ],
       "setup_completed": true,
       "actual_model_test_started_at": "2026-12-10T10:07:27Z",
-      "generated_frames": 0,
-      "generated_frames_confirmation": "No completed output yet confirmed; active worker retains actual generation progress locally."
+      "generated_frames": 241,
+      "model_loaded": true,
+      "pilot_completed": true,
+      "export_frames": 240,
+      "duration_seconds": 10,
+      "native_resolution": [
+        288,
+        512
+      ],
+      "elapsed_seconds": 1761.1,
+      "sha256": "6f4bf5c22ed71b262e76a71da5164d25a3e8835aeb95e0dfa6a7ed30321a0cdc",
+      "preview_url": "https://tayvoriq-control-center.vercel.app/media/cinematic-cpu-pilot-10s.mp4",
+      "master_url": "https://chatgpt.com/library?file_id=libfile_6a302a00cf6c819181d53fc5d65c6d0b&account_id=personal",
+      "technical_export_passed": true,
+      "visual_review": {
+        "verdict": "REWORK_REQUIRED",
+        "method": "Five sampled frames across the clip and browser playback to ten seconds; start and end frames inspected.",
+        "summary": "CPU-Erzeugung funktioniert. Nur ein Junge ist erkennbar; die gewünschte Brotdosen-Übergabe ist nicht sichtbar. Bildausschnitt und Handlung müssen überarbeitet werden.",
+        "checks": {
+          "both_characters_visible": false,
+          "lunchbox_transfer_confirmed": false,
+          "technical_export_passed": true
+        },
+        "reference_quality_confirmed": false
+      }
     }
   },
   "orchestration": {
@@ -145,9 +168,9 @@
     "additional_cost_budget_eur": 0,
     "runway_browser_login_required_for_selected_route": false,
     "remaining_work": [
-      "Den autorisierten CPU-Pilot technisch starten und tatsächliche Ausgabe prüfen.",
-      "Gesichter, Hände, Brotdose und konkrete Übergabe am bewegten Ergebnis beurteilen.",
-      "Erst nach positiver Prüfung die vollständigen Folgen weiterentwickeln."
+      "Den Bildausschnitt vor der Animation mit beiden Figuren und der grünen Dose festlegen.",
+      "Die konkrete Übergabe mit kontrollierter Bildführung erzeugen und erneut prüfen.",
+      "Die vollständigen Folgen erst nach bestandenem Szenentest weiterproduzieren."
     ],
     "cpu_generation_candidate": "Lightricks/LTX-Video/ltxv-2b-0.9.6-distilled-04-25.safetensors"
   },
