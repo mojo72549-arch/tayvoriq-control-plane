@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "48654311368",
+      "request_id": "story-themse-vorrat-20261211",
+      "run_id": 48654311368,
+      "topic": "Als Londons Gestank das Parlament zum Handeln brachte",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-11T08:16:24.958119+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=XlFGlgSDD18",
+          "video_id": "XlFGlgSDD18",
+          "published_at": "2026-12-11T08:16:24.958119+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "31c55ffd70c317e6da4c8004dddeee00c88b27473f386a04b5391c4f6b2ff56f",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-11T08:15:19.694Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-11T08:16:24.958119+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/48654311368.json"
+      },
+      "control_center_release": {
+        "id": "london-grosser-gestank-48654311368",
+        "review_id": 48654311368
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "48327136716",
       "request_id": "story-chiba-monorail-20261209",
       "run_id": 48327136716,
