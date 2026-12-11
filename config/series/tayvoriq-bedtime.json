@@ -1,18 +1,24 @@
 {
   "schema": "tayvoriq-bedtime-series-v1",
   "series_id": "tayvoriq-gute-nacht",
-  "name": "TAYVORIQ · Gute Nacht",
-  "state": "CONCEPT_PREPARED_AUDIENCE_PENDING",
+  "name": "TAYVORIQ · Gute Nacht für Kinder",
+  "state": "CHILDREN_CONFIRMED_SCRIPT_DRAFT_READY",
   "created_on": "2026-12-11",
   "user_request": "Gutenachtgeschichten mit schönen sinnvollen Szenen, warmer Erzählerstimme und passender Musik, als eigene YouTube-Reihe.",
   "audience": {
-    "state": "AWAITING_USER_CHOICE",
-    "selected": null,
+    "state": "USER_CONFIRMED_CHILDREN",
+    "selected": "children_4_8",
     "options": [
       "adults",
       "children_4_8",
       "parents_and_children"
-    ]
+    ],
+    "user_message": "kinder",
+    "planning_age_band": [
+      4,
+      8
+    ],
+    "age_band_is_assumption": true
   },
   "additional_cost_budget_eur": 0,
   "paid_api_allowed": false,
@@ -22,8 +28,8 @@
   "publication_approved": false,
   "youtube": {
     "channel": "TAYVORIQ",
-    "playlist_title": "TAYVORIQ · Gute Nacht – Geschichten zum Einschlafen",
-    "description": "Ruhig erzählte, eigene Geschichten mit stimmungsvollen Bildern, warmer Erzählerstimme und sanfter Musik.",
+    "playlist_title": "TAYVORIQ · Gute Nacht – Einschlafgeschichten für Kinder",
+    "description": "Hier entsteht eine eigene Reihe mit liebevoll erzählten Gutenachtgeschichten für Kinder: ruhige Szenen, eine warme Erzählerstimme und leise passende Musik. Geplante Folgenlänge: 500–1000 Sekunden.",
     "playlist_id": "PLHmVvFkWrsOo",
     "playlist_state": "CREATED_PRIVATE",
     "planned_initial_visibility": "private",
@@ -41,7 +47,12 @@
     "playlist_url": "https://studio.youtube.com/playlist/PLHmVvFkWrsOo/edit",
     "channel_id": "UC1HXp10KjkKmumqslJxxEZA",
     "created_on": "2026-12-11",
-    "creation_method": "YouTube Studio; channel identity, title, private visibility and empty video list verified in browser"
+    "creation_method": "YouTube Studio; channel identity, title, private visibility and empty video list verified in browser",
+    "required_video_status": {
+      "selfDeclaredMadeForKids": true
+    },
+    "video_audience_state": "PLANNED_FOR_THIS_SERIES_NO_VIDEO_UPLOADED",
+    "playlist_metadata_state": "CHILDREN_METADATA_PREPARED_PENDING_STUDIO_UPDATE"
   },
   "format": {
     "aspect_ratio": "16:9",
@@ -54,9 +65,9 @@
       60,
       90
     ],
-    "story": "Eigenständige ruhige Erzählung mit einer verständlichen, freundlichen Kernidee. Geborgenheit, Hilfsbereitschaft und Loslassen werden durch die Handlung vermittelt.",
-    "visuals": "Zusammenhängende Abendwelt, wiedererkennbare Figuren und Schauplätze, sanfte Bewegung, weiche Übergänge. Keine hektischen Schnitte.",
-    "voice": "Warm, menschlich, ruhig und gut verständlich; natürliche Pausen. Eigenes Stimmprofil für diese Reihe.",
+    "story": "Einfache, freundliche Geschichten für Kinder im geplanten Alter von etwa 4–8 Jahren. Nähe, Hilfsbereitschaft und Geborgenheit ergeben sich aus der Handlung. Keine bedrohlichen Szenen oder lauten Wendungen.",
+    "visuals": "Hochwertige warme Bilderbuchillustration im 16:9-Format, weiche Lichtverläufe, natürliche räumliche Tiefe und dezente Bewegung. Figuren, Haus, Boot und Fenster wiedererkennbar halten.",
+    "voice": "Warme, menschliche deutsche Erzählerstimme, etwa 110–120 gesprochene Wörter pro Minute als Planwert, mit natürlichen Pausen. Keine schrillen Rollenstimmen.",
     "music": "Leise passende Instrumentalmusik mit ruhiger Dynamik, unter der Stimme; keine abrupten oder lauten Effekte. Nutzungsrechte werden festgehalten.",
     "captions": "Dezent und ohne blinkende Wortanimationen; separat nutzbare Untertitel vorsehen.",
     "current_visual_route": "UNVERIFIED; der abgelehnte 288×512-CPU-Versuch ist keine freigegebene Vorlage.",
@@ -117,7 +128,7 @@
     "guaranteed_views": null
   },
   "gates": {
-    "audience_confirmed": false,
+    "audience_confirmed": true,
     "script_approved": false,
     "visual_style_approved": false,
     "voice_sample_approved": false,
@@ -132,5 +143,16 @@
       1000
     ],
     "first_draft_target_seconds": 750
+  },
+  "pilot_episode": {
+    "episode_id": "kids-stilles-haus-001",
+    "title": "Das kleine Haus am stillen See",
+    "source": "config/bedtime-episodes/kids-stilles-haus-001.json",
+    "status": "SCRIPT_DRAFT_READY_MEDIA_NOT_GENERATED",
+    "word_count": 1338,
+    "scene_count": 16,
+    "target_duration_seconds": 750,
+    "duration_state": "PLANNED_NOT_MEASURED",
+    "production_started": false
   }
 }
