@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-11T18:11:26.506102Z",
+  "generated_at": "2026-12-11T18:18:03.115224Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -15,41 +15,45 @@
     "slot": "evening",
     "berlin_date": "2026-12-11",
     "first_deferred_at_epoch": 1797012319.0,
-    "attempts": 1,
-    "retry_at_epoch": 1797012673.6090586,
+    "attempts": 2,
+    "retry_at_epoch": 1797013059.691558,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1797012673.6090753,
-    "provider_retry_at_epoch": 1797012673.6090586,
+    "last_deferred_at_epoch": 1797013059.691573,
+    "provider_retry_at_epoch": 1797013059.691558,
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1797013219.0,
     "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "48843395234.1",
-    "last_issue": "OLLAMA_MODEL_TIMEOUT",
-    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-    "pending_source_pairs": [
-      "4048623beb4426dea3e8b7b991afc55368b7fd30c36bfa998a578f993e045aa7",
-      "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333"
-    ],
-    "resume_selection": "20261211-evening-agentv2",
+    "last_research_attempt": "48844515438.1",
     "source_pair_timeouts": {
       "qwen3.5:4b": [
         "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333",
         "4048623beb4426dea3e8b7b991afc55368b7fd30c36bfa998a578f993e045aa7",
-        "9bff57d2c542e548088ddfbc771e27868d261ab38d08388bc507e64e685fbdcb"
+        "9bff57d2c542e548088ddfbc771e27868d261ab38d08388bc507e64e685fbdcb",
+        "cb5137a472b87e2c9413623b70afc03dfc5f5841311df8270656f1543e9b5bed",
+        "87d7b07783f0d56f76a213bc9454a5712e9f5e743bfe8fc0e4ed0809085caf22"
       ],
       "qwen2.5:3b": [
         "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333",
-        "4048623beb4426dea3e8b7b991afc55368b7fd30c36bfa998a578f993e045aa7"
+        "4048623beb4426dea3e8b7b991afc55368b7fd30c36bfa998a578f993e045aa7",
+        "87d7b07783f0d56f76a213bc9454a5712e9f5e743bfe8fc0e4ed0809085caf22"
       ]
     },
     "fallback_source_pairs": [
       "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333",
-      "4048623beb4426dea3e8b7b991afc55368b7fd30c36bfa998a578f993e045aa7"
+      "4048623beb4426dea3e8b7b991afc55368b7fd30c36bfa998a578f993e045aa7",
+      "87d7b07783f0d56f76a213bc9454a5712e9f5e743bfe8fc0e4ed0809085caf22"
     ],
-    "last_worker_run_id": 48843442938,
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "87d7b07783f0d56f76a213bc9454a5712e9f5e743bfe8fc0e4ed0809085caf22",
+      "cb5137a472b87e2c9413623b70afc03dfc5f5841311df8270656f1543e9b5bed"
+    ],
+    "resume_selection": "20261211-evening-agentv2",
+    "last_worker_run_id": 48844695654,
     "last_research_route": "LOCAL_FALLBACK"
   },
   "canonical": {
