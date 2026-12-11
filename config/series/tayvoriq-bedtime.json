@@ -49,7 +49,7 @@
       1920,
       1080
     ],
-    "duration_state": "TO_CHOOSE_AFTER_AUDIENCE",
+    "duration_state": "USER_RANGE_CONFIRMED",
     "first_review_sample_seconds": [
       60,
       90
@@ -59,7 +59,34 @@
     "voice": "Warm, menschlich, ruhig und gut verständlich; natürliche Pausen. Eigenes Stimmprofil für diese Reihe.",
     "music": "Leise passende Instrumentalmusik mit ruhiger Dynamik, unter der Stimme; keine abrupten oder lauten Effekte. Nutzungsrechte werden festgehalten.",
     "captions": "Dezent und ohne blinkende Wortanimationen; separat nutzbare Untertitel vorsehen.",
-    "current_visual_route": "UNVERIFIED; der abgelehnte 288×512-CPU-Versuch ist keine freigegebene Vorlage."
+    "current_visual_route": "UNVERIFIED; der abgelehnte 288×512-CPU-Versuch ist keine freigegebene Vorlage.",
+    "duration_range_seconds": [
+      500,
+      1000
+    ],
+    "target_duration_seconds": 750,
+    "duration_label": "8 Minuten 20 Sekunden bis 16 Minuten 40 Sekunden",
+    "duration_includes": [
+      "Erzählung",
+      "natürliche Sprechpausen",
+      "Musikübergänge",
+      "ruhiger Ausklang"
+    ],
+    "narration_plan": {
+      "estimated_spoken_wpm": 115,
+      "planned_speech_share": 0.85,
+      "estimated_words_at_750_seconds": 1222,
+      "final_timing": "Nach der tatsächlichen Stimme messen und Szenen sowie Musik darauf abstimmen."
+    },
+    "scene_plan": {
+      "suggested_scene_count": [
+        12,
+        20
+      ],
+      "principle": "Szenen entwickeln die Geschichte weiter. Ruhige Bewegung und Übergänge folgen der Handlung."
+    },
+    "story_length_rule": "Eine durchgehende Geschichte mit Ankommen, behutsamer Entwicklung, Auflösung und ruhigem Ausklang. Die Länge entsteht aus der Erzählung und passenden Szenen.",
+    "review_sample_purpose": "Die 60–90 Sekunden dienen nur der Vorabprüfung von Bild, Stimme und Musik. Vollständige Folgen haben 500–1000 Sekunden."
   },
   "concept_ideas": [
     {
@@ -96,5 +123,14 @@
     "voice_sample_approved": false,
     "music_rights_verified": false,
     "render_ready": false
+  },
+  "duration_request": {
+    "user_message": "Können wir diese noch länger machen wie 500Sekunden bis 1000 Sekunden?",
+    "recorded_on": "2026-12-11",
+    "confirmed_range_seconds": [
+      500,
+      1000
+    ],
+    "first_draft_target_seconds": 750
   }
 }
