@@ -1,0 +1,94 @@
+{
+  "schema": "tayvoriq-bedtime-series-v1",
+  "series_id": "tayvoriq-gute-nacht",
+  "name": "TAYVORIQ · Gute Nacht",
+  "state": "CONCEPT_PREPARED_AUDIENCE_PENDING",
+  "created_on": "2026-12-11",
+  "user_request": "Gutenachtgeschichten mit schönen sinnvollen Szenen, warmer Erzählerstimme und passender Musik, als eigene YouTube-Reihe.",
+  "audience": {
+    "state": "AWAITING_USER_CHOICE",
+    "selected": null,
+    "options": [
+      "adults",
+      "children_4_8",
+      "parents_and_children"
+    ]
+  },
+  "additional_cost_budget_eur": 0,
+  "paid_api_allowed": false,
+  "paid_compute_allowed": false,
+  "new_provider_calls_allowed": false,
+  "production_started": false,
+  "publication_approved": false,
+  "youtube": {
+    "channel": "TAYVORIQ",
+    "playlist_title": "TAYVORIQ · Gute Nacht – Geschichten zum Einschlafen",
+    "description": "Ruhig erzählte, eigene Geschichten mit stimmungsvollen Bildern, warmer Erzählerstimme und sanfter Musik.",
+    "playlist_id": null,
+    "playlist_state": "PLANNED_NOT_CREATED",
+    "planned_initial_visibility": "private",
+    "channel_home_section": "Gute Nacht – Geschichten zum Einschlafen",
+    "home_section_state": "PLANNED_NOT_CREATED",
+    "separation": "Eigene Playlist und eigener Kanalabschnitt. Die Videos bleiben im selben Kanal und seinen Empfehlungssystemen.",
+    "audience_classification": "Entscheidung pro Video nach bestätigter Zielgruppe; keine Änderung des gesamten Kanals.",
+    "existing_upload_code_scopes": [
+      "youtube.upload",
+      "youtube.readonly"
+    ],
+    "playlist_api_support": "NOT_PRESENT_IN_CURRENT_UPLOAD_PATH"
+  },
+  "format": {
+    "aspect_ratio": "16:9",
+    "target_master": [
+      1920,
+      1080
+    ],
+    "duration_state": "TO_CHOOSE_AFTER_AUDIENCE",
+    "first_review_sample_seconds": [
+      60,
+      90
+    ],
+    "story": "Eigenständige ruhige Erzählung mit einer verständlichen, freundlichen Kernidee. Geborgenheit, Hilfsbereitschaft und Loslassen werden durch die Handlung vermittelt.",
+    "visuals": "Zusammenhängende Abendwelt, wiedererkennbare Figuren und Schauplätze, sanfte Bewegung, weiche Übergänge. Keine hektischen Schnitte.",
+    "voice": "Warm, menschlich, ruhig und gut verständlich; natürliche Pausen. Eigenes Stimmprofil für diese Reihe.",
+    "music": "Leise passende Instrumentalmusik mit ruhiger Dynamik, unter der Stimme; keine abrupten oder lauten Effekte. Nutzungsrechte werden festgehalten.",
+    "captions": "Dezent und ohne blinkende Wortanimationen; separat nutzbare Untertitel vorsehen.",
+    "current_visual_route": "UNVERIFIED; der abgelehnte 288×512-CPU-Versuch ist keine freigegebene Vorlage."
+  },
+  "concept_ideas": [
+    {
+      "title": "Der Garten, der den Mond auffing",
+      "meaning": "Kleine freundliche Dinge können einen Tag leichter machen.",
+      "scene_world": "Abendgarten, stiller Teich, warme Laterne, langsamer Übergang in die Nacht."
+    },
+    {
+      "title": "Das kleine Haus am stillen See",
+      "meaning": "Nach einem vollen Tag darf Ruhe einkehren.",
+      "scene_world": "Ruhiger See, beleuchtetes Holzhaus, Tasse auf einem Tisch und Mondlicht am Fenster."
+    },
+    {
+      "title": "Die Laterne und der letzte Heimweg",
+      "meaning": "Ein Stück gemeinsamer Weg schenkt Geborgenheit.",
+      "scene_world": "Vertrauter Weg am Waldrand, weiches Laternenlicht, Haustür und ruhiger Nachthimmel."
+    }
+  ],
+  "growth": {
+    "status": "HYPOTHESIS_NOT_A_VIEW_GUARANTEE",
+    "approach": "Wiedererkennbare Titel und Cover, klare Playlist, zunächst kleine Pilotreihe, danach getrennte Auswertung.",
+    "measures": [
+      "Zuschauerbindung",
+      "Wiedergabedauer",
+      "Wiederkehrende Zuschauer",
+      "Klickrate im passenden Nutzungskontext"
+    ],
+    "guaranteed_views": null
+  },
+  "gates": {
+    "audience_confirmed": false,
+    "script_approved": false,
+    "visual_style_approved": false,
+    "voice_sample_approved": false,
+    "music_rights_verified": false,
+    "render_ready": false
+  }
+}
