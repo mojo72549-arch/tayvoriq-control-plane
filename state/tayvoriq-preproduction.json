@@ -189,12 +189,20 @@
       },
       "state": "RENDER_RUNNING",
       "publication_authorized": false,
-      "detail": "Stimme und Bildrechte geprüft. Die geprüften Szenen werden geschnitten und beide fertigen Fassungen unabhängig geprüft.",
-      "run_id": 48787996592,
-      "head_sha": "0f855797cc34e0058ac8419fc7e29cf7c46f4cca",
+      "detail": "Die geprüfte Aufnahme und der Bildschnitt werden wiederverwendet. Tonmischung und Ausklang werden korrigiert und im fertigen Export erneut geprüft.",
+      "run_id": 48791603659,
+      "head_sha": "17895c9b54d7f3a5041e9e0974c33ca7d37c33c0",
       "target_date": "2026-12-11",
-      "storage_transport": "private_pinned_portfolio"
+      "storage_transport": "private_pinned_portfolio",
+      "attempts": [
+        {
+          "run_id": 48787996592,
+          "head_sha": "0f855797cc34e0058ac8419fc7e29cf7c46f4cca",
+          "outcome": "POSTMUX_SPEECH_UNCONFIRMED",
+          "voice_checkpoint_preserved": true
+        }
+      ]
     }
   ],
-  "checked_at": "2026-12-11T13:17:02.317210+00:00"
+  "checked_at": "2026-12-11T13:24:11.988635+00:00"
 }
