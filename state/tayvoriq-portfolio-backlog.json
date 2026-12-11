@@ -89,10 +89,23 @@
       "created": "2026-12-11T12:13:20.314Z",
       "items": [
         {
-          "state": "RESEARCHING",
+          "state": "CUT_READY",
           "started": "2026-12-11T12:13:22.611Z",
           "day": "2026-12-11",
-          "selection_id": "20261211-morning-agentv2-c84275e17"
+          "selection_id": "20261211-morning-agentv2-c84275e17",
+          "cut_id": "cornwall-lego-drachen",
+          "topic": "Warum spült das Meer LEGO-Drachen an?",
+          "archive": "https://github.com/mojo72549-arch/shorts-agent-studio/tree/a67378dcb9b299e57bd9751d6168404e27231a5c/portfolio/telegram-cuts/cornwall-lego-drachen-48791603659",
+          "preview_run_id": 48791603659,
+          "preview_sha256": "1aff7378489bdfaab8cf3b59eb1d6c61331740ecac2572eb2bcb3d2dcfb1ca52",
+          "request_id": "story-cornwall-lego-vorrat-20261211",
+          "placement": "VIDEOVORRAT",
+          "target_date": "2026-12-11",
+          "control_center_release": {
+            "id": "cornwall-lego-drachen-48791603659",
+            "review_id": 48791603659
+          },
+          "recovered_from_research_run_id": 48780340652
         },
         {
           "state": "QUEUED"
