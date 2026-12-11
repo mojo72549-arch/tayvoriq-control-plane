@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "cornwall-lego-drachen-48791603659",
   "review_id": 48791603659,
@@ -30,5 +30,8 @@
     "sent_at": "2026-12-11T14:45:27.565619+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-11T14:45:29.818652+00:00"
-  }
+  },
+  "decided_via": "telegram_callback",
+  "decided_at": "2026-12-11T14:45:39.791Z",
+  "decision_id": "554522073377489486"
 }
