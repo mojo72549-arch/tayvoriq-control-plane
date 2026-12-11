@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "48791603659",
+      "request_id": "story-cornwall-lego-vorrat-20261211",
+      "run_id": 48791603659,
+      "topic": "Warum spült das Meer LEGO-Drachen an?",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-11T14:46:49.595756+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=pJDJYNtriO8",
+          "video_id": "pJDJYNtriO8",
+          "published_at": "2026-12-11T14:46:49.595756+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "d92fa62d9c44b1fd0e911cce359427c035eb619347f7c779107c189613c61b5a",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-11T14:45:39.791Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-11T14:46:49.595756+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/48791603659.json"
+      },
+      "control_center_release": {
+        "id": "cornwall-lego-drachen-48791603659",
+        "review_id": 48791603659
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "48654311368",
       "request_id": "story-themse-vorrat-20261211",
       "run_id": 48654311368,
