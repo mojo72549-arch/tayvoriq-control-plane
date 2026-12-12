@@ -224,8 +224,8 @@
       "run_id": 49009785020,
       "head_sha": "a9e66e76364f395cc4c82cb0b7b8841885448b31",
       "target_date": "2026-12-12",
-      "state": "QUEUED",
-      "detail": "Drei in der Sprachprüfung erkannte Sätze werden gezielt neu aufgenommen und im vorhandenen Schnitt geprüft.",
+      "state": "STOCKED",
+      "detail": "Geprüfte Fassungen für YouTube Shorts und TikTok liegen im Videovorrat. Das Video wartet auf deine Freigabe.",
       "attempts": [
         {
           "run_id": 48981699997,
@@ -245,7 +245,10 @@
           "outcome": "THREE_SENTENCES_REQUIRE_RETAKE",
           "voice_checkpoint_preserved": true
         }
-      ]
+      ],
+      "review_run_id": 49009785020,
+      "storage_run_id": 49009785020,
+      "storage_transport": "private_pinned_portfolio"
     },
     {
       "episode_id": "eiffelturm-funk",
@@ -281,5 +284,5 @@
       "storage_transport": "private_pinned_portfolio"
     }
   ],
-  "checked_at": "2026-12-12T18:25:20.326Z"
+  "checked_at": "2026-12-12T18:38:15.509Z"
 }

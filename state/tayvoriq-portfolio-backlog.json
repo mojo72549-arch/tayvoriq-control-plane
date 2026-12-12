@@ -108,10 +108,22 @@
           "recovered_from_research_run_id": 48780340652
         },
         {
-          "state": "RESEARCHING",
+          "state": "CUT_READY",
           "started": "2026-12-12T03:31:17.219Z",
           "day": "2026-12-12",
-          "selection_id": "20261212-morning-agentv2-c56e5a2b6"
+          "selection_id": "20261212-morning-agentv2-c56e5a2b6",
+          "cut_id": "voyager-golden-record",
+          "topic": "Warum fliegt eine Schallplatte durchs Weltall?",
+          "archive": "https://github.com/mojo72549-arch/shorts-agent-studio/releases/tag/portfolio-voyager-golden-record-b63e62af20d1bf41",
+          "preview_run_id": 49009785020,
+          "preview_sha256": "b63e62af20d1bf41c6f1faa4711b508fc2fc5e0a40c6ad39da5521420d5bb010",
+          "request_id": "story-voyager-golden-record-20261212",
+          "placement": "VIDEOVORRAT",
+          "target_date": "2026-12-12",
+          "control_center_release": {
+            "id": "voyager-golden-record-49009785020",
+            "review_id": 49009785020
+          }
         },
         {
           "state": "CUT_READY",
