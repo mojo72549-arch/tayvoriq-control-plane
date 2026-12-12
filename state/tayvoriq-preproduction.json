@@ -243,12 +243,20 @@
         "park": "8a9eeffeb9418d96718b45ef9ddca77f17588110"
       },
       "publication_authorized": false,
-      "run_id": 48981698369,
-      "head_sha": "69598837c208e59646c9c922bdac3e49b0c1e801",
+      "run_id": 48983797967,
+      "head_sha": "a056dac7ec8793c7fb2fee2d5d1815958e209b4e",
       "target_date": "2026-12-12",
-      "state": "VOICE_RUNNING",
-      "detail": "Erzähler B nimmt den geprüften Sprechertext auf."
+      "state": "QUEUED",
+      "detail": "Die Schlusskorrektur wartet auf den Sprecher- und Schnitt-Worker. Die bestehende Aufnahme ist gesichert.",
+      "attempts": [
+        {
+          "run_id": 48981698369,
+          "head_sha": "69598837c208e59646c9c922bdac3e49b0c1e801",
+          "outcome": "PRONUNCIATION_ENDING_RETAKE_REQUIRED",
+          "voice_checkpoint_preserved": true
+        }
+      ]
     }
   ],
-  "checked_at": "2026-12-12T13:56:15.915Z"
+  "checked_at": "2026-12-12T14:10:40.356Z"
 }
