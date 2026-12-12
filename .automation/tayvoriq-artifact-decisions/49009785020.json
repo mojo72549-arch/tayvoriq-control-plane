@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "voyager-golden-record-49009785020",
   "review_id": 49009785020,
@@ -32,5 +32,8 @@
     "confirmed_at": "2026-12-12T20:46:06.673938+00:00",
     "buttons_repair_requested_at": "2026-12-12T20:45:12.593Z",
     "buttons_repair_reason": "OWNER_REPORTED_MISSING_INLINE_BUTTONS"
-  }
+  },
+  "decided_via": "telegram_callback",
+  "decided_at": "2026-12-12T21:07:07.689Z",
+  "decision_id": "554522073101462448"
 }
