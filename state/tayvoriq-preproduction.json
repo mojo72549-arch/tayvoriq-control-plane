@@ -210,8 +210,8 @@
       "action_id": "voyager-golden-record-20261212",
       "request_id": "story-voyager-golden-record-20261212",
       "title": "Warum fliegt eine Schallplatte durchs Weltall?",
-      "brief_sha256": "4e0a9c581cc0c738adea1e7cd77afa17fc19a364b90e9a5b25ba4fe5047a42eb",
-      "script_sha256": "5f826820f658fdfe6b8746d234ad132fbd846a8ce77cd057bdba5c1468f2e772",
+      "brief_sha256": "faa2def2bfe99990d9e3f64d91cadaf1b725f301142da10f832b6f95c4ff2618",
+      "script_sha256": "504df25dd6ac6b837359c4650789b38b6c6de8f2e22c4196323fe0a52886237b",
       "original_images_sha1": {
         "record": "a66df09b5a11f660b598ab0f7388d98eb5d27c97",
         "launch": "11002788bb989e3893e17a41e3a4c676d6fdc663",
@@ -221,11 +221,11 @@
         "probe": "aa9767e2958833bb2b58f74b4c5dc669b8c0477e"
       },
       "publication_authorized": false,
-      "run_id": 49007724550,
-      "head_sha": "91e05ab2233f2e65f8968407a9f0166c5d07bad2",
+      "run_id": 49009785020,
+      "head_sha": "a9e66e76364f395cc4c82cb0b7b8841885448b31",
       "target_date": "2026-12-12",
-      "state": "VOICE_REPAIR_RUNNING",
-      "detail": "Beanstandete Passagen werden neu eingesprochen. Einstieg, Schluss und Archivbilder stammen aus der bestehenden Produktion.",
+      "state": "QUEUED",
+      "detail": "Drei in der Sprachprüfung erkannte Sätze werden gezielt neu aufgenommen und im vorhandenen Schnitt geprüft.",
       "attempts": [
         {
           "run_id": 48981699997,
@@ -237,6 +237,12 @@
           "run_id": 49006944152,
           "head_sha": "c3df34aa164a7627e381e3717313e710cba382a5",
           "outcome": "PRONUNCIATION_RETAKE_REQUIRED",
+          "voice_checkpoint_preserved": true
+        },
+        {
+          "run_id": 49007724550,
+          "head_sha": "91e05ab2233f2e65f8968407a9f0166c5d07bad2",
+          "outcome": "THREE_SENTENCES_REQUIRE_RETAKE",
           "voice_checkpoint_preserved": true
         }
       ]
@@ -275,5 +281,5 @@
       "storage_transport": "private_pinned_portfolio"
     }
   ],
-  "checked_at": "2026-12-12T18:05:42.449Z"
+  "checked_at": "2026-12-12T18:25:20.326Z"
 }
