@@ -6,7 +6,7 @@
   "run_attempt": 1,
   "state": "SEARCHING",
   "started_at": "2026-12-12T03:31:52.383521+00:00",
-  "updated_at": "2026-12-12T03:32:13.020204+00:00",
+  "updated_at": "2026-12-12T03:32:33.629978+00:00",
   "sources_seen": null,
   "drafts_saved": 0,
   "quality_rejections": 0,
@@ -20,17 +20,23 @@
       "event": "contabo_worker_wakeup",
       "wake_attempt": 1,
       "confirmed": true
+    },
+    {
+      "at": "2026-12-12T03:32:28.476429+00:00",
+      "event": "contabo_worker_started",
+      "worker_run_id": 48925631736
     }
   ],
   "local_attempt": 1,
   "max_local_attempts": 3,
   "next_retry_at": null,
   "handoff": {
-    "state": "WAITING_FOR_WORKER",
+    "state": "RUNNING",
     "wake_attempt": 1,
     "max_wake_attempts": 2,
     "owner": "contabo_research_worker",
     "wakeup_confirmed": true,
-    "next_check_at": "2026-12-12T03:33:27.561505+00:00"
+    "next_check_at": null,
+    "worker_run_id": 48925631736
   }
 }
