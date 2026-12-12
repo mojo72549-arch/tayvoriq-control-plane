@@ -4,16 +4,21 @@
   "slot": "morning",
   "run_id": 48925574919,
   "run_attempt": 1,
-  "state": "SEARCHING",
+  "state": "FAILED",
   "started_at": "2026-12-12T03:31:52.383521+00:00",
-  "updated_at": "2026-12-12T03:32:33.629978+00:00",
-  "sources_seen": null,
+  "updated_at": "2026-12-12T03:32:44.159817+00:00",
+  "sources_seen": 782,
   "drafts_saved": 0,
   "quality_rejections": 0,
-  "corroborated_headlines": null,
-  "provider": null,
-  "issues": [],
-  "exit_code": null,
+  "corroborated_headlines": 0,
+  "provider": "ollama",
+  "issues": [
+    {
+      "code": "SOURCES",
+      "provider": null
+    }
+  ],
+  "exit_code": 74,
   "history": [
     {
       "at": "2026-12-12T03:31:57.561909+00:00",
@@ -25,18 +30,59 @@
       "at": "2026-12-12T03:32:28.476429+00:00",
       "event": "contabo_worker_started",
       "worker_run_id": 48925631736
+    },
+    {
+      "at": "2026-12-12T03:32:43.990843+00:00",
+      "event": "contabo_worker_finished",
+      "status": "FAILED"
+    },
+    {
+      "at": "2026-12-12T03:32:43.990924+00:00",
+      "event": "source_records_loaded",
+      "count": 660
+    },
+    {
+      "at": "2026-12-12T03:32:43.992890+00:00",
+      "event": "insufficient_corroborated_stories",
+      "count": 0
+    },
+    {
+      "at": "2026-12-12T03:32:43.992928+00:00",
+      "event": "source_records_loaded",
+      "count": 660
+    },
+    {
+      "at": "2026-12-12T03:32:43.992959+00:00",
+      "event": "insufficient_corroborated_stories",
+      "count": 0
+    },
+    {
+      "at": "2026-12-12T03:32:43.992971+00:00",
+      "event": "source_records_loaded",
+      "count": 782
+    },
+    {
+      "at": "2026-12-12T03:32:43.992990+00:00",
+      "event": "insufficient_corroborated_stories",
+      "count": 0
+    },
+    {
+      "at": "2026-12-12T03:32:44.159811+00:00",
+      "event": "research_finished",
+      "exit_code": 74
     }
   ],
   "local_attempt": 1,
   "max_local_attempts": 3,
   "next_retry_at": null,
   "handoff": {
-    "state": "RUNNING",
+    "state": "BLOCKED",
     "wake_attempt": 1,
     "max_wake_attempts": 2,
-    "owner": "contabo_research_worker",
+    "owner": "research_controller",
     "wakeup_confirmed": true,
     "next_check_at": null,
-    "worker_run_id": 48925631736
+    "worker_run_id": 48925631736,
+    "action_required": "RESEARCH_ADDITIONAL_ORIGINAL_SOURCES"
   }
 }
