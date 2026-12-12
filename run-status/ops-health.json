@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-12T07:51:42.129059Z",
+  "generated_at": "2026-12-12T18:12:12.666653Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,44 +11,24 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-12",
-    "first_deferred_at_epoch": 1797050120.0,
-    "attempts": 3,
-    "retry_at_epoch": 1797050933.1532888,
-    "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1797050933.1533067,
-    "provider_retry_at_epoch": 1797050933.1532888,
+    "first_deferred_at_epoch": 1797098724.0,
+    "attempts": 1,
+    "retry_at_epoch": 1797099118.10812,
+    "retry_phase": "NORMAL",
+    "last_deferred_at_epoch": 1797099118.1081367,
+    "provider_retry_at_epoch": 1797099118.10812,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1797051020.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1797099324.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "48932445987.1",
-    "source_pair_timeouts": {
-      "qwen2.5:3b": [
-        "30d65e597a66f594e57e03939ced1cbb3dc4c82849c175671e2d799512a62c5e",
-        "4163b35ef34ca39b378e51b50c3c1ee9c26988ad96e1bf15ace53ed5e47a5829",
-        "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333"
-      ],
-      "qwen3.5:4b": [
-        "30d65e597a66f594e57e03939ced1cbb3dc4c82849c175671e2d799512a62c5e",
-        "a01c8511ed6c9fa79e660b0a985c6724bc293efc0859658b082db01986cbdad8",
-        "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333",
-        "4163b35ef34ca39b378e51b50c3c1ee9c26988ad96e1bf15ace53ed5e47a5829",
-        "ee991974fd0c31e479b9e81003b2dd89973d0e59089cbf38a3794e5c250edada",
-        "9b4e63471bade148bda6186d05419fecf612a4cb72693880a5c889d4dcafb02e"
-      ]
-    },
-    "fallback_source_pairs": [
-      "30d65e597a66f594e57e03939ced1cbb3dc4c82849c175671e2d799512a62c5e",
-      "4163b35ef34ca39b378e51b50c3c1ee9c26988ad96e1bf15ace53ed5e47a5829",
-      "50ad13bdc9e1f325c65d967b0d534dc5731f1c8deae286de17597dd500951333"
-    ],
-    "last_issue": "WORKER_RESULT_TIMEOUT",
-    "status_detail": "Contabo hat den Rechercheauftrag übernommen. Das Ergebnis kam nicht rechtzeitig zurück."
+    "last_research_attempt": "49007726353.1",
+    "last_issue": "WORKER_START_TIMEOUT",
+    "status_detail": "Contabo hat den Rechercheauftrag innerhalb des Zeitlimits nicht übernommen."
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
@@ -165,7 +145,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -175,7 +155,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -196,8 +176,8 @@
     "message_id": 4187
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 48027098371,
