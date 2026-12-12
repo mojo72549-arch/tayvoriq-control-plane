@@ -246,8 +246,8 @@
       "run_id": 48983797967,
       "head_sha": "a056dac7ec8793c7fb2fee2d5d1815958e209b4e",
       "target_date": "2026-12-12",
-      "state": "QUEUED",
-      "detail": "Die Schlusskorrektur wartet auf den Sprecher- und Schnitt-Worker. Die bestehende Aufnahme ist gesichert.",
+      "state": "STOCKED",
+      "detail": "Geprüfte Fassungen für YouTube Shorts und TikTok liegen im Videovorrat. Das Video wartet auf deine Freigabe.",
       "attempts": [
         {
           "run_id": 48981698369,
@@ -255,8 +255,11 @@
           "outcome": "PRONUNCIATION_ENDING_RETAKE_REQUIRED",
           "voice_checkpoint_preserved": true
         }
-      ]
+      ],
+      "review_run_id": 48983797967,
+      "storage_run_id": 48983797967,
+      "storage_transport": "private_pinned_portfolio"
     }
   ],
-  "checked_at": "2026-12-12T14:10:40.356Z"
+  "checked_at": "2026-12-12T17:58:06.086Z"
 }
