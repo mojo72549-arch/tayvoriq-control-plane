@@ -221,11 +221,19 @@
         "probe": "aa9767e2958833bb2b58f74b4c5dc669b8c0477e"
       },
       "publication_authorized": false,
-      "run_id": 48981699997,
-      "head_sha": "a7ebe48ba4be81ca29c07cac31f55deb009ea228",
+      "run_id": 49006944152,
+      "head_sha": "c3df34aa164a7627e381e3717313e710cba382a5",
       "target_date": "2026-12-12",
-      "state": "QUEUED",
-      "detail": "Skript, Quellen und Archivbilder geprüft. Der Produktionslauf wartet auf den Sprecher- und Schnitt-Worker."
+      "state": "AUDIO_REPAIR_RUNNING",
+      "detail": "Die geprüfte Sprecheraufnahme und der Schnitt werden übernommen. Die fertige Tonmischung wird erneut geprüft.",
+      "attempts": [
+        {
+          "run_id": 48981699997,
+          "head_sha": "a7ebe48ba4be81ca29c07cac31f55deb009ea228",
+          "outcome": "POSTMUX_SPEECH_UNCONFIRMED",
+          "voice_checkpoint_preserved": true
+        }
+      ]
     },
     {
       "episode_id": "eiffelturm-funk",
@@ -261,5 +269,5 @@
       "storage_transport": "private_pinned_portfolio"
     }
   ],
-  "checked_at": "2026-12-12T17:58:06.086Z"
+  "checked_at": "2026-12-12T17:58:31.789Z"
 }
