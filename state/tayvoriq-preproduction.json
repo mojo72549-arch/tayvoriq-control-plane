@@ -210,8 +210,8 @@
       "action_id": "voyager-golden-record-20261212",
       "request_id": "story-voyager-golden-record-20261212",
       "title": "Warum fliegt eine Schallplatte durchs Weltall?",
-      "brief_sha256": "a76eeecbc9dce88f7ddabf9607637e656d305a57f2f7dc774e6b7c36d0af0972",
-      "script_sha256": "081e124c67a671fa52f0a384a8e91e5a22b32aac93785832cca39c9b9f863b83",
+      "brief_sha256": "4e0a9c581cc0c738adea1e7cd77afa17fc19a364b90e9a5b25ba4fe5047a42eb",
+      "script_sha256": "5f826820f658fdfe6b8746d234ad132fbd846a8ce77cd057bdba5c1468f2e772",
       "original_images_sha1": {
         "record": "a66df09b5a11f660b598ab0f7388d98eb5d27c97",
         "launch": "11002788bb989e3893e17a41e3a4c676d6fdc663",
@@ -221,16 +221,22 @@
         "probe": "aa9767e2958833bb2b58f74b4c5dc669b8c0477e"
       },
       "publication_authorized": false,
-      "run_id": 49006944152,
-      "head_sha": "c3df34aa164a7627e381e3717313e710cba382a5",
+      "run_id": 49007724550,
+      "head_sha": "91e05ab2233f2e65f8968407a9f0166c5d07bad2",
       "target_date": "2026-12-12",
-      "state": "AUDIO_REPAIR_RUNNING",
-      "detail": "Die geprüfte Sprecheraufnahme und der Schnitt werden übernommen. Die fertige Tonmischung wird erneut geprüft.",
+      "state": "VOICE_REPAIR_RUNNING",
+      "detail": "Beanstandete Passagen werden neu eingesprochen. Einstieg, Schluss und Archivbilder stammen aus der bestehenden Produktion.",
       "attempts": [
         {
           "run_id": 48981699997,
           "head_sha": "a7ebe48ba4be81ca29c07cac31f55deb009ea228",
           "outcome": "POSTMUX_SPEECH_UNCONFIRMED",
+          "voice_checkpoint_preserved": true
+        },
+        {
+          "run_id": 49006944152,
+          "head_sha": "c3df34aa164a7627e381e3717313e710cba382a5",
+          "outcome": "PRONUNCIATION_RETAKE_REQUIRED",
           "voice_checkpoint_preserved": true
         }
       ]
@@ -269,5 +275,5 @@
       "storage_transport": "private_pinned_portfolio"
     }
   ],
-  "checked_at": "2026-12-12T17:58:31.789Z"
+  "checked_at": "2026-12-12T18:05:42.449Z"
 }
