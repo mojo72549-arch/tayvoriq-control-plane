@@ -1,21 +1,43 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "EXHAUSTED",
-  "slot": "evening",
-  "berlin_date": "2026-12-12",
-  "first_deferred_at_epoch": 1797098724.0,
-  "attempts": 3,
-  "retry_at_epoch": 1797099263.6782444,
-  "retry_phase": "NORMAL",
-  "last_deferred_at_epoch": 1797099263.6782625,
-  "provider_retry_at_epoch": 1797099263.6782444,
+  "state": "WAITING",
+  "slot": "morning",
+  "berlin_date": "2026-12-13",
+  "first_deferred_at_epoch": 1797136517.0,
+  "attempts": 1,
+  "retry_at_epoch": 1797136870.4269478,
+  "retry_phase": "MODEL_RECOVERY",
+  "last_deferred_at_epoch": 1797136870.4269593,
+  "provider_retry_at_epoch": 1797136870.4269478,
   "max_attempts": 3,
   "sla_seconds": 600,
-  "valid_until_epoch": 1797099324.0,
-  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+  "valid_until_epoch": 1797137417.0,
+  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "49008630714.1",
-  "last_issue": "RESEARCH_TIME_BUDGET_EXHAUSTED",
-  "status_detail": "Die Themenprüfung hat ihr Zeitlimit erreicht."
+  "last_research_attempt": "49067336578.1",
+  "last_issue": "OLLAMA_MODEL_TIMEOUT",
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
+    "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe"
+  ],
+  "resume_selection": "20261213-morning-agentv2",
+  "source_pair_timeouts": {
+    "qwen2.5:3b": [
+      "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
+      "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe"
+    ],
+    "qwen3.5:4b": [
+      "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
+      "cacbcd73b018b39e38c0846cdb0c9c205343a1baab4897f7665195eebe3097e3",
+      "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe"
+    ]
+  },
+  "fallback_source_pairs": [
+    "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
+    "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe"
+  ],
+  "last_worker_run_id": 49067355377,
+  "last_research_route": "LOCAL_FALLBACK"
 }
