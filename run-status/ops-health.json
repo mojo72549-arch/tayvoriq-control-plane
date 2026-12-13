@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-13T10:17:55.245722Z",
+  "generated_at": "2026-12-13T18:11:27.345244Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,41 +11,45 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-13",
-    "first_deferred_at_epoch": 1797136517.0,
-    "attempts": 3,
-    "retry_at_epoch": 1797137229.1098313,
+    "first_deferred_at_epoch": 1797185122.0,
+    "attempts": 1,
+    "retry_at_epoch": 1797185472.6647003,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1797137229.1098485,
-    "provider_retry_at_epoch": 1797137229.1098313,
+    "last_deferred_at_epoch": 1797185472.664718,
+    "provider_retry_at_epoch": 1797185472.6647003,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1797137417.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1797186022.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "49068172842.1",
+    "last_research_attempt": "49144531329.1",
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "82968341dad443f91fd59994f0cd1ad16c54e11ae933fdac84e92b8db85a1abe",
+      "e92351caf6c17e2668c34fdf53fda37dc4bae645a42f46b1b2d5ffd1a96d0fdb"
+    ],
+    "resume_selection": "20261213-evening-agentv2",
     "source_pair_timeouts": {
-      "qwen2.5:3b": [
-        "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
-        "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe",
-        "cacbcd73b018b39e38c0846cdb0c9c205343a1baab4897f7665195eebe3097e3"
-      ],
       "qwen3.5:4b": [
-        "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
-        "cacbcd73b018b39e38c0846cdb0c9c205343a1baab4897f7665195eebe3097e3",
-        "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe"
+        "82968341dad443f91fd59994f0cd1ad16c54e11ae933fdac84e92b8db85a1abe",
+        "e92351caf6c17e2668c34fdf53fda37dc4bae645a42f46b1b2d5ffd1a96d0fdb"
+      ],
+      "qwen2.5:3b": [
+        "82968341dad443f91fd59994f0cd1ad16c54e11ae933fdac84e92b8db85a1abe",
+        "e92351caf6c17e2668c34fdf53fda37dc4bae645a42f46b1b2d5ffd1a96d0fdb"
       ]
     },
     "fallback_source_pairs": [
-      "494e128362083146741e6ac4f757d09ab882e86eb3f426764b431ed099a11b90",
-      "72888cf9666427848ddf941bf5b3340753e838c9eb422858f29fc1eab186bcfe",
-      "cacbcd73b018b39e38c0846cdb0c9c205343a1baab4897f7665195eebe3097e3"
+      "82968341dad443f91fd59994f0cd1ad16c54e11ae933fdac84e92b8db85a1abe",
+      "e92351caf6c17e2668c34fdf53fda37dc4bae645a42f46b1b2d5ffd1a96d0fdb"
     ],
-    "last_issue": "SOURCE_MINIMUM_NOT_MET",
-    "status_detail": "Bei früheren Versuchen hat die lokale Themenbewertung ihr Zeitlimit erreicht. Die Ausweichsuche hat keine weiteren ausreichend belegten Themen gefunden."
+    "last_worker_run_id": 49144565752,
+    "last_research_route": "LOCAL_FALLBACK"
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
@@ -162,7 +166,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -172,7 +176,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -193,8 +197,8 @@
     "message_id": 4187
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 48027098371,
