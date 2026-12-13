@@ -15,6 +15,7 @@ from pathlib import Path
 import tayvoriq_agent_trend_radar_v7 as growth_v7
 import tayvoriq_agent_research_resilience_v2 as research_resilience
 import tayvoriq_retention_v5 as retention_v5
+from tayvoriq_editorial_autonomy import editorial_brief
 
 base = growth_v7.base
 research_resilience.install()
@@ -423,7 +424,7 @@ TAYVORIQ HASHTAG HANDOFF — HARD REQUIREMENT:
 - Do NOT pad with generic reach-bait such as #fyp, #viral, #trending, #explorepage or #fuerdich. Do not use #news merely because the item is a news story.
 - Avoid duplicate synonyms and overbroad tags that do not help discovery. Strong specificity beats hashtag volume.
 - Never put an unverified claim, rumor or speculative release detail into a hashtag.
-""".strip() + (("\n\n" + rejected_hints) if rejected_hints else "") + (("\n\n" + editorial_hints) if editorial_hints else "")
+""".strip() + (("\n\n" + rejected_hints) if rejected_hints else "") + (("\n\n" + editorial_hints) if editorial_hints else "") + "\n\n" + editorial_brief()
 
 
 base.diversify = diversify
