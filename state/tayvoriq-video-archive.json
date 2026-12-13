@@ -64,6 +64,68 @@
       "workflow_complete": true
     },
     {
+      "review_id": "48983797967",
+      "request_id": "story-eiffelturm-funk-20261212",
+      "run_id": 48983797967,
+      "topic": "Wie Funk den Eiffelturm rettete",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-13T11:51:20.689432+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=Apar2dvBf9s",
+          "video_id": "Apar2dvBf9s",
+          "published_at": "2026-12-13T11:51:20.689432+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "5597a5cbab5aec5ddfa099842a60945205afb7d9a10edbc70e4620cf1a2cb2eb",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-13T11:50:17.835Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-13T11:51:20.689432+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/48983797967.json"
+      },
+      "control_center_release": {
+        "id": "eiffelturm-funk-48983797967",
+        "review_id": 48983797967
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "48791603659",
       "request_id": "story-cornwall-lego-vorrat-20261211",
       "run_id": 48791603659,
