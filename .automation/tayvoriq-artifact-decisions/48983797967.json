@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "eiffelturm-funk-48983797967",
   "review_id": 48983797967,
@@ -30,5 +30,8 @@
     "sent_at": "2026-12-13T11:48:42.656263+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-13T11:48:44.635054+00:00"
-  }
+  },
+  "decided_via": "telegram_callback",
+  "decided_at": "2026-12-13T11:50:17.835Z",
+  "decision_id": "554522073633597107"
 }
