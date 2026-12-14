@@ -290,23 +290,29 @@
       "action_id": "hh70-shanghai-20261214",
       "request_id": "story-hh70-shanghai-20261214",
       "title": "5,5 Stunden Plasma – wie China Japans Rekord brach",
-      "brief_sha256": "b68434498b18fe00b658e9304319955f84c4a2e2f30cd5e579982e554b775807",
-      "script_sha256": "3aa835acdf9c9c49df59cb31c61905daaebf9ef153f9c0b8edae5980e3fe7616",
+      "brief_sha256": "75a68b04b99de9b90e3b3d7014ead62749eb2b9975f5f428c6414534a74c712d",
+      "script_sha256": "caa43d337fd2eef3af2093d424e31e56bc6c9776b8162e1c26d23a90d20303c8",
       "publication_authorized": false,
-      "run_id": 49243058353,
-      "head_sha": "87cd757f103b188d0e4019d203eefd848e512c95",
+      "run_id": 49247404897,
+      "head_sha": "e4b2a1ac4d5e4ba2af67863b9c71b1018f2d98ac",
       "target_date": "2026-12-14",
-      "state": "BLOCKED",
-      "detail": "Die gezielte Produktionsprüfung braucht eine Korrektur. Aufnahme und Prüfbefund bleiben erhalten.",
+      "state": "VOICE_AUDIT",
+      "detail": "Alle drei Abschnitte sind gespeichert. Die Schreibung von 5,5 Stunden wird mit dem gesprochenen Text abgeglichen.",
       "attempts": [
         {
           "run_id": 49239916342,
           "head_sha": "d61c4e4115ec3b23904fc071682e9c160fbd57c8",
           "outcome": "VOICE_TIMEOUT",
           "voice_checkpoint_preserved": false
+        },
+        {
+          "run_id": 49243058353,
+          "head_sha": "87cd757f103b188d0e4019d203eefd848e512c95",
+          "outcome": "SPOKEN_DECIMAL_FORMAT",
+          "voice_checkpoint_preserved": true
         }
       ]
     }
   ],
-  "checked_at": "2026-12-14T08:45:45.176163+00:00"
+  "checked_at": "2026-12-14T08:47:09.876Z"
 }
