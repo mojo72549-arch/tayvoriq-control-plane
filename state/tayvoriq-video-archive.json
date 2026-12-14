@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49247404897",
+      "request_id": "story-hh70-shanghai-20261214",
+      "run_id": 49247404897,
+      "topic": "5,5 Stunden Plasma – wie China Japans Rekord brach",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-14T09:11:12.688717+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=L-Fl4fy0IG0",
+          "video_id": "L-Fl4fy0IG0",
+          "published_at": "2026-12-14T09:11:12.688717+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "4dcb5413afd65ca5cfd0d9e66cb415fa1fcd0c61bb553d94f7b12e20a9df07ab",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-14T09:09:46.793Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-14T09:11:12.688717+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49247404897.json"
+      },
+      "control_center_release": {
+        "id": "shanghai-plasmarekord-49247404897",
+        "review_id": 49247404897
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49009785020",
       "request_id": "story-voyager-golden-record-20261212",
       "run_id": 49009785020,
