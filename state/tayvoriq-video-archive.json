@@ -188,6 +188,68 @@
       "workflow_complete": true
     },
     {
+      "review_id": "48657662868",
+      "request_id": "story-postit-vorrat-20261211",
+      "run_id": 48657662868,
+      "topic": "Warum Post-its ausgerechnet schwachen Kleber brauchen",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-14T06:00:16.251338+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=3jb5i8Mp4c8",
+          "video_id": "3jb5i8Mp4c8",
+          "published_at": "2026-12-14T06:00:16.251338+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "a6fd9c42f832d1e89b972043046fa82b16292bb3a18c4f3dae5ab6accf4c1f0d",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-14T05:59:16.882Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-14T06:00:16.251338+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/48657662868.json"
+      },
+      "control_center_release": {
+        "id": "postit-schwacher-kleber-48657662868",
+        "review_id": 48657662868
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "48654311368",
       "request_id": "story-themse-vorrat-20261211",
       "run_id": 48654311368,
