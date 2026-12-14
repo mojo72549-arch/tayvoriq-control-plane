@@ -296,8 +296,8 @@
       "run_id": 49247404897,
       "head_sha": "e4b2a1ac4d5e4ba2af67863b9c71b1018f2d98ac",
       "target_date": "2026-12-14",
-      "state": "MASTER_VERIFIED",
-      "detail": "Beide Plattformfassungen haben die vollständige Endprüfung bestanden. Die Telegram-Videofreigabe wird gebunden.",
+      "state": "STOCKED",
+      "detail": "Beide Fassungen sind geprüft und im Videovorrat. Deine Freigabe steht noch aus.",
       "attempts": [
         {
           "run_id": 49239916342,
@@ -311,8 +311,11 @@
           "outcome": "SPOKEN_DECIMAL_FORMAT",
           "voice_checkpoint_preserved": true
         }
-      ]
+      ],
+      "review_run_id": 49247404897,
+      "storage_run_id": 49247404897,
+      "storage_transport": "private_pinned_portfolio"
     }
   ],
-  "checked_at": "2026-12-14T09:00:02.801708+00:00"
+  "checked_at": "2026-12-14T09:00:34.810Z"
 }
