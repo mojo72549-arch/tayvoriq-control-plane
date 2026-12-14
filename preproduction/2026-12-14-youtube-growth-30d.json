@@ -621,7 +621,7 @@
       "date": "2026-12-15",
       "id": "qr-code-quadrate",
       "series": "Alltag mit Aha",
-      "title": "Warum hat jeder QR-Code diese drei großen Quadrate?",
+      "title": "Warum haben klassische QR-Codes diese drei großen Quadrate?",
       "hook": "Drei Quadrate machen dieses Chaos lesbar.",
       "first_frame": "Makro QR-Code, die drei Eckmuster hervorheben",
       "target_seconds": 48,
@@ -721,6 +721,12 @@
           "publisher": "International Bomber Command Centre",
           "url": "https://internationalbcc.co.uk/about-ibcc/news/category/ibcc-heritage/",
           "supports": "Archiv-Recherche, konkreten Artikel vor Produktion bestätigen",
+          "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
+        },
+        {
+          "publisher": "RAF Benevolent Fund",
+          "url": "https://www.rafbf.org/news-and-stories/news/d-day-80-history-operation-taxable",
+          "supports": "Allgemeine historische Einordnung der Täuschungsoperationen; Detaildarstellung gegen Museumsquelle prüfen, keine operativen Details übernehmen.",
           "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
         }
       ],
@@ -843,6 +849,12 @@
           "url": "https://www.otis.com/products-services/products/escalators-and-moving-walks",
           "supports": "Rolltreppen und Sicherheitsausstattung",
           "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
+        },
+        {
+          "publisher": "Electrical and Mechanical Services Department Hong Kong",
+          "url": "https://www.emsd.gov.hk/filemanager/en/content_217/13_95.pdf#page=1",
+          "supports": "Bürsten als Abstandhalter gegen Einklemmgefahr; historische Regelung in Hongkong, nicht als deutsche Norm ausgeben; visuelle PDF-Prüfung nicht abrufbar",
+          "status": "TEXT_FOUND_PDF_VISUAL_CHECK_PENDING"
         }
       ],
       "guard": "Vor Render spezifischen Nachweis zur Bürstenfunktion prüfen; keine Berührung als Experiment.",
@@ -1194,6 +1206,12 @@
           "url": "https://www.nam.ac.uk/explore/battle-alamein",
           "supports": "Historischer Kontext",
           "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
+        },
+        {
+          "publisher": "Imperial War Museums",
+          "url": "https://www.iwm.org.uk/sites/default/files/files/2023-10/spies_large_print_guide.pdf#page=13",
+          "supports": "Museumsleitfaden, Operation Bertram und El Alamein; Textfund vorhanden, visuelle PDF-Prüfung nicht abrufbar",
+          "status": "TEXT_FOUND_PDF_VISUAL_CHECK_PENDING"
         }
       ],
       "guard": "Keine taktische Anleitung; zweiter spezifischer Beleg erforderlich, Serienfolge 4 muss veröffentlicht sein.",
@@ -1285,7 +1303,7 @@
         },
         {
           "id": 2,
-          "spoken": "Schon neunzehntes Jahrhundert nutzte man Zeitkugeln als sichtbares Signal. Die Kugel am Royal Observatory in Greenwich wurde ab achtzehnhundertdreiunddreißig eingesetzt.",
+          "spoken": "Schon im neunzehnten Jahrhundert nutzte man Zeitkugeln als sichtbares Signal. Die Kugel am Royal Observatory in Greenwich wurde ab achtzehnhundertdreiunddreißig eingesetzt.",
           "visual": "Greenwich und alte Schiffsuhr",
           "source_review_required": true
         },
@@ -1722,9 +1740,21 @@
           "url": "https://pancanal.com/en/design-of-the-locks/",
           "supports": "Technisches Prinzip; gleiche Organisation, zählt nicht als unabhängige Gegenprüfung",
           "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
+        },
+        {
+          "publisher": "European Space Agency",
+          "url": "https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/earth-from-space-the-panama-canal",
+          "supports": "Unabhängige Einordnung Gatunsee, Schleusen und Höhenunterschied; historischer Artikel, keine aktuellen Betriebsdaten",
+          "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
+        },
+        {
+          "publisher": "Wiley, Preliminary Hybrid Modeling of the Panama Canal (2012)",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1155/2012/806139",
+          "supports": "Unabhängige technische Bestätigung der Schwerkraft und Bedeutung von Süßwasser",
+          "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
         }
       ],
-      "guard": "Zweite unabhängige Quelle vor Freigabe nachziehen; klassischen und erweiterten Kanal nicht gleichsetzen.",
+      "guard": "Unabhängige ESA- und Fachpublikationsbelege ergänzt; vor Freigabe auf Claim-Ebene prüfen. Klassischen und erweiterten Kanal nicht gleichsetzen.",
       "format": "9:16",
       "language": "de",
       "voice": "bestehender freigegebener Erzähler",
@@ -1780,6 +1810,12 @@
           "url": "https://www.dehavillandmuseum.co.uk/about-us/",
           "supports": "Historischer Kontext; konkreten Comet-Artikel vor Render bestätigen",
           "status": "CANDIDATE_RECHECK_BEFORE_RENDER"
+        },
+        {
+          "publisher": "NASA Technical Reports Server",
+          "url": "https://ntrs.nasa.gov/api/citations/20190002562/downloads/20190002562.pdf#page=290",
+          "supports": "Spannungskonzentration, wiederholte Drucklast und historische Sicherheitslehren; visuelle PDF-Prüfung nicht abrufbar",
+          "status": "TEXT_FOUND_PDF_VISUAL_CHECK_PENDING"
         }
       ],
       "guard": "Keine monokausale Erklärung von Unfällen; zweiten Fachbeleg bestätigen.",
