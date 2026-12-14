@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "postit-schwacher-kleber-48657662868",
   "review_id": 48657662868,
@@ -30,5 +30,8 @@
     "sent_at": "2026-12-13T11:51:43.671276+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-13T11:51:45.497671+00:00"
-  }
+  },
+  "decided_via": "telegram_callback",
+  "decided_at": "2026-12-14T05:59:16.882Z",
+  "decision_id": "554522073277208678"
 }
