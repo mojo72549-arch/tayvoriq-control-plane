@@ -614,6 +614,18 @@
       ],
       "target_note": "Lineare Orientierungsmarken, keine Prognose; letzte Marke bis 13.01. Nach 10 Videos Stichprobe bewerten, keine automatische Gewichtsanpassung.",
       "data_request": "YouTube Studio > Analytics > Erweiterter Modus > gesamter Zeitraum > Inhalt, Export aller 61 Videos, Abonnenten gewonnen/verloren, aktive Wiedergaben, durchschnittliche Wiedergabedauer und -anteil, soweit verfügbar; Shorts Feed Kennzahlen separat."
+    },
+    "visual_policy": {
+      "effective_from": "2026-12-15",
+      "first_episode": "taxable-glimmer",
+      "preferred_source": "Pexels",
+      "order": [
+        "Passende Filmaufnahmen bei Pexels suchen und die Ausschnitte prüfen.",
+        "Für konkrete Orte, Personen und historische Objekte bei Bedarf lizenzierte Originalaufnahmen nutzen.",
+        "Eigene Szenen nur, wenn der Inhalt sonst nicht verständlich darstellbar ist. Die Ausnahme begründen und kurz halten."
+      ],
+      "picture": "Vollflächige Aufnahmen ohne Kanalname, Logo, Serienleiste, Überschrift, Rahmen, Fortschrittsbalken oder eingeblendete Erklärtexte. Nur synchronisierte Untertitel unten.",
+      "evidence": "Pro Einstellung Quelle, Lizenz, Motiv und finalen Hochformat-Ausschnitt prüfen. Heutige Symbolaufnahmen in der Beschreibung benennen."
     }
   },
   "entries": [
@@ -681,31 +693,31 @@
       "series": "Unglaublich. Aber passiert.",
       "title": "Die Flotte, die nur auf dem Radar auftauchte",
       "hook": "Eine Flotte war auf dem Radar zu sehen. Doch sie war nicht das, was sie zu sein schien.",
-      "first_frame": "Abstrakter historischer Radarschirm, als Illustration markieren",
+      "first_frame": "Ein kleines Boot auf offener See. Nur der gesprochene Satz erscheint unten als Untertitel.",
       "target_seconds": 55,
       "scenes": [
         {
           "id": 1,
           "spoken": "Eine Flotte war auf dem Radar zu sehen. Doch sie war nicht das, was sie zu sein schien.",
-          "visual": "Abstrakter historischer Radarschirm, als Illustration markieren",
+          "visual": "Kleines Motorboot, dann Kreideküste am Ärmelkanal",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Im Zweiten Weltkrieg versuchten die Alliierten, die deutsche Führung über ihre Pläne im Unklaren zu lassen. Dazu gehörten auch die Operationen Taxable und Glimmer.",
-          "visual": "Archivkarte Europas ohne taktische Markierungen, zeitgenössische Fotos",
+          "visual": "Strand in der Normandie, Kielwasser und eine Hand am Steuerrad",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Im Mittelpunkt stand eine überraschende Idee: Informationen können ein überzeugendes Bild ergeben, obwohl dieses Bild die Wirklichkeit nicht korrekt abbildet.",
-          "visual": "Abstrakte Signale, Vergleich Symbolbild und historischer Karte",
+          "visual": "Bootssilhouetten im Dunst und Schiffsmodelle auf einer Karte",
           "source_review_required": true
         },
         {
           "id": 4,
           "spoken": "Diese Täuschungen waren Teil eines größeren historischen Geschehens. Ihre Bedeutung lässt sich nicht auf einen einzelnen Trick reduzieren. Und sie zeigen, warum auch technische Anzeigen immer im Zusammenhang bewertet werden müssen.",
-          "visual": "Archivdokumente, Schluss auf Radarsymbol",
+          "visual": "Leuchtturm, Brandung und leerer Strand",
           "source_review_required": true
         }
       ],
@@ -750,25 +762,25 @@
       "series": "Verborgene Technik",
       "title": "Warum hat Stuttgart eine historische Seilbahn mitten im Wald?",
       "hook": "Zwei alte Wagen fahren durch den Wald – und helfen einander bergauf.",
-      "first_frame": "Beide Wagen oder historische Aufnahme der Standseilbahn",
+      "first_frame": "Echte Aufnahme der Stuttgarter Standseilbahn im Wald",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Zwei alte Wagen fahren durch den Wald – und helfen einander bergauf.",
-          "visual": "Beide Wagen oder historische Aufnahme der Standseilbahn",
+          "visual": "Echte Aufnahme der Stuttgarter Standseilbahn im Wald",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Seit neunzehnhundertneunundzwanzig verbindet die Standseilbahn in Stuttgart den Südheimer Platz mit dem Waldfriedhof.",
-          "visual": "Karte der Verbindung und Archivbild",
+          "visual": "Historische Aufnahme der tatsächlichen Strecke",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Die Wagen sind über ein Seil verbunden. Wenn der eine hinabfährt, fährt der andere hinauf. Der Antrieb muss so nicht das ganze Gewicht eines Wagens allein bewegen.",
-          "visual": "Schematische Animation zweier Wagen mit Seil",
+          "visual": "Seil und aneinander vorbeifahrende Wagen in echten Aufnahmen",
           "source_review_required": true
         },
         {
@@ -808,25 +820,25 @@
       "series": "Alltag mit Aha",
       "title": "Wofür sind die Bürsten an der Rolltreppe wirklich da?",
       "hook": "Diese Bürsten sind keine Schuhputzer.",
-      "first_frame": "Nahaufnahme Bürsten, Fuß mit sicherem Abstand",
+      "first_frame": "Nahaufnahme der seitlichen Bürsten an einer Rolltreppe",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Diese Bürsten sind keine Schuhputzer. Sie sollen helfen, dass du mit deinen Schuhen Abstand zur Seite hältst.",
-          "visual": "Nahaufnahme Bürsten, Fuß mit sicherem Abstand",
+          "visual": "Nahaufnahme der seitlichen Bürsten an einer Rolltreppe",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Zwischen den bewegten Stufen und den festen Seitenwänden gibt es einen Übergang. Dort können Gegenstände eingeklemmt werden.",
-          "visual": "Einfache sichere Illustration, keine Nachstellung",
+          "visual": "Seitlicher Blick auf laufende Stufen, keine riskante Nachstellung",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Die Bürsten machen die Nähe zur Seitenwand spürbar. Sie sind also ein zusätzliches Sicherheitsmerkmal, kein Schutz vor jedem Unfall.",
-          "visual": "Querschnitt mit Abstandspfeilen",
+          "visual": "Detail der Bürsten und des Abstands zur Stufe",
           "source_review_required": true
         },
         {
@@ -872,31 +884,31 @@
       "series": "Wissen zur richtigen Zeit",
       "title": "Warum wird es nach heute wieder länger hell?",
       "hook": "Der kürzeste Tag hat mit der Entfernung zur Sonne fast nichts zu tun.",
-      "first_frame": "Erde und Sonne, geneigte Achse",
+      "first_frame": "Tief stehende Wintersonne über einem Horizont",
       "target_seconds": 45,
       "scenes": [
         {
           "id": 1,
           "spoken": "Der kürzeste Tag hat mit der Entfernung zur Sonne fast nichts zu tun.",
-          "visual": "Erde und Sonne, geneigte Achse",
+          "visual": "Tief stehende Wintersonne über einem Horizont",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Am einundzwanzigsten Dezember erreicht die Nordhalbkugel die Wintersonnenwende. Die Erdachse ist so ausgerichtet, dass die Sonne dort besonders niedrig am Himmel steht.",
-          "visual": "Eigene jahreszeitliche Orbitgrafik, nicht maßstabsgetreu markieren",
+          "visual": "Lange Schatten bei tiefem Sonnenstand",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Darum ist die Zeit zwischen Sonnenaufgang und Sonnenuntergang besonders kurz. Danach nimmt die Tageslänge wieder zu.",
-          "visual": "Tagesbogen und Horizont",
+          "visual": "Zeitraffer der Sonne über einer Winterlandschaft",
           "source_review_required": true
         },
         {
           "id": 4,
           "spoken": "Der früheste Sonnenuntergang fällt allerdings nicht überall auf denselben Tag wie die Sonnenwende. Die Tageslänge und die Uhrzeit des Sonnenuntergangs sind zwei unterschiedliche Dinge.",
-          "visual": "Vergleich Tageslänge und Uhrzeit",
+          "visual": "Morgendämmerung und Abendlicht am selben Ort",
           "source_review_required": true
         }
       ],
@@ -931,25 +943,25 @@
       "series": "Unglaublich. Aber passiert.",
       "title": "Als der Weihnachtsbaum zum ersten Mal elektrisch leuchtete",
       "hook": "Früher brannten echte Kerzen am Weihnachtsbaum. Dann leuchtete einer elektrisch.",
-      "first_frame": "Archivähnliche Illustration Kerzenbaum, keine Brandinszenierung",
+      "first_frame": "Kerzenschein und Tannengrün in getrennten realen Nahaufnahmen",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Früher brannten echte Kerzen am Weihnachtsbaum. Dann leuchtete einer elektrisch.",
-          "visual": "Archivähnliche Illustration Kerzenbaum, keine Brandinszenierung",
+          "visual": "Kerzenschein und Tannengrün in getrennten realen Nahaufnahmen",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Achtzehnhundertzweiundachtzig zeigte Edward H. Johnson in New York einen Weihnachtsbaum mit elektrischen Lichtern. Er arbeitete im Umfeld von Thomas Edison.",
-          "visual": "Historisches Foto oder lizenzierte Illustration Johnsons und Glühlampen",
+          "visual": "Lizenzierte historische Aufnahme des Erfinders oder früher elektrischer Baumbeleuchtung",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Elektrische Beleuchtung war damals neu und teuer. Erst mit der Ausbreitung der Stromversorgung und erschwinglicheren Lichterketten wurde sie alltäglicher.",
-          "visual": "Zeitstrahl, alte Lichterketten",
+          "visual": "Alte Glühlampen und Lichterketten in Nahaufnahme",
           "source_review_required": true
         },
         {
@@ -1002,7 +1014,7 @@
         {
           "id": 2,
           "spoken": "Um neunzehnhundert experimentierte der Wiener Instrumentenmacher Erwin Perzy mit einem Glasgefäß, um Licht zu verstärken.",
-          "visual": "Historisch inspirierte Werkstatt, als Illustration kennzeichnen",
+          "visual": "Gläser, Lupen und Werkzeuge einer realen Werkstatt",
           "source_review_required": true
         },
         {
@@ -1049,25 +1061,25 @@
       "series": "Alltag mit Aha",
       "title": "Warum friert ein See von oben zu und nicht von unten?",
       "hook": "Ein gefrorener See verdankt sein Leben einer ungewöhnlichen Eigenschaft von Wasser.",
-      "first_frame": "Seequerschnitt mit Eis an Oberfläche",
+      "first_frame": "Eiskante über flüssigem Wasser an einem See",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Ein gefrorener See verdankt sein Leben einer ungewöhnlichen Eigenschaft von Wasser.",
-          "visual": "Seequerschnitt mit Eis an Oberfläche",
+          "visual": "Eiskante über flüssigem Wasser an einem See",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Viele Stoffe werden beim Erstarren dichter. Wasser bildet beim Gefrieren eine besondere Kristallstruktur, die mehr Raum einnimmt.",
-          "visual": "Molekülschema, flüssig und fest",
+          "visual": "Makroaufnahme von Eiskristallen und fließendem Wasser",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Eis hat deshalb eine geringere Dichte als flüssiges Wasser und schwimmt. Süßwasser hat seine größte Dichte ungefähr bei vier Grad Celsius.",
-          "visual": "Wassertemperaturschichten schematisch",
+          "visual": "Unterwasserperspektive zum Licht unter der Eisfläche",
           "source_review_required": true
         },
         {
@@ -1107,25 +1119,25 @@
       "series": "Verborgene Technik",
       "title": "Warum fuhr unter London eine U-Bahn nur für Briefe?",
       "hook": "Unter London gab es eine U-Bahn ohne Fahrgäste – dafür voller Post.",
-      "first_frame": "Archivbild kleiner Postzug, Briefsymbol",
+      "first_frame": "Originalaufnahme des kleinen Londoner Postzugs",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Unter London gab es eine U-Bahn ohne Fahrgäste – dafür voller Post.",
-          "visual": "Archivbild kleiner Postzug, Briefsymbol",
+          "visual": "Originalaufnahme des kleinen Londoner Postzugs",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Weil Londons Straßen immer voller wurden, entstand ein eigenes unterirdisches Transportsystem für die Post. Ab neunzehnhundertsiebenundzwanzig fuhr dort die Mail Rail.",
-          "visual": "Historische Stadtaufnahme und Karte",
+          "visual": "Historisches London und Aufnahmen des Postbetriebs",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Die kleinen elektrischen Züge verbanden wichtige Poststellen. Sie transportierten Sendungen statt Menschen.",
-          "visual": "Postwagen, Pakettransport schematisch",
+          "visual": "Postwagen und echte Sortierarbeit",
           "source_review_required": true
         },
         {
@@ -1183,13 +1195,13 @@
         {
           "id": 3,
           "spoken": "Historische Quellen berichten von einer umfangreichen Inszenierung, die falsche Vorstellungen über die tatsächliche Lage hervorrufen sollte. Künstler und Spezialisten waren daran beteiligt.",
-          "visual": "Archivdokumente, neutrale Illustration von Wahrnehmung",
+          "visual": "Historische Dokumente und Menschen bei der Archivrecherche",
           "source_review_required": true
         },
         {
           "id": 4,
           "spoken": "Die Operation war ein Teil der Vorbereitungen. Der Ausgang der Schlacht hatte mehrere Ursachen. Bertram erinnert uns daran, dass ein einzelner Eindruck nicht mit Gewissheit verwechselt werden darf.",
-          "visual": "Museumsexponate, Abschluss Serienmotiv",
+          "visual": "Ruhige Detailaufnahme eines belegten Museumsexponats",
           "source_review_required": true
         }
       ],
@@ -1234,25 +1246,25 @@
       "series": "Alltag mit Aha",
       "title": "Warum war ein Kaugummi der erste gescannte Supermarktartikel?",
       "hook": "Der erste bekannte kommerzielle Strichcode-Scan an einer Supermarktkasse war ein Kaugummi.",
-      "first_frame": "Kaugummipackung und animierter Barcode",
+      "first_frame": "Kaugummi und gedruckter Strichcode in Nahaufnahme",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Der erste bekannte kommerzielle Strichcode-Scan an einer Supermarktkasse war ein Kaugummi.",
-          "visual": "Kaugummipackung und animierter Barcode",
+          "visual": "Kaugummi und gedruckter Strichcode in Nahaufnahme",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Am sechsundzwanzigsten Juni neunzehnhundertvierundsiebzig wurde in einem Supermarkt in Ohio eine Packung Wrigley's Kaugummi gescannt.",
-          "visual": "Lizenzierte Archivaufnahme oder eigene historische Illustration",
+          "visual": "Lizenzierte historische Aufnahme aus dem Einzelhandel",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Der Strichcode erleichterte es, ein Produkt elektronisch zu identifizieren. Die Kasse konnte seine Nummer einem Artikel zuordnen, statt den Preis von Hand einzugeben.",
-          "visual": "Scan-Animation mit schematischer Datenbank",
+          "visual": "Echter Scan an einer Supermarktkasse",
           "source_review_required": true
         },
         {
@@ -1310,7 +1322,7 @@
         {
           "id": 3,
           "spoken": "Seeleute konnten an einem festgelegten Signal ihre Uhren überprüfen. So ließ sich eine gemeinsame Zeit leichter vermitteln.",
-          "visual": "Chronometer und Zeitkugel, eigene Animation",
+          "visual": "Nahaufnahme eines Chronometers und einer historischen Zeitkugel",
           "source_review_required": true
         },
         {
@@ -1369,7 +1381,7 @@
         {
           "id": 3,
           "spoken": "Die Freibordmarke macht sichtbar, welche Beladungsgrenze unter bestimmten Bedingungen gilt. Salzgehalt und Jahreszeit können dabei eine Rolle spielen.",
-          "visual": "Vereinfachte, ausdrücklich nicht zur Navigation geeignete Grafik",
+          "visual": "Nahaufnahme der sichtbaren Markierung an der Bordwand",
           "source_review_required": true
         },
         {
@@ -1409,31 +1421,31 @@
       "series": "Unglaublich. Aber passiert.",
       "title": "Als ein Elefant aus der Wuppertaler Schwebebahn ins Wasser fiel",
       "hook": "Ein Elefant in einer Schwebebahn klingt erfunden. Doch in Wuppertal ist das passiert.",
-      "first_frame": "Schwebebahn und illustrativer Elefant getrennt, kein Sturz",
+      "first_frame": "Wuppertaler Schwebebahn und ein Elefant in getrennten Einstellungen, keine Sturzszene",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Ein Elefant in einer Schwebebahn klingt erfunden. Doch in Wuppertal ist das passiert.",
-          "visual": "Schwebebahn und illustrativer Elefant getrennt, kein Sturz",
+          "visual": "Wuppertaler Schwebebahn und ein Elefant in getrennten Einstellungen, keine Sturzszene",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Neunzehnhundertfünfzig sollte die junge Elefantendame Tuffi bei einer Werbeaktion mitfahren.",
-          "visual": "Historische Stadtbilder und sachliche Illustration",
+          "visual": "Lizenzierte historische Stadtaufnahmen",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Die Fahrt verlief nicht wie geplant. Tuffi geriet in Unruhe und fiel aus dem Wagen in die Wupper. Sie überlebte.",
-          "visual": "Bahn über Fluss, keine dramatische Nachstellung",
+          "visual": "Bahn über dem Fluss ohne dramatische Nachstellung",
           "source_review_required": true
         },
         {
           "id": 4,
           "spoken": "Das Ereignis gehört heute zur Stadtgeschichte. Ein oft gezeigtes Bild ist keine echte Fotografie des Moments, sondern eine Montage.",
-          "visual": "Wuppertal heute; Hinweis Bildmontage",
+          "visual": "Wuppertal heute mit Blick auf die Schwebebahn",
           "source_review_required": true
         }
       ],
@@ -1479,13 +1491,13 @@
         {
           "id": 2,
           "spoken": "Das QWERTY-Layout entstand bei der Entwicklung früher Schreibmaschinen im neunzehnten Jahrhundert. In Deutschland ist die verwandte QWERTZ-Anordnung üblich.",
-          "visual": "Historische Maschine und beschriftete Layouts",
+          "visual": "Tasten historischer Schreibmaschinen",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Warum die Tasten genau so angeordnet wurden, ist historisch nicht eindeutig geklärt. Die oft erzählte Behauptung, man habe Menschen absichtlich langsamer machen wollen, ist zu einfach.",
-          "visual": "Zwei konkurrierende Erklärungen als Fragezeichen",
+          "visual": "Reale Detailaufnahmen zweier unterschiedlicher Tastenanordnungen",
           "source_review_required": true
         },
         {
@@ -1525,25 +1537,25 @@
       "series": "Verborgene Technik",
       "title": "Warum gibt es in Deutschland einen Aufzug für Schiffe?",
       "hook": "Ein Schiff fährt in einen Aufzug – samt Wasser.",
-      "first_frame": "Schiffshebewerk, Trog mit Schiff",
+      "first_frame": "Schiff fährt in den Trog des Schiffshebewerks",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Ein Schiff fährt in einen Aufzug – samt Wasser.",
-          "visual": "Schiffshebewerk, Trog mit Schiff",
+          "visual": "Schiff fährt in den Trog des Schiffshebewerks",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Das historische Schiffshebewerk Niederfinow wurde neunzehnhundertvierunddreißig eröffnet. Es überwindet einen Höhenunterschied von sechsunddreißig Metern.",
-          "visual": "Archiv und Höhenprofil",
+          "visual": "Originalansicht des Bauwerks von der Seite",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Ein Schiff fährt in einen wassergefüllten Trog. Der Trog wird nach oben oder unten bewegt. Gegengewichte gleichen einen großen Teil der Last aus.",
-          "visual": "Eigene mechanische Schemaanimation",
+          "visual": "Echte Fahrt des Trogs mit einem Schiff",
           "source_review_required": true
         },
         {
@@ -1583,31 +1595,31 @@
       "series": "Alltag mit Aha",
       "title": "Warum ist die Blackbox eines Flugzeugs orange?",
       "hook": "Eine Blackbox ist in der Regel gar nicht schwarz.",
-      "first_frame": "Orangefarbener Flugschreiber, Studioillustration",
+      "first_frame": "Reale Aufnahme eines orangefarbenen Flugschreibers",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Eine Blackbox ist in der Regel gar nicht schwarz. Flugschreiber sind auffällig gefärbt.",
-          "visual": "Orangefarbener Flugschreiber, Studioillustration",
+          "visual": "Reale Aufnahme eines orangefarbenen Flugschreibers",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Die kräftige Farbe soll helfen, das Gerät nach einem Unfall leichter zu finden. Je nach System werden Flugdaten und Gespräche im Cockpit aufgezeichnet.",
-          "visual": "Neutrales Schema zweier Datenarten",
+          "visual": "Archivaufnahmen von Cockpit und Datenauswertung",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "Die Aufzeichnungen unterstützen Untersuchungen. Die Geräte sind für extreme Belastungen ausgelegt, aber sie sind nicht unzerstörbar.",
-          "visual": "Museumsexponat und Datenkurven",
+          "visual": "Flugschreiber im Museum",
           "source_review_required": true
         },
         {
           "id": 4,
           "spoken": "Der Name Blackbox beschreibt also nicht ihre sichtbare Farbe. Entscheidend ist, was die Aufzeichnungen über einen Flug erklären können.",
-          "visual": "Schluss: orange Box, Wortauflösung",
+          "visual": "Nahaufnahme des orangefarbenen Gehäuses",
           "source_review_required": true
         }
       ],
@@ -1641,13 +1653,13 @@
       "series": "Unglaublich. Aber passiert.",
       "title": "Warum war die erste Computermaus aus Holz?",
       "hook": "Eine der ersten Computermäuse sah aus wie ein kleiner Holzklotz.",
-      "first_frame": "Archivbild Prototyp oder eigene gekennzeichnete Illustration",
+      "first_frame": "Lizenzierte Aufnahme des historischen Prototyps",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Eine der ersten Computermäuse sah aus wie ein kleiner Holzklotz.",
-          "visual": "Archivbild Prototyp oder eigene gekennzeichnete Illustration",
+          "visual": "Lizenzierte Aufnahme des historischen Prototyps",
           "source_review_required": true
         },
         {
@@ -1659,7 +1671,7 @@
         {
           "id": 3,
           "spoken": "Ein früher Prototyp von neunzehnhundertvierundsechzig hatte ein Holzgehäuse. Bewegungen auf dem Tisch wurden in Bewegungen auf dem Bildschirm übersetzt.",
-          "visual": "Vereinfachte Bewegung und Cursor",
+          "visual": "Hand an der Maus im Wechsel mit dem Bildschirm",
           "source_review_required": true
         },
         {
@@ -1699,25 +1711,25 @@
       "series": "Verborgene Technik",
       "title": "Wie können Schiffe im Panamakanal bergauf fahren?",
       "hook": "Schiffe fahren hier über einen See, der höher liegt als der Ozean.",
-      "first_frame": "Stilisierte Schiffsschleuse, Höhenprofil",
+      "first_frame": "Reale Schleusung im Panamakanal",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Schiffe fahren hier über einen See, der höher liegt als der Ozean.",
-          "visual": "Stilisierte Schiffsschleuse, Höhenprofil",
+          "visual": "Reale Schleusung im Panamakanal",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Der Panamakanal verbindet Atlantik und Pazifik über einen höher gelegenen Binnensee. Die klassischen Schleusen heben Schiffe schrittweise an.",
-          "visual": "Eigene geografische Grafik",
+          "visual": "Luftaufnahme des Kanals",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "In einer Kammer steigt der Wasserstand. Das Schiff schwimmt mit nach oben. Bei der Abfahrt sinkt der Wasserstand entsprechend wieder.",
-          "visual": "Einfache Querschnittanimation",
+          "visual": "Zeitraffer eines Schiffs in der Schleusenkammer",
           "source_review_required": true
         },
         {
@@ -1769,25 +1781,25 @@
       "series": "Verborgene Technik",
       "title": "Warum sind Flugzeugfenster fast immer abgerundet?",
       "hook": "Runde Ecken am Flugzeugfenster sind mehr als eine Designentscheidung.",
-      "first_frame": "Fensterumriss eckig versus rund, neutrale Grafik",
+      "first_frame": "Blick aus einem Flugzeugfenster mit abgerundeten Ecken",
       "target_seconds": 48,
       "scenes": [
         {
           "id": 1,
           "spoken": "Runde Ecken am Flugzeugfenster sind mehr als eine Designentscheidung.",
-          "visual": "Fensterumriss eckig versus rund, neutrale Grafik",
+          "visual": "Blick aus einem Flugzeugfenster mit abgerundeten Ecken",
           "source_review_required": true
         },
         {
           "id": 2,
           "spoken": "Während eines Fluges verändert sich die Druckbelastung der Kabine. Bei vielen Flügen wiederholt sich diese Belastung immer wieder.",
-          "visual": "Kabinenquerschnitt, Druckpfeile ohne technische Grenzwerte",
+          "visual": "Reale Flugzeugkabine und Außenansicht der Fensterreihe",
           "source_review_required": true
         },
         {
           "id": 3,
           "spoken": "An scharfen Ecken können Spannungen stärker konzentriert sein. Abgerundete Formen helfen, diese Belastung günstiger zu verteilen.",
-          "visual": "Schematische Spannungsverteilung, keine Konstruktionsanleitung",
+          "visual": "Nahaufnahme der Rundungen im Seitenlicht",
           "source_review_required": true
         },
         {
