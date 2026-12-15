@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "REJECTED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "tuffi-wupper-49649416144",
   "review_id": 49649416144,
@@ -30,5 +30,9 @@
     "sent_at": "2026-12-15T23:00:45.988060+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-15T23:00:48.020492+00:00"
-  }
+  },
+  "decided_via": "telegram_callback",
+  "decided_at": "2026-12-15T23:02:05.091Z",
+  "decision_id": "554522075346601781",
+  "rejection_reason": "Stimme oder Ton"
 }
