@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49481670124",
+      "request_id": "story-taxable-glimmer-20261216",
+      "run_id": 49481670124,
+      "topic": "Sechs Boote und die Flotte, die es nie gab",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-15T12:09:39.515146+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=iRy5jhTY6cI",
+          "video_id": "iRy5jhTY6cI",
+          "published_at": "2026-12-15T12:09:39.515146+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "3224e70b05ce84ae304f2b8061d00fcad3d18cf576684dc945d50792ef09759b",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-15T12:08:28.662Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-15T12:09:39.515146+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49481670124.json"
+      },
+      "control_center_release": {
+        "id": "taxable-glimmer-49481670124",
+        "review_id": 49481670124
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49314232144",
       "request_id": "story-qr-code-quadrate-20261215",
       "run_id": 49314232144,
