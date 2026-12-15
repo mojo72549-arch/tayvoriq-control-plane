@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49314232144",
+      "request_id": "story-qr-code-quadrate-20261215",
+      "run_id": 49314232144,
+      "topic": "Warum hat ein QR-Code nur drei große Quadrate?",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-15T05:43:40.790338+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=IvTLpShNshY",
+          "video_id": "IvTLpShNshY",
+          "published_at": "2026-12-15T05:43:40.790338+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "1d2ecaadf47a5c6684bc75002bd4a457a1d96befd6c05dc2119ca232ef6a0de3",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-15T05:42:46.245Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-15T05:43:40.790338+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49314232144.json"
+      },
+      "control_center_release": {
+        "id": "qr-code-quadrate-49314232144",
+        "review_id": 49314232144
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49247404897",
       "request_id": "story-hh70-shanghai-20261214",
       "run_id": 49247404897,
