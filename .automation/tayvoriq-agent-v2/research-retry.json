@@ -4,41 +4,47 @@
   "slot": "morning",
   "berlin_date": "2026-12-15",
   "first_deferred_at_epoch": 1797309318.0,
-  "attempts": 1,
-  "retry_at_epoch": 1797309677.3632436,
+  "attempts": 2,
+  "retry_at_epoch": 1797310084.6649978,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1797309677.3632586,
-  "provider_retry_at_epoch": 1797309677.3632436,
+  "last_deferred_at_epoch": 1797310084.6650147,
+  "provider_retry_at_epoch": 1797310084.6649978,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1797310218.0,
   "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "49464207287.1",
-  "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-  "pending_source_pairs": [
-    "040b0c4afaf779c12209ec6939878f642ef7280ce25b97aed18ccc73bd09942c",
-    "1bc39c2792824170e1705baf1eeefdae5e3a52eb6ec60c465a39cfb9d03578cd"
-  ],
-  "resume_selection": "20261215-morning-agentv2",
+  "last_research_attempt": "49465011292.1",
   "source_pair_timeouts": {
     "qwen2.5:3b": [
       "1bc39c2792824170e1705baf1eeefdae5e3a52eb6ec60c465a39cfb9d03578cd",
-      "040b0c4afaf779c12209ec6939878f642ef7280ce25b97aed18ccc73bd09942c"
+      "040b0c4afaf779c12209ec6939878f642ef7280ce25b97aed18ccc73bd09942c",
+      "6d33fdba8d442c65de9232040c36f8173b85bfd9054252428d993f5ccc2523c9",
+      "8ef2626f88a3d7c707a14133f66c9931e1e841e74a2f57a9e72bfb138ab02115"
     ],
     "qwen3.5:4b": [
       "9150484777e124d25713b54f5fd4567c37949ab22b0b395337366681712ec643",
       "040b0c4afaf779c12209ec6939878f642ef7280ce25b97aed18ccc73bd09942c",
       "1bc39c2792824170e1705baf1eeefdae5e3a52eb6ec60c465a39cfb9d03578cd",
-      "8ef2626f88a3d7c707a14133f66c9931e1e841e74a2f57a9e72bfb138ab02115"
+      "8ef2626f88a3d7c707a14133f66c9931e1e841e74a2f57a9e72bfb138ab02115",
+      "6d33fdba8d442c65de9232040c36f8173b85bfd9054252428d993f5ccc2523c9",
+      "b6d99afd7a8e7793ccd54165738122059999580a830ef1451ad6d813da355d44"
     ]
   },
   "fallback_source_pairs": [
     "1bc39c2792824170e1705baf1eeefdae5e3a52eb6ec60c465a39cfb9d03578cd",
-    "040b0c4afaf779c12209ec6939878f642ef7280ce25b97aed18ccc73bd09942c"
+    "040b0c4afaf779c12209ec6939878f642ef7280ce25b97aed18ccc73bd09942c",
+    "6d33fdba8d442c65de9232040c36f8173b85bfd9054252428d993f5ccc2523c9",
+    "8ef2626f88a3d7c707a14133f66c9931e1e841e74a2f57a9e72bfb138ab02115"
   ],
-  "last_worker_run_id": 49464239551,
+  "last_issue": "OLLAMA_MODEL_TIMEOUT",
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "6d33fdba8d442c65de9232040c36f8173b85bfd9054252428d993f5ccc2523c9",
+    "8ef2626f88a3d7c707a14133f66c9931e1e841e74a2f57a9e72bfb138ab02115"
+  ],
+  "resume_selection": "20261215-morning-agentv2",
+  "last_worker_run_id": 49465119677,
   "last_research_route": "LOCAL_FALLBACK"
 }
