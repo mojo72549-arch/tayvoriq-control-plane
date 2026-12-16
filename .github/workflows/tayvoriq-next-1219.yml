@@ -1,0 +1,80 @@
+name: TAYVORIQ · Videovorrat für Samstag 19.12.2026
+on:
+  push:
+    branches: ['production/vorrat-20261219']
+    paths:
+      - '.github/workflows/tayvoriq-next-1219.yml'
+      - 'tools/tayvoriq_next_1219.py'
+      - 'tests/test_tayvoriq_next_1219.py'
+      - '.automation/prepare-20261219.json'
+
+permissions:
+  contents: read
+concurrency:
+  group: tayvoriq-stock-december-19
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      start: ${{ steps.check.outputs.start }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Test release holds, source binding and duplicate protection
+        env:
+          PYTHONPATH: tools
+        run: |
+          python3 -m unittest discover -s tests -p test_tayvoriq_next_1219.py -v
+          python3 -m unittest discover -s tests -p test_tayvoriq_daily_shorts.py
+      - name: Check the studio revision and an unoccupied schedule
+        id: check
+        env:
+          PYTHONPATH: tools
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAYVORIQ_AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          import tayvoriq_next_1219 as r
+          assert r.api(r.STUDIO,'git/ref/heads/'+r.BRANCH)['object']['sha']==r.CHECK
+          assert r.read(r.STUDIO,'.automation/next-20261219/check-env.json',r.BRANCH)==dict(slot='check',date=r.DAY,producer=r.PRODUCER)
+          head=r.api(r.CONTROL,'git/ref/heads/main')['object']['sha']
+          cc=lambda p:r.read(r.CONTROL,p,head)
+          assert r.daily.enabled(cc(r.daily.POLICY))
+          stock,backlog=cc(r.daily.STOCK),cc(r.daily.BACKLOG)
+          for slot in r.ORDERS:
+              assert r.current(slot,backlog,stock,cc) is None and not cc(r.daily.slot_path(r.DAY,slot))
+          print('The private orders are bound to two available slots.')
+          marker=Path('.automation/prepare-20261219.json')
+          if marker.exists():
+              assert json.loads(marker.read_text())==dict(date=r.DAY,producer=r.PRODUCER)
+              change=subprocess.check_output(['git','diff','--name-status','HEAD^','HEAD'],text=True).strip()
+              assert change=='A\t'+str(marker) and r.eligible(r.daily.local_now())
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('start=yes',file=f)
+          PY
+
+  prepare:
+    needs: verify
+    if: needs.verify.outputs.start == 'yes' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 250
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare in Studio and enqueue only fully verified pending reviews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          STUDIO_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN }}
+          TAYVORIQ_AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
+        run: python3 tools/tayvoriq_next_1219.py
