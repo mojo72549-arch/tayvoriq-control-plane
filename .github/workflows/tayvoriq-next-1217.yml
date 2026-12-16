@@ -6,6 +6,13 @@ on:
       - '.github/workflows/tayvoriq-next-1217.yml'
       - 'tools/tayvoriq_next_1217*.py'
       - 'tests/test_tayvoriq_next_1217.py'
+  workflow_run:
+    workflows: ['TAYVORIQ Portfolio Telegram Publication']
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '9,39 18-21 16 12 *'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -17,8 +24,55 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Simulate both slots, holds, failed receipts and repeated signals
+        env:
+          PYTHONPATH: tools
+        run: |
+          python3 -m unittest discover -s tests -p test_tayvoriq_next_1217.py -v
+          python3 -m unittest discover -s tests -p test_tayvoriq_daily_shorts.py
       - name: Verify the private connection with a check-only marker
         env:
           PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
           STUDIO_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN }}
-        run: python3 tools/tayvoriq_next_1217_api.py
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/tayvoriq_next_1217_api.py
+          PYTHONPATH=tools python3 - <<'PY'
+          import tayvoriq_next_1217 as r
+          head=r.api(r.CONTROL,'git/ref/heads/main')['object']['sha']
+          assert r.daily.enabled(r.read(r.CONTROL,r.daily.POLICY,head))
+          assert r.read(r.CONTROL,r.daily.DECISIONS/(r.TUFFI+'.json'),head)['request_id']=='story-tuffi-wupper-20261216'
+          print('Read-only checks passed for the live policy and the exact evening release')
+          PY
+
+  replenish:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request' &&
+      startsWith(github.event.workflow_run.updated_at, '2026-12-16T') &&
+      (startsWith(github.event.workflow_run.updated_at, '2026-12-16T18:') ||
+       startsWith(github.event.workflow_run.updated_at, '2026-12-16T19:') ||
+       startsWith(github.event.workflow_run.updated_at, '2026-12-16T20:') ||
+       startsWith(github.event.workflow_run.updated_at, '2026-12-16T21:') ||
+       startsWith(github.event.workflow_run.updated_at, '2026-12-16T22:'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 280
+    permissions:
+      contents: write
+    concurrency:
+      group: tayvoriq-confirmed-production-20261217
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Follow the public receipt through both private masters and confirmed Telegram previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          STUDIO_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN }}
+          TAYVORIQ_AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
+        run: python3 tools/tayvoriq_next_1217.py
