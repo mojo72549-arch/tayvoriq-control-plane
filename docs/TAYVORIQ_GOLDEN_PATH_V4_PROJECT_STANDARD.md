@@ -563,7 +563,7 @@ Ist darauf keine konkrete Antwort möglich, darf der Inhalt nicht in die Produkt
 
 Der Betreiber hat für den datierten Videovorrat im Control Center die öffentliche Veröffentlichung auf YouTube beauftragt. Die Themenwahl, die Bindung an die Quellen, alle Qualitätsprüfungen, die private Telegram-Vorschau und das Ablehnen bleiben erhalten. Für die Schlussfreigabe dokumentiert der Dienst die Dauerfreigabe als `owner_daily_schedule`. Telegram-Klicks und die Erlaubnis zur Vorproduktion sind davon getrennt.
 
-- Der erste Termin ist am 16.12.2026 um 19 Uhr. Danach gelten täglich 7 und 19 Uhr in Berlin. Bei verspätetem Start endet das Zeitfenster nach zwei Stunden.
+- Der erste Termin ist am 16.12.2026 um 19 Uhr. Ab 17.12.2026 gelten täglich 7 und 17 Uhr in Berlin. Bei verspätetem Start endet das Zeitfenster nach zwei Stunden.
 - Ein Termin gilt für genau eine geprüfte Fassung. Der Abend setzt den belegten Abschluss des Morgens voraus. Aktivierte Freigaben gelten nur für das aktuelle Datum. Alte Bestände werden nicht nachgeholt.
 - Bei unklarem Upload bleibt der Beleg gesperrt. Mit vorhandener Video-ID wird die Sichtbarkeit erneut geprüft. Bei fehlendem Nachweis prüft der Betreiber das YouTube Studio vor weiteren Schritten.
 - Die Actions-Variable `TAYVORIQ_AUTO_PAUSED=true` pausiert neue automatische Aufträge. Manuelle Freigaben, laufende Uploads und die Nachprüfung bereits hochgeladener Videos bleiben davon unberührt.

@@ -56,7 +56,7 @@ class NextDayTest(unittest.TestCase):
         self.private['state/tayvoriq-documentary-preparation/'+name+'.json']=state
         release=f'{name}-{rid}'
         digest=f'{rid:064x}'
-        d = dict(self.original,review_id=rid,title=title,portfolio_release_id=release,studio_sha=runner.PRODUCER,
+        d = dict(self.original,review_id=rid,title=title,portfolio_release_id=release,studio_sha=runner.producer_for(slot),
                  telegram_message_id=None,request_id=state['request_id'],files_sha256={k:digest for k in self.original['files_sha256']})
         for key in ('target_date','portfolio_delivery','production_implementation_sha'):
             d.pop(key,None)
@@ -105,10 +105,11 @@ class NextDayTest(unittest.TestCase):
         self.assertEqual(self.dispatches,[{'event_type':'tayvoriq_daily_shorts_tick'}]*2)
         select=lambda hour:daily.select(lambda p:self.data.get(p,{}),decisions,self.now.replace(day=17,hour=hour))
         self.assertEqual(select(7),{'101':('publish','morning')})
-        self.assertEqual(select(19),{})
+        self.assertEqual(select(17),{})
         decisions['101']['decision_id']='confirmed'
         self.data[daily.PUBLICATIONS/'101.json']=dict(self.pub,decision_id='confirmed')
-        self.assertEqual(select(19),{'102':('publish','evening')})
+        self.assertEqual(select(17),{'102':('publish','evening')})
+        self.assertEqual(select(19),{})
 
     def test_tampered_master_never_committed(self):
         self.seal('morning',101)

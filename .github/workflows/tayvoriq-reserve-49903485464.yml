@@ -1,0 +1,51 @@
+name: TAYVORIQ · Tastaturbeitrag ohne Termin im Vorrat
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tayvoriq-reserve-49903485464.yml']
+permissions:
+  contents: read
+jobs:
+  reserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -m pip install --quiet requests
+      - name: Retire the obsolete 19:00 caption and immediate approval buttons in place
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PYTHONPATH: tools
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          from tayvoriq_artifact_approval_notice import telegram
+          import tayvoriq_daily_shorts as daily
+          def read(path):
+              return json.loads(path.read_text())
+          name='49903485464.json'
+          d=read(daily.DECISIONS/name)
+          assert not (daily.PUBLICATIONS/name).exists()
+          assert d['state']=='PENDING' and d['daily_hold'] is True and not d.get('target_date')
+          assert d['request_id']=='story-tastenfolge-20261217' and d['review_id']==49903485464
+          assert d['portfolio_delivery']['state']=='RESERVED' and d['telegram_message_id']==d['portfolio_delivery']['message_id']==4282
+          assert daily.bound_slot(d,read(daily.BACKLOG),read(daily.STOCK)) is None
+          chat=os.environ['TELEGRAM_CHAT_ID']
+          try:
+              assert telegram('getMe',{})['username'].lower()=='tayvoriq_agent_bot'
+              recipient=telegram('getChat',{'chat_id':chat})
+              assert recipient['type']=='private' and str(recipient['id'])==chat
+              caption='TAYVORIQ · Reserve\n\n'+d['title']+'\n\nDieses Video bleibt im Vorrat. Für den 17.12. um 17 Uhr ist der TikTok-Trend vorgesehen.'
+              result=telegram('editMessageCaption',dict(chat_id=chat,message_id=4282,caption=caption,
+                  reply_markup=json.dumps(dict(inline_keyboard=[]))))
+              assert result['message_id']==4282 and str(result['chat']['id'])==chat
+              assert not result.get('reply_markup',{}).get('inline_keyboard') and result['caption']==caption
+          except Exception:
+              raise RuntimeError('RESERVE_MESSAGE_EDIT_UNCONFIRMED') from None
+          print('Reserve caption and removal of the old approval buttons confirmed')
+          PY

@@ -13,15 +13,16 @@ ORDERS = {
     'morning': ('wintersee', 'Warum ausgerechnet Eis die Fische vor Kälte schützt',
                 '6d351c4260d7a5bc19cfa1b9e75d2c8d991fb77092e47927cad15785ca97a853',
                 '3ae1f7f5af275e4f6c2fd3d1d77f391ce28893eaa0f904d21f30aebb937e8765'),
-    'evening': ('tastenfolge', 'Warum dein Daumen beim Tippen solche Umwege macht',
-                '73f96cacf42485a7feeb1a90acc5b76cbf313759cc934237474e1f3776a48855',
-                '5f08d451a5948a5b4b771ee4ab4eb02f91afa784c9630259e3d7388166a54df3')
+    'evening': ('feedtrend', 'TikTok will 2016 zurück. Würdest du heute noch so posten?',
+                '21cf9889124105638556bec5e22d0009ab7358934da74fc9e24c773b080349d2',
+                'c0684ccaef063873e5bd4565795c5cf9e3e7a9419d5f0c646f5880605a00280d')
 }
 
 
 def eligible(instant):
     local = instant.astimezone(daily.ZONE)
-    return (local.date().isoformat()==TODAY and local.hour>=19
+    return (((local.date().isoformat()==TODAY and local.hour>=19)
+             or (local.date().isoformat()==DAY and local.hour<16))
             and os.getenv('TAYVORIQ_AUTO_PAUSED','').strip().lower() in ('','0','false'))
 
 
@@ -46,6 +47,10 @@ def request_id(slot):
     return 'story-'+ORDERS[slot][0]+'-20261217'
 
 
+def producer_for(slot):
+    return 'ac2dc90442b101db467966174f5264f8cdecb6e4' if slot == 'morning' else PRODUCER
+
+
 def current(slot, backlog, stock, cc):
     matches = [i for b in backlog['batches'] if b.get('slot')==slot
                for i in b['items'] if i.get('target_date')==DAY]
@@ -54,7 +59,7 @@ def current(slot, backlog, stock, cc):
         return None
     assert len(matches)==len(rows)==1 and matches[0]['request_id']==request_id(slot), 'SLOT_OCCUPIED'
     d = cc(daily.DECISIONS / (str(rows[0]['run_id'])+'.json'))
-    assert d['target_date']==DAY and d['production_implementation_sha']==PRODUCER
+    assert d['target_date']==DAY and d['production_implementation_sha']==producer_for(slot)
     assert d['request_id']==request_id(slot) and daily.bound_slot(d,backlog,stock)==slot
     assert d['state'] in ('PENDING','APPROVED') and not d.get('daily_hold'), 'REVIEW_STOPPED'
     return d
@@ -69,10 +74,10 @@ def import_verified(slot, state, seal, backlog, stock, cc, instant):
     assert seal['cut_id']==episode and seal['target_date']==DAY and seal['publication_authorized'] is False
     d = seal['decision'].copy()
     assert d['review_id']==seal['review_id']==rid and d['portfolio_release_id']==f'{episode}-{rid}'
-    assert d['studio_sha']==PRODUCER and d['request_id']==request_id(slot) and d['title']==title
+    assert d['studio_sha']==producer_for(slot) and d['request_id']==request_id(slot) and d['title']==title
     assert d['state']=='PENDING' and d['telegram_message_id'] is None
     assert not {'portfolio_delivery','daily_hold','decision_id','decided_via','daily_release'}.intersection(d)
-    d.update(production_implementation_sha=PRODUCER,studio_sha=PUBLISHER,target_date=DAY)
+    d.update(production_implementation_sha=producer_for(slot),studio_sha=PUBLISHER,target_date=DAY)
     daily.validate_portfolio_binding(d,str(rid))
     digest = seal['preview_sha256']
     assert d['files_sha256']['short_youtube.mp4']==d['files_sha256']['short_tiktok.mp4']==digest
@@ -85,8 +90,8 @@ def import_verified(slot, state, seal, backlog, stock, cc, instant):
     assert manifest['size_bytes']==d['size_bytes'] and manifest['parts']>0
     now = instant.isoformat()
     stock['items'].append(dict(episode_id=episode,action_id=episode+'-20261217',request_id=d['request_id'],
-        title=title,brief_sha256=brief,script_sha256=script,voice_head_sha=PRODUCER,voice_run_id=rid,
-        publication_authorized=False,target_date=DAY,run_id=rid,head_sha=PRODUCER,state='STOCKED',
+        title=title,brief_sha256=brief,script_sha256=script,voice_head_sha=producer_for(slot),voice_run_id=rid,
+        publication_authorized=False,target_date=DAY,run_id=rid,head_sha=producer_for(slot),state='STOCKED',
         detail='Beide Plattformfassungen sind geprüft und im Videovorrat.',review_run_id=rid,
         storage_run_id=rid,storage_transport='private_pinned_portfolio'))
     stock['checked_at'] = now

@@ -15,7 +15,7 @@ DECISIONS = Path('.automation/tayvoriq-artifact-decisions')
 PUBLICATIONS = Path('.automation/tayvoriq-publications')
 SLOTS = Path('.automation/tayvoriq-daily-slots')
 ZONE = ZoneInfo('Europe/Berlin')
-HOURS = {'morning': 7, 'evening': 19}
+HOURS = {'morning': 7, 'evening': 17}
 VIA = 'owner_daily_schedule'
 START = '2026-12-16T19:00'
 
@@ -36,7 +36,7 @@ def scheduled_run():
 def enabled(policy):
     return (policy.get('schema') == 'tayvoriq-daily-shorts-v1' and policy.get('enabled') is True
             and policy.get('timezone') == ZONE.key and policy.get('first_local_slot') == START
-            and policy.get('slots') == {'morning': '07:00', 'evening': '19:00'}
+            and policy.get('slots') == {'morning': '07:00', 'evening': '17:00'}
             and policy.get('window_minutes') == 120 and policy.get('youtube_privacy') == 'public')
 
 
@@ -86,8 +86,10 @@ def ready(d):
 
 def due(day, slot, instant):
     local = instant.astimezone(ZONE)
-    return (local.date().isoformat() == day and slot in HOURS and HOURS[slot] <= local.hour < HOURS[slot]+2
-            and f'{day}T{HOURS[slot]:02d}:00' >= START)
+    # The first verified evening receipt predates the new Berlin schedule.
+    hour = 19 if day == '2026-12-16' and slot == 'evening' else HOURS.get(slot)
+    return (local.date().isoformat() == day and hour is not None and hour <= local.hour < hour+2
+            and f'{day}T{hour:02d}:00' >= START)
 
 
 def authorization(d, slot, policy, instant):

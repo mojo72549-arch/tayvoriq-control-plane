@@ -42,6 +42,13 @@ class DailyTest(unittest.TestCase):
     def select(self):
         return daily.select(lambda path: self.files.get(path, {}), self.decisions, self.at)
 
+    def test_evening_berlin_civil_time_and_historic_receipt(self):
+        for h,m,valid in [(16,59,False),(17,0,True),(18,59,True),(19,0,False)]:
+            self.assertEqual(daily.due(self.day,'evening',self.at.replace(hour=h,minute=m)),valid)
+        self.assertTrue(daily.due('2027-07-12','evening',datetime(2027,7,12,15,tzinfo=timezone.utc)))
+        self.assertTrue(daily.due('2026-12-16','evening',self.at.replace(day=16,hour=19)))
+        self.assertFalse(daily.due('2026-12-16','evening',self.at.replace(day=16,hour=17)))
+
     def test_timezone_boundary_and_expiry(self):
         self.assertEqual(self.select(), {'123': ('publish', 'morning')})
         self.assertTrue(daily.due('2027-07-12', 'morning', datetime(2027, 7, 12, 5, tzinfo=timezone.utc)))
@@ -84,7 +91,7 @@ class DailyTest(unittest.TestCase):
 
     def test_morning_before_evening(self):
         self.add(124, 'evening')
-        self.at = self.at.replace(hour=19)
+        self.at = self.at.replace(hour=17)
         self.assertFalse(self.select())
         self.d.update(state='APPROVED', decision_id='click')
         self.files[daily.PUBLICATIONS / '123.json'] = dict(state='YOUTUBE_PUBLISHED', decision_id='click',
@@ -171,7 +178,7 @@ class DailyTest(unittest.TestCase):
             release.inventory()
             release.inventory()
         self.assertEqual(message.call_count, 1)
-        self.assertEqual(list(files.values())[0]['missing'], ['07:00', '19:00'])
+        self.assertEqual(list(files.values())[0]['missing'], ['07:00', '17:00'])
 
     def test_rejection_just_before_reservation_wins(self):
         path = daily.DECISIONS / '123.json'
