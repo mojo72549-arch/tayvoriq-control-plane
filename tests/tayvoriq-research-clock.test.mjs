@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { requestResearchTick } from '../infra/tayvoriq-research-clock.js';
+import { requestResearchTick, requestShortsTick } from '../infra/tayvoriq-research-clock.js';
 
 const env = {GITHUB_REPOSITORY:'example/automation', GITHUB_TOKEN:'fixture'};
 const now = Date.parse('2026-11-23T12:30:00Z');
@@ -124,4 +124,21 @@ test('a minute deadline wakes only the bound production monitor without creating
   assert.equal(await requestResearchTick(at,env,at,fetcher),true);
   assert.deepEqual(posts.map(x=>x.event_type),['tayvoriq_production_health_due']);
   assert.equal(posts[0].client_payload.request_id,owner.request_id);
+});
+
+test('Shorts clock uses Berlin time in summer and winter without granting upload rights', async () => {
+  const events = [];
+  const send = async (url, opts) => {
+    assert.equal(url, 'https://api.github.com/repos/example/automation/dispatches');
+    events.push(JSON.parse(opts.body));
+    return new Response(null, {status:204});
+  };
+  for (const stamp of ['2026-12-16T18:00:00Z', '2027-07-12T05:00:00Z', '2026-12-17T16:00:00Z']) {
+    const time = Date.parse(stamp);
+    assert.equal(await requestShortsTick(time, env, time, send), true);
+    assert.deepEqual(events.at(-1), {event_type:'tayvoriq_daily_shorts_tick', client_payload:{scheduled_epoch:time/1000}});
+    assert.equal(await requestShortsTick(time, env, time+360000, send), false);
+    assert.equal(await requestShortsTick(time+60000, env, time+60000, send), false);
+  }
+  assert.equal(events.length, 3);
 });

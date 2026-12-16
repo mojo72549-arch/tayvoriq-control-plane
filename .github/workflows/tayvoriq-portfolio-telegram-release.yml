@@ -29,6 +29,8 @@ on:
       - 'tools/tayvoriq_artifact_approval_notice.py'
       - 'tools/tayvoriq_restore_portfolio_release.py'
       - 'tests/test_tayvoriq_portfolio_telegram_release.py'
+  repository_dispatch:
+    types: [tayvoriq_daily_shorts_tick]
   schedule:
     - cron: '0 7,19 * * *'
       timezone: 'Europe/Berlin'
@@ -44,6 +46,7 @@ permissions:
   contents: read
 
 env:
+  TAYVORIQ_SHORTS_EVENT: ${{ github.event.action }}
   TAYVORIQ_AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
 
 jobs:
@@ -99,13 +102,13 @@ jobs:
         run: |
           set -euo pipefail
           args=()
-          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then args+=(--check-pending); fi
+          if [[ "$GITHUB_EVENT_NAME" != schedule && "$GITHUB_EVENT_NAME" != repository_dispatch ]]; then args+=(--check-pending); fi
           reviews=$(python3 tools/tayvoriq_portfolio_telegram_release.py plan "${args[@]}")
           echo "reviews=$reviews" >> "$GITHUB_OUTPUT"
           if [[ "$(TZ=Europe/Berlin date +%H)" == 17 ]]; then echo 'inventory=yes' >> "$GITHUB_OUTPUT"; fi
 
   inventory:
-    if: github.event_name == 'schedule' && needs.plan.outputs.inventory == 'yes'
+    if: (github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && needs.plan.outputs.inventory == 'yes'
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 3

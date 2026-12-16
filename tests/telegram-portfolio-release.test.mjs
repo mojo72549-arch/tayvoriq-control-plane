@@ -69,3 +69,16 @@ test('reject asks for a reason and only the reason saves a decision', async t =>
   assert.equal(changes[0].state, 'REJECTED');
   assert.equal(changes[0].rejection_reason, 'Stimme oder Ton');
 });
+
+test('dated release is held on the first rejection tap, even before a reason is selected', async t => {
+  const {changes} = configure(t, {...review, target_date: '2026-12-16'});
+  await portfolioReleaseReview(callback({action:'reject'}), env);
+  assert.equal(changes[0].state, 'PENDING');
+  assert.equal(changes[0].daily_hold, true);
+  assert.equal(await (await portfolioReleaseReview(callback(), env)).text(), 'held');
+  await portfolioReleaseReview(callback({action:'cancel'}), env);
+  assert.equal(changes[1].daily_hold, undefined);
+  await portfolioReleaseReview(callback({action:'reject'}), env);
+  await portfolioReleaseReview(callback({action:'voice'}), env);
+  assert.equal(changes[3].state, 'REJECTED');
+});

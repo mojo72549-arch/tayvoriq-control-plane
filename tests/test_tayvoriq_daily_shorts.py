@@ -56,6 +56,9 @@ class DailyTest(unittest.TestCase):
             self.d.update(state=state)
             self.assertFalse(self.select())
         self.d.update(state='PENDING')
+        self.d['daily_hold'] = True
+        self.assertFalse(self.select())
+        del self.d['daily_hold']
         self.d['portfolio_delivery']['buttons_confirmed'] = False
         self.assertFalse(self.select())
         self.d.pop('portfolio_delivery')
@@ -116,6 +119,11 @@ class DailyTest(unittest.TestCase):
             os.environ['TAYVORIQ_AUTO_PAUSED'] = 'true'
             self.assertFalse(daily.scheduled_run())
             os.environ['TAYVORIQ_AUTO_PAUSED'] = ''
+            os.environ['GITHUB_EVENT_NAME'] = 'repository_dispatch'
+            os.environ['TAYVORIQ_SHORTS_EVENT'] = 'other'
+            self.assertFalse(daily.scheduled_run())
+            os.environ['TAYVORIQ_SHORTS_EVENT'] = 'tayvoriq_daily_shorts_tick'
+            self.assertTrue(daily.scheduled_run())
             os.environ['GITHUB_EVENT_NAME'] = 'push'
             self.assertFalse(daily.scheduled_run())
 

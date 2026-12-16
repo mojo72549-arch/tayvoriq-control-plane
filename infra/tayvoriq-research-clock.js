@@ -138,3 +138,22 @@ export async function requestResearchTick(scheduledTime, env, timestamp = Date.n
   if (!response.ok) throw Error(`TAYVORIQ research tick dispatch failed (${response.status})`);
   return true;
 }
+
+// A wake-up only. The publisher independently checks current Berlin time,
+// dated stock, owner policy, veto, verified bytes and the one-shot ledger.
+export async function requestShortsTick(scheduledTime, env, timestamp = Date.now(), fetcher = fetch) {
+  if (!Number.isFinite(scheduledTime) || scheduledTime > timestamp || timestamp - scheduledTime >= 5 * 60_000) return false;
+  const {minute} = clockParts(scheduledTime);
+  const hour = Math.floor(minute / 60);
+  if (!([6, 17, 18].includes(hour) && minute % 60 === 0)
+      && !([7, 8, 19, 20].includes(hour) && minute % 30 === 0)) return false;
+  const response = await fetcher('https://api.github.com/repos/' + env.GITHUB_REPOSITORY + '/dispatches', {
+    method: 'POST', signal: AbortSignal.timeout(8000),
+    headers: {Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json',
+      'User-Agent': 'tayvoriq-shorts-clock', 'Content-Type': 'application/json'},
+    body: JSON.stringify({event_type:'tayvoriq_daily_shorts_tick',
+      client_payload: {scheduled_epoch: Math.floor(scheduledTime / 1000)}}),
+  });
+  if (response.status !== 204) throw Error('Shorts schedule wake-up failed (' + response.status + ')');
+  return true;
+}

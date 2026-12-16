@@ -5,7 +5,7 @@ import {portfolioTelegram} from './telegram-portfolio.js';
 import {portfolioReleaseReview} from './telegram-portfolio-release.js';
 import { controlAccess } from './tayvoriq-control-access.js';
 import v6 from './telegram-approval-worker-v6.js';
-import { requestResearchTick } from './tayvoriq-research-clock.js';
+import { requestResearchTick, requestShortsTick } from './tayvoriq-research-clock.js';
 
 /*
  * ZERO-COST TELEGRAM GOLDEN PATH
@@ -27,7 +27,10 @@ export default {
       || await controlAccess(request, env) || v6.fetch(request, env);
   },
   async scheduled(controller, env) {
-    await requestResearchTick(controller.scheduledTime, env);
+    const results = await Promise.allSettled([
+      requestResearchTick(controller.scheduledTime, env),
+      requestShortsTick(controller.scheduledTime, env),
+    ]);
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
   },
 };
-

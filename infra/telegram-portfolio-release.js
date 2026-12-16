@@ -73,11 +73,24 @@ export async function portfolioReleaseReview(request, env) {
       return new Response('stale review');
     }
     if (action === 'reject' || action === 'cancel') {
+      if (binding.target_date) {
+        const updated = {...binding};
+        if (action === 'reject') updated.daily_hold = true;
+        else delete updated.daily_hold;
+        const bytes = new TextEncoder().encode(JSON.stringify(updated, null, 2) + '\n');
+        await repository(env, path, {branch: 'main', sha: file.sha,
+          message: 'Save Telegram schedule hold for ' + reviewId,
+          content: btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))});
+      }
       await edit(keyboard(reviewId, action === 'reject'));
       await answer(action === 'reject' ? 'Wähle einen Ablehnungsgrund.' : 'Freigabe offen.');
       return new Response('ok');
     }
     const approved = action === 'approve';
+    if (approved && binding.daily_hold) {
+      await answer('Die Fassung ist angehalten. Wähle einen Grund oder gehe zurück.', true);
+      return new Response('held');
+    }
     const decision = {...binding, state: approved ? 'APPROVED' : 'REJECTED',
       decided_via: 'telegram_callback', decided_at: new Date().toISOString(), decision_id: callback.id,
       portfolio_delivery: {...binding.portfolio_delivery, state: 'READY', buttons_confirmed: true},

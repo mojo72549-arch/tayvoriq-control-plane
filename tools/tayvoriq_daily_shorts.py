@@ -25,7 +25,9 @@ def local_now():
 
 
 def scheduled_run():
-    return (os.getenv('GITHUB_EVENT_NAME') == 'schedule'
+    event = os.getenv('GITHUB_EVENT_NAME')
+    wake = event == 'repository_dispatch' and os.getenv('TAYVORIQ_SHORTS_EVENT') == 'tayvoriq_daily_shorts_tick'
+    return ((event == 'schedule' or wake)
             and os.getenv('GITHUB_REF') == 'refs/heads/main'
             and os.getenv('GITHUB_REPOSITORY') == 'mojo72549-arch/tayvoriq-control-plane'
             and os.getenv('TAYVORIQ_AUTO_PAUSED', '').lower().strip() in ('', 'false', '0'))
@@ -78,7 +80,7 @@ def bound_slot(d, backlog, stock):
 def ready(d):
     m = d.get('telegram_message_id')
     delivery = d.get('portfolio_delivery') or {}
-    return (type(m) is int and m > 0 and delivery.get('state') == 'READY'
+    return (not d.get('daily_hold') and type(m) is int and m > 0 and delivery.get('state') == 'READY'
             and delivery.get('message_id') == m and delivery.get('buttons_confirmed') is True)
 
 
@@ -128,7 +130,7 @@ def select(read, decisions, instant):
     active = [(d, p, bound_slot(d, backlog, stock)) for d, p in records if d.get('target_date') in days]
     result = {}
     for d, pub, slot in active:
-        if not slot or pub:
+        if not slot or pub or d.get('daily_hold'):
             continue
         day, rid = d['target_date'], str(d['review_id'])
         if decisions.get(rid) != d or f'{day}T{HOURS[slot]:02d}:00' < START:
