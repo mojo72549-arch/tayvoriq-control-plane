@@ -8,7 +8,8 @@ from urllib.request import Request, urlopen
 
 CONTROL = 'mojo72549-arch/tayvoriq-control-plane'
 STUDIO = 'mojo72549-arch/shorts-agent-studio'
-PRODUCER = '20dc45414703addf064106d7a6aa7fc694b9af62'
+PREVIOUS_PRODUCER = '20dc45414703addf064106d7a6aa7fc694b9af62'
+PRODUCER = '17214b2cc10ccecfd2d976cde376973b0536ef22'
 DAY = '2026-12-17'
 
 
@@ -46,7 +47,8 @@ def signal(slot, **evidence):
     row = dict(date=DAY,slot=slot,producer=PRODUCER,**evidence)
     old = read(STUDIO, name)
     if old:
-        assert old == row, 'SIGNAL_CONFLICT'
+        legacy_check = (slot == 'check' and old == dict(date=DAY,slot='check',producer=PREVIOUS_PRODUCER))
+        assert old == row or legacy_check, 'SIGNAL_CONFLICT'
         return False
     data = base64.b64encode((json.dumps(row,indent=2)+'\n').encode()).decode()
     api(STUDIO, 'contents/'+name, dict(branch='main',message='Verify December 17 studio order '+slot,

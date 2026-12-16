@@ -125,6 +125,11 @@ def tick(instant):
             signal(slot,**evidence)
             return slot+' signalled'
         assert state['request_id']==request_id(slot) and state['brief_sha256']==brief and state['title']==title
+        if state['state']=='STOPPED':
+            repair = read(STUDIO,'.automation/next-20261217/morning-repair.json')
+            assert slot=='morning' and repair.get('repair_of')==state['run_id']
+            assert repair.get('producer')==PRODUCER and repair.get('decision_id')==evidence['decision_id']
+            return slot+' targeted repair running'
         assert state['state']!='STOPPED', slot+' targeted repair required'
         if state['state']=='MASTER_VERIFIED':
             seal = read(STUDIO,f"state/tayvoriq-documentary-stock/{episode}-{state['run_id']}.json")
