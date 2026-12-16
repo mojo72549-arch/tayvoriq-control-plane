@@ -29,9 +29,9 @@ class NextDayTest(unittest.TestCase):
                         youtube_verification=dict(video_id='X1234567890',visibility='public',embed_verified=True))
         self.data[daily.PUBLICATIONS/path.name]=self.pub
         self.prev='state/tayvoriq-documentary-preparation/wintersee.json'
-        self.private = {self.prev:dict(request_id=runner.request_id('morning'),state='STOPPED',run_id=49881039711,
-                head_sha='4cb43892c37a9470f80a616d948dcce981e25886',
-                brief_sha256='43601c7a755ec577611c45b58d58ef3f64b582920cd52577719867b0ed590a63')}
+        self.private = {self.prev:dict(request_id=runner.request_id('morning'),state='STOPPED',run_id=49888595615,
+                head_sha='a2a2b8d3509fc6e66cd5ca80895e10ffe962ce62',
+                brief_sha256='4be77c14e98680f5c1ef670f8a40e5662bd775e57395c65a6aa5dc5096624a84')}
         self.signals = []
         self.dispatches = []
         self.enterContext(patch.dict(os.environ,TAYVORIQ_AUTO_PAUSED=''))

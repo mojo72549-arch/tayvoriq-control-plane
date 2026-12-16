@@ -11,8 +11,8 @@ TUFFI = '49672977026'
 PUBLISHER = '865a24acbd8a9e520c4d0310fa5f93348131692d'
 ORDERS = {
     'morning': ('wintersee', 'Warum ausgerechnet Eis die Fische vor Kälte schützt',
-                '4be77c14e98680f5c1ef670f8a40e5662bd775e57395c65a6aa5dc5096624a84',
-                '1b39577441f2aca1423162573c0cdd106ca9fad30e4306980ea3b0fd5005053a'),
+                '6d351c4260d7a5bc19cfa1b9e75d2c8d991fb77092e47927cad15785ca97a853',
+                '3ae1f7f5af275e4f6c2fd3d1d77f391ce28893eaa0f904d21f30aebb937e8765'),
     'evening': ('tastenfolge', 'Warum dein Daumen beim Tippen solche Umwege macht',
                 '73f96cacf42485a7feeb1a90acc5b76cbf313759cc934237474e1f3776a48855',
                 '5f08d451a5948a5b4b771ee4ab4eb02f91afa784c9630259e3d7388166a54df3')
@@ -121,10 +121,10 @@ def tick(instant):
             evidence[slot] = d['review_id']
             continue
         state = read(STUDIO,'state/tayvoriq-documentary-preparation/'+episode+'.json')
-        if slot=='morning' and state.get('run_id')==49881039711:
+        if slot=='morning' and state.get('run_id')==49888595615:
             assert state['state']=='STOPPED' and state['request_id']==request_id(slot)
-            assert state['brief_sha256']=='43601c7a755ec577611c45b58d58ef3f64b582920cd52577719867b0ed590a63'
-            assert state['head_sha']=='4cb43892c37a9470f80a616d948dcce981e25886'
+            assert state['brief_sha256']=='4be77c14e98680f5c1ef670f8a40e5662bd775e57395c65a6aa5dc5096624a84'
+            assert state['head_sha']=='a2a2b8d3509fc6e66cd5ca80895e10ffe962ce62'
             signal(slot,repair_of=state['run_id'],**evidence)
             return slot+' edit requested'
         if not state:

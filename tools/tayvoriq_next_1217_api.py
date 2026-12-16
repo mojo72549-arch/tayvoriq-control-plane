@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 CONTROL = 'mojo72549-arch/tayvoriq-control-plane'
 STUDIO = 'mojo72549-arch/shorts-agent-studio'
-PRODUCER = '7de9b92605594aa5b30ed9cdc3e287a424ab5e8d'
+PRODUCER = 'ac2dc90442b101db467966174f5264f8cdecb6e4'
 DAY = '2026-12-17'
 
 
@@ -42,7 +42,7 @@ def read(repo, path, ref='main'):
 
 def signal(slot, **evidence):
     assert slot in ('check','morning','evening')
-    marker = {'check':'check-edit','morning':'morning-edit','evening':'evening'}[slot]
+    marker = {'check':'check-speech','morning':'morning-speech','evening':'evening'}[slot]
     name = f'.automation/next-20261217/{marker}.json'
     row = dict(date=DAY,slot=slot,producer=PRODUCER,**evidence)
     old = read(STUDIO, name)
