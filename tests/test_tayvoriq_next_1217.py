@@ -135,3 +135,34 @@ class NextDayTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             runner.tick(self.now)
         self.assertFalse(self.signals)
+
+class ReadRetryTest(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ,GH_TOKEN='unit-test'))
+        self.open=self.enterContext(patch.object(transport,'urlopen'))
+        self.pause=self.enterContext(patch.object(transport.time,'sleep'))
+
+    def test_disconnect_read_retries_once_on_success(self):
+        from unittest.mock import MagicMock
+        reply=MagicMock()
+        reply.__enter__.return_value.read.return_value=b'{"state":"READY"}'
+        self.open.side_effect=[transport.RemoteDisconnected(),reply]
+        self.assertEqual(transport.api(transport.CONTROL,'contents/example'),{'state':'READY'})
+        self.assertEqual(self.open.call_count,2)
+        self.pause.assert_called_once_with(3)
+
+    def test_read_retries_are_bounded(self):
+        self.open.side_effect=transport.IncompleteRead(b'bad')
+        with self.assertRaises(transport.IncompleteRead):
+            transport.api(transport.CONTROL,'contents/example')
+        self.assertEqual(self.open.call_count,3)
+        self.assertEqual(self.pause.call_count,2)
+
+    def test_ambiguous_writes_are_never_replayed(self):
+        self.open.side_effect=transport.RemoteDisconnected()
+        for method,body in [('POST',{}),('PATCH',{'ref':1}),('PUT',{'ref':1}),('DELETE',None)]:
+            self.open.reset_mock()
+            with self.assertRaises(transport.RemoteDisconnected):
+                transport.api(transport.CONTROL,'test',body,method)
+            self.assertEqual(self.open.call_count,1)
+        self.pause.assert_not_called()

@@ -1,5 +1,6 @@
 """One-shot private studio signals and atomic, non-forcing publication of review metadata."""
 import base64
+from http.client import IncompleteRead, RemoteDisconnected
 import json
 import os
 import time
@@ -20,6 +21,7 @@ def api(repo, path, body=None, method=None, missing=False):
     req = Request(f'https://api.github.com/repos/{repo}/{path}', data=payload, method=method,
                   headers={'Authorization':'Bearer '+os.environ[key],'Accept':'application/vnd.github+json',
                            'Content-Type':'application/json'})
+    can_retry = req.get_method() == 'GET' and payload is None
     for attempt in range(3):
         try:
             with urlopen(req, timeout=30) as reply:
@@ -27,10 +29,10 @@ def api(repo, path, body=None, method=None, missing=False):
         except HTTPError as exc:
             if missing and exc.code == 404:
                 return None
-            if payload or exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+            if not can_retry or exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
                 raise
-        except (URLError, TimeoutError):
-            if payload or attempt == 2:
+        except (URLError, TimeoutError, RemoteDisconnected, IncompleteRead, ConnectionResetError):
+            if not can_retry or attempt == 2:
                 raise
         time.sleep(3 * (attempt+1))
 
