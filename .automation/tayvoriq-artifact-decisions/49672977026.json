@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "tuffi-wupper-49672977026",
   "review_id": 49672977026,
@@ -30,5 +30,15 @@
     "sent_at": "2026-12-15T23:29:56.468117+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-15T23:29:58.562086+00:00"
+  },
+  "decided_via": "owner_daily_schedule",
+  "decided_at": "2026-12-16T19:01:52.670311+01:00",
+  "decision_id": "daily-youtube-2026-12-16-evening-49672977026",
+  "daily_release": {
+    "slot": "evening",
+    "platform": "youtube",
+    "privacy": "public",
+    "policy_sha256": "3c012392b30777c9bd03cae281554fa7249d84d16916f1fa517a45c6c6ac26de",
+    "pending_sha256": "e6ac65600611ae1c408928cb26c3cb81e0fbd0d96f38ae0e593c259ce829380f"
   }
 }
