@@ -28,7 +28,10 @@ class NextDayTest(unittest.TestCase):
                         youtube=dict(video_id='X1234567890',confirmed_privacy_status='public'),
                         youtube_verification=dict(video_id='X1234567890',visibility='public',embed_verified=True))
         self.data[daily.PUBLICATIONS/path.name]=self.pub
-        self.private = {}
+        self.prev='state/tayvoriq-documentary-preparation/wintersee.json'
+        self.private = {self.prev:dict(request_id=runner.request_id('morning'),state='STOPPED',run_id=49881039711,
+                head_sha='4cb43892c37a9470f80a616d948dcce981e25886',
+                brief_sha256='43601c7a755ec577611c45b58d58ef3f64b582920cd52577719867b0ed590a63')}
         self.signals = []
         self.dispatches = []
         self.enterContext(patch.dict(os.environ,TAYVORIQ_AUTO_PAUSED=''))
@@ -84,7 +87,7 @@ class NextDayTest(unittest.TestCase):
     def test_two_dated_reviews_without_early_release(self):
         decisions={}
         for slot,rid in [('morning',101),('evening',102)]:
-            self.assertEqual(slot+' signalled',runner.tick(self.now))
+            self.assertEqual('morning edit requested' if slot=='morning' else 'evening signalled',runner.tick(self.now))
             self.seal(slot,rid)
             self.assertEqual(slot+' verified and queued',runner.tick(self.now))
             d=self.data[daily.DECISIONS/f'{rid}.json']
@@ -123,3 +126,12 @@ class NextDayTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 transport.signal('morning',video_id='X1234567891')
             self.assertEqual(request.call_count,1)
+
+    def test_only_the_superseded_morning_edit_can_be_replaced(self):
+        for changed in [dict(state='MASTER_VERIFIED'), dict(brief_sha256='a'*64), dict(run_id=123), dict(head_sha='f'*40)]:
+            with patch.dict(self.private[self.prev],changed),self.assertRaises(AssertionError):
+                runner.tick(self.now)
+        self.private.clear()
+        with self.assertRaises(AssertionError):
+            runner.tick(self.now)
+        self.assertFalse(self.signals)

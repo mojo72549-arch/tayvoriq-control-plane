@@ -10,12 +10,12 @@ TODAY = '2026-12-16'
 TUFFI = '49672977026'
 PUBLISHER = '865a24acbd8a9e520c4d0310fa5f93348131692d'
 ORDERS = {
-    'morning': ('wintersee', 'Warum friert ein See von oben zu?',
-                '43601c7a755ec577611c45b58d58ef3f64b582920cd52577719867b0ed590a63',
-                'ef8ea25e0e08114ba66042c53dcc19232c6a2d5ab1a97e9369252759d0ff8a4c'),
-    'evening': ('tastenfolge', 'Warum sind Tastaturen nicht alphabetisch sortiert?',
-                '7ac18ccfab883a3e073941b64852fd308b997a21e2dbd58f04468bc7451efa69',
-                'b7396a844d3885fe0547f1f256f4f4a7a0c5944a3bba98c3ee518048f50b34ba')
+    'morning': ('wintersee', 'Warum ausgerechnet Eis die Fische vor Kälte schützt',
+                '4be77c14e98680f5c1ef670f8a40e5662bd775e57395c65a6aa5dc5096624a84',
+                '1b39577441f2aca1423162573c0cdd106ca9fad30e4306980ea3b0fd5005053a'),
+    'evening': ('tastenfolge', 'Warum dein Daumen beim Tippen solche Umwege macht',
+                '73f96cacf42485a7feeb1a90acc5b76cbf313759cc934237474e1f3776a48855',
+                '5f08d451a5948a5b4b771ee4ab4eb02f91afa784c9630259e3d7388166a54df3')
 }
 
 
@@ -121,15 +121,18 @@ def tick(instant):
             evidence[slot] = d['review_id']
             continue
         state = read(STUDIO,'state/tayvoriq-documentary-preparation/'+episode+'.json')
+        if slot=='morning' and state.get('run_id')==49881039711:
+            assert state['state']=='STOPPED' and state['request_id']==request_id(slot)
+            assert state['brief_sha256']=='43601c7a755ec577611c45b58d58ef3f64b582920cd52577719867b0ed590a63'
+            assert state['head_sha']=='4cb43892c37a9470f80a616d948dcce981e25886'
+            signal(slot,repair_of=state['run_id'],**evidence)
+            return slot+' edit requested'
         if not state:
+            # There is no first-time morning order in this revision.
+            assert slot=='evening', 'EXPECTED_PREVIOUS_MORNING_CHECKPOINT'
             signal(slot,**evidence)
             return slot+' signalled'
         assert state['request_id']==request_id(slot) and state['brief_sha256']==brief and state['title']==title
-        if state['state']=='STOPPED':
-            repair = read(STUDIO,'.automation/next-20261217/morning-repair.json')
-            assert slot=='morning' and repair.get('repair_of')==state['run_id']
-            assert repair.get('producer')==PRODUCER and repair.get('decision_id')==evidence['decision_id']
-            return slot+' targeted repair running'
         assert state['state']!='STOPPED', slot+' targeted repair required'
         if state['state']=='MASTER_VERIFIED':
             seal = read(STUDIO,f"state/tayvoriq-documentary-stock/{episode}-{state['run_id']}.json")
