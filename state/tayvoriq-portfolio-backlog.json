@@ -310,6 +310,28 @@
           "reserve_reason": "Vorrat ohne Termin. Am 17.12. ist stattdessen der TikTok-Trend vorgesehen."
         }
       ]
+    },
+    {
+      "id": "vorrat-feedtrend-20261217",
+      "slot": "evening",
+      "created": "2026-12-16T23:05:35.424876+01:00",
+      "items": [
+        {
+          "state": "CUT_READY",
+          "cut_id": "feedtrend",
+          "topic": "TikTok will 2016 zurück. Würdest du heute noch so posten?",
+          "archive": "https://github.com/mojo72549-arch/shorts-agent-studio/tree/60aed145a0f5d6937b93b6dd57b12c5085d33131/portfolio/telegram-cuts/feedtrend-49911680248",
+          "preview_run_id": 49911680248,
+          "preview_sha256": "2904effb2fed9bcae4e1dd2b20a75fd09ea0ffc269883dae5802bd92614c235b",
+          "request_id": "story-feedtrend-20261217",
+          "placement": "VIDEOVORRAT",
+          "target_date": "2026-12-17",
+          "control_center_release": {
+            "id": "feedtrend-49911680248",
+            "review_id": 49911680248
+          }
+        }
+      ]
     }
   ]
 }
