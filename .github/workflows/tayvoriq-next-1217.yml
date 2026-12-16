@@ -1,0 +1,24 @@
+name: TAYVORIQ · Anschlussproduktion 17.12.2026
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tayvoriq-next-1217.yml'
+      - 'tools/tayvoriq_next_1217*.py'
+      - 'tests/test_tayvoriq_next_1217.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the private connection with a check-only marker
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          STUDIO_WAKE_TOKEN: ${{ secrets.PRIVATE_REPO_WAKE_TOKEN }}
+        run: python3 tools/tayvoriq_next_1217_api.py
