@@ -144,7 +144,7 @@ def tick(instant):
 
 if __name__ == '__main__':
     assert os.environ['GITHUB_REPOSITORY']==CONTROL and os.environ['GITHUB_REF']=='refs/heads/main'
-    assert os.environ['GITHUB_EVENT_NAME'] in ('workflow_run','schedule','workflow_dispatch')
+    assert os.environ['GITHUB_EVENT_NAME'] in ('push','workflow_run','schedule','workflow_dispatch')
     previous = None
     deadline = time.monotonic()+270*60
     while time.monotonic()<deadline:
