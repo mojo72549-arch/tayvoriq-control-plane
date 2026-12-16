@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49647666667",
+      "request_id": "story-rolltreppenbuersten-20261216",
+      "run_id": 49647666667,
+      "topic": "Wozu sind die Bürsten an der Rolltreppe da?",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-16T07:15:56.773532+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=I_ZEi_fz6jo",
+          "video_id": "I_ZEi_fz6jo",
+          "published_at": "2026-12-16T07:15:56.773532+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "9aa8b0e7dcc5bb6e3261124702b8544ab99477d9212b2e093d4f70e4d7f228d1",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-16T07:14:41.104Z",
+          "actor": "telegram_callback"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-16T07:15:56.773532+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49647666667.json"
+      },
+      "control_center_release": {
+        "id": "rolltreppenbuersten-49647666667",
+        "review_id": 49647666667
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49481670124",
       "request_id": "story-taxable-glimmer-20261216",
       "run_id": 49481670124,
