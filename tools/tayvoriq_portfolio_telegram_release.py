@@ -13,6 +13,7 @@ import sys
 import time
 from uuid import uuid4
 import tayvoriq_daily_shorts as daily
+import tayvoriq_tiktok_accounts as tiktok
 from urllib.parse import urlparse
 from urllib.error import HTTPError
 
@@ -237,7 +238,8 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         result = subprocess.run([sys.executable, 'tools/tayvoriq_publish_approved_v2.py',
                                  '--job-dir', str(job.resolve()), '--approval', 'FREIGEBEN',
                                  '--targets', 'youtube', '--youtube-privacy', 'public'],
-                                cwd=implementation, env={**os.environ, 'PYTHONPATH': '.:tools'}, check=False)
+                                cwd=implementation, env={k: v for k, v in dict(os.environ, PYTHONPATH='.:tools').items()
+                                                         if not k.startswith('TIKTOK_')}, check=False)
         pub_file, claimed = read_remote(path)
         if claimed != publication:
             raise RuntimeError('PORTFOLIO_PUBLICATION_CLAIM_CHANGED')
@@ -261,9 +263,27 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         publication = {**publication, 'state': 'YOUTUBE_PUBLISHED',
                        'youtube_verification': {**verification, 'visibility': 'public'},
                        'published_at': verification['verified_at'], 'tiktok_status': 'MANUAL_UPLOAD_REQUIRED'}
+        if (decision.get('decided_via') == daily.VIA and tiktok.configured()
+                and tiktok.eligible(read_remote(daily.POLICY)[1], decision)):
+            publication['tiktok_status'] = tiktok.READY
         write(path, publication, pub_file)
     elif phase != 'handoff':
         return
+
+    def save_transfer(previous, updated):
+        meta, stored = read_remote(path)
+        if stored != previous:
+            raise RuntimeError('TIKTOK_RECEIPT_CHANGED')
+        if updated.get('tiktok_status') == tiktok.STARTED and (
+                read_remote(review_path)[1] != decision or not tiktok.eligible(read_remote(daily.POLICY)[1], decision)):
+            raise RuntimeError('TIKTOK_AUTHORITY_CHANGED')
+        write(path, updated, meta)
+
+    if publication.get('tiktok_status') in (tiktok.READY, tiktok.STARTED, tiktok.PROCESSING):
+        publication = tiktok.transfer(job, decision, publication, read_remote(daily.POLICY)[1], save_transfer)
+        if publication.get('tiktok_status') == tiktok.PROCESSING:
+            print('TikTok accepted the post. Only its status will be checked on the next tick.')
+            return
 
     def save_handoff(handoff):
         latest, stored = read_remote(path)

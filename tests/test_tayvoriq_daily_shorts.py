@@ -146,3 +146,37 @@ class DailyTest(unittest.TestCase):
         self.assertEqual(receipt['state'], 'YOUTUBE_PUBLISHED')
         self.assertEqual(receipt['decided_via'], daily.VIA)
         self.assertEqual(receipt['authorization']['slot'], 'morning')
+
+    def test_inventory_reminder_is_sent_once_per_day(self):
+        files = {}
+        def put(p, data, old):
+            self.assertNotIn(p, files)
+            files[p] = data
+        def get(p):
+            if p == daily.POLICY:
+                return {}, self.files[p]
+            return (dict(sha='one'), files[p]) if p in files else (None, {})
+        message = Mock(return_value={'chat': {'id': 42}, 'message_id': 123})
+        with patch.dict(os.environ, TELEGRAM_CHAT_ID='42'), patch.multiple(daily, scheduled_run=lambda: True,
+                local_now=lambda: self.at.replace(hour=17), snapshot=lambda root, read: {}), patch.multiple(
+                release, read_remote=get, write=put, read=lambda _: {}, telegram=message):
+            release.inventory()
+            release.inventory()
+        self.assertEqual(message.call_count, 1)
+        self.assertEqual(list(files.values())[0]['missing'], ['07:00', '19:00'])
+
+    def test_rejection_just_before_reservation_wins(self):
+        path = daily.DECISIONS / '123.json'
+        def remote(p):
+            data = self.files.get(p, {})
+            if p == path:
+                data = {**data, 'state': 'REJECTED'}
+            return ({'sha': 'latest'}, data)
+        save = Mock()
+        with patch.multiple(daily, scheduled_run=lambda: True, local_now=lambda: self.at,
+                    snapshot=lambda root, read: deepcopy(self.decisions)), patch.multiple(
+                    release, read=lambda p: self.files.get(p, {}), read_remote=remote,
+                    api=lambda p: [], write=save), patch.object(release.subprocess, 'run') as submit:
+            release.scheduled_action(Path('job'), path, {'sha': 'old'}, self.d)
+        save.assert_not_called()
+        submit.assert_not_called()

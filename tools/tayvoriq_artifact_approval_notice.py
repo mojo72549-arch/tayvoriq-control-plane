@@ -92,6 +92,19 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
     if not handoff.get('youtube_message_id'):
         message = sent('sendMessage', {'text':'✅ YouTube veröffentlicht\n\n' + youtube['url']})
         remember('youtube_message_id', message['message_id'])
+    status = publication.get('tiktok_status')
+    if status in ('TIKTOK_PUBLISHED', 'TIKTOK_UNCONFIRMED'):
+        if not handoff.get('tiktok_status_message_id'):
+            if status == 'TIKTOK_PUBLISHED':
+                text = '✅ TikTok hat die Veröffentlichung bestätigt. Beitrag ' + str(publication['tiktok_post_ids'][0])
+            else:
+                text = 'TikTok hat die Veröffentlichung noch nicht bestätigt. Bitte zuerst im Konto prüfen, um einen Doppelupload zu vermeiden.'
+            message = sent('sendMessage', {'text': text + '\n' + str(decision.get('title') or '')})
+            remember('tiktok_status_message_id', message['message_id'])
+        remember('state', 'DELIVERED')
+        return handoff
+    if status not in (None, 'MANUAL_UPLOAD_REQUIRED', 'TIKTOK_FAILED'):
+        raise ValueError('TIKTOK_UPLOAD_STATUS_NOT_TERMINAL')
     if not handoff.get('tiktok_document_message_id'):
         video = job / 'short_tiktok.mp4'
         with video.open('rb') as stream:

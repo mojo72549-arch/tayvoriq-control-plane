@@ -1,0 +1,18 @@
+# TikTok mit dem eigenen Konto verbinden
+
+Das Control Center verwendet Python, Requests und Boto3. Es braucht keinen externen Veröffentlichungsdienst. Für die Dateien eignet sich ein privat betriebener, S3-kompatibler Speicher, etwa Garage mit eigener HTTPS-Adresse auf dem vorhandenen Server. Die Einrichtung setzt die Freischaltung durch TikTok und einen geeigneten eigenen Server voraus. Es wurde kein Hosting gebucht.
+
+## Einmalige Freischaltung
+
+1. Im [TikTok-Entwicklerportal für Unternehmen](https://business-api.tiktok.com/portal/docs/accounts-api-overview/v1.3) den Antrag für die Accounts API stellen. Den tatsächlichen Zweck angeben und die Erlaubnis zur Veröffentlichung auf dem eigenen Konto beantragen.
+2. Nach Freigabe [die App einrichten](https://business-api.tiktok.com/portal/docs/create-a-developer-app/v1.3), das TAYVORIQ-Konto per OAuth verbinden und die erlaubten Kontoeinstellungen, das Veröffentlichen von Videos und den Statusabruf prüfen. Ausschließlich das vorgesehene Konto verbinden. Kein Passwort oder Sitzungscookie hinterlegen.
+3. Die HTTPS-Adresse des eigenen Medienspeichers in der App [als eigene URL verifizieren](https://ads.tiktok.com/gateway/docs/index?doc_id=1769324038780930&language=ENGLISH). Der Server muss signierte HTTPS-Links mit Pfadzugriff unterstützen. Der Bucket bleibt privat. Nur der Dienst erhält Lese-, Schreib- und Löschrechte für den Präfix `tayvoriq/`. Die automatische Löschung nach spätestens einem Tag als Absicherung einrichten. Signaturparameter im Zugriffsprotokoll ausblenden.
+4. Unter [GitHub Actions Secrets](https://github.com/mojo72549-arch/tayvoriq-control-plane/settings/secrets/actions) das autorisierte Konto und den eigenen Speicher eintragen. Das Konto benötigt `TIKTOK_BUSINESS_ID` (Open ID des autorisierten Kontos) und `TIKTOK_BUSINESS_ACCESS_TOKEN`. Für den Medienzugriff sind `TIKTOK_MEDIA_ENDPOINT` (HTTPS-Ursprung ohne Pfad), `TIKTOK_MEDIA_BUCKET`, `TIKTOK_MEDIA_ACCESS_KEY` und `TIKTOK_MEDIA_SECRET_KEY` vorgesehen. Die optionale Actions-Variable `TIKTOK_MEDIA_REGION` hat den Standardwert `us-east-1`. Den Kontozugang vor dem Ablauf erneuern.
+5. Die Verbindung mit `workflow_dispatch` und der Option `check_tiktok` prüfen. Der Test ruft die Kontoeinstellungen ab und prüft die signierte Adresse mit einer kleinen Testdatei. Er veröffentlicht kein Video. Die URL-Freigabe für diese App im Portal separat kontrollieren.
+6. Erst nach Freigabe durch TikTok, erfolgreichem Verbindungstest und Prüfung der Kontozuordnung in [der Richtlinie](../state/tayvoriq-daily-shorts.json) `tiktok_business_enabled` auf `true` setzen. Der Wechsel gilt für neu ausgelöste Tagesfreigaben. Damit werden organische, KI-gekennzeichnete Shorts ohne bezahlte Partnerschaft veröffentlicht. Bei Werbung den automatischen Weg vor der Freigabe sperren und die nötigen Kennzeichnungen gesondert klären.
+
+## Betrieb
+
+Die Automatik erfasst nur geprüfte Tagesfassungen mit öffentlichem YouTube-Nachweis. Bereits über Telegram zur manuellen Veröffentlichung übergebene Videos bleiben ausgenommen. Der private Medienlink ist eine Stunde gültig. Bei bestätigtem Abschluss werden die temporären Dateien entfernt. TikTok-Zugangsdaten, signierte Links und die interne Auftragskennung gehören weder ins öffentliche Repository noch in Telegram.
+
+Ohne aktivierten Zugang bleibt der Telegram-Versand von Video und Text bestehen. Nach einem unklaren Upload wird kein zweites Mal gesendet. Erst in TikTok nachsehen. Eine Erfolgsmeldung setzt die Bestätigung von TikTok samt Beitrags-ID voraus. Bestätigte Ablehnungen durch TikTok gehen zurück an den manuellen Versand. Die Richtlinie lässt sich vor der nächsten Veröffentlichung wieder ausschalten.

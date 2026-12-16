@@ -8,6 +8,8 @@ on:
       - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
       - 'tools/tayvoriq_portfolio_telegram_release.py'
       - 'tools/tayvoriq_daily_shorts.py'
+      - 'tools/tayvoriq_tiktok_accounts.py'
+      - 'tests/test_tayvoriq_tiktok_accounts.py'
       - 'tests/test_tayvoriq_daily_shorts.py'
       - 'state/tayvoriq-daily-shorts.json'
       - 'tools/tayvoriq_artifact_approval.py'
@@ -19,6 +21,8 @@ on:
       - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
       - 'tools/tayvoriq_portfolio_telegram_release.py'
       - 'tools/tayvoriq_daily_shorts.py'
+      - 'tools/tayvoriq_tiktok_accounts.py'
+      - 'tests/test_tayvoriq_tiktok_accounts.py'
       - 'tests/test_tayvoriq_daily_shorts.py'
       - 'state/tayvoriq-daily-shorts.json'
       - 'tools/tayvoriq_artifact_approval.py'
@@ -30,6 +34,11 @@ on:
       timezone: 'Europe/Berlin'
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+    inputs:
+      check_tiktok:
+        description: 'Check the configured TikTok account and private media host without posting'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,6 +67,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_tayvoriq_portfolio_telegram_release.py
           python3 -m unittest discover -s tests -p test_tayvoriq_daily_shorts.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_tiktok_accounts.py
           python3 -m unittest discover -s tests -p test_artifact_approval_notice.py
           python3 -m unittest discover -s tests -p test_tayvoriq_artifact_approval.py
       - name: Check TikTok configuration flags without sending
@@ -68,8 +78,21 @@ jobs:
         run: |
           echo "TikTok Business credentials configured = $ACCOUNT_CONFIGURED"
           echo "Private media staging configured = $STORAGE_CONFIGURED"
+      - name: Check TikTok access and an expiring test URL
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.check_tiktok
+        env:
+          TIKTOK_BUSINESS_ID: ${{ secrets.TIKTOK_BUSINESS_ID }}
+          TIKTOK_BUSINESS_ACCESS_TOKEN: ${{ secrets.TIKTOK_BUSINESS_ACCESS_TOKEN }}
+          TIKTOK_MEDIA_ACCESS_KEY: ${{ secrets.TIKTOK_MEDIA_ACCESS_KEY }}
+          TIKTOK_MEDIA_SECRET_KEY: ${{ secrets.TIKTOK_MEDIA_SECRET_KEY }}
+          TIKTOK_MEDIA_ENDPOINT: ${{ secrets.TIKTOK_MEDIA_ENDPOINT }}
+          TIKTOK_MEDIA_BUCKET: ${{ secrets.TIKTOK_MEDIA_BUCKET }}
+          TIKTOK_MEDIA_REGION: ${{ vars.TIKTOK_MEDIA_REGION }}
+        run: |
+          python -m pip install -q 'boto3>=1.35,<2'
+          python tools/tayvoriq_tiktok_accounts.py
       - name: Read durable pending work
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && inputs.check_tiktok != true
         id: plan
         env:
           PYTHONPATH: tools
@@ -108,7 +131,7 @@ jobs:
         run: python3 tools/tayvoriq_portfolio_telegram_release.py inventory
 
   review:
-    if: github.event_name != 'pull_request' && needs.plan.outputs.reviews != '[]'
+    if: github.event_name != 'pull_request' && needs.plan.outputs.reviews != '' && needs.plan.outputs.reviews != '[]'
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -199,10 +222,25 @@ jobs:
           assert known and verify_youtube(known[0]), 'YOUTUBE_PUBLIC_VERIFICATION_UNAVAILABLE'
           print('The private Telegram chat and public YouTube verification are reachable. No message sent and no upload attempted.')
           PY
+      - name: Prepare optional self-hosted media client
+        if: matrix.review.preflight == false
+        env:
+          TIKTOK_CONFIGURED: ${{ secrets.TIKTOK_BUSINESS_ACCESS_TOKEN != '' && secrets.TIKTOK_MEDIA_ENDPOINT != '' }}
+        run: |
+          if [[ "$TIKTOK_CONFIGURED" == true ]]; then
+            python -m pip install -q 'boto3>=1.35,<2' || echo 'Private media client unavailable. Telegram fallback remains enabled.'
+          fi
       - name: Run the next authorized action
         if: matrix.review.preflight == false
         env:
           PYTHONPATH: tools
+          TIKTOK_BUSINESS_ID: ${{ secrets.TIKTOK_BUSINESS_ID }}
+          TIKTOK_BUSINESS_ACCESS_TOKEN: ${{ secrets.TIKTOK_BUSINESS_ACCESS_TOKEN }}
+          TIKTOK_MEDIA_ACCESS_KEY: ${{ secrets.TIKTOK_MEDIA_ACCESS_KEY }}
+          TIKTOK_MEDIA_SECRET_KEY: ${{ secrets.TIKTOK_MEDIA_SECRET_KEY }}
+          TIKTOK_MEDIA_ENDPOINT: ${{ secrets.TIKTOK_MEDIA_ENDPOINT }}
+          TIKTOK_MEDIA_BUCKET: ${{ secrets.TIKTOK_MEDIA_BUCKET }}
+          TIKTOK_MEDIA_REGION: ${{ vars.TIKTOK_MEDIA_REGION }}
         run: python tools/tayvoriq_portfolio_telegram_release.py run --review-id "$REVIEW_ID" --job "$PORTFOLIO_JOB"
       - name: Retain the YouTube receipt for reconciliation
         continue-on-error: true
