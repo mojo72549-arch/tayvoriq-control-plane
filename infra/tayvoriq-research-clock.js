@@ -145,8 +145,9 @@ export async function requestShortsTick(scheduledTime, env, timestamp = Date.now
   if (!Number.isFinite(scheduledTime) || scheduledTime > timestamp || timestamp - scheduledTime >= 5 * 60_000) return false;
   const {minute} = clockParts(scheduledTime);
   const hour = Math.floor(minute / 60);
-  if (!([6, 17, 18].includes(hour) && minute % 60 === 0)
-      && !([7, 8, 19, 20].includes(hour) && minute % 30 === 0)) return false;
+  // Berlin publication slots, plus their half-hour retries within the two-hour window.
+  const wake = hour === 6 && minute % 60 === 0;
+  if (!wake && !([7, 8, 17, 18].includes(hour) && minute % 30 === 0)) return false;
   const response = await fetcher('https://api.github.com/repos/' + env.GITHUB_REPOSITORY + '/dispatches', {
     method: 'POST', signal: AbortSignal.timeout(8000),
     headers: {Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json',

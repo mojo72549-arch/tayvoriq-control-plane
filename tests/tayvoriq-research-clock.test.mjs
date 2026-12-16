@@ -133,12 +133,17 @@ test('Shorts clock uses Berlin time in summer and winter without granting upload
     events.push(JSON.parse(opts.body));
     return new Response(null, {status:204});
   };
-  for (const stamp of ['2026-12-16T18:00:00Z', '2027-07-12T05:00:00Z', '2026-12-17T16:00:00Z']) {
+  for (const stamp of ['2026-12-17T05:00:00Z', '2027-07-12T05:00:00Z', '2026-12-17T16:00:00Z',
+      '2026-12-17T16:30:00Z', '2027-07-12T15:00:00Z', '2027-07-12T16:30:00Z']) {
     const time = Date.parse(stamp);
     assert.equal(await requestShortsTick(time, env, time, send), true);
     assert.deepEqual(events.at(-1), {event_type:'tayvoriq_daily_shorts_tick', client_payload:{scheduled_epoch:time/1000}});
     assert.equal(await requestShortsTick(time, env, time+360000, send), false);
     assert.equal(await requestShortsTick(time+60000, env, time+60000, send), false);
   }
-  assert.equal(events.length, 3);
+  for (const stamp of ['2026-12-17T18:00:00Z', '2027-07-12T17:00:00Z', '2026-12-17T19:30:00Z']) {
+    const time = Date.parse(stamp);
+    assert.equal(await requestShortsTick(time, env, time, send), false);
+  }
+  assert.equal(events.length, 6);
 });
