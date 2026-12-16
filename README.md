@@ -49,8 +49,13 @@ After it is green, run `TAYVORIQ Golden Path` with:
 
 ## Daily production and manual preproduction
 
-The Agent V2 clock opens the morning slot at 05:30 and the evening slot at 19:00 in Europe/Berlin. The Control Center and Telegram can also start a fresh search and accept a manually selected topic. A production request already assigned to that Berlin day and slot takes precedence over the automatic render. An operator can also reserve a finished portfolio video for a particular date and slot in the Control Center. At that time Telegram links the existing review and portfolio, and the clock suppresses a second render. The video still requires its own upload approval.
+The Agent V2 clock opens the morning slot at 05:30 and the evening slot at 19:00 in Europe/Berlin. The Control Center and Telegram can also start a fresh search and accept a manually selected topic. A production request already assigned to that Berlin day and slot takes precedence over the automatic render. An operator can also reserve a finished portfolio video for a particular date and slot in the Control Center. At that time Telegram links the existing review and portfolio, and the clock suppresses a second render. A reservation by itself never authorizes an upload.
 
 For a free slot the clock can reserve the highest-ranked eligible Contabo story for production. It binds the private worker receipt, source records and editorial checks to a single request named `slot-YYYYMMDD-morning` or `slot-YYYYMMDD-evening`. Scheduled authority permits rendering for review only. The dispatcher rechecks slot ownership before claiming work. News without sufficient evidence remains in the existing bounded research recovery.
 
 Review delivery still requires the final quality gates and a verified Telegram receipt. The operator can release the approved video from Telegram or the Control Center. The current YouTube publisher uploads the approved master. TikTok currently receives a downloadable video and caption for manual posting.
+
+
+### Dated Control Center Shorts
+
+The [daily publication policy](state/tayvoriq-daily-shorts.json) covers dated, verified, privately pinned Shorts. See [the operating standard](docs/TAYVORIQ_GOLDEN_PATH_V4_PROJECT_STANDARD.md#14-tägliche-veröffentlichung-von-shorts-ab-16122026). Set the Actions variable `TAYVORIQ_AUTO_PAUSED` to `true` to pause future automatic uploads. The workflow retains the preview, rejection, integrity checks and one-shot upload ledger. At 17:00 Berlin time it checks tomorrow's previews and reports gaps once. Dry run with `python3 tools/tayvoriq_portfolio_telegram_release.py plan --preview 2026-12-16T19:00+01:00` from the repository root.

@@ -7,6 +7,9 @@ on:
       - '.automation/tayvoriq-artifact-decisions/*.json'
       - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
       - 'tools/tayvoriq_portfolio_telegram_release.py'
+      - 'tools/tayvoriq_daily_shorts.py'
+      - 'tests/test_tayvoriq_daily_shorts.py'
+      - 'state/tayvoriq-daily-shorts.json'
       - 'tools/tayvoriq_artifact_approval.py'
       - 'tools/tayvoriq_artifact_approval_notice.py'
       - 'tools/tayvoriq_restore_portfolio_release.py'
@@ -15,16 +18,24 @@ on:
     paths:
       - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
       - 'tools/tayvoriq_portfolio_telegram_release.py'
+      - 'tools/tayvoriq_daily_shorts.py'
+      - 'tests/test_tayvoriq_daily_shorts.py'
+      - 'state/tayvoriq-daily-shorts.json'
       - 'tools/tayvoriq_artifact_approval.py'
       - 'tools/tayvoriq_artifact_approval_notice.py'
       - 'tools/tayvoriq_restore_portfolio_release.py'
       - 'tests/test_tayvoriq_portfolio_telegram_release.py'
   schedule:
+    - cron: '0 7,19 * * *'
+      timezone: 'Europe/Berlin'
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  TAYVORIQ_AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
 
 jobs:
   plan:
@@ -32,6 +43,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       reviews: ${{ steps.plan.outputs.reviews }}
+      inventory: ${{ steps.plan.outputs.inventory }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,8 +57,17 @@ jobs:
           PYTHONPATH: tools
         run: |
           python3 -m unittest discover -s tests -p test_tayvoriq_portfolio_telegram_release.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_daily_shorts.py
           python3 -m unittest discover -s tests -p test_artifact_approval_notice.py
           python3 -m unittest discover -s tests -p test_tayvoriq_artifact_approval.py
+      - name: Check TikTok configuration flags without sending
+        if: github.event_name == 'push'
+        env:
+          ACCOUNT_CONFIGURED: ${{ secrets.TIKTOK_BUSINESS_ACCESS_TOKEN != '' && secrets.TIKTOK_BUSINESS_ID != '' }}
+          STORAGE_CONFIGURED: ${{ secrets.TIKTOK_MEDIA_ENDPOINT != '' && secrets.TIKTOK_MEDIA_BUCKET != '' && secrets.TIKTOK_MEDIA_ACCESS_KEY != '' && secrets.TIKTOK_MEDIA_SECRET_KEY != '' }}
+        run: |
+          echo "TikTok Business credentials configured = $ACCOUNT_CONFIGURED"
+          echo "Private media staging configured = $STORAGE_CONFIGURED"
       - name: Read durable pending work
         if: github.event_name != 'pull_request'
         id: plan
@@ -58,6 +79,33 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then args+=(--check-pending); fi
           reviews=$(python3 tools/tayvoriq_portfolio_telegram_release.py plan "${args[@]}")
           echo "reviews=$reviews" >> "$GITHUB_OUTPUT"
+          if [[ "$(TZ=Europe/Berlin date +%H)" == 17 ]]; then echo 'inventory=yes' >> "$GITHUB_OUTPUT"; fi
+
+  inventory:
+    if: github.event_name == 'schedule' && needs.plan.outputs.inventory == 'yes'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    concurrency:
+      group: tayvoriq-stock-warning
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install --quiet requests
+      - name: Report missing next-day masters once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 tools/tayvoriq_portfolio_telegram_release.py inventory
 
   review:
     if: github.event_name != 'pull_request' && needs.plan.outputs.reviews != '[]'

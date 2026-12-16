@@ -47,7 +47,11 @@ def retire_review_message(chat, message_id):
 
 def deliver_package(job, decision, publication, save, replace_messages=(), *, keep_review=False):
     rid = str(decision.get('review_id', ''))
-    validate_decision(decision, rid)
+    if decision.get('review_channel') == 'portfolio_telegram':
+        from tayvoriq_daily_shorts import validate_portfolio_authority
+        validate_portfolio_authority(decision, rid)
+    else:
+        validate_decision(decision, rid)
     youtube = publication.get('youtube') or {}
     if (publication.get('state') != 'YOUTUBE_PUBLISHED' or str(publication.get('review_id')) != rid
             or publication.get('decision_id') != decision['decision_id']
@@ -144,5 +148,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-

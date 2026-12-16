@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tayvoriq_artifact_approval import validate_decision, validate_portfolio_binding, verify_evidence
 from tayvoriq_telegram_cut import assemble
+from tayvoriq_daily_shorts import validate_portfolio_authority
 
 
 def restore(review_id, asset_path):
@@ -16,7 +17,7 @@ def restore(review_id, asset_path):
     if decision.get('review_channel') == 'portfolio_telegram':
         validate_portfolio_binding(decision, review_id)
         if decision.get('state') == 'APPROVED':
-            validate_decision(decision, review_id)
+            validate_portfolio_authority(decision, review_id)
         elif decision.get('state') != 'PENDING':
             raise ValueError('Portfolio release cannot be restored for this decision')
     elif decision.get('review_channel') == 'control_center':

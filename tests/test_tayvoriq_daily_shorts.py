@@ -1,0 +1,148 @@
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+import os
+import unittest
+from unittest.mock import patch, Mock
+
+from test_tayvoriq_portfolio_telegram_release import decision
+import tayvoriq_daily_shorts as daily
+import tayvoriq_portfolio_telegram_release as release
+
+
+class DailyTest(unittest.TestCase):
+    def setUp(self):
+        self.day = '2026-12-17'
+        self.at = datetime(2026, 12, 17, 7, tzinfo=daily.ZONE)
+        self.files = {daily.POLICY: json.loads(daily.POLICY.read_text()) | {'enabled': True},
+                      daily.BACKLOG: {'batches': []}, daily.STOCK: {'items': []}}
+        self.decisions = {}
+        self.d = self.add(123, 'morning')
+
+    def add(self, rid, slot):
+        req = 'story-' + str(rid)
+        entry = decision(review_id=rid, target_date=self.day, title=req, request_id=req,
+                         production_implementation_sha='c' * 40, telegram_message_id=41,
+                         portfolio_delivery=dict(state='READY', message_id=41, buttons_confirmed=True),
+                         files_sha256={k: f'{rid:064x}' for k in decision()['files_sha256']})
+        self.decisions[str(rid)] = entry
+        self.files[daily.DECISIONS / f'{rid}.json'] = entry
+        self.files[daily.BACKLOG]['batches'].append(dict(slot=slot, items=[dict(
+            cut_id=req, request_id=req, target_date=self.day, state='CUT_READY', topic=req,
+            placement='VIDEOVORRAT', preview_run_id=rid, preview_sha256=f'{rid:064x}',
+            archive='https://github.com/mojo72549-arch/shorts-agent-studio/tree/' + 'b'*40
+                    + '/portfolio/telegram-cuts/example-v3',
+            control_center_release=dict(id='example-v3', review_id=rid))]))
+        self.files[daily.STOCK]['items'].append(dict(request_id=req, title=req, episode_id=req,
+            state='STOCKED', storage_transport='private_pinned_portfolio', run_id=rid,
+            head_sha='c'*40, target_date=self.day, review_run_id=rid, storage_run_id=rid))
+        return entry
+
+    def select(self):
+        return daily.select(lambda path: self.files.get(path, {}), self.decisions, self.at)
+
+    def test_timezone_boundary_and_expiry(self):
+        self.assertEqual(self.select(), {'123': ('publish', 'morning')})
+        self.assertTrue(daily.due('2027-07-12', 'morning', datetime(2027, 7, 12, 5, tzinfo=timezone.utc)))
+        self.at = self.at.replace(hour=6, minute=59)
+        self.assertFalse(self.select())
+        self.at = self.at.replace(hour=9)
+        self.assertFalse(self.select())
+        self.assertFalse(daily.due('2026-12-16', 'morning', self.at.replace(day=16, hour=7)))
+
+    def test_rejection_queue_approval_and_partial_delivery(self):
+        for state in ('APPROVED', 'REJECTED', 'HELD'):
+            self.d.update(state=state)
+            self.assertFalse(self.select())
+        self.d.update(state='PENDING')
+        self.d['portfolio_delivery']['buttons_confirmed'] = False
+        self.assertFalse(self.select())
+        self.d.pop('portfolio_delivery')
+        self.assertEqual(self.select(), {'123': ('queue', 'morning')})
+
+    def test_immutable_binding_and_slot_ambiguity(self):
+        master = self.files[daily.STOCK]['items'][0]
+        master['state'] = 'VOICE_REPAIR_RUNNING'
+        self.assertFalse(self.select())
+        master['state'] = 'STOCKED'
+        self.add(124, 'morning')
+        self.assertFalse(self.select())
+
+    def test_new_master_allowed_but_reused_media_and_prior_publication_block(self):
+        old = deepcopy(self.d)
+        old.update(review_id=122, state='REJECTED')
+        self.decisions['122'] = old
+        self.assertFalse(self.select())
+        old['files_sha256']['short_youtube.mp4'] = 'e'*64
+        self.assertTrue(self.select())
+        self.files[daily.PUBLICATIONS / '122.json'] = {'state': 'UPLOAD_UNCONFIRMED'}
+        self.assertFalse(self.select())
+
+    def test_morning_before_evening(self):
+        self.add(124, 'evening')
+        self.at = self.at.replace(hour=19)
+        self.assertFalse(self.select())
+        self.d.update(state='APPROVED', decision_id='click')
+        self.files[daily.PUBLICATIONS / '123.json'] = dict(state='YOUTUBE_PUBLISHED', decision_id='click',
+                                                         youtube_verification={'visibility': 'public'})
+        self.assertEqual(self.select(), {'124': ('publish', 'evening')})
+
+    def test_pause_unknown_upload_and_occupied_slot(self):
+        self.files[daily.POLICY]['enabled'] = False
+        self.assertFalse(self.select())
+        self.files[daily.POLICY]['enabled'] = True
+        self.files[daily.PUBLICATIONS / '123.json'] = {'state': 'UPLOAD_STARTED'}
+        self.assertFalse(self.select())
+        del self.files[daily.PUBLICATIONS / '123.json']
+        self.files[daily.slot_path(self.day, 'morning')] = {'review_id': 999}
+        self.assertFalse(self.select())
+
+    def test_standing_authority_cannot_act_as_a_manual_click(self):
+        accepted = daily.authorization(self.d, 'morning', self.files[daily.POLICY], self.at)
+        daily.validate_portfolio_authority(accepted, '123')
+        self.assertIsNone(release.work_for(accepted, {}))
+        with self.assertRaises(ValueError):
+            daily.validate_decision(accepted, '123')
+        with self.assertRaises(ValueError):
+            daily.validate_portfolio_authority({**accepted, 'title': 'changed'}, '123')
+        self.assertEqual(release.work_for(accepted, dict(state='YOUTUBE_UPLOADED',
+                         decision_id=accepted['decision_id'])), 'verify')
+
+    def test_automatic_upload_requires_github_schedule_on_main(self):
+        with patch.dict(os.environ, GITHUB_EVENT_NAME='schedule', GITHUB_REF='refs/heads/main',
+                        GITHUB_REPOSITORY='mojo72549-arch/tayvoriq-control-plane', TAYVORIQ_AUTO_PAUSED=''):
+            self.assertTrue(daily.scheduled_run())
+            os.environ['TAYVORIQ_AUTO_PAUSED'] = 'true'
+            self.assertFalse(daily.scheduled_run())
+            os.environ['TAYVORIQ_AUTO_PAUSED'] = ''
+            os.environ['GITHUB_EVENT_NAME'] = 'push'
+            self.assertFalse(daily.scheduled_run())
+
+    def test_one_upload_even_if_reentered_after_receipt(self):
+        def read(p):
+            return deepcopy(self.files.get(p, {}))
+
+        def remote(p):
+            return ({'sha': daily.digest(self.files[p])} if p in self.files else None, read(p))
+
+        def save(p, data, old):
+            self.assertEqual(remote(p)[0], old)
+            self.files[p] = deepcopy(data)
+
+        video = dict(status='uploaded', video_id='abcdefghijk', privacy_status='public',
+                     confirmed_privacy_status='public', url='https://www.youtube.com/watch?v=abcdefghijk')
+        submit = Mock()
+        with patch.dict(os.environ, GITHUB_RUN_ID='1', TELEGRAM_CHAT_ID='1'), patch.multiple(daily, scheduled_run=lambda: True,
+                local_now=lambda: self.at, snapshot=lambda root, read: deepcopy(self.decisions)), patch.multiple(
+                release, read=read, read_remote=remote, write=save, api=lambda p: [],
+                verify_evidence=Mock(), verify_youtube_upload_access=Mock(), youtube_result=lambda job: video,
+                verify_youtube=lambda key: {'verified_at': 'confirmed'}, deliver_package=Mock(),
+                telegram=Mock()), patch.object(release.subprocess, 'run', submit):
+            release.run('123', Path('job'))
+            release.run('123', Path('job'))
+        self.assertEqual(submit.call_count, 1)
+        receipt = self.files[daily.PUBLICATIONS / '123.json']
+        self.assertEqual(receipt['state'], 'YOUTUBE_PUBLISHED')
+        self.assertEqual(receipt['decided_via'], daily.VIA)
+        self.assertEqual(receipt['authorization']['slot'], 'morning')

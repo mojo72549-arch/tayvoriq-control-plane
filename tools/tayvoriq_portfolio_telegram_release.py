@@ -11,12 +11,14 @@ import re
 import subprocess
 import sys
 import time
+from uuid import uuid4
+import tayvoriq_daily_shorts as daily
 from urllib.parse import urlparse
 from urllib.error import HTTPError
 
 import requests
 
-from tayvoriq_artifact_approval import validate_decision, validate_portfolio_binding, verify_evidence, verify_package
+from tayvoriq_artifact_approval import validate_portfolio_binding, verify_evidence
 from tayvoriq_artifact_approval_notice import deliver_package, telegram
 from tayvoriq_artifact_publication_claim import api, decode
 
@@ -41,7 +43,7 @@ def work_for(decision, publication):
             return 'review'
     if decision.get('state') == 'APPROVED':
         if not publication:
-            return 'publish'
+            return None if decision.get('decided_via') == daily.VIA else 'publish'
         if publication.get('decision_id') != decision.get('decision_id'):
             return None
         if publication.get('state') == 'YOUTUBE_UPLOADED':
@@ -52,14 +54,29 @@ def work_for(decision, publication):
     return None
 
 
-def plan(root, *, check_pending=False):
+def plan(root, *, check_pending=False, schedule=False, preview=None):
     jobs = []
+    selected = {}
+    if schedule or preview:
+        selected = daily.select(lambda path: read(root / path), daily.snapshot(root, read), preview or daily.local_now())
+    # A push can exercise the next scheduled restore and credentials, never the timer.
+    if check_pending and not schedule and not preview:
+        for hour in daily.HOURS.values():
+            when = daily.local_now().replace(hour=hour, minute=0)
+            for rid, (mode, _) in daily.select(lambda p: read(root / p), daily.snapshot(root, read), when).items():
+                if mode == 'publish':
+                    selected[rid] = ('preflight', None)
     for path in sorted((root / DECISIONS).glob('*.json')):
         decision = read(path)
         phase = work_for(decision, read(root / PUBLICATIONS / path.name))
         preflight = check_pending and decision.get('review_channel') == 'portfolio_telegram' and (
             decision.get('state') == 'PENDING' and not decision.get('portfolio_delivery'))
-        if phase or preflight:
+        if selected.get(path.stem, (None,))[0] == 'preflight':
+            preflight = True
+        if preview:
+            phase = None
+            preflight = path.stem in selected
+        if phase or preflight or path.stem in selected:
             validate_portfolio_binding(decision, path.stem)
             jobs.append({'review_id': path.stem, 'asset_sha': decision['studio_asset_sha'],
                          'studio_sha': decision['studio_sha'], 'preflight': preflight,
@@ -94,9 +111,14 @@ def deliver_review(job, path, file, decision):
     chat = str(os.environ['TELEGRAM_CHAT_ID'])
     message_id = delivery.get('message_id')
     if delivery['state'] == 'QUEUED':
+        slot = daily.bound_slot(decision, read(daily.BACKLOG), read(daily.STOCK))
+        note = 'Freigeben startet den öffentlichen YouTube-Upload.'
+        if slot and daily.enabled(read(daily.POLICY)):
+            note = (f'YouTube ist für {decision["target_date"]} um {daily.HOURS[slot]:02d}:00 Uhr geplant. '
+                    'Ablehnen stoppt die Automatik. Freigeben startet den Upload sofort.')
         with (job / 'short_youtube.mp4').open('rb') as video:
             message = telegram('sendVideo', dict(chat_id=chat, supports_streaming='true',
-                caption=f'🎬 TAYVORIQ · Videofreigabe\n\n{decision["title"]}\n\nFreigeben startet den öffentlichen YouTube-Upload.'),
+                caption=f'🎬 TAYVORIQ · Videofreigabe\n\n{decision["title"]}\n\n{note}'),
                 {'video': ('TAYVORIQ_'+decision['portfolio_release_id']+'.mp4', video, 'video/mp4')})
         media = message.get('video') or {}
         message_id = message.get('message_id')
@@ -192,8 +214,8 @@ def verify_youtube(video_id, *, request=requests.get, pause=time.sleep):
 
 def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
     rid = review_path.stem
-    validate_decision(decision, rid)
-    verify_package(job, decision, rid)
+    daily.validate_portfolio_authority(decision, rid)
+    verify_evidence(job, decision['files_sha256'], rid)
     path = PUBLICATIONS / review_path.name
 
     if phase == 'publish':
@@ -204,6 +226,11 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         publication = dict(state='UPLOAD_STARTED', review_id=rid, review_channel='portfolio_telegram',
                            telegram_message_id=decision['telegram_message_id'], decision_id=decision['decision_id'],
                            publish_run_id=os.environ['GITHUB_RUN_ID'], started_at=now())
+        if decision.get('decided_via') == daily.VIA:
+            if not daily.scheduled_run() or live_action(decision, review_path) != ('publish', decision['daily_release']['slot']):
+                raise RuntimeError('DAILY_RELEASE_NO_LONGER_DUE')
+            publication['authorization'] = decision['daily_release']
+            publication['decided_via'] = daily.VIA
         # A claimed upload without a receipt is never attempted again automatically.
         write(path, publication, None)
         implementation = Path('implementation').resolve()
@@ -245,7 +272,67 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
             raise RuntimeError('PUBLICATION_CHANGED_DURING_TIKTOK_HANDOFF')
         write(path, {**stored, 'telegram_handoff': handoff}, latest)
 
+    if decision.get('decided_via') == daily.VIA:
+        telegram('editMessageReplyMarkup', {'chat_id': os.environ['TELEGRAM_CHAT_ID'],
+                'message_id': decision['telegram_message_id'], 'reply_markup': json.dumps({'inline_keyboard': []})})
     deliver_package(job, decision, publication, save_handoff, keep_review=True)
+
+
+def live_action(decision, path):
+    """Stop when the reviewed checkout is stale. Never publish from a plan alone."""
+    if not daily.scheduled_run():
+        return None
+    local = daily.snapshot(Path('.'), read)
+    if path.stem not in local:
+        return None
+    local[path.stem] = decision
+    for p in (daily.POLICY, daily.BACKLOG, daily.STOCK):
+        if read_remote(p)[1] != read(p):
+            return None
+    # Fresh receipt inventory, including manual claims since checkout.
+    ledger = api(PUBLICATIONS.as_posix())
+    if not isinstance(ledger, list) or len(ledger) >= 1000:
+        return None
+    claimed = {row['name'] for row in ledger}
+    if any((rid + '.json') in claimed and not read(PUBLICATIONS / (rid + '.json')) for rid in local):
+        return None
+    if read_remote(path)[1] != decision or path.name in claimed:
+        return None
+    return daily.select(read, local, daily.local_now()).get(path.stem)
+
+
+def scheduled_action(job, path, file, decision):
+    if read(path) != decision:
+        return
+    action = live_action(decision, path)
+    if not action:
+        return
+    mode, slot = action
+    verify_evidence(job, decision['files_sha256'], path.stem)
+    if mode == 'queue':
+        queue = {**decision, 'portfolio_delivery': {'id': str(uuid4()), 'requested_at': now(), 'state': 'QUEUED'}}
+        write(path, queue, file)
+        latest, current = read_remote(path)
+        if current == queue:
+            deliver_review(job, path, latest, current)
+        return
+    verify_youtube_upload_access()
+    lock = daily.slot_path(decision['target_date'], slot)
+    claim = daily.reservation(decision, slot)
+    existing, stored = read_remote(lock)
+    if existing and stored != claim:
+        return
+    if not existing:
+        write(lock, claim, None)
+    if decision['state'] == 'PENDING':
+        approved = daily.authorization(decision, slot, read(daily.POLICY), daily.local_now())
+        daily.validate_portfolio_authority(approved, path.stem)
+        # Compare-and-set against the exact Telegram preview. A rejection wins the race.
+        write(path, approved, file)
+        decision = approved
+    if read_remote(lock)[1] != claim:
+        raise RuntimeError('DAILY_SLOT_CHANGED')
+    publish_or_finish(job, path, decision, None, {}, 'publish')
 
 
 def run(review_id, job):
@@ -258,17 +345,47 @@ def run(review_id, job):
         deliver_review(job, decision_path, file, decision)
     elif phase:
         publish_or_finish(job, decision_path, decision, pub_file, publication, phase)
+    elif not pub_file and daily.scheduled_run():
+        scheduled_action(job, decision_path, file, decision)
+
+
+def inventory():
+    current = daily.local_now()
+    if not daily.scheduled_run() or current.hour != 17 or not daily.enabled(read_remote(daily.POLICY)[1]):
+        return
+    tomorrow = current.date() + daily.timedelta(days=1)
+    marker = daily.SLOTS / f'{tomorrow}-stock-warning.json'
+    if read_remote(marker)[0]:
+        return
+    backlog, stock = read(daily.BACKLOG), read(daily.STOCK)
+    available = {daily.bound_slot(d, backlog, stock) for d in daily.snapshot(Path('.'), read).values()
+                 if d.get('state') in ('PENDING', 'APPROVED') and d.get('target_date') == str(tomorrow)
+                 and daily.ready(d) and not read(PUBLICATIONS / (str(d['review_id']) + '.json'))}
+    missing = [f'{hour:02d}:00' for key, hour in daily.HOURS.items() if key not in available]
+    if not missing:
+        return
+    chat = os.environ['TELEGRAM_CHAT_ID']
+    message = telegram('sendMessage', {'chat_id': chat, 'text':
+        f'TAYVORIQ · Videovorrat für {tomorrow:%d.%m.}\n'
+        + 'Noch keine bestätigte Vorschau für ' + ' und '.join(missing) + ' Uhr. '
+        + 'Ohne geprüfte Fassung bleibt der Termin frei.\nhttps://tayvoriq-control-center.vercel.app/'})
+    if str(message.get('chat', {}).get('id')) != chat or not message.get('message_id'):
+        raise RuntimeError('STOCK_NOTICE_UNCONFIRMED')
+    write(marker, {'state': 'SENT', 'missing': missing, 'sent_at': now()}, None)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('plan', 'run'))
+    parser.add_argument('action', choices=('plan', 'run', 'inventory'))
     parser.add_argument('--check-pending', action='store_true')
+    parser.add_argument('--preview', type=datetime.fromisoformat)
     parser.add_argument('--review-id')
     parser.add_argument('--job', type=Path)
     args = parser.parse_args()
     if args.action == 'plan':
-        print(json.dumps(plan(Path('.'), check_pending=args.check_pending), separators=(',', ':')))
+        print(json.dumps(plan(Path('.'), check_pending=args.check_pending, schedule=daily.scheduled_run(), preview=args.preview), separators=(',', ':')))
+    elif args.action == 'inventory':
+        inventory()
     elif args.job and re.fullmatch(r'[1-9][0-9]{0,15}', args.review_id or ''):
         run(args.review_id, args.job)
     else:
