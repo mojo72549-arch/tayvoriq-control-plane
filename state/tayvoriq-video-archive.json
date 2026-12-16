@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49672977026",
+      "request_id": "story-tuffi-wupper-20261216",
+      "run_id": 49672977026,
+      "topic": "Wie kam die Elefantin Tuffi aus der Schwebebahn in die Wupper?",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-16T18:02:04.549916+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=c1kaALF1-bs",
+          "video_id": "c1kaALF1-bs",
+          "published_at": "2026-12-16T18:02:04.549916+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "e80793301321012cd937349c91df0af0a311d11a8c1b330f29841f12377f428a",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-16T19:01:52.670311+01:00",
+          "actor": "owner_daily_schedule"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-16T18:02:04.549916+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49672977026.json"
+      },
+      "control_center_release": {
+        "id": "tuffi-wupper-49672977026",
+        "review_id": 49672977026
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49647666667",
       "request_id": "story-rolltreppenbuersten-20261216",
       "run_id": 49647666667,
