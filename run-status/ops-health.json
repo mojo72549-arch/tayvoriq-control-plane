@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-17T04:40:30.026519Z",
+  "generated_at": "2026-12-17T04:42:02.848653Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -15,24 +15,18 @@
     "slot": "morning",
     "berlin_date": "2026-12-17",
     "first_deferred_at_epoch": 1797482119.0,
-    "attempts": 1,
-    "retry_at_epoch": 1797482417.5416818,
+    "attempts": 2,
+    "retry_at_epoch": 1797482510.9621284,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1797482417.5417006,
-    "provider_retry_at_epoch": 1797482417.5416818,
+    "last_deferred_at_epoch": 1797482510.9621458,
+    "provider_retry_at_epoch": 1797482510.9621284,
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1797483019.0,
     "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "49976836934.1",
-    "last_issue": "OLLAMA_MODEL_TIMEOUT",
-    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-    "pending_source_pairs": [
-      "3f450373cd298b7a7ad4b4ffb038967b43a35f579a12c934c900e7bf788a8370"
-    ],
-    "resume_selection": "20261217-morning-agentv2",
+    "last_research_attempt": "49977516072.1",
     "source_pair_timeouts": {
       "qwen3.5:4b": [
         "3f450373cd298b7a7ad4b4ffb038967b43a35f579a12c934c900e7bf788a8370"
@@ -44,8 +38,8 @@
     "fallback_source_pairs": [
       "3f450373cd298b7a7ad4b4ffb038967b43a35f579a12c934c900e7bf788a8370"
     ],
-    "last_worker_run_id": 49976871030,
-    "last_research_route": "LOCAL_FALLBACK"
+    "last_issue": "SOURCE_MINIMUM_NOT_MET",
+    "status_detail": "Bei früheren Versuchen hat die lokale Themenbewertung ihr Zeitlimit erreicht. Die Ausweichsuche hat keine weiteren ausreichend belegten Themen gefunden."
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
