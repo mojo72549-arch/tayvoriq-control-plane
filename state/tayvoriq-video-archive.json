@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49900308920",
+      "request_id": "story-wintersee-20261217",
+      "run_id": 49900308920,
+      "topic": "Warum ausgerechnet Eis die Fische vor Kälte schützt",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-17T06:01:21.187258+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=UaTKn0385zk",
+          "video_id": "UaTKn0385zk",
+          "published_at": "2026-12-17T06:01:21.187258+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "f9d0cab64ec75f58133211829367dff87bcab5d775f3ae4967793744f8c47505",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-17T07:01:10.175004+01:00",
+          "actor": "owner_daily_schedule"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-17T06:01:21.187258+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49900308920.json"
+      },
+      "control_center_release": {
+        "id": "wintersee-49900308920",
+        "review_id": 49900308920
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49672977026",
       "request_id": "story-tuffi-wupper-20261216",
       "run_id": 49672977026,
