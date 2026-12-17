@@ -1,0 +1,71 @@
+name: TAYVORIQ Film | preflight
+on:
+  push:
+    branches: ['ops/moskau-stein-cc5e9a74']
+    paths: ['.github/workflows/film-preflight.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tayvoriq-film-cc5e9a74
+  cancel-in-progress: false
+jobs:
+  film:
+    if: github.run_attempt == 1 && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: TAYVORIQ film · preflight
+        shell: bash
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,sys,requests,time,re
+          from pathlib import Path
+          import hashlib,json
+          def fail(msg):
+              print("CHECK",msg,flush=True)
+              sys.exit(1)
+          def require(cond,err):
+              if not cond: fail(err)
+          def detail(r):
+              try:
+                  reason=r.json()['error']['errors'][0]['reason']
+              except Exception: reason=''
+              if not re.fullmatch('[a-zA-Z0-9._-]{1,60}',reason): reason=''
+              return str(r.status_code)+' '+reason
+          def auth():
+              res=requests.post('https://oauth2.googleapis.com/token',data={
+                  'client_id':os.environ['YOUTUBE_CLIENT_ID'],'client_secret':os.environ['YOUTUBE_CLIENT_SECRET'],
+                  'refresh_token':os.environ['YOUTUBE_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=25)
+              require(res.ok,'ACCOUNT_ACCESS_NOT_CONFIRMED')
+              data=res.json()
+              scopes=set(str(data.get('scope','')).split())
+              print('CHECK','UPLOAD_SCOPE',any(k.endswith(('/youtube.upload','/youtube','/youtube.force-ssl')) for k in scopes),'READ_SCOPE',any(k.endswith(('/youtube.readonly','/youtube','/youtube.force-ssl')) for k in scopes),flush=True)
+              return {'Authorization':'Bearer '+data['access_token']},scopes
+          def api(resource,**kw):
+              r=requests.get('https://www.googleapis.com/youtube/v3/'+resource,headers=authhead,params=kw,timeout=22)
+              require(r.ok,resource+' '+detail(r))
+              return r.json()
+          def check():
+              ch=api('channels',part='id,snippet,contentDetails',mine='true').get('items',[])
+              require(len(ch)==1 and ch[0]['id']=='UC1HXp10KjkKmumqslJxxEZA' and ch[0]['snippet']['title'].strip().upper()=='TAYVORIQ','CHANNEL_MISMATCH')
+              print("CHECK CHANNEL_MATCH",True,flush=True)
+              p=ch[0]['contentDetails']['relatedPlaylists']['uploads']
+              ids=[v['contentDetails']['videoId'] for v in api('playlistItems',part='contentDetails',playlistId=p,maxResults=30)['items']]
+              require('UaTKn0385zk' in ids,'LATEST_REFERENCE_NOT_FOUND')
+              rows=api('videos',part='snippet,status,contentDetails',id=','.join(ids))['items']
+              matches=[]
+              for v in rows:
+                  t=v['snippet']['title'].lower()
+                  if 'geheimnis im stein' in t or 'stein in moskau' in t or 'spionagestein' in t or v['contentDetails']['duration']=='PT3M35S' or v['status']['uploadStatus']=='uploaded':
+                      matches.append(v)
+                      print('CHECK MATCH',v['id'],v['status']['privacyStatus'],v['status']['uploadStatus'],v['contentDetails']['duration'],flush=True)
+              print("CHECK MATCHES",len(matches),'CHECKED',len(rows),flush=True)
+              return matches
+          authhead,scopes=auth()
+          matches=check()
+          PY
