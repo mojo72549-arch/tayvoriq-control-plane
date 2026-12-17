@@ -1,0 +1,127 @@
+name: TAYVORIQ Film | moskau
+on:
+  push:
+    branches: ['ops/moskau-stein-cc5e9a74']
+    paths: ['.github/workflows/film-moskau.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tayvoriq-film-cc5e9a74
+  cancel-in-progress: false
+jobs:
+  film:
+    if: github.run_attempt == 1 && github.actor == github.repository_owner && github.event.before == '0871d72b2d2af8fa3c2281fec4fe5b175bf88cc1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Load only the approved 16 by 9 master from the private studio
+        uses: actions/checkout@v4
+        with:
+          repository: mojo72549-arch/shorts-agent-studio
+          ref: 8ed5df9dbc3dab5599fa737e8fd37dc224d75835
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          sparse-checkout: master
+          path: studio
+          persist-credentials: false
+      - name: Verify the approved film and language track
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd studio/master
+          cat film-??? > "$RUNNER_TEMP/film.mp4"
+          echo "cc5e9a741b5bb270a21cfae16df62d9db2552112bcd5bb46f7f69b914704893b  $RUNNER_TEMP/film.mp4" | sha256sum --check
+          echo "08b0e420539e5a1a4a086adaa8d7e93dfd613739ad9a9641a7ce5b250f5ea611  cover.jpg" | sha256sum --check
+          echo "4f5c99e20f78b96893362289dd70fa909d0b0b744be528066123e6f2e141838d  captions.srt" | sha256sum --check
+          test "$(grep -c -- '-->' captions.srt)" = "58"
+      - name: TAYVORIQ film · moskau
+        shell: bash
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,sys,requests,time,re
+          from pathlib import Path
+          import hashlib,json
+          def fail(msg):
+              print("CHECK",msg,flush=True)
+              sys.exit(1)
+          def require(cond,err):
+              if not cond: fail(err)
+          def detail(r):
+              try:
+                  reason=r.json()['error']['errors'][0]['reason']
+              except Exception: reason=''
+              if not re.fullmatch('[a-zA-Z0-9._-]{1,60}',reason): reason=''
+              return str(r.status_code)+' '+reason
+          def auth():
+              res=requests.post('https://oauth2.googleapis.com/token',data={
+                  'client_id':os.environ['YOUTUBE_CLIENT_ID'],'client_secret':os.environ['YOUTUBE_CLIENT_SECRET'],
+                  'refresh_token':os.environ['YOUTUBE_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=25)
+              require(res.ok,'ACCOUNT_ACCESS_NOT_CONFIRMED')
+              data=res.json()
+              scopes=set(str(data.get('scope','')).split())
+              print('CHECK','UPLOAD_SCOPE',any(k.endswith(('/youtube.upload','/youtube','/youtube.force-ssl')) for k in scopes),'READ_SCOPE',any(k.endswith(('/youtube.readonly','/youtube','/youtube.force-ssl')) for k in scopes),flush=True)
+              return {'Authorization':'Bearer '+data['access_token']},scopes
+          from urllib.parse import urlparse
+          root=Path('studio/master')
+          film=Path(os.environ['RUNNER_TEMP'])/'film.mp4'
+          md=json.loads((root/'film.json').read_text())
+          size=film.stat().st_size
+          require(size==272910848,'FILM_SIZE')
+          for k,h in [('title','c5175259b9a17eafc285e14408838117b9ea95c24b8daea47af8037b5bec3367'),('description','b0586220f77c9a7dddb51efa4058c2ee01549260a4e80dd01bba31bb7720f035')]:
+              require(hashlib.sha256(md[k].encode()).hexdigest()==h,'UNAPPROVED_METADATA')
+          require(md['channel']=='UC1HXp10KjkKmumqslJxxEZA','WRONG_CHANNEL')
+          def receipt(v):
+              try:
+                  g=requests.get("https://www.youtube.com/oembed",params={'format':'json','url':'https://www.youtube.com/watch?v='+v},timeout=12)
+                  if g.ok:
+                      r=g.json()
+                      if r.get('provider_name')=='YouTube' and '/embed/'+v in r.get('html','') and r.get('author_name','').strip().upper()=='TAYVORIQ':
+                          return True
+              except Exception: pass
+              return False
+          def post():
+              authhead,scopes=auth()
+              require('https://www.googleapis.com/auth/youtube.upload' in scopes,'UPLOAD_SCOPE_MISSING')
+              require(receipt('UaTKn0385zk') or receipt('OFZDeWkiycA'),'STUDIO_CHANNEL_REFERENCE_NOT_FOUND')
+              print('CHECK known TAYVORIQ video verified',flush=True)
+              metadata={'snippet':{'title':md['title'],'description':md['description'],'categoryId':'27','defaultLanguage':'de','defaultAudioLanguage':'de'},
+                  'status':{'privacyStatus':'public','selfDeclaredMadeForKids':False,'containsSyntheticMedia':True}}
+              print('CHECK Browser not submitted. Owner approved full film only. Single insertion.',flush=True)
+              base='https://www.googleapis.com/upload/youtube/v3/'
+              session=requests.post(base+'videos',params={'uploadType':'resumable','part':'snippet,status'},headers={**authhead,'X-Upload-Content-Length':str(size),'X-Upload-Content-Type':'video/mp4'},json=metadata,timeout=40,allow_redirects=False)
+              require(session.status_code in (200,201),'INIT '+detail(session))
+              url=session.headers.get('Location','')
+              target=urlparse(url)
+              require(target.scheme=='https' and target.hostname in ('www.googleapis.com','youtube.googleapis.com','upload.youtube.com','upload.googleapis.com'),'UNKNOWN_DESTINATION')
+              print('CHECK upload session confirmed',flush=True)
+              with film.open('rb') as f:
+                  res=requests.put(url,headers={**authhead,'Content-Length':str(size),'Content-Type':'video/mp4','Content-Range':f'bytes 0-{size-1}/{size}'},data=f,timeout=(20,330),allow_redirects=False)
+              require(res.status_code in (200,201),'TRANSFER '+detail(res))
+              result=res.json()
+              vid=result.get('id','')
+              require(re.fullmatch(r'[A-Za-z0-9_-]{11}',vid),'NO_ID')
+              print('RECEIPT https://www.youtube.com/watch?v='+vid,flush=True)
+              sn=result.get('snippet',{})
+              st=result.get('status',{})
+              require(sn.get('channelId')==md['channel'],'REVIEW_CHANNEL')
+              print('STATUS channel verified, title',sn.get('title')==md['title'],'description',sn.get('description')==md['description'],'visibility',st.get('privacyStatus'),'processing',st.get('uploadStatus'),'AI',st.get('containsSyntheticMedia'),'kids',st.get('selfDeclaredMadeForKids'),flush=True)
+              for delay in (0,10,20):
+                  if delay: time.sleep(delay)
+                  thumb=requests.post(base+'thumbnails/set',headers={**authhead,'Content-Type':'image/jpeg'},params={'videoId':vid,'uploadType':'media'},data=(root/'cover.jpg').read_bytes(),allow_redirects=False,timeout=30)
+                  print('STATUS thumbnail',detail(thumb),flush=True)
+                  if thumb.ok or thumb.status_code in (400,403):break
+              for ds in [0,6,12,18,30,45,60]:
+                  if ds: time.sleep(ds)
+                  if receipt(vid):
+                      print("RECEIPT channel, link and embed verified",flush=True)
+                      return
+              print('STATUS check processing in Studio, do not resubmit')
+          try:
+              post()
+          except Exception as error:
+              fail('CHECK_IN_STUDIO_BEFORE_ANY_RETRY '+type(error).__name__)
+          PY
