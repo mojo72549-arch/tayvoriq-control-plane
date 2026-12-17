@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "wintersee-49900308920",
   "review_id": 49900308920,
@@ -30,5 +30,15 @@
     "sent_at": "2026-12-16T20:59:14.353323+00:00",
     "buttons_confirmed": true,
     "confirmed_at": "2026-12-16T20:59:16.347817+00:00"
+  },
+  "decided_via": "owner_daily_schedule",
+  "decided_at": "2026-12-17T07:01:10.175004+01:00",
+  "decision_id": "daily-youtube-2026-12-17-morning-49900308920",
+  "daily_release": {
+    "slot": "morning",
+    "platform": "youtube",
+    "privacy": "public",
+    "policy_sha256": "0d9c3e03444502bbd27f230caffd929f7b0497d321fa7de4b3852b68d40412fc",
+    "pending_sha256": "d242a636d910081cfe004ff4409a1d2611680cc99c48ec668cb85dd15d230708"
   }
 }
