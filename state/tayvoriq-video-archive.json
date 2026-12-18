@@ -2,6 +2,59 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "50283532811",
+      "request_id": null,
+      "run_id": 50283532811,
+      "topic": "Wie kommt ein Meer ins Weltall? | Enceladus",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-18T17:18:08.020553Z",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/shorts/xG62d9z9DVw",
+          "published_at": "2026-12-18T17:18:08.020553Z",
+          "video_id": "xG62d9z9DVw"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": null,
+      "history": [
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-18T17:18:08.020553Z",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-reviews/50283532811.json"
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49911680248",
       "request_id": "story-feedtrend-20261217",
       "run_id": 49911680248,
