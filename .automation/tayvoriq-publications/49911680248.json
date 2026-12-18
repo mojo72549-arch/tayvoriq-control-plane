@@ -1,5 +1,5 @@
 {
-  "state": "UPLOAD_STARTED",
+  "state": "YOUTUBE_UPLOADED",
   "review_id": "49911680248",
   "review_channel": "portfolio_telegram",
   "telegram_message_id": 4283,
@@ -13,5 +13,14 @@
     "policy_sha256": "0d9c3e03444502bbd27f230caffd929f7b0497d321fa7de4b3852b68d40412fc",
     "pending_sha256": "602959cad52351de31393486280ee4ea9859de13a43c99e3c842ed808ea8e3c2"
   },
-  "decided_via": "owner_daily_schedule"
+  "decided_via": "owner_daily_schedule",
+  "youtube": {
+    "status": "uploaded",
+    "platform": "youtube_shorts",
+    "video_id": "35jP8sK_rJc",
+    "url": "https://www.youtube.com/watch?v=35jP8sK_rJc",
+    "privacy_status": "public",
+    "confirmed_privacy_status": "public",
+    "video_file": "short_youtube.mp4"
+  }
 }
