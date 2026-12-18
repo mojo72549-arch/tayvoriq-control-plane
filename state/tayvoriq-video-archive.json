@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "49911680248",
+      "request_id": "story-feedtrend-20261217",
+      "run_id": 49911680248,
+      "topic": "TikTok will 2016 zurück. Würdest du heute noch so posten?",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-18T06:01:26.764129+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=35jP8sK_rJc",
+          "video_id": "35jP8sK_rJc",
+          "published_at": "2026-12-18T06:01:26.764129+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "07ef4ad766d1145a3179cee8826c0b44bd8f5350122bb455b1bd77ff4354f642",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-18T07:01:16.035539+01:00",
+          "actor": "owner_daily_schedule"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-18T06:01:26.764129+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/49911680248.json"
+      },
+      "control_center_release": {
+        "id": "feedtrend-49911680248",
+        "review_id": 49911680248
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "49900308920",
       "request_id": "story-wintersee-20261217",
       "run_id": 49900308920,
