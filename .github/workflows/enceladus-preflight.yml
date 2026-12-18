@@ -1,0 +1,98 @@
+name: TAYVORIQ Film | enceladus-preflight
+on:
+  push:
+    branches: ['ops/enceladus-v2-bfba653e']
+    paths: ['.github/workflows/enceladus-preflight.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tayvoriq-enceladus-preflight
+  cancel-in-progress: false
+jobs:
+  film:
+    if: github.run_attempt == 1 && github.actor == github.repository_owner && github.event.before == 'baf84dcaeaf9ff613507de2bd2f530041f999489'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: enceladus-preflight
+        shell: bash
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,sys,requests,time,re,json,hashlib
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import xml.etree.ElementTree as ET
+          CH='UC1HXp10KjkKmumqslJxxEZA'
+          TITLE='Wie kommt ein Meer ins Weltall? | Enceladus'
+          def check(ok,code):
+              if not ok:
+                  print('STOP',code,flush=True)
+                  sys.exit(1)
+          def auth():
+              res=requests.post('https://oauth2.googleapis.com/token',data={
+                  'client_id':os.environ['YOUTUBE_CLIENT_ID'],'client_secret':os.environ['YOUTUBE_CLIENT_SECRET'],
+                  'refresh_token':os.environ['YOUTUBE_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=25)
+              check(res.ok,'YOUTUBE_OAUTH')
+              data=res.json()
+              scopes=set(str(data.get('scope','')).split())
+              check(any(k.endswith(('/youtube.upload','/youtube','/youtube.force-ssl')) for k in scopes),'UPLOAD_SCOPE')
+              return {'Authorization':'Bearer '+data['access_token']},any(k.endswith(('/youtube.readonly','/youtube','/youtube.force-ssl')) for k in scopes)
+          def tg(method,data=None,files=None):
+              r=requests.post('https://api.telegram.org/bot'+os.environ['TELEGRAM_BOT_TOKEN']+'/'+method,
+                  data=data or {},files=files,timeout=(15,160),allow_redirects=False)
+              check(r.ok and r.json().get('ok'),'TELEGRAM_'+method+'_'+str(r.status_code))
+              return r.json()['result']
+          def private_target():
+              bot=tg('getMe')
+              check(bot.get('username','').lower()=='tayvoriq_agent_bot','BOT_MISMATCH')
+              chat=os.environ['TELEGRAM_CHAT_ID']
+              details=tg('getChat',{'chat_id':chat})
+              check(str(details.get('id'))==chat and details.get('type')=='private','CHAT_MISMATCH')
+              print('CHECK Private Telegram destination confirmed',flush=True)
+              return chat
+          def match_title(title):
+              t=title.lower()
+              return 'enceladus' in t or 'meer ins weltall' in t
+          def existing(head,can_read):
+              def get(resource,**kw):
+                  return requests.get('https://www.googleapis.com/youtube/v3/'+resource,headers=head if can_read else {},
+                      params=kw if can_read else {**kw,'key':os.environ.get('YOUTUBE_API_KEY','')},timeout=20)
+              if can_read:
+                  resp=get('channels',part='id,snippet',mine='true')
+                  check(resp.ok and [c['id'] for c in resp.json()['items']]==[CH],'ACCOUNT_MISMATCH')
+              rows=[]
+              if can_read or os.environ.get('YOUTUBE_API_KEY'):
+                  r=get('playlistItems',part='snippet',playlistId='UU'+CH[2:],maxResults=50)
+                  if r.ok:
+                      rows=[(v['snippet']['resourceId']['videoId'],v['snippet']['title']) for v in r.json()['items']]
+                  print('CHECK YouTube playlist',r.status_code,len(rows),'account_read',can_read,flush=True)
+              if not rows:
+                  r=requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':CH},timeout=22)
+                  if r.ok:
+                      rows=[(e.findtext('{*}videoId'),e.findtext('{*}title')) for e in ET.fromstring(r.content).findall('{*}entry')]
+                  print('CHECK Channel feed',r.status_code,len(rows),flush=True)
+              check(rows and any(v=='35jP8sK_rJc' for v,t in rows),'RECENT_CHANNEL_UNCONFIRMED')
+              ids=[v for v,t in rows if match_title(t)]
+              print('CHECK duplicates',len(ids),[v for v in ids if re.fullmatch('[a-zA-Z0-9_-]{11}',v)],flush=True)
+              return ids
+          def safe(action):
+              try: action()
+              except Exception as e:
+                  print('STOP',type(e).__name__,'Check receipts before retry',flush=True)
+                  sys.exit(1)
+          
+          def preflight():
+              head,read=auth()
+              print('CHECK upload OAuth valid, read',read,flush=True)
+              private_target()
+              check(not existing(head,read),'DUPLICATE')
+          safe(preflight)
+          PY
