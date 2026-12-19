@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   film:
-    if: github.run_attempt == 1 && github.actor == github.repository_owner && github.event.before == '0aa3191fc6be2196ee57c2cb49e4e50cb166638b' && github.repository == 'mojo72549-arch/tayvoriq-control-plane'
+    if: github.run_attempt == 1 && github.actor == github.repository_owner && github.event.before == 'cb5b6adb35816c05953345516383cf40c8fb88fc' && github.repository == 'mojo72549-arch/tayvoriq-control-plane'
     runs-on: ubuntu-latest
     timeout-minutes: 22
     steps:
@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: mojo72549-arch/shorts-agent-studio
-          ref: e5394ad49042f50e9a11d7f675d93000ee810243
+          ref: dafbf03c69d6b51678932741e7667f544709b245
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           sparse-checkout: master
           path: studio
@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "2562a105673d92e80c8c967648510e090a0cb7527fbd33aa0ea5055b859693b0  SHA256SUMS" | sha256sum --check
+          echo "e438a2d8605b4c5ff16971af55f461127232eb9ff55b7ea2b1a58905ac8c3d77  SHA256SUMS" | sha256sum --check
           sha256sum --check SHA256SUMS
           cat full/part-??? > "$RUNNER_TEMP/film.mp4"
           echo "4a43db49064fcedd9a7af85ecc9b3d047727cc5d8acfaad21cab4cd28833db5f  $RUNNER_TEMP/film.mp4" | sha256sum --check
