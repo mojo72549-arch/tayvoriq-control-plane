@@ -4,24 +4,18 @@
   "slot": "evening",
   "berlin_date": "2026-12-19",
   "first_deferred_at_epoch": 1797703520.0,
-  "attempts": 1,
-  "retry_at_epoch": 1797703816.6540837,
+  "attempts": 2,
+  "retry_at_epoch": 1797703956.1627154,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1797703816.654098,
-  "provider_retry_at_epoch": 1797703816.6540837,
+  "last_deferred_at_epoch": 1797703956.1627293,
+  "provider_retry_at_epoch": 1797703956.1627154,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1797704420.0,
   "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "50521202696.1",
-  "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-  "pending_source_pairs": [
-    "29357a4ecc02e1e582c31f05f9f45f7ce49e628365307884a65cbf22b9eacf4d"
-  ],
-  "resume_selection": "20261219-evening-agentv2",
+  "last_research_attempt": "50521750600.1",
   "source_pair_timeouts": {
     "qwen2.5:3b": [
       "29357a4ecc02e1e582c31f05f9f45f7ce49e628365307884a65cbf22b9eacf4d"
@@ -33,6 +27,6 @@
   "fallback_source_pairs": [
     "29357a4ecc02e1e582c31f05f9f45f7ce49e628365307884a65cbf22b9eacf4d"
   ],
-  "last_worker_run_id": 50521231720,
-  "last_research_route": "LOCAL_FALLBACK"
+  "last_issue": "SOURCE_MINIMUM_NOT_MET",
+  "status_detail": "Bei früheren Versuchen hat die lokale Themenbewertung ihr Zeitlimit erreicht. Die Ausweichsuche hat keine weiteren ausreichend belegten Themen gefunden."
 }
