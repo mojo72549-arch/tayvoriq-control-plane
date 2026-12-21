@@ -111,7 +111,9 @@ def prior_releases_verified(day, slot, active=None):
         if len(rows) != 1:
             return False
         d, p = rows[0]
-        if (not ready(d) or d.get('state') != 'APPROVED' or not d.get('decision_id')
+        # Before paired releases the preview could stay PENDING after a verified receipt.
+        accepted_states = ('APPROVED', 'PENDING') if day < PAIR_START else ('APPROVED',)
+        if (not ready(d) or d.get('state') not in accepted_states or not d.get('decision_id')
                 or p.get('state') != 'YOUTUBE_PUBLISHED' or p.get('decision_id') != d['decision_id']
                 or p.get('youtube_verification', {}).get('visibility') != 'public'):
             return False

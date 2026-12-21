@@ -280,6 +280,8 @@ class DatedReleaseTest(unittest.TestCase):
         receipt = dict(state='YOUTUBE_PUBLISHED', decision_id='am', youtube_verification={'visibility':'public'})
         rows = [(am, receipt, 'morning')]
         self.assertTrue(daily.prior_releases_verified(day,'midday',rows))
+        with patch.dict(am, state='PENDING'):
+            self.assertFalse(daily.prior_releases_verified(day,'midday',rows))
         noon = dict(am,decision_id='noon')
         rows.append((noon,receipt,'midday'))
         self.assertFalse(daily.prior_releases_verified(day,'evening',rows))
