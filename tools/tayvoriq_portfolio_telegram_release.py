@@ -117,6 +117,29 @@ def deliver_review(job, path, file, decision):
         if slot and daily.enabled(read(daily.POLICY)):
             note = (f'YouTube ist für {decision["target_date"]} um {daily.HOURS[slot]:02d}:00 Uhr geplant. '
                     'Ablehnen stoppt die Automatik. Freigeben startet den Upload sofort.')
+        if daily.new_daily(decision):
+            plan = decision['platform_plan']
+            daily.validate_plan(decision, slot, daily.local_now())
+            note = (f"YouTube {plan['youtube']['publish_at'][11:16]} Uhr · TikTok {plan['tiktok']['publish_at'][11:16]} Uhr "
+                    f"am {decision['target_date']}. Kein Klick nötig. Ablehnen stoppt beide Fassungen.")
+            if not delivery.get('tiktok_message_id'):
+                child = decision['tiktok_cut']
+                verify_evidence(job / 'tiktok', child['files_sha256'], str(child['review_id']))
+                with (job / 'tiktok/short_tiktok.mp4').open('rb') as clip:
+                    response = telegram('sendVideo', dict(chat_id=chat, supports_streaming='true',
+                        caption='TikTok · Vorschau\n'+plan['tiktok']['title']+'\n'+note),
+                        {'video': ('TAYVORIQ_TikTok.mp4', clip, 'video/mp4')})
+                msg = response.get('message_id')
+                if (type(msg) is not int or msg <= 0 or str(response.get('chat',{}).get('id')) != chat
+                        or not response.get('video',{}).get('file_id')
+                        or response['video'].get('file_size',child['size_bytes']) != child['size_bytes']):
+                    raise RuntimeError('TIKTOK_PREVIEW_UNCONFIRMED')
+                delivery = {**delivery, 'tiktok_message_id': msg}
+                decision = {**decision, 'portfolio_delivery': delivery}
+                write(path, decision, file)
+                file, stored = read_remote(path)
+                if stored != decision:
+                    return
         with (job / 'short_youtube.mp4').open('rb') as video:
             message = telegram('sendVideo', dict(chat_id=chat, supports_streaming='true',
                 caption=f'🎬 TAYVORIQ · Videofreigabe\n\n{decision["title"]}\n\n{note}'),
@@ -220,6 +243,10 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
     path = PUBLICATIONS / review_path.name
 
     if phase == 'publish':
+        if daily.new_daily(decision):
+            daily.validate_plan(decision, decision['platform_plan']['slot'], daily.local_now())
+            if not daily.ready(decision):
+                raise ValueError('DUAL_PREVIEW_REQUIRED')
         verify_youtube_upload_access()
         _, current = read_remote(review_path)
         if current != decision:
@@ -269,6 +296,21 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         write(path, publication, pub_file)
     elif phase != 'handoff':
         return
+
+    if daily.new_daily(decision):
+        cut = decision['tiktok_cut']
+        job = job / 'tiktok'
+        verify_evidence(job, cut['files_sha256'], str(cut['review_id']))
+        if publication.get('tiktok_status') in (tiktok.READY, tiktok.MANUAL):
+            at = daily.local_now()
+            plan = decision['platform_plan']
+            if at < daily.stamp(plan['tiktok']['publish_at']):
+                return
+            if at >= daily.stamp(plan['tiktok']['expires_at']) or not daily.due(decision['target_date'],plan['slot'],at):
+                write(path,{**publication,'tiktok_status':'TIKTOK_EXPIRED'},pub_file)
+                publication = {**publication,'tiktok_status':'TIKTOK_EXPIRED'}
+            elif not daily.scheduled_run() or read_remote(review_path)[1] != decision:
+                return
 
     def save_transfer(previous, updated):
         meta, stored = read_remote(path)

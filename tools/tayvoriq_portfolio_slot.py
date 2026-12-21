@@ -14,7 +14,22 @@ def read(path):
 
 
 def reserved(root, now):
-    return reserved_for_slot(root, now.astimezone(ZONE).date(), window(now))
+    day, slot = now.astimezone(ZONE).date(), window(now)
+    return reserved_for_slot(root, day, slot) or dated_owner(root, day, slot)
+
+
+def dated_owner(root, day, slot):
+    """The existing scheduler must not race a dated, locked platform pair."""
+    import tayvoriq_daily_shorts as daily
+    if not slot or not (root / daily.BACKLOG).is_file():
+        return None
+    backlog, stock = read(root / daily.BACKLOG), read(root / daily.STOCK)
+    for d in daily.snapshot(root, read).values():
+        if (d.get('target_date') == day.isoformat() and daily.new_daily(d)
+                and daily.bound_slot(d,backlog,stock) == slot):
+            daily.validate_plan(d,slot)
+            return {'dated': True, 'state': d['state'], 'request_id': d['request_id']}
+    return None
 
 
 def reserved_for_slot(root, day, slot):
@@ -47,7 +62,7 @@ def notify():
     from tayvoriq_research_terminal_notice import deliver
     root = Path(".")
     plan = reserved(root, datetime.now(ZONE))
-    if not plan or plan["state"] != "PENDING":
+    if not plan or plan.get("dated") or plan["state"] != "PENDING":
         return
     run = plan["run_id"]
     if read(root / ".automation/tayvoriq-publications" / f"{run}.json"):

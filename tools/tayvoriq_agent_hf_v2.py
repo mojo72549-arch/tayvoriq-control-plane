@@ -870,7 +870,7 @@ V5 CONTRACT:
   17-32 for explanation_core, 12-22 for surprise_or_reframe, 10-18 for practical_relevance and 10-18 for follow_reason.
 - Give the reframe a distinct, supported detail or a different consequence with at least three new substantive terms.
   Use the original evidence to explain the mechanism, uncertainty and what it means for the audience.
-- Set regional_relevance to the literal value "local" for the Stuttgart/Baden-Württemberg area , "germany" for a German national story, "europe" or "global" as appropriate.
+- Set regional_relevance to the literal value "local" for the Stuttgart/Baden-Württemberg area, "germany" for a German national story, "europe" or "global" as appropriate.
 - CTA type must be one of CURIOSITY, EXPERTISE, COMMUNITY, SERIES, DISCUSSION, IDENTITY.
 - CTA text must be topic-specific, naturally mention TAYVORIQ and must not be generic "Bitte abonnieren".
 - This fallback may use only NONE or SOFT open loops. Never invent a HARD open loop or queued next episode.

@@ -26,6 +26,11 @@ def restore(review_id, asset_path):
         raise ValueError('Unsupported portfolio review channel')
     if asset_path != 'portfolio/telegram-cuts/' + decision['portfolio_release_id']:
         raise ValueError('Release path does not match the review')
+    from tayvoriq_platform_plan import new_daily
+    if new_daily(decision):
+        from tayvoriq_platform_bundle import restore_pair
+        target = Path('approved-artifact/implementation/site/tayvoriq/runs') / review_id
+        return restore_pair(decision, asset_path, target)
     assets = Path('studio-cut') / asset_path / 'release'
     proof = json.loads((assets / 'publication-preparation.json').read_text(encoding='utf-8'))
     if (proof['review_id'] != decision['review_id']

@@ -8,6 +8,8 @@ on:
       - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
       - 'tools/tayvoriq_portfolio_telegram_release.py'
       - 'tools/tayvoriq_daily_shorts.py'
+      - 'tools/tayvoriq_platform_*.py'
+      - 'tests/test_tayvoriq_platform_trends.py'
       - 'tools/tayvoriq_tiktok_accounts.py'
       - 'tests/test_tayvoriq_tiktok_accounts.py'
       - 'tests/test_tayvoriq_daily_shorts.py'
@@ -21,6 +23,8 @@ on:
       - '.github/workflows/tayvoriq-portfolio-telegram-release.yml'
       - 'tools/tayvoriq_portfolio_telegram_release.py'
       - 'tools/tayvoriq_daily_shorts.py'
+      - 'tools/tayvoriq_platform_*.py'
+      - 'tests/test_tayvoriq_platform_trends.py'
       - 'tools/tayvoriq_tiktok_accounts.py'
       - 'tests/test_tayvoriq_tiktok_accounts.py'
       - 'tests/test_tayvoriq_daily_shorts.py'
@@ -70,6 +74,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_tayvoriq_portfolio_telegram_release.py
           python3 -m unittest discover -s tests -p test_tayvoriq_daily_shorts.py
+          python3 -m unittest discover -s tests -p test_tayvoriq_platform_trends.py
           python3 -m unittest discover -s tests -p test_tayvoriq_tiktok_accounts.py
           python3 -m unittest discover -s tests -p test_artifact_approval_notice.py
           python3 -m unittest discover -s tests -p test_tayvoriq_artifact_approval.py
@@ -201,6 +206,11 @@ jobs:
           report = validate_job(Path(sys.argv[1]), TARGET_MAP['youtube_tiktok'])
           if report.get('passed') is not True:
               raise SystemExit(report)
+          child = Path(sys.argv[1]) / 'tiktok'
+          if child.is_dir():
+              report = validate_job(child, TARGET_MAP['youtube_tiktok'])
+              if report.get('passed') is not True:
+                  raise SystemExit(report)
           print('The production quality gate passed for YouTube and TikTok.')
           PY
       - name: Verify configured publication connections without sending

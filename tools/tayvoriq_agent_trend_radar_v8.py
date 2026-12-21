@@ -218,7 +218,8 @@ def diversify(candidates, slot, *, allow_single=False):
             invalid_v5_candidates=invalid_v5,
         )
         raise SystemExit(f"V5_RESCAN_REQUIRED: expected {minimum}-5 V5 candidates, got {len(ordered)}")
-    return ordered
+    from tayvoriq_platform_trends import annotate
+    return annotate(ordered, slot)
 
 
 

@@ -7,6 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from tayvoriq_artifact_approval import validate_decision, validate_portfolio_binding
+from tayvoriq_platform_plan import validate_plan, new_daily, stamp
 
 POLICY = Path('state/tayvoriq-daily-shorts.json')
 BACKLOG = Path('state/tayvoriq-portfolio-backlog.json')
@@ -80,6 +81,9 @@ def bound_slot(d, backlog, stock):
 def ready(d):
     m = d.get('telegram_message_id')
     delivery = d.get('portfolio_delivery') or {}
+    if new_daily(d) and (type(delivery.get('tiktok_message_id')) is not int
+                         or delivery['tiktok_message_id'] <= 0 or delivery['tiktok_message_id'] == m):
+        return False
     return (not d.get('daily_hold') and type(m) is int and m > 0 and delivery.get('state') == 'READY'
             and delivery.get('message_id') == m and delivery.get('buttons_confirmed') is True)
 
@@ -95,6 +99,9 @@ def due(day, slot, instant):
 def authorization(d, slot, policy, instant):
     """Preserve the review. Record the actual authority separately from any callback."""
     rid, day = str(d['review_id']), d['target_date']
+    validate_plan(d, slot, instant)
+    if new_daily(d) and instant < stamp(d['platform_plan']['youtube']['publish_at']):
+        raise ValueError('DAILY_RELEASE_NOT_DUE')
     if not enabled(policy) or not due(day, slot, instant) or d.get('state') != 'PENDING' or not ready(d):
         raise ValueError('DAILY_RELEASE_NOT_DUE')
     return {**d, 'state': 'APPROVED', 'decided_via': VIA, 'decided_at': instant.isoformat(),
@@ -113,6 +120,9 @@ def validate_portfolio_authority(d, rid):
     pending = {k: v for k, v in d.items() if k not in ('decided_via', 'decided_at', 'decision_id', 'daily_release')}
     pending['state'] = 'PENDING'
     when = datetime.fromisoformat(d.get('decided_at', ''))
+    validate_plan(d, slot, when)
+    if new_daily(d) and when < stamp(d['platform_plan']['youtube']['publish_at']):
+        raise ValueError('DAILY_RELEASE_NOT_DUE')
     if (d.get('state') != 'APPROVED' or not ready(d) or when.tzinfo is None or not due(day, slot, when)
             or binding.get('platform') != 'youtube' or binding.get('privacy') != 'public'
             or len(binding.get('policy_sha256', '')) != 64 or binding.get('pending_sha256') != digest(pending)
@@ -135,6 +145,23 @@ def select(read, decisions, instant):
         if not slot or pub or d.get('daily_hold'):
             continue
         day, rid = d['target_date'], str(d['review_id'])
+        if new_daily(d):
+            try:
+                validate_plan(d, slot, instant)
+            except (TypeError, KeyError, ValueError, AttributeError):
+                continue
+            if (d.get('tiktok_cut') and any(
+                    o.get('review_id') != d['review_id'] and
+                    (p or o.get('state') in ('REJECTED','PENDING','APPROVED')) and
+                    d['tiktok_cut']['files_sha256']['short_tiktok.mp4'] in (
+                        (o.get('files_sha256') or {}).get('short_tiktok.mp4'),
+                        ((o.get('tiktok_cut') or {}).get('files_sha256') or {}).get('short_tiktok.mp4'))
+                    for o, p in records)):
+                continue
+            if slot == 'evening' and not any(
+                    s=='morning' and o['target_date']==day and ready(o) and o['state']!='REJECTED'
+                    for o, _, s in active):
+                continue
         if decisions.get(rid) != d or f'{day}T{HOURS[slot]:02d}:00' < START:
             continue
         if d.get('state') == 'PENDING':
@@ -159,6 +186,8 @@ def select(read, decisions, instant):
         if d.get('state') == 'PENDING' and not d.get('portfolio_delivery'):
             if instant.astimezone(ZONE).isoformat()[:16] < f'{day}T{HOURS[slot]+2:02d}:00':
                 result[rid] = ('queue', slot)
+            continue
+        if new_daily(d) and instant < stamp(d['platform_plan']['youtube']['publish_at']):
             continue
         if not ready(d) or not due(day, slot, instant):
             continue

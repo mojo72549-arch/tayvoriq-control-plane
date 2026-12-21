@@ -54,6 +54,14 @@ class ArchiveTest(unittest.TestCase):
         receipt['tiktok']['verified'] = False
         self.assertEqual(platform_receipts(receipt, {}, '123')['tiktok']['status'], 'MANUAL_UPLOAD_REQUIRED')
 
+    def test_tiktok_ids_are_tracked_without_copying_youtube_time(self):
+        row = dict(self.receipt(), tiktok_status='TIKTOK_PUBLISHED', decision_id='decision',
+                   tiktok_post_ids=['7721292633318149379'])
+        self.assertEqual(platform_receipts(row,{},'123')['tiktok']['status'],'UNVERIFIED')
+        tt = platform_receipts(row,{'decision_id':'decision'},'123')['tiktok']
+        self.assertEqual(tt['status'],'POST_IDS_RECEIVED')
+        self.assertIsNone(tt['published_at'])
+
     def test_archive_survives_queue_changes_and_repeated_builds(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

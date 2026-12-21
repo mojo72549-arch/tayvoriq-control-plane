@@ -180,6 +180,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           EVENT_ACTION: ${{ github.event.action }}
+          AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
           TICK_SLOT: ${{ github.event.client_payload.slot }}
           TICK_MODE: ${{ github.event.client_payload.mode }}
           TICK_DATE: ${{ github.event.client_payload.berlin_date }}
@@ -311,6 +312,8 @@ jobs:
                   slot, should = due, True
           auto = (tick or retry_wake) and bool(slot) and slot == window(now) and not rejection_selection
           from tayvoriq_portfolio_slot import reserved
+          if auto and os.getenv('AUTO_PAUSED','').strip().lower() not in ('','0','false'):
+              should = False
           if auto and (reserved(Path('.'), now) or any(owners(Path('requests'), f'{now:%Y%m%d}-{slot}-agentv2'))):
               should = False
           if slot not in {'morning','evening'}:

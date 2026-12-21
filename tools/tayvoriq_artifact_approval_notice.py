@@ -61,8 +61,15 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
             or youtube.get('url') != 'https://www.youtube.com/watch?v=' + youtube['video_id']):
         raise ValueError('CONFIRMED_YOUTUBE_PUBLICATION_REQUIRED')
     job = Path(job)
+    files = decision['files_sha256']
+    if decision.get('tiktok_cut'):
+        from tayvoriq_platform_plan import validate_plan, new_daily
+        if not new_daily(decision):
+            raise ValueError('UNBOUND_TIKTOK_CUT')
+        validate_plan(decision, decision['platform_plan']['slot'])
+        files = decision['tiktok_cut']['files_sha256']
     for name in ['short_tiktok.mp4', 'tiktok_caption.txt']:
-        if hashlib.sha256((job / name).read_bytes()).hexdigest() != decision['files_sha256'][name]:
+        if hashlib.sha256((job / name).read_bytes()).hexdigest() != files[name]:
             raise ValueError('APPROVED_REVIEW_FILE_CHANGED:' + name)
     caption = (job / 'tiktok_caption.txt').read_text(encoding='utf-8').strip()
     if not caption or len(caption.encode('utf-16-le')) // 2 > 4096:
@@ -93,13 +100,19 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
         message = sent('sendMessage', {'text':'✅ YouTube veröffentlicht\n\n' + youtube['url']})
         remember('youtube_message_id', message['message_id'])
     status = publication.get('tiktok_status')
+    if status == 'TIKTOK_EXPIRED':
+        if not handoff.get('tiktok_status_message_id'):
+            result = sent('sendMessage', {'text': 'TikTok-Zeitfenster abgelaufen. Kein Upload gestartet.'})
+            remember('tiktok_status_message_id', result['message_id'])
+        remember('state','DELIVERED')
+        return handoff
     if status in ('TIKTOK_PUBLISHED', 'TIKTOK_UNCONFIRMED'):
         if not handoff.get('tiktok_status_message_id'):
             if status == 'TIKTOK_PUBLISHED':
                 text = '✅ TikTok hat die Veröffentlichung bestätigt. Beitrag ' + str(publication['tiktok_post_ids'][0])
             else:
                 text = 'TikTok hat die Veröffentlichung noch nicht bestätigt. Bitte zuerst im Konto prüfen, um einen Doppelupload zu vermeiden.'
-            message = sent('sendMessage', {'text': text + '\n' + str(decision.get('title') or '')})
+            message = sent('sendMessage', {'text': text + '\n' + str((decision.get('platform_plan') or {}).get('tiktok', decision).get('title') or '')})
             remember('tiktok_status_message_id', message['message_id'])
         remember('state', 'DELIVERED')
         return handoff

@@ -117,7 +117,7 @@ def transfer(job, d, p, policy, save, *, api=account, media=PrivateMedia):
         path = job / 'short_tiktok.mp4'
         text = job / 'tiktok_caption.txt'
         for file in (path, text):
-            if file.is_symlink() or hashlib.sha256(file.read_bytes()).hexdigest() != d['files_sha256'][file.name]:
+            if file.is_symlink() or hashlib.sha256(file.read_bytes()).hexdigest() != (d['tiktok_cut'] if daily.new_daily(d) else d)['files_sha256'][file.name]:
                 raise ValueError('TIKTOK_ASSET_CHANGED')
         caption = text.read_text(encoding='utf-8').strip()
         try:

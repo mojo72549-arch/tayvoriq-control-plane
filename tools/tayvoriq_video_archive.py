@@ -70,6 +70,13 @@ def platform_receipts(publication, approval, review_id):
             and re.fullmatch(r'https://www\.tiktok\.com/@[\w.]+/video/\d+', str(tt.get('url') or ''))
             and dated(tt.get('published_at'))):
         tiktok = {'status': 'PUBLISHED', 'url': tt['url'], 'published_at': tt['published_at']}
+    elif (publication.get('tiktok_status') == 'TIKTOK_PUBLISHED'
+          and publication.get('decision_id') and publication['decision_id'] == approval.get('decision_id')
+          and isinstance(publication.get('tiktok_post_ids'), list)
+          and publication['tiktok_post_ids'] and all(re.fullmatch(r'[1-9]\d{15,20}',str(i))
+                                                       for i in publication['tiktok_post_ids'])):
+        # Never borrow the YouTube timestamp or use the API poll as the upload time.
+        tiktok.update(status='POST_IDS_RECEIVED', post_ids=publication['tiktok_post_ids'])
     elif (publication.get('tiktok_status') == 'MANUAL_UPLOAD_REQUIRED'
           or approval.get('tiktok_status') == 'MANUAL_UPLOAD_REQUIRED'):
         tiktok['status'] = 'MANUAL_UPLOAD_REQUIRED'
@@ -158,6 +165,18 @@ def build(root):
                 record['source_context_sha256'] = record['source_context_sha256'] or approval.get('source_context_sha256')
                 record['history'].append({'state': 'VIDEO_APPROVED', 'at': approval.get('decided_at'),
                                           'actor': approval.get('decided_via')})
+        paired = approval.get('platform_plan') or {}
+        if paired.get('policy') == 'PLATFORM_TRENDS_V1' and all(paired.get(p) for p in platforms):
+            record['slot'] = paired['slot']
+            record['trend_scope'] = paired['youtube']['scope']
+            record['topic'] = paired['youtube']['title']
+            record['source_context'] = paired['youtube']['source_context']
+            record['sources'] = record['source_context']['sources']
+            for platform, entry in platforms.items():
+                brief = paired[platform]
+                entry.update(topic=brief['title'], trend_scope=brief['scope'],
+                             sources=brief['source_context']['sources'],
+                             source_context_sha256=brief['source_context_sha256'])
         if review_delivered and review_url:
             for platform in ('youtube', 'tiktok'):
                 record['videos'][platform] = record['videos'][platform] or review_url + f'short_{platform}.mp4'
