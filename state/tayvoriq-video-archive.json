@@ -64,6 +64,68 @@
       "workflow_complete": true
     },
     {
+      "review_id": "50676500106",
+      "request_id": "weltall-finsternis-v1-20261221",
+      "run_id": 50676500106,
+      "topic": "So sieht eine Mondfinsternis vom Mond aus",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-21T12:01:32.109034+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=rcY_MfuVjfY",
+          "video_id": "rcY_MfuVjfY",
+          "published_at": "2026-12-21T12:01:32.109034+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "87bffbba185b7246c27a23e086180e087970dcd6521bf7cb056666219680dea5",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-21T13:01:19.179717+01:00",
+          "actor": "owner_daily_schedule"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-21T12:01:32.109034+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/50676500106.json"
+      },
+      "control_center_release": {
+        "id": "finsternis-50676500106",
+        "review_id": 50676500106
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "50523895209",
       "request_id": null,
       "run_id": 50523895209,
