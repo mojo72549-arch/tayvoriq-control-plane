@@ -155,6 +155,10 @@ def catalog(root=Path("config/story-episodes")):
     episodes = []
     for path in sorted(root.glob("*.json")):
         plan = json.loads(path.read_text())
+        # Fiction shares the directory and is never an eligible factual explainer.
+        if (isinstance(plan, dict) and plan.get('profile') == 'everyday_fiction_v1'
+                and plan.get('content_type') == 'fiction'):
+            continue
         validate_plan(plan)
         episodes.append(plan)
     return episodes

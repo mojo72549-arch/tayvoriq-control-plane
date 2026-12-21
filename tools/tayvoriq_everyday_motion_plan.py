@@ -33,7 +33,20 @@ def compile_episode(plan):
     if len(casts) != len(scenes) or any(set(c) - characters.keys() for c in casts):
         raise ValueError('CAST_REFERENCE_MISSING')
     fps, cursor, shots = 24, 0, []
-    for scene, cast in zip(scenes, casts):
+    # A shorter pilot cut has its own narration timings. Preserve the locked
+    # full-length storyboard and validate both timelines independently.
+    storyboard = scenes
+    if plan.get('review_cut') and any('planned_from' in s for s in scenes):
+        previous = None
+        for scene in scenes:
+            if (not all(k in scene for k in ('planned_from','planned_to','planned_visual'))
+                    or not 0 <= scene['from'] < scene['to'] <= plan['review_cut']['duration']
+                    or previous is not None and not 0 <= scene['from'] - previous <= .26):
+                raise ValueError('SCENE_TIMING_INVALID')
+            previous = scene['to']
+        storyboard = [dict(s, **{'from':s['planned_from'],'to':s['planned_to'],'visual':s['planned_visual']})
+                      for s in scenes]
+    for scene, cast in zip(storyboard, casts):
         if scene['from'] != cursor or scene['to'] <= cursor:
             raise ValueError('SCENE_TIMING_INVALID')
         duration = scene['to'] - cursor

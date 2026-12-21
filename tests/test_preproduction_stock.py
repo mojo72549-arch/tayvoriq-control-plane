@@ -10,14 +10,14 @@ import tayvoriq_preproduction as stock
 
 class PreproductionTest(unittest.TestCase):
     def test_a_status_write_conflict_reloads_a_new_repair_binding(self):
-        row=dict(episode_id='story-one',run_id=10,state='QUEUED')
+        row=dict(episode_id='story-one',request_id='story-one-today',run_id=10,state='QUEUED')
         initial=dict(sha='old',data=dict(schema='tayvoriq-preproduction-v1',items=[row]))
         replacement=deepcopy(initial);replacement['sha']='new';replacement['data']['items'][0]['run_id']=11
         seen=[]
         def finish(item,allow_admission):
             seen.append(item['run_id']);item['state']='STOCKED'
         conflict=stock.urllib.error.HTTPError('url',409,'changed',{},None)
-        with patch.object(stock,'read',side_effect=[initial,replacement]),patch.object(stock,'advance',side_effect=finish),\
+        with patch.object(stock,'read',side_effect=[initial,{'data':{'batches':[]}},replacement,{'data':{'batches':[]}}]),patch.object(stock,'advance',side_effect=finish),\
                 patch.object(stock,'api',side_effect=[conflict,{}]) as api,patch.object(stock.time,'sleep'):
             stock.main()
         self.assertEqual(seen,[10,11])

@@ -12,6 +12,7 @@ import tayvoriq_platform_trends as trends
 from tayvoriq_platform_plan import load, write, prepare, register, digest, validate_plan, ROOT
 from tayvoriq_platform_bundle import pack, restore_pair
 import tayvoriq_daily_shorts as daily
+from tayvoriq_platform_produce import accept, replay, finalize
 from tayvoriq_portfolio_slot import dated_owner
 from tayvoriq_portfolio_telegram_release import deliver_review, plan
 
@@ -87,6 +88,28 @@ def fixture(folder, brief, platform, rid):
 
 
 class DatedReleaseTest(unittest.TestCase):
+    def test_native_finalization_preserves_contract_and_rejects_different_topic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            h='a'*64
+            b=dict(title='Neuer Zug',source_context_sha256=h,payoff='Die Auflösung')
+            r=dict(request_id='test',topic=b['title'])
+            contract=dict(r,source_context_sha256=h)
+            text=dict(retention_contract_v5=contract,script='Wie geht das? So.',
+                      youtube_metadata=dict(title='Wie geht das?',description='Die Erklärung'),
+                      tiktok_metadata=dict(caption='Sieh genau hin.'),
+                      scenes=[dict(spoken_chunk='Wie geht das?',visual_query='train'),
+                              dict(spoken_chunk='So.',visual_query='rail')])
+            write(root/'job.json',dict(text_package=text,render_status='DONE',quality_report={'passed':True},
+                  variants={k:dict(text_package=text) for k in ('youtube_shorts','tiktok')}))
+            write(root/'preapproval_ai_audit.json',{'passed':True})
+            with patch('tayvoriq_platform_produce.subprocess.check_output',return_value=b'SHA256='+b'a'*64):
+                finalize(root,'youtube',r,b,'42')
+            self.assertEqual(load(root/'treatment.json',{})['hook'],'Wie geht das?')
+            self.assertEqual(load(root/'job.json',{})['text_package']['retention_contract_v5'],contract)
+            with self.assertRaisesRegex(ValueError,'UNCONFIRMED_RENDER'):
+                finalize(root,'youtube',r,dict(b,title='Other'),'42')
+
     def test_real_v8_with_offline_fixtures_and_two_independent_packages(self):
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
             Path('tools').symlink_to(BASE/'tools',target_is_directory=True)
@@ -107,6 +130,19 @@ class DatedReleaseTest(unittest.TestCase):
             prepare(day,'morning')
             p=load(Path('.platform-private')/f'{day}-morning.json',{})
             self.assertNotEqual(p['youtube']['title'],p['tiktok']['title'])
+            private=Path('.platform-private')
+            queue=load(private/'queue.json',{})
+            with self.assertRaisesRegex(ValueError,'INVALID_QUEUE'):
+                accept(dict(queue,publication_authorized=True),datetime.now(timezone.utc))
+            with self.assertRaisesRegex(ValueError,'STALE_QUEUE'):
+                accept(queue,datetime.now(timezone.utc)+timedelta(hours=3))
+            private.rename('inbox')
+            p=replay(Path('inbox'))
+            for platform in trends.PLATFORMS:
+                req=load(private/f'{day}-morning-{platform}-request.json',{})
+                self.assertEqual(req['retention_contract_sha256'],digest({**p[platform]['retention'],
+                                                                       'next_episode_queue_status':None}))
+                self.assertEqual(req['source_context']['platform_production']['target'],platform)
             jobs={x:Path(x) for x in trends.PLATFORMS}
             for i, platform in enumerate(jobs):
                 fixture(jobs[platform],p[platform],platform,123+i)

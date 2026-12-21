@@ -92,14 +92,17 @@ def make_plan(selected, history, signals, day, slot, now, prior):
         # TikTok transfer needs the public YouTube receipt as an existing safety condition.
         due = start + timedelta(minutes=max(chosen['youtube']['offset'], lead['offset']))
         require(until > max(now, due), 'SOURCE_WILL_EXPIRE')
+        direction = ('Suchfrage im Titel, Motiv und Frage sofort zeigen, dann Mechanismus und Auflösung.'
+                     if p=='youtube' else 'Effekt im ersten Bild. Schneller Gegenbeweis, wechselnde Einstellungen und Auflösung.')
+        # Keep the verified evidence, but give each native renderer its own locked direction.
+        ctx = {**ctx, 'platform_production': {'target':p, 'direction':direction}}
         plan[p] = dict(title=c['title'], scope=c['trend_scope'], requested_at=now.isoformat(),
                        source_context=ctx, source_context_sha256=digest(ctx), angle=c['content_angle'],
                        bridge=bridge(c,p,prior,now), retention=request_fields_from_trend(c),
                        hook=c['primary_hook'], payoff=c['explanation_core'], follow_reason=c['follow_reason'],
                        demand=lead['demand'], publish_at=due.isoformat(), expires_at=until.isoformat(),
                        target_seconds=[28,45] if p=='youtube' else [65,85],
-                       direction=('Suchfrage im Titel, Motiv und Frage sofort zeigen, dann Mechanismus und Auflösung.'
-                                  if p=='youtube' else 'Effekt im ersten Bild. Schneller Gegenbeweis, wechselnde Einstellungen und Auflösung.'))
+                       direction=direction)
     if plan['youtube']['title'] != plan['tiktok']['title']:
         duplicate_guard(plan['tiktok'], [plan['youtube']])
     return plan
@@ -160,11 +163,18 @@ def prepare(day, slot):
         request = dict(b['retention'], request_id=f'trends-{day}-{slot}-{p}', topic=b['title'],
                        source_context=b['source_context'], source_context_sha256=b['source_context_sha256'],
                        content_angle=b['angle'], trend_scope=b['scope'], retention_contract_version='v5',
+                       retention_contract_sha256=digest({**b['retention'],'next_episode_queue_status':None}),
                        quality_gates_weakened=False, approval_required_before_youtube_publish=True,
                        target_platform=p, platform_brief_sha256=digest(b), platform_plan_sha256=digest(plan),
                        production_direction=b['direction'], target_seconds=b['target_seconds'], bridge=b['bridge'])
         write(PRIVATE/f'{day}-{slot}-{p}-request.json', request)
+    # Only queue.json travels to the private worker. It replays the source and ranking gates.
+    write(PRIVATE/'queue.json', dict(policy=VERSION, target_date=day, slot=slot,
+          topics={p:plan[p]['title'] for p in PLATFORMS}, requested_at=now.isoformat(),
+          research=load(Path(f'state/tayvoriq-verified-research-{slot}.json'),{}),
+          signals=signals, bridges=load(PRIVATE/'bridges.json',[]), publication_authorized=False))
     print(path, digest(plan))
+    return plan
 
 
 def register(plan, proof):
