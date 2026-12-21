@@ -54,6 +54,37 @@ env:
   TAYVORIQ_AUTO_PAUSED: ${{ vars.TAYVORIQ_AUTO_PAUSED }}
 
 jobs:
+  intake:
+    if: (github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && vars.TAYVORIQ_AUTO_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency:
+      group: tayvoriq-pair-intake
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify the original private run and both immutable bindings
+        env:
+          STUDIO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: python tools/tayvoriq_platform_intake.py
+      - name: Register all three records atomically or retry on the next tick
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- state/tayvoriq-portfolio-backlog.json; then exit 0; fi
+          git add -- state/tayvoriq-portfolio-backlog.json state/tayvoriq-preproduction.json .automation/tayvoriq-artifact-decisions/
+          test "$(git diff --cached --name-only | wc -l)" = 3
+          git config user.name "TAYVORIQ Portfolio"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Register verified native cuts for the next daily release"
+          git push origin HEAD:main
+
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5

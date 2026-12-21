@@ -2,6 +2,7 @@
 from contextlib import chdir
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import base64
 import json
 import shutil
 import tempfile
@@ -12,6 +13,7 @@ import tayvoriq_platform_trends as trends
 from tayvoriq_platform_plan import load, write, prepare, register, digest, validate_plan, ROOT
 from tayvoriq_platform_bundle import pack, restore_pair
 import tayvoriq_daily_shorts as daily
+import tayvoriq_platform_intake as intake
 from tayvoriq_platform_produce import accept, replay, finalize
 from tayvoriq_portfolio_slot import dated_owner
 from tayvoriq_portfolio_telegram_release import deliver_review, plan
@@ -88,6 +90,33 @@ def fixture(folder, brief, platform, rid):
 
 
 class DatedReleaseTest(unittest.TestCase):
+    def test_private_receipt_requires_verified_run_parent_and_green_pin(self):
+        day='2026-12-22'
+        key=f'trends-{day}-morning'
+        plan=dict(target_date=day,slot='morning')
+        proof=dict(review_id=123,portfolio_release_id=key+'-123',tiktok_cut=dict(review_id=123),studio_sha='a'*40)
+        run=dict(id=123,status='completed',conclusion='failure',event='push',path=intake.WORKFLOW,
+                 head_branch='main',head_sha='c'*40,repository=dict(full_name=intake.STUDIO))
+        def get(path):
+            if path.startswith('git/ref/'):
+                return {'ref':'refs/heads/portfolio/'+key,'object':{'sha':'b'*40}}
+            if path.startswith('git/commits/'):
+                return dict(message='Archive checked platform pair '+key+'-123',parents=[dict(sha='c'*40)])
+            if path.startswith('actions/'):
+                return run
+            value=proof if 'binding.json' in path else plan
+            return dict(type='file',encoding='base64',content=base64.b64encode(json.dumps(value).encode()))
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.object(intake,'register') as save:
+            write(intake.BACKLOG,{'batches':[]})
+            write(intake.GREEN,dict(implementation_sha='a'*40,full_preflight_passed=True))
+            with self.assertRaisesRegex(ValueError,'UNVERIFIED_WORKER'):
+                intake.receive(day,'morning',get)
+            save.assert_not_called()
+            run['conclusion']='success'
+            self.assertTrue(intake.receive(day,'morning',get))
+            save.assert_called_once_with(plan,dict(proof,studio_asset_sha='b'*40))
+            self.assertEqual(intake.candidate(datetime(2026,12,21,23)),(day,'morning'))
+
     def test_native_finalization_preserves_contract_and_rejects_different_topic(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
