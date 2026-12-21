@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from tayvoriq_platform_trends import (PRIVATE, VERSION, PLATFORMS, HOURS, ZONE, stamp, digest, load,
-                                      rank, winners, read_inputs)
+                                      rank, winners, read_inputs, space_titles)
 from tayvoriq_global_duplicate_gate_v1 import run_gate, compare
 from tayvoriq_artifact_approval import validate_portfolio_binding
 from tayvoriq_retention_v5 import request_fields_from_trend
@@ -76,7 +76,7 @@ def make_plan(selected, history, signals, day, slot, now, prior):
             'OUTSIDE_PREPARATION_WINDOW')
     require(2 <= len(selected) <= 5, 'NO_FILL')
     ranked = rank(selected, slot, signals, history, now)
-    chosen = winners(ranked)
+    chosen = winners(ranked, youtube_titles=space_titles(selected))
     plan = dict(policy=VERSION, target_date=day, slot=slot)
     for p in PLATFORMS:
         lead = chosen[p]
@@ -96,7 +96,7 @@ def make_plan(selected, history, signals, day, slot, now, prior):
                      if p=='youtube' else 'Effekt im ersten Bild. Schneller Gegenbeweis, wechselnde Einstellungen und Auflösung.')
         # Keep the verified evidence, but give each native renderer its own locked direction.
         ctx = {**ctx, 'platform_production': {'target':p, 'direction':direction}}
-        plan[p] = dict(title=c['title'], scope=c['trend_scope'], requested_at=now.isoformat(),
+        plan[p] = dict(title=c['title'], scope=c['trend_scope'], category=c.get('category'), requested_at=now.isoformat(),
                        source_context=ctx, source_context_sha256=digest(ctx), angle=c['content_angle'],
                        bridge=bridge(c,p,prior,now), retention=request_fields_from_trend(c),
                        hook=c['primary_hook'], payoff=c['explanation_core'], follow_reason=c['follow_reason'],
@@ -115,6 +115,8 @@ def validate_plan(d, slot, instant=None):
     require(plan.get('policy') == VERSION and plan.get('slot') == slot and plan.get('target_date') == d['target_date']
             and d.get('platform_plan_sha256') == digest(plan), 'PLATFORM_PLAN_REQUIRED')
     yt, tt = plan['youtube'], plan['tiktok']
+    require(yt.get('scope') == 'science_future' and yt.get('category') == 'weltall',
+            'YOUTUBE_SPACE_TOPIC_REQUIRED')
     require(yt['title'] == d['title'] and yt['source_context_sha256'] == d['source_context_sha256'],
             'YOUTUBE_BRIEF_CHANGED')
     require(stamp(tt['publish_at']) - stamp(yt['publish_at']) >= timedelta(minutes=30),

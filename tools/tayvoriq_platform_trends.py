@@ -185,14 +185,24 @@ def rank(candidates, slot, signals, history, now):
     return scores
 
 
-def winners(scores):
-    yt, tt = (scores[p][0] for p in PLATFORMS)
+def space_titles(candidates):
+    # The science scope alone also includes unrelated technology and research.
+    return {c['title'] for c in candidates
+            if c.get('trend_scope') == 'science_future' and c.get('category') == 'weltall'}
+
+
+def winners(scores, *, youtube_titles=None):
+    # Constrain only YouTube. Keep TikTok's native ranking and shared-topic rule.
+    youtube = [r for r in scores['youtube'] if youtube_titles is None or r['title'] in youtube_titles]
+    if not youtube:
+        raise ValueError('YOUTUBE_SPACE_TOPIC_REQUIRED')
+    yt, tt = youtube[0], scores['tiktok'][0]
     if yt['title'] == tt['title'] and min(yt['demand'], tt['demand']) < 50:
-        # Keep the stronger native lead. No fallback mirroring when one slot is empty.
-        if (yt['demand'], yt['score']) >= (tt['demand'], tt['score']):
-            tt = next((r for r in scores['tiktok'] if r['title'] != yt['title']), None)
+        alternate = next((r for r in youtube if r['title'] != tt['title']), None)
+        if alternate and (yt['demand'], yt['score']) < (tt['demand'], tt['score']):
+            yt = alternate
         else:
-            yt = next((r for r in scores['youtube'] if r['title'] != tt['title']), None)
+            tt = next((r for r in scores['tiktok'] if r['title'] != yt['title']), None)
     return {'youtube': yt, 'tiktok': tt}
 
 
@@ -200,7 +210,8 @@ def annotate(selected, slot):
     now = datetime.now(timezone.utc)
     signals, history = read_inputs(now)
     scores = rank(selected, slot, signals, history, now)
-    chosen = winners(scores)
+    # Other V8 callers can still research general stories. Daily pairs require space in make_plan.
+    chosen = winners(scores, youtube_titles=space_titles(selected) or None)
     for c in selected:
         c['source_context']['platform_selection'] = {
             'policy': VERSION, 'targets': [p for p, r in chosen.items() if r and r['title'] == c['title']],

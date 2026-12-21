@@ -52,6 +52,24 @@ class RankTest(unittest.TestCase):
             self.assertNotEqual(self.choose([yt,bad])['tiktok']['title'],'b')
         self.assertEqual([x['title'] for x in self.choose([yt,tt]).values()],['b','b'])
 
+    def test_youtube_stays_in_space_even_with_a_stronger_unrelated_trend(self):
+        moon, gaming = self.items
+        moon.update(trend_scope='science_future', category='weltall')
+        gaming.update(trend_scope='creator_media', category='gaming')
+        signals = [signal('youtube','b'), signal('tiktok','b')]
+        for slot in trends.HOURS:
+            scores = trends.rank(self.items,slot,signals,[],NOW)
+            self.assertEqual(scores['youtube'][0]['title'],'b')
+            pair = trends.winners(scores,youtube_titles=trends.space_titles(self.items))
+            self.assertEqual([x['title'] for x in pair.values()],['a','b'])
+        # A TikTok lead on the only space story cannot force a non-space YouTube choice.
+        scores = trends.rank(self.items,'morning',[signal('tiktok','a')],[],NOW)
+        pair = trends.winners(scores,youtube_titles=trends.space_titles(self.items))
+        self.assertEqual([x['title'] for x in pair.values()],['a','b'])
+        for wrong in [dict(moon,category='labor'),dict(moon,trend_scope='business_economy')]:
+            with self.assertRaisesRegex(ValueError,'YOUTUBE_SPACE_TOPIC_REQUIRED'):
+                trends.winners(scores,youtube_titles=trends.space_titles([wrong,gaming]))
+
     def test_window_platform_and_video_deduplication(self):
         rows = [observation(0,h=h) for h in (23,24,25,29,71,73,78,167,168,173)]
         rows += [observation(0,'tiktok',24),observation(1,views=0),dict(observation(9),source='tiktok_studio')]
@@ -159,6 +177,8 @@ class DatedReleaseTest(unittest.TestCase):
             prepare(day,'morning')
             p=load(Path('.platform-private')/f'{day}-morning.json',{})
             self.assertNotEqual(p['youtube']['title'],p['tiktok']['title'])
+            self.assertEqual(p['youtube']['category'],'weltall')
+            self.assertEqual(p['tiktok']['category'],'metal_tariff')
             private=Path('.platform-private')
             queue=load(private/'queue.json',{})
             with self.assertRaisesRegex(ValueError,'INVALID_QUEUE'):
@@ -187,6 +207,9 @@ class DatedReleaseTest(unittest.TestCase):
             self.assertNotEqual((target/'short_youtube.mp4').read_bytes(),(target/'tiktok/short_tiktok.mp4').read_bytes())
             at=datetime.fromisoformat(p['youtube']['publish_at'])
             self.assertTrue(dated_owner(Path('.'),at.date(),'morning'))
+            off_topic=dict(p,youtube=dict(p['youtube'],category='robotics'))
+            with self.assertRaisesRegex(ValueError,'YOUTUBE_SPACE_TOPIC_REQUIRED'):
+                validate_plan(dict(d,platform_plan=off_topic,platform_plan_sha256=digest(off_topic)),'morning',at)
             self.assertEqual(plan(Path('.'),preview=at)[0]['review_id'],'123')
             with self.assertRaises(ValueError):
                 validate_plan(dict(d,platform_plan_sha256='0'*64),'morning',at)
