@@ -2,6 +2,68 @@
   "schema": "tayvoriq-video-archive-v1",
   "records": [
     {
+      "review_id": "50676974259",
+      "request_id": "weltall-saturn-v1-20261221",
+      "run_id": 50676974259,
+      "topic": "Warum verschwinden Saturns Ringe?",
+      "slot": null,
+      "production_date": null,
+      "published_at": "2026-12-21T06:01:23.091677+00:00",
+      "state": "PUBLISHED",
+      "fully_published": false,
+      "publication_offered": false,
+      "platforms": {
+        "youtube": {
+          "status": "PUBLISHED",
+          "url": "https://www.youtube.com/watch?v=NYwCE_vvEoo",
+          "video_id": "NYwCE_vvEoo",
+          "published_at": "2026-12-21T06:01:23.091677+00:00"
+        },
+        "tiktok": {
+          "status": "MANUAL_UPLOAD_REQUIRED",
+          "url": null,
+          "published_at": null
+        }
+      },
+      "review_url": null,
+      "videos": {},
+      "sources": [],
+      "source_context": null,
+      "script": null,
+      "script_kind": "source_context_draft",
+      "final_scripts": null,
+      "source_context_sha256": "a923071e7e5e55c0e33dd5068f12ac1fdf277282a499eff371286570bd90b09c",
+      "history": [
+        {
+          "state": "VIDEO_APPROVED",
+          "at": "2026-12-21T07:01:11.599213+01:00",
+          "actor": "owner_daily_schedule"
+        },
+        {
+          "state": "YOUTUBE_PUBLISHED",
+          "at": "2026-12-21T06:01:23.091677+00:00",
+          "actor": "stored_platform_receipt"
+        }
+      ],
+      "quality": null,
+      "tools": null,
+      "metrics": {},
+      "evidence": {
+        "publication": ".automation/tayvoriq-publications/50676974259.json"
+      },
+      "control_center_release": {
+        "id": "saturn-50676974259",
+        "review_id": 50676974259
+      },
+      "required_platforms": [
+        "youtube"
+      ],
+      "optional_platforms": [
+        "tiktok"
+      ],
+      "workflow_complete": true
+    },
+    {
       "review_id": "50523895209",
       "request_id": null,
       "run_id": 50523895209,
