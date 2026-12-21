@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-artifact-approval",
-  "state": "PENDING",
+  "state": "APPROVED",
   "review_channel": "portfolio_telegram",
   "portfolio_release_id": "finsternis-50676500106",
   "review_id": 50676500106,
@@ -42,5 +42,15 @@
     "review_id": 50676500106,
     "master_sha256": "807d320464f260f8acb2459390faa5bef33fea15b63fdaf443a183a073923561",
     "schedule_commit": "a2de73365d4f2f31b78b6ca768bed9c4a184c9fb"
+  },
+  "decided_via": "owner_daily_schedule",
+  "decided_at": "2026-12-21T13:01:19.179717+01:00",
+  "decision_id": "daily-youtube-2026-12-21-evening-50676500106",
+  "daily_release": {
+    "slot": "evening",
+    "platform": "youtube",
+    "privacy": "public",
+    "policy_sha256": "0d9c3e03444502bbd27f230caffd929f7b0497d321fa7de4b3852b68d40412fc",
+    "pending_sha256": "5780882db3b9cbf0c07f57f4d7b9be93efbe8efca615a1a60953acab3789aa78"
   }
 }
