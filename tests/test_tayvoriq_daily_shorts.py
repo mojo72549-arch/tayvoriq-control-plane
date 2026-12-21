@@ -49,6 +49,40 @@ class DailyTest(unittest.TestCase):
         self.assertTrue(daily.due('2026-12-16','evening',self.at.replace(day=16,hour=19)))
         self.assertFalse(daily.due('2026-12-16','evening',self.at.replace(day=16,hour=17)))
 
+    def test_eclipse_moves_one_review_and_keeps_evening_lock(self):
+        self.day = '2026-12-21'
+        self.at = self.at.replace(day=21, hour=13)
+        morning = self.add(125, 'morning')
+        evening = self.add(50676500106, 'evening')
+        sha = '807d320464f260f8acb2459390faa5bef33fea15b63fdaf443a183a073923561'
+        evening.update(request_id='weltall-finsternis-v1-20261221', planned_time='13:00',
+                       schedule_request=dict(mode=daily.VIA, platform='youtube', visibility='public',
+                           timezone='Europe/Berlin', scheduled_for='2026-12-21T13:00:00+01:00',
+                           review_id=50676500106, master_sha256=sha))
+        evening['files_sha256']['short_youtube.mp4'] = sha
+        self.files[daily.BACKLOG]['batches'][-1]['items'][0].update(
+            request_id=evening['request_id'], preview_sha256=sha)
+        self.files[daily.STOCK]['items'][-1]['request_id'] = evening['request_id']
+        self.assertFalse(self.select())
+        morning.update(state='APPROVED', decision_id='morning-receipt')
+        self.files[daily.PUBLICATIONS / '125.json'] = dict(state='YOUTUBE_PUBLISHED',
+            decision_id='morning-receipt', youtube_verification={'visibility': 'public'})
+        self.assertEqual(self.select(), {'50676500106': ('publish', 'evening')})
+        approved = daily.authorization(evening, 'evening', self.files[daily.POLICY], self.at)
+        daily.validate_portfolio_authority(approved, '50676500106')
+        self.assertTrue(daily.due(self.day, 'evening', self.at.replace(hour=14, minute=59), evening))
+        for h, m in [(12, 59), (15, 0), (17, 0), (18, 30)]:
+            self.assertFalse(daily.due(self.day, 'evening', self.at.replace(hour=h, minute=m), evening))
+        for key, value in [('review_id', 126), ('master_sha256', 'e'*64), ('scheduled_for', '17:00')]:
+            with patch.dict(evening['schedule_request'], {key: value}):
+                self.assertFalse(self.select())
+        with patch.dict(evening, daily_hold=True):
+            self.assertFalse(self.select())
+        self.files[daily.PUBLICATIONS / '50676500106.json'] = {'state': 'UPLOAD_STARTED'}
+        self.assertFalse(self.select())
+        self.assertFalse(daily.due('2026-12-22', 'evening', self.at.replace(day=22)))
+        self.assertTrue(daily.due('2026-12-22', 'evening', self.at.replace(day=22, hour=17)))
+
     def test_timezone_boundary_and_expiry(self):
         self.assertEqual(self.select(), {'123': ('publish', 'morning')})
         self.assertTrue(daily.due('2027-07-12', 'morning', datetime(2027, 7, 12, 5, tzinfo=timezone.utc)))

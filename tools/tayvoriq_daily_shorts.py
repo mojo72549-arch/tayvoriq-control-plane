@@ -88,10 +88,29 @@ def ready(d):
             and delivery.get('message_id') == m and delivery.get('buttons_confirmed') is True)
 
 
-def due(day, slot, instant):
+def slot_hour(day, slot):
+    # Keep historical receipts verifiable without moving the standing schedule.
+    if slot == 'evening':
+        return {'2026-12-16': 19, '2026-12-21': 13}.get(day, HOURS[slot])
+    return HOURS.get(slot)
+
+
+def due(day, slot, instant, decision=None):
     local = instant.astimezone(ZONE)
-    # The first verified evening receipt predates the new Berlin schedule.
-    hour = 19 if day == '2026-12-16' and slot == 'evening' else HOURS.get(slot)
+    hour = slot_hour(day, slot)
+    if (day, slot) == ('2026-12-21', 'evening'):
+        # This is the original evening reservation, moved once for the lunar eclipse.
+        d = decision or {}
+        request = d.get('schedule_request') or {}
+        if not (d.get('review_id') == request.get('review_id') == 50676500106
+                and d.get('request_id') == 'weltall-finsternis-v1-20261221'
+                and d.get('planned_time') == '13:00'
+                and request.get('scheduled_for') == '2026-12-21T13:00:00+01:00'
+                and request.get('timezone') == ZONE.key and request.get('mode') == VIA
+                and request.get('platform') == 'youtube' and request.get('visibility') == 'public'
+                and request.get('master_sha256') == (d.get('files_sha256') or {}).get('short_youtube.mp4')
+                == '807d320464f260f8acb2459390faa5bef33fea15b63fdaf443a183a073923561'):
+            return False
     return (local.date().isoformat() == day and hour is not None and hour <= local.hour < hour+2
             and f'{day}T{hour:02d}:00' >= START)
 
@@ -102,7 +121,7 @@ def authorization(d, slot, policy, instant):
     validate_plan(d, slot, instant)
     if new_daily(d) and instant < stamp(d['platform_plan']['youtube']['publish_at']):
         raise ValueError('DAILY_RELEASE_NOT_DUE')
-    if not enabled(policy) or not due(day, slot, instant) or d.get('state') != 'PENDING' or not ready(d):
+    if not enabled(policy) or not due(day, slot, instant, d) or d.get('state') != 'PENDING' or not ready(d):
         raise ValueError('DAILY_RELEASE_NOT_DUE')
     return {**d, 'state': 'APPROVED', 'decided_via': VIA, 'decided_at': instant.isoformat(),
             'decision_id': f'daily-youtube-{day}-{slot}-{rid}',
@@ -123,7 +142,7 @@ def validate_portfolio_authority(d, rid):
     validate_plan(d, slot, when)
     if new_daily(d) and when < stamp(d['platform_plan']['youtube']['publish_at']):
         raise ValueError('DAILY_RELEASE_NOT_DUE')
-    if (d.get('state') != 'APPROVED' or not ready(d) or when.tzinfo is None or not due(day, slot, when)
+    if (d.get('state') != 'APPROVED' or not ready(d) or when.tzinfo is None or not due(day, slot, when, d)
             or binding.get('platform') != 'youtube' or binding.get('privacy') != 'public'
             or len(binding.get('policy_sha256', '')) != 64 or binding.get('pending_sha256') != digest(pending)
             or d.get('decision_id') != f'daily-youtube-{day}-{slot}-{rid}'):
@@ -162,7 +181,8 @@ def select(read, decisions, instant):
                     s=='morning' and o['target_date']==day and ready(o) and o['state']!='REJECTED'
                     for o, _, s in active):
                 continue
-        if decisions.get(rid) != d or f'{day}T{HOURS[slot]:02d}:00' < START:
+        hour = slot_hour(day, slot)
+        if decisions.get(rid) != d or f'{day}T{hour:02d}:00' < START:
             continue
         if d.get('state') == 'PENDING':
             if any(k in d for k in ('decided_via', 'decided_at', 'decision_id', 'daily_release')):
@@ -184,12 +204,12 @@ def select(read, decisions, instant):
         if len(peers) != 1:
             continue
         if d.get('state') == 'PENDING' and not d.get('portfolio_delivery'):
-            if instant.astimezone(ZONE).isoformat()[:16] < f'{day}T{HOURS[slot]+2:02d}:00':
+            if instant.astimezone(ZONE).isoformat()[:16] < f'{day}T{hour+2:02d}:00':
                 result[rid] = ('queue', slot)
             continue
         if new_daily(d) and instant < stamp(d['platform_plan']['youtube']['publish_at']):
             continue
-        if not ready(d) or not due(day, slot, instant):
+        if not ready(d) or not due(day, slot, instant, d):
             continue
         if slot == 'evening':
             morning = [(o, p) for o, p, s in active if s == 'morning' and o['target_date'] == day]

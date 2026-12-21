@@ -143,11 +143,13 @@ export async function requestResearchTick(scheduledTime, env, timestamp = Date.n
 // dated stock, owner policy, veto, verified bytes and the one-shot ledger.
 export async function requestShortsTick(scheduledTime, env, timestamp = Date.now(), fetcher = fetch) {
   if (!Number.isFinite(scheduledTime) || scheduledTime > timestamp || timestamp - scheduledTime >= 5 * 60_000) return false;
-  const {minute} = clockParts(scheduledTime);
+  const {day, minute} = clockParts(scheduledTime);
   const hour = Math.floor(minute / 60);
   // Berlin publication slots, plus their half-hour retries within the two-hour window.
   const wake = hour === 6 && minute % 60 === 0;
-  if (!wake && !([7, 8, 17, 18].includes(hour) && minute % 30 === 0)) return false;
+  // Keep the 17:00 inventory check. Only the publisher can authorize the moved master.
+  const eclipse = day === '2026-12-21' && (hour === 13 || hour === 14);
+  if (!wake && !((eclipse || [7, 8, 17, 18].includes(hour)) && minute % 30 === 0)) return false;
   const response = await fetcher('https://api.github.com/repos/' + env.GITHUB_REPOSITORY + '/dispatches', {
     method: 'POST', signal: AbortSignal.timeout(8000),
     headers: {Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json',

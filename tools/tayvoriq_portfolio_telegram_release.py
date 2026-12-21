@@ -62,8 +62,9 @@ def plan(root, *, check_pending=False, schedule=False, preview=None):
         selected = daily.select(lambda path: read(root / path), daily.snapshot(root, read), preview or daily.local_now())
     # A push can exercise the next scheduled restore and credentials, never the timer.
     if check_pending and not schedule and not preview:
-        for hour in daily.HOURS.values():
-            when = daily.local_now().replace(hour=hour, minute=0)
+        current = daily.local_now()
+        for slot in daily.HOURS:
+            when = current.replace(hour=daily.slot_hour(current.date().isoformat(), slot), minute=0)
             for rid, (mode, _) in daily.select(lambda p: read(root / p), daily.snapshot(root, read), when).items():
                 if mode == 'publish':
                     selected[rid] = ('preflight', None)

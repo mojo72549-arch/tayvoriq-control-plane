@@ -147,3 +147,22 @@ test('Shorts clock uses Berlin time in summer and winter without granting upload
   }
   assert.equal(events.length, 6);
 });
+
+test('one-off eclipse wake-ups follow Berlin time only on 21 December 2026', async () => {
+  const sent = [];
+  const send = async (url, opts) => {
+    sent.push(JSON.parse(opts.body).event_type);
+    return new Response(null, {status:204});
+  };
+  for (const [iso, expected] of [
+    ['2026-12-21T11:59Z', false], ['2026-12-21T12:00Z', true],
+    ['2026-12-21T12:01Z', false], ['2026-12-21T12:30Z', true],
+    ['2026-12-21T13:00Z', true], ['2026-12-21T13:30Z', true],
+    ['2026-12-21T14:00Z', false], ['2026-12-22T12:00Z', false],
+    ['2027-12-21T12:00Z', false],
+  ]) {
+    const time = Date.parse(iso);
+    assert.equal(await requestShortsTick(time, env, time, send), expected, iso);
+  }
+  assert.deepEqual(sent, Array(4).fill('tayvoriq_daily_shorts_tick'));
+});
