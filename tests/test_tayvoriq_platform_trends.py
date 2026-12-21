@@ -216,3 +216,95 @@ class DatedReleaseTest(unittest.TestCase):
             daily.validate_portfolio_authority(approved,'123')
             ready['state']='REJECTED'
             self.assertEqual(daily.select(lambda f:load(f,{}),{'123':ready},at),{})
+
+            from tayvoriq_tiktok_studio import claim
+            slot = p['slot']
+            self.assertEqual(datetime.fromisoformat(p['tiktok']['publish_at']), at+timedelta(hours=1))
+            self.assertEqual(approved['daily_release']['slot'], slot)
+            import tayvoriq_portfolio_telegram_release as release
+            pub_path = daily.PUBLICATIONS/path.name
+            write(path, approved)
+            uploaded = dict(state='YOUTUBE_UPLOADED', review_id='123', decided_via=daily.VIA,
+                            decision_id=approved['decision_id'], authorization=approved['daily_release'],
+                            telegram_message_id=approved['telegram_message_id'],
+                            youtube=dict(status='uploaded',privacy_status='public',confirmed_privacy_status='public',
+                                         video_id='abcdefghijk',url='https://www.youtube.com/watch?v=abcdefghijk'))
+            def backup(method, data, files=None):
+                if files:
+                    self.assertIn('Sicherungskopie', data['caption'])
+                    self.assertEqual(files['document'][1].read(), sent[0])
+                return dict(chat=dict(id=42), message_id=83, document=dict(file_id='verified'))
+            with patch.dict('os.environ',TELEGRAM_CHAT_ID='42'), patch(module+'telegram'), \
+                 patch.object(daily, 'scheduled_run', return_value=True), patch.object(daily, 'local_now', return_value=at), \
+                 patch('tayvoriq_artifact_approval_notice.telegram', side_effect=backup), \
+                 patch(module+'verify_youtube', return_value={'verified_at':at.isoformat()}), \
+                 patch(module+'read_remote',side_effect=lambda f:({},load(f,{}))), \
+                 patch(module+'write',side_effect=lambda f,d,v:write(f,d)):
+                release.publish_or_finish(target, path, approved, {}, uploaded, 'verify')
+            pub = load(pub_path,{})
+            self.assertEqual(pub['tiktok_status'],'TIKTOK_STUDIO_READY')
+            self.assertEqual(pub['telegram_handoff']['state'],'DELIVERED')
+            self.assertIsNone(release.work_for(approved,pub))
+            lock = daily.reservation(approved, slot)
+            check = lambda row, time: claim(approved, row, load(daily.POLICY,{}), lock, time, Path('out'))
+            with self.assertRaisesRegex(ValueError, 'NOT_STUDIO_TIME'):
+                check(pub, at+timedelta(minutes=59))
+            with self.assertRaisesRegex(ValueError, 'NOT_STUDIO_TIME'):
+                check(pub, at+timedelta(hours=2))
+            tt = at+timedelta(hours=1)
+            for key, value in [('decision_id','other'), ('tiktok_status','TIKTOK_PUBLISHED'),
+                               ('tiktok_status','TIKTOK_READY'), ('telegram_handoff',{}),
+                               ('youtube_verification',{'visibility':'private'})]:
+                with self.assertRaisesRegex(ValueError, 'STUDIO_HELD'):
+                    check({**pub,key:value}, tt)
+            check(pub, tt)
+            self.assertEqual(Path('out/short_tiktok.mp4').read_bytes(), sent[0])
+            self.assertEqual(Path('out/tiktok_caption.txt').read_bytes(), (jobs['tiktok']/'tiktok_caption.txt').read_bytes())
+            with self.assertRaisesRegex(ValueError,'STUDIO_HELD'):
+                check(load(Path('out/claim.json'),{}), tt)
+            write(pub_path, uploaded)
+            self.assertFalse(daily.prior_releases_verified(day, 'midday'))
+            write(pub_path, pub)
+            self.assertTrue(daily.prior_releases_verified(day, 'midday'))
+            self.assertTrue(daily.prior_releases_verified(day, 'evening'))
+
+    def test_midday_window_and_evening_guard(self):
+        day = '2026-12-22'
+        for hour, slot in [(8,'morning'),(9,'midday'),(12,'midday'),(13,'midday'),(14,'evening')]:
+            self.assertEqual(intake.candidate(datetime(2026,12,22,hour)), (day,slot))
+        self.assertTrue(daily.due('2027-07-12', 'midday', datetime(2027,7,12,10,tzinfo=timezone.utc)))
+        self.assertFalse(daily.due('2026-12-21', 'midday', datetime(2026,12,21,12,tzinfo=trends.ZONE)))
+        self.assertFalse(daily.due(day,'midday',datetime(2026,12,22,14,tzinfo=trends.ZONE)))
+        am = dict(target_date=day, state='APPROVED', decision_id='am', telegram_message_id=41,
+                  portfolio_delivery=dict(state='READY', message_id=41, buttons_confirmed=True))
+        receipt = dict(state='YOUTUBE_PUBLISHED', decision_id='am', youtube_verification={'visibility':'public'})
+        rows = [(am, receipt, 'morning')]
+        self.assertTrue(daily.prior_releases_verified(day,'midday',rows))
+        noon = dict(am,decision_id='noon')
+        rows.append((noon,receipt,'midday'))
+        self.assertFalse(daily.prior_releases_verified(day,'evening',rows))
+        rows[-1]=(noon,dict(receipt,decision_id='noon'),'midday')
+        self.assertTrue(daily.prior_releases_verified(day,'evening',rows))
+        noon['daily_hold']=True
+        self.assertFalse(daily.prior_releases_verified(day,'evening',rows))
+
+    def test_v8_midday_preparation_needs_confirmed_morning_before_render(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            Path('tools').symlink_to(BASE/'tools',target_is_directory=True)
+            Path('config').symlink_to(BASE/'config',target_is_directory=True)
+            Path('state').mkdir()
+            shutil.copyfile(BASE/daily.POLICY,daily.POLICY)
+            write(daily.BACKLOG,{'batches':[]})
+            sample=load(BASE/'tests/fixtures/platform-research.json',{})
+            now=datetime.now(trends.ZONE)
+            day=str(now.date()+timedelta(days=1))
+            sample.update(target_date=str(now.date()),checked_at=now.isoformat(),slot='midday')
+            for c in sample['candidates']:
+                for s in c['sources']:
+                    s['published_at']=(now-timedelta(hours=2)).isoformat()
+            write(Path('state/tayvoriq-verified-research-midday.json'),sample)
+            pair=prepare(day,'midday')
+            self.assertEqual(pair['youtube']['publish_at'][11:16],'12:00')
+            self.assertEqual(pair['tiktok']['publish_at'][11:16],'13:00')
+            with self.assertRaisesRegex(ValueError,'PRIOR_RELEASE_UNVERIFIED'):
+                accept(load(Path('.platform-private/queue.json'),{}),datetime.now(timezone.utc))

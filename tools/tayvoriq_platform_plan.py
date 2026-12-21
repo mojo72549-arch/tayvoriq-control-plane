@@ -89,8 +89,8 @@ def make_plan(selected, history, signals, day, slot, now, prior):
         until = min(stamp(s['published_at']) for s in sources) + timedelta(hours=72)
         require(len({s['reporting_origin'].casefold() for s in sources}) >= 2 and
                 all(stamp(s['published_at']) <= now for s in sources), 'SOURCE_ORIGIN')
-        # TikTok transfer needs the public YouTube receipt as an existing safety condition.
-        due = start + timedelta(minutes=max(chosen['youtube']['offset'], lead['offset']))
+        # Reserve the second hour for Studio. Keep at least 30 minutes between planned starts.
+        due = start + timedelta(minutes=60 if p == 'tiktok' else min(30, lead['offset']))
         require(until > max(now, due), 'SOURCE_WILL_EXPIRE')
         direction = ('Suchfrage im Titel, Motiv und Frage sofort zeigen, dann Mechanismus und Auflösung.'
                      if p=='youtube' else 'Effekt im ersten Bild. Schneller Gegenbeweis, wechselnde Einstellungen und Auflösung.')
@@ -117,13 +117,15 @@ def validate_plan(d, slot, instant=None):
     yt, tt = plan['youtube'], plan['tiktok']
     require(yt['title'] == d['title'] and yt['source_context_sha256'] == d['source_context_sha256'],
             'YOUTUBE_BRIEF_CHANGED')
-    require(stamp(tt['publish_at']) >= stamp(yt['publish_at']), 'TIKTOK_BEFORE_RECEIPT')
+    require(stamp(tt['publish_at']) - stamp(yt['publish_at']) >= timedelta(minutes=30),
+            'PLATFORM_SPACING_REQUIRED')
     if yt['title'] == tt['title']:
         require(min(yt['demand'], tt['demand']) >= 50, 'SHARED_TOPIC_WITHOUT_SIGNALS')
     for p in PLATFORMS:
         b = plan[p]
         start = datetime.fromisoformat(d['target_date']).replace(hour=HOURS[slot], tzinfo=ZONE)
-        require(stamp(b['publish_at'])-start in [timedelta(minutes=i) for i in (0,30,60)], 'TIME_OUTSIDE_SLOT')
+        offsets = (0, 30) if p == 'youtube' else (60,)
+        require(stamp(b['publish_at'])-start in [timedelta(minutes=i) for i in offsets], 'TIME_OUTSIDE_SLOT')
         require(b['target_seconds']==([28,45] if p=='youtube' else [65,85]), 'DURATION_POLICY_CHANGED')
         ctx = b['source_context']
         require(digest(ctx) == b['source_context_sha256'] and ctx['duplicate_check']['state'] == 'PASSED'
@@ -198,11 +200,8 @@ def register(plan, proof):
     for p in PLATFORMS:
         duplicate_guard(plan[p], [old['platform_plan'][q] for f in ROOT.glob('*.json')
                         if (old:=load(f,{})).get('platform_plan') for q in PLATFORMS])
-    if slot == 'evening':
-        earlier = [r for f in ROOT.glob('*.json') if (r:=load(f,{})).get('target_date')==day
-                   and r.get('platform_plan',{}).get('slot')=='morning']
-        from tayvoriq_daily_shorts import ready
-        require(len(earlier)==1 and earlier[0]['state']!='REJECTED' and ready(earlier[0]), 'MORNING_HELD')
+    from tayvoriq_daily_shorts import prior_releases_verified
+    require(prior_releases_verified(day, slot), 'PRIOR_RELEASE_UNVERIFIED')
     archive = 'https://github.com/mojo72549-arch/shorts-agent-studio/tree/'+d['studio_asset_sha']+'/portfolio/telegram-cuts/'+release
     item = dict(request_id=key,target_date=day,state='CUT_READY',cut_id=key,placement='VIDEOVORRAT',
                 archive=archive,preview_run_id=rid,topic=d['title'],preview_sha256=d['files_sha256']['short_youtube.mp4'],

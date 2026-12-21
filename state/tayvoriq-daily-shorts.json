@@ -3,8 +3,9 @@
   "enabled": true,
   "timezone": "Europe/Berlin",
   "first_local_slot": "2026-12-16T19:00",
-  "slots": {"morning": "07:00", "evening": "17:00"},
+  "slots": {"morning": "07:00", "midday": "12:00", "evening": "17:00"},
   "window_minutes": 120,
   "youtube_privacy": "public",
-  "tiktok_business_enabled": false
+  "tiktok_business_enabled": false,
+  "tiktok_studio_enabled": true
 }

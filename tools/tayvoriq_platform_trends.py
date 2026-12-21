@@ -13,7 +13,7 @@ VERSION = 'PLATFORM_TRENDS_V1'
 ZONE = ZoneInfo('Europe/Berlin')
 WINDOWS = (24, 72, 168)
 PLATFORMS = ('youtube', 'tiktok')
-HOURS = {'morning': 7, 'evening': 17}
+HOURS = {'morning': 7, 'midday': 12, 'evening': 17}
 # Insights remain in the private studio repo. The public controller can use
 # public snapshots or a private, ephemeral copy prepared by the owner job.
 PRIVATE = Path('.platform-private')

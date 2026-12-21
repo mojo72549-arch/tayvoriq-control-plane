@@ -116,12 +116,16 @@ def deliver_package(job, decision, publication, save, replace_messages=(), *, ke
             remember('tiktok_status_message_id', message['message_id'])
         remember('state', 'DELIVERED')
         return handoff
-    if status not in (None, 'MANUAL_UPLOAD_REQUIRED', 'TIKTOK_FAILED'):
+    if status not in (None, 'MANUAL_UPLOAD_REQUIRED', 'TIKTOK_FAILED', 'TIKTOK_STUDIO_READY'):
         raise ValueError('TIKTOK_UPLOAD_STATUS_NOT_TERMINAL')
     if not handoff.get('tiktok_document_message_id'):
         video = job / 'short_tiktok.mp4'
+        label = 'TikTok-Video zum Herunterladen'
+        if status == 'TIKTOK_STUDIO_READY':
+            clock = decision['platform_plan']['tiktok']['publish_at'][11:16]
+            label = f'TikTok · Sicherungskopie. Automatischer Upload über Studio ab {clock} Uhr vorgesehen. Bitte nicht doppelt posten.'
         with video.open('rb') as stream:
-            message = sent('sendDocument', {'caption':'TikTok-Video zum Herunterladen', 'protect_content':'false',
+            message = sent('sendDocument', {'caption':label, 'protect_content':'false',
                 'disable_content_type_detection':'true'},
                 {'document':(f'TAYVORIQ_TikTok_{rid}.mp4', stream, 'video/mp4')})
         media = message.get('document') or {}

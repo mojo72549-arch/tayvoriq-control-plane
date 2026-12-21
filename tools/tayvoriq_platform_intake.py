@@ -33,6 +33,8 @@ def candidate(local):
         return (local.date()+timedelta(days=1)).isoformat(),'morning'
     if local.hour < 9:
         return local.date().isoformat(),'morning'
+    if 9 <= local.hour < 14:
+        return local.date().isoformat(),'midday'
     if 14 <= local.hour < 19:
         return local.date().isoformat(),'evening'
     return None

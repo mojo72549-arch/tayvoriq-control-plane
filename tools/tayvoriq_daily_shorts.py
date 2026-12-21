@@ -7,7 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from tayvoriq_artifact_approval import validate_decision, validate_portfolio_binding
-from tayvoriq_platform_plan import validate_plan, new_daily, stamp
+from tayvoriq_platform_plan import validate_plan, new_daily, stamp, HOURS, START as PAIR_START, load
 
 POLICY = Path('state/tayvoriq-daily-shorts.json')
 BACKLOG = Path('state/tayvoriq-portfolio-backlog.json')
@@ -16,7 +16,6 @@ DECISIONS = Path('.automation/tayvoriq-artifact-decisions')
 PUBLICATIONS = Path('.automation/tayvoriq-publications')
 SLOTS = Path('.automation/tayvoriq-daily-slots')
 ZONE = ZoneInfo('Europe/Berlin')
-HOURS = {'morning': 7, 'evening': 17}
 VIA = 'owner_daily_schedule'
 START = '2026-12-16T19:00'
 
@@ -37,8 +36,13 @@ def scheduled_run():
 def enabled(policy):
     return (policy.get('schema') == 'tayvoriq-daily-shorts-v1' and policy.get('enabled') is True
             and policy.get('timezone') == ZONE.key and policy.get('first_local_slot') == START
-            and policy.get('slots') == {'morning': '07:00', 'evening': '17:00'}
+            and policy.get('slots') == {slot: f'{h:02d}:00' for slot, h in HOURS.items()}
             and policy.get('window_minutes') == 120 and policy.get('youtube_privacy') == 'public')
+
+
+def studio_enabled(policy):
+    return (enabled(policy) and policy.get('tiktok_studio_enabled') is True
+            and policy.get('tiktok_business_enabled') is False)
 
 
 def digest(value):
@@ -88,8 +92,36 @@ def ready(d):
             and delivery.get('message_id') == m and delivery.get('buttons_confirmed') is True)
 
 
+def prior_releases_verified(day, slot, active=None):
+    # A missing optional noon story must not cancel the evening. A pending one must hold it.
+    if slot == 'morning':
+        return True
+    if active is None:
+        backlog, stock = load(BACKLOG, {}), load(STOCK, {})
+        active = [(d, load(PUBLICATIONS / path.name, {}), bound_slot(d, backlog, stock))
+                  for path in DECISIONS.glob('*.json') if (d := load(path, {})).get('target_date') == day]
+    if any(d.get('target_date') == day and not bound and new_daily(d)
+           and (d.get('platform_plan') or {}).get('slot') in ('morning', 'midday') for d, _, bound in active):
+        return False
+    for earlier in (('morning',) if slot == 'midday' else ('morning', 'midday')):
+        rows = [(d, p) for d, p, bound in active if d.get('target_date') == day
+                and bound == earlier]
+        if earlier == 'midday' and not rows:
+            continue
+        if len(rows) != 1:
+            return False
+        d, p = rows[0]
+        if (not ready(d) or d.get('state') != 'APPROVED' or not d.get('decision_id')
+                or p.get('state') != 'YOUTUBE_PUBLISHED' or p.get('decision_id') != d['decision_id']
+                or p.get('youtube_verification', {}).get('visibility') != 'public'):
+            return False
+    return True
+
+
 def slot_hour(day, slot):
     # Keep historical receipts verifiable without moving the standing schedule.
+    if slot == 'midday' and day < PAIR_START:
+        return None
     if slot == 'evening':
         return {'2026-12-16': 19, '2026-12-21': 13}.get(day, HOURS[slot])
     return HOURS.get(slot)
@@ -177,12 +209,10 @@ def select(read, decisions, instant):
                         ((o.get('tiktok_cut') or {}).get('files_sha256') or {}).get('short_tiktok.mp4'))
                     for o, p in records)):
                 continue
-            if slot == 'evening' and not any(
-                    s=='morning' and o['target_date']==day and ready(o) and o['state']!='REJECTED'
-                    for o, _, s in active):
+            if not prior_releases_verified(day, slot, active):
                 continue
         hour = slot_hour(day, slot)
-        if decisions.get(rid) != d or f'{day}T{hour:02d}:00' < START:
+        if hour is None or decisions.get(rid) != d or f'{day}T{hour:02d}:00' < START:
             continue
         if d.get('state') == 'PENDING':
             if any(k in d for k in ('decided_via', 'decided_at', 'decision_id', 'daily_release')):
@@ -211,12 +241,8 @@ def select(read, decisions, instant):
             continue
         if not ready(d) or not due(day, slot, instant, d):
             continue
-        if slot == 'evening':
-            morning = [(o, p) for o, p, s in active if s == 'morning' and o['target_date'] == day]
-            if not morning or not all(ready(o) and p.get('state') == 'YOUTUBE_PUBLISHED'
-                    and p.get('decision_id') == o.get('decision_id')
-                    and p.get('youtube_verification', {}).get('visibility') == 'public' for o, p in morning):
-                continue
+        if not new_daily(d) and not prior_releases_verified(day, slot, active):
+            continue
         lock = read(slot_path(day, slot))
         if not lock or lock == reservation(d, slot):
             result[rid] = ('publish', slot)

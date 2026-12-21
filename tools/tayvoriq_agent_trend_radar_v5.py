@@ -90,7 +90,7 @@ def _editorial_scan(slot: str, now: datetime):
 
 def main(*, repair_ready=_retention_ready) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--slot", choices=["morning", "evening"], required=True)
+    parser.add_argument("--slot", choices=["morning", "midday", "evening"], required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--audit-output", required=True)
     parser.add_argument("--prepared-only", action="store_true")

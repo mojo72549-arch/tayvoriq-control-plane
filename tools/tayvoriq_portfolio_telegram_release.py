@@ -64,7 +64,10 @@ def plan(root, *, check_pending=False, schedule=False, preview=None):
     if check_pending and not schedule and not preview:
         current = daily.local_now()
         for slot in daily.HOURS:
-            when = current.replace(hour=daily.slot_hour(current.date().isoformat(), slot), minute=0)
+            hour = daily.slot_hour(current.date().isoformat(), slot)
+            if hour is None:
+                continue
+            when = current.replace(hour=hour, minute=0)
             for rid, (mode, _) in daily.select(lambda p: read(root / p), daily.snapshot(root, read), when).items():
                 if mode == 'publish':
                     selected[rid] = ('preflight', None)
@@ -121,8 +124,9 @@ def deliver_review(job, path, file, decision):
         if daily.new_daily(decision):
             plan = decision['platform_plan']
             daily.validate_plan(decision, slot, daily.local_now())
-            note = (f"YouTube {plan['youtube']['publish_at'][11:16]} Uhr · TikTok {plan['tiktok']['publish_at'][11:16]} Uhr "
-                    f"am {decision['target_date']}. Kein Klick nötig. Ablehnen stoppt beide Fassungen.")
+            mode = 'TikTok Studio' if daily.studio_enabled(read(daily.POLICY)) else 'TikTok-Paket'
+            note = (f"YouTube ab {plan['youtube']['publish_at'][11:16]} Uhr · {mode} ab {plan['tiktok']['publish_at'][11:16]} Uhr "
+                    f"am {decision['target_date']}. Ablehnen stoppt beide Fassungen.")
             if not delivery.get('tiktok_message_id'):
                 child = decision['tiktok_cut']
                 verify_evidence(job / 'tiktok', child['files_sha256'], str(child['review_id']))
@@ -294,6 +298,11 @@ def publish_or_finish(job, review_path, decision, pub_file, publication, phase):
         if (decision.get('decided_via') == daily.VIA and tiktok.configured()
                 and tiktok.eligible(read_remote(daily.POLICY)[1], decision)):
             publication['tiktok_status'] = tiktok.READY
+        elif (daily.new_daily(decision) and decision.get('decided_via') == daily.VIA
+              and daily.scheduled_run() and daily.studio_enabled(read_remote(daily.POLICY)[1])
+              and daily.due(decision['target_date'], decision['daily_release']['slot'], daily.local_now())):
+            # One owner. Send the verified backup now so Studio can act at its own time.
+            publication['tiktok_status'] = 'TIKTOK_STUDIO_READY'
         write(path, publication, pub_file)
     elif phase != 'handoff':
         return
@@ -424,7 +433,8 @@ def inventory():
     available = {daily.bound_slot(d, backlog, stock) for d in daily.snapshot(Path('.'), read).values()
                  if d.get('state') in ('PENDING', 'APPROVED') and d.get('target_date') == str(tomorrow)
                  and daily.ready(d) and not read(PUBLICATIONS / (str(d['review_id']) + '.json'))}
-    missing = [f'{hour:02d}:00' for key, hour in daily.HOURS.items() if key not in available]
+    missing = [f'{hour:02d}:00' for key, hour in daily.HOURS.items()
+               if key not in available and daily.slot_hour(str(tomorrow), key) is not None]
     if not missing:
         return
     chat = os.environ['TELEGRAM_CHAT_ID']

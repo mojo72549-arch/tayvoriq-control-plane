@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from tayvoriq_platform_plan import (PRIVATE, PLATFORMS, VERSION, HOURS, digest, stamp, load, write,
-                                    require, prepare, BACKLOG, ROOT)
+                                    require, prepare, BACKLOG)
 from tayvoriq_platform_bundle import pack
 from tayvoriq_platform_metadata import platform_metadata
 
@@ -25,18 +25,12 @@ def accept(queue, now):
     require(timedelta(0) <= now-stamp(queue['requested_at']) <= timedelta(hours=2), 'STALE_QUEUE')
     require(not any(b['slot']==slot and i.get('target_date')==day
                     for b in load(BACKLOG,{})['batches'] for i in b['items']), 'EXISTING_SLOT')
-    from tayvoriq_daily_shorts import ready, PUBLICATIONS, POLICY, enabled
+    from tayvoriq_daily_shorts import prior_releases_verified, POLICY, enabled
     require(enabled(load(POLICY,{})) and os.getenv('TAYVORIQ_AUTO_PAUSED','').strip().lower() in
             ('','0','false'), 'AUTOMATION_INACTIVE')
     current = load(Path('.github/state/tayvoriq-active-production-request.json'),{})
     require(not current or current.get('state') in ('COMPLETED','IDLE','ARCHIVED'), 'OTHER_PRODUCTION_ACTIVE')
-    if slot == 'evening':
-        am = [d for f in ROOT.glob('*.json') if (d:=load(f,{})).get('target_date')==day
-              and d.get('platform_plan',{}).get('slot')=='morning']
-        require(len(am)==1 and ready(am[0]) and am[0]['state']=='APPROVED','MORNING_HELD')
-        receipt = load(PUBLICATIONS/(str(am[0]['review_id'])+'.json'),{})
-        require(receipt.get('state')=='YOUTUBE_PUBLISHED' and receipt.get('decision_id')==am[0]['decision_id']
-                and receipt.get('youtube_verification',{}).get('visibility')=='public','MORNING_UNVERIFIED')
+    require(prior_releases_verified(day, slot), 'PRIOR_RELEASE_UNVERIFIED')
 
 
 def replay(folder):

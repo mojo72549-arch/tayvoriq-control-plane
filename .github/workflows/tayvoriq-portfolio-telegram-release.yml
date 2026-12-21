@@ -36,7 +36,7 @@ on:
   repository_dispatch:
     types: [tayvoriq_daily_shorts_tick]
   schedule:
-    - cron: '0 7,17 * * *'
+    - cron: '0 7,12,17 * * *'
       timezone: 'Europe/Berlin'
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
