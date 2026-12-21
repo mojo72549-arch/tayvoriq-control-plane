@@ -15,18 +15,15 @@
     "weak_fill_allowed": false,
     "max_grounded_scans": 2,
     "rescan_when_below_candidate_minimum": true,
-    "editorial_policy": "REGIONAL_GERMANY_CHANNEL_EVIDENCE_V2",
+    "editorial_policy": "PLATFORM_TRENDS_V1",
     "allowed_geographic_scopes": [
       "local",
-      "germany"
+      "germany",
+      "europe",
+      "global"
     ],
-    "local_focus": [
-      "Stuttgart",
-      "Baden-Württemberg"
-    ],
-    "excluded_trend_scopes": [
-      "science_future"
-    ]
+    "local_focus": [],
+    "excluded_trend_scopes": []
   },
   "audience_growth": {
     "selection_weights": {
@@ -97,18 +94,17 @@
       "evening_local": "15:30"
     },
     "youtube_shorts": [
-      "17:30-19:00",
-      "20:00-21:30"
+      "07:00-09:00",
+      "17:00-19:00"
     ],
     "tiktok": [
-      "12:00-14:00",
-      "18:30-20:30"
+      "07:00-09:00",
+      "17:00-19:00"
     ]
   },
   "timing_learning": {
     "minimum_observations_per_platform_slot": 6,
     "checkpoints_hours": [
-      2,
       24,
       72,
       168
@@ -120,7 +116,7 @@
   "hard_rules": [
     "Growth never weakens existing quality or publication gates.",
     "A series episode is never selected merely because it is next.",
-    "Surface 2-5 strong local/Germany candidates per run, aiming for 4-5 without filling weak slots.",
+    "Surface 2-5 independently sourced current stories, ranked separately by platform. No geography or subject gets a reserved slot.",
     "Weak fill is forbidden: if grounded scans still produce fewer than two strong in-scope candidates, fail closed.",
     "Raw views never replace engaged or qualified views silently.",
     "10k, 20k, 50k and 100k are targets, not guarantees.",

@@ -103,7 +103,7 @@ def research_format(example, pairs, scopes, *, compact=False):
         shape = _shape(candidate)
         fields = shape['properties']
         fields['trend_scope'] = {'type': 'string', 'enum': sorted(set(scopes) - {'auto_scope'})}
-        fields['regional_relevance'] = {'type': 'string', 'enum': ['local', 'germany']}
+        fields['regional_relevance'] = {'type': 'string', 'enum': ['local', 'germany', 'europe', 'global']}
         regional = fields['regional_scorecard']['properties']
         regional['evidence'] = _shape({source: '' for source in pair})
         for criterion in regional['ratings']['properties']:

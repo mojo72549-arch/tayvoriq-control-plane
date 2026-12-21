@@ -121,11 +121,11 @@ jobs:
           import json, sys
           p=json.load(open(sys.argv[1],encoding='utf-8'))
           trends=p.get('trends') or []
-          broad={'local','germany'}
+          broad={'local','germany','europe','global'}
           def reach_contract(items):
               return 2 <= len(items) <= 5 and all(
                   str(trend.get('regional_relevance') or '').strip().lower() in broad
-                  and str(trend.get('trend_scope') or '') != 'science_future'
+                  and str(trend.get('trend_scope') or '').strip()
                   for trend in items
               )
           ok=(
@@ -258,11 +258,11 @@ jobs:
           from urllib.parse import urlparse
           d=json.load(open('/tmp/tayvoriq-trend-request.json',encoding='utf-8'))
           trends=d.get('trends') or []
-          broad={'local','germany'}
+          broad={'local','germany','europe','global'}
           def reach_contract(items):
             scopes=[str(trend.get('regional_relevance') or '').strip().lower() for trend in items]
-            assert all(scope in broad for scope in scopes), f'outside local/Germany scope: {scopes}'
-            assert all(str(t.get('trend_scope') or '') != 'science_future' for t in items), 'abstract research excluded in current test'
+            assert all(scope in broad for scope in scopes), f'invalid geography: {scopes}'
+            assert all(str(t.get('trend_scope') or '').strip() for t in items), 'missing trend scope'
           assert d.get('agent_orchestrator') == 'v2'
           assert d.get('slot') in {'morning','evening'}
           assert d.get('quality_gates_weakened', False) is False

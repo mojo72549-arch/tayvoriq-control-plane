@@ -21,8 +21,8 @@ research_resilience.install()
 _original_prompt = base.prompt_for
 _original_diversify = base.diversify
 
-_BROAD_REACH = {"local", "germany"}
-_SCOPE_BONUS = {"local": 18, "germany": 13, "europe": -45, "global": -45}
+_BROAD_REACH = {"local", "germany", "europe", "global"}
+_SCOPE_BONUS = dict.fromkeys(_BROAD_REACH, 0)
 
 
 def _reach_gate(candidate):
@@ -106,7 +106,6 @@ def _passes_candidate_gates(candidate):
         if not anchors or not any(word in text for word in anchors):
             return False
     if (str(candidate.get("regional_relevance") or "").strip().lower() not in _BROAD_REACH
-            or candidate.get("trend_scope") == "science_future"
             or not growth_v7.growth_v6._editorial_semantics_strong(candidate)
             or not growth_v7._has_reserve_score(candidate)):
         return False
@@ -151,11 +150,10 @@ def diversify(candidates, slot, *, allow_single=False):
         enriched["source_context"] = ctx
         v5_candidates.append(enriched)
 
-    # Regional/Germany only; pure research has no slot in the current channel test.
+    # Geographic labels describe the event. They do not reserve a slot.
     broad = [
         candidate for candidate in v5_candidates
         if str(candidate.get("regional_relevance") or "").strip().lower() in _BROAD_REACH
-        and str(candidate.get("trend_scope") or "") != "science_future"
     ]
     if len(broad) < minimum:
         print(json.dumps({
@@ -177,7 +175,7 @@ def diversify(candidates, slot, *, allow_single=False):
             invalid_v5_candidates=invalid_v5,
         )
         raise SystemExit(
-            f"REGIONAL_RESCAN_REQUIRED: only {len(broad)} local/Germany candidates passed all gates"
+            f"REGIONAL_RESCAN_REQUIRED: only {len(broad)} in-scope candidates passed all gates"
             + ("; " + " | ".join(row["reason"] for row in invalid_v5[:5]) if invalid_v5 else "")
         )
 
@@ -195,14 +193,14 @@ def diversify(candidates, slot, *, allow_single=False):
             required=minimum,
         )
         raise SystemExit(
-            f"REGIONAL_RESCAN_REQUIRED: selected={len(selected)}; require at least {minimum} local/Germany candidates"
+            f"REGIONAL_RESCAN_REQUIRED: selected={len(selected)}; require at least {minimum} in-scope candidates"
         )
 
     for candidate in selected:
         ctx = candidate.get("source_context") if isinstance(candidate.get("source_context"), dict) else {}
         gate = ctx.get("reach_gate") if isinstance(ctx.get("reach_gate"), dict) else {}
         gate.update({
-            "policy": "REGIONAL_GERMANY_CHANNEL_EVIDENCE_V2",
+            "policy": "PLATFORM_TRENDS_V1",
             "scope": str(candidate.get("regional_relevance") or "").strip().lower(),
             "local_only_rejected": False,
             "reach_score": _reach_gate(candidate),
@@ -329,17 +327,14 @@ def prompt_for(slot, now):
                   'This is research only; the user must approve a researched candidate before production.') if topic else ''
     return _original_prompt(slot, now) + topic_hint + """
 
-TAYVORIQ REGIONAL / GERMANY POLICY V2 — HARD REQUIREMENT:
-- BOTH slots: local means Stuttgart, Baden-Württemberg and nearby German places; Germany means a concrete event or change in Germany. Europe-only and global stories are excluded for now.
-- A German brand, publisher or translated headline alone is NOT proof of German relevance. Sources must substantiate the German place, people affected and concrete consequence. Never relabel foreign events as local.
-- Start discovery with employment, employers, tariffs, costs, commuting and local services. Check Porsche, Mercedes-Benz, Bosch and regional suppliers for materially NEW events, not recycled layoffs headlines.
-- Then check German sport, gaming and practical technology with an immediately understandable payoff. These are test opportunities, never forced quotas.
-- Exclude abstract research, CRISPR, laboratory discoveries and science_future candidates in this initial test. Do not disguise them as technology or everyday impact.
-- Prefer recognizable entity/place + verified new change or number + concrete consequence. A large number alone is not evidence of momentum.
+TAYVORIQ PLATFORM_TRENDS_V1:
+- Rank current events for German speakers across science, AI, technology, gaming, society, business, space, viral culture and unusual events. No automatic subject priority.
+- Explain why the story matters now, using actual event dates. Prefer measurable demand and recent developments. Never claim a platform trend from news alone.
+- YouTube: weigh search intent, a concrete question and answer, retention and subscriber value. TikTok: assess current momentum, a visual surprise in the first second, rhythm, cut and payoff.
 - Preserve distinctions between a demand, proposal, announcement, denial and confirmed decision. Job reductions are not automatically dismissals.
 - Source-backed novelty and evidence stay hard gates. Every story needs two independent credible sources and a complete payoff.
 - Aim for 4-5 strong candidates; 2-3 are acceptable when only those qualify. Never fill slots with weak or out-of-scope stories.
-- Set regional_relevance accurately to local or germany. Reject europe and global.
+- Set regional_relevance accurately to local, germany, europe or global.
 - In research_notes explain YouTube fit and TikTok fit separately; the screenshot view counts are small, age-uncontrolled observations, not causal proof or predicted viral probabilities.
 - YouTube examples: Stuttgart21 1240, MHP1222, DFB1128, gamescom932 vs CRISPR90. TikTok can differ: courts802 vs YouTube371; ChatGPT ads243 vs YouTube1120. Do not infer equal reach across platforms.
 - Plan truthful first-frame visuals: actual workplace, place, product or service. Never depict an IT-company sale with scrapped cars, nor a protest with stock-market footage.

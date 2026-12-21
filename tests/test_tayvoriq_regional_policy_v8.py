@@ -27,14 +27,16 @@ class RegionalPolicyTest(unittest.TestCase):
              patch.object(radar, '_original_diversify', side_effect=lambda c, slot: c):
             return radar.diversify(candidates, 'morning')
 
-    def test_only_local_and_germany_pass_and_two_are_sufficient(self):
+    def test_all_geographies_eligible(self):
         selected = self.select(self.candidates())
-        self.assertEqual({c['regional_relevance'] for c in selected}, {'local', 'germany'})
-        self.assertTrue(all(c['source_context']['reach_gate']['policy'] == 'REGIONAL_GERMANY_CHANNEL_EVIDENCE_V2' for c in selected))
+        self.assertEqual({c['regional_relevance'] for c in selected}, {'local', 'germany', 'europe', 'global'})
+        self.assertTrue(all(c['source_context']['reach_gate']['policy'] == 'PLATFORM_TRENDS_V1' for c in selected))
 
-    def test_abstract_research_and_single_candidate_fail_closed(self):
+    def test_science_eligible_but_invalid_geography_fails_closed(self):
         candidates = self.candidates()[:2]
         candidates[1]['trend_scope'] = 'science_future'
+        self.assertEqual(len(self.select(candidates)), 2)
+        candidates[0]['regional_relevance'] = 'unknown'
         with patch.object(radar, '_mark_research_deferred'), self.assertRaisesRegex(SystemExit, 'REGIONAL_RESCAN_REQUIRED'):
             self.select(candidates)
 
@@ -91,10 +93,11 @@ class RegionalPolicyTest(unittest.TestCase):
             below_reserve = {**corrected, 'growth_v2': {'growth_score': 79}}
             self.assertFalse(_verified_editorial_repair(previous, below_reserve, ready=radar._passes_candidate_gates))
 
-    def test_prompts_do_not_reject_local_or_invite_global(self):
+    def test_no_mandatory_topic_or_geography(self):
         for slot in ('morning', 'evening'):
             prompt = radar.prompt_for(slot, datetime(2026, 9, 27, 10))
-            self.assertIn('Germany ONLY', prompt[:3500])
+            self.assertNotIn('Germany ONLY', prompt)
+            self.assertIn('PLATFORM_TRENDS_V1', prompt)
             self.assertIn('two independent', prompt)
             self.assertNotIn('not locality-first', prompt)
             self.assertNotIn('Global AI/Tech/Science/Sports/World stories are fully eligible', prompt)

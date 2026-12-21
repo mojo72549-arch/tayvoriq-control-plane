@@ -15,9 +15,9 @@ def domain(url:str)->str:
 def source_pool()->list[dict[str,str]]:
     queries = [
         '(Stuttgart OR "Baden-Württemberg" OR Heilbronn OR Sindelfingen)',
-        '(Stellenabbau OR Warnstreik OR Tarifrunde OR Zulieferer)',
-        '(Bahn OR Verkehr OR Energiepreise OR Verbraucher)',
-        '(Digitalisierung OR Cyberangriff OR Technologie OR Bundesliga)',
+        '(Wirtschaft OR Gesellschaft OR Verbraucher OR Bundesliga)',
+        '(Gaming OR Videospiel OR Technologie OR "Künstliche Intelligenz")',
+        '(Forschung OR Entdeckung OR Raumfahrt OR Naturereignis)',
     ]
     out=[]; seen=set(); started=time.monotonic()
     budget=float(os.getenv("TAYVORIQ_GDELT_BUDGET_SECONDS") or 12)
