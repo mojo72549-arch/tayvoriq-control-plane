@@ -4,25 +4,18 @@
   "slot": "evening",
   "berlin_date": "2026-12-22",
   "first_deferred_at_epoch": 1797962725.0,
-  "attempts": 1,
-  "retry_at_epoch": 1797963049.8871624,
+  "attempts": 2,
+  "retry_at_epoch": 1797963538.1057832,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1797963049.8871784,
-  "provider_retry_at_epoch": 1797963049.8871624,
+  "last_deferred_at_epoch": 1797963538.1057992,
+  "provider_retry_at_epoch": 1797963538.1057832,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1797963625.0,
   "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "51131234967.1",
-  "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-  "pending_source_pairs": [
-    "34f0b787aacf3c913ed6ba718554b86cd399b42134418249c04b461a4f0ddae6",
-    "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
-  ],
-  "resume_selection": "20261222-evening-agentv2",
+  "last_research_attempt": "51132480499.1",
   "source_pair_timeouts": {
     "qwen2.5:3b": [
       "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
@@ -35,6 +28,6 @@
   "fallback_source_pairs": [
     "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
   ],
-  "last_worker_run_id": 51131312683,
-  "last_research_route": "LOCAL_FALLBACK"
+  "last_issue": "WORKER_START_TIMEOUT",
+  "status_detail": "Contabo hat den Rechercheauftrag innerhalb des Zeitlimits nicht übernommen."
 }
