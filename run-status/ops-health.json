@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-22T09:39:03.285519Z",
+  "generated_at": "2026-12-22T18:11:08.192855Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,41 +11,43 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-22",
-    "first_deferred_at_epoch": 1797914124.0,
-    "attempts": 3,
-    "retry_at_epoch": 1797914938.1021395,
+    "first_deferred_at_epoch": 1797962725.0,
+    "attempts": 1,
+    "retry_at_epoch": 1797963049.8871624,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1797914938.1021533,
-    "provider_retry_at_epoch": 1797914938.1021395,
+    "last_deferred_at_epoch": 1797963049.8871784,
+    "provider_retry_at_epoch": 1797963049.8871624,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1797915024.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1797963625.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "50974756195.1",
+    "last_research_attempt": "51131234967.1",
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "34f0b787aacf3c913ed6ba718554b86cd399b42134418249c04b461a4f0ddae6",
+      "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
+    ],
+    "resume_selection": "20261222-evening-agentv2",
     "source_pair_timeouts": {
-      "qwen3.5:4b": [
-        "6adaed4fd769382dcb381e945a3d87aecaed3bb3812939dcd5f57509695a9db3",
-        "aad34a7720b001eb60a6725ec7a4f8cf398cc6c4a8bfafa0041ec6fec9df1015",
-        "0a27ee80afddfae9389dee1d97fbe416f61c62daa132058d42cb4c59c56b7d5a"
-      ],
       "qwen2.5:3b": [
-        "6adaed4fd769382dcb381e945a3d87aecaed3bb3812939dcd5f57509695a9db3",
-        "aad34a7720b001eb60a6725ec7a4f8cf398cc6c4a8bfafa0041ec6fec9df1015",
-        "0a27ee80afddfae9389dee1d97fbe416f61c62daa132058d42cb4c59c56b7d5a"
+        "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
+      ],
+      "qwen3.5:4b": [
+        "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9",
+        "34f0b787aacf3c913ed6ba718554b86cd399b42134418249c04b461a4f0ddae6"
       ]
     },
     "fallback_source_pairs": [
-      "6adaed4fd769382dcb381e945a3d87aecaed3bb3812939dcd5f57509695a9db3",
-      "aad34a7720b001eb60a6725ec7a4f8cf398cc6c4a8bfafa0041ec6fec9df1015",
-      "0a27ee80afddfae9389dee1d97fbe416f61c62daa132058d42cb4c59c56b7d5a"
+      "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
     ],
-    "last_issue": "WORKER_RESULT_TIMEOUT",
-    "status_detail": "Contabo hat den Rechercheauftrag übernommen. Das Ergebnis kam nicht rechtzeitig zurück."
+    "last_worker_run_id": 51131312683,
+    "last_research_route": "LOCAL_FALLBACK"
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
@@ -162,7 +164,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -172,7 +174,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -193,8 +195,8 @@
     "message_id": 4187
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 48027098371,
