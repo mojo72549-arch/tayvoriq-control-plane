@@ -1,0 +1,21 @@
+name: TAYVORIQ Editorial Autonomy Contract
+on:
+  pull_request:
+    paths:
+      - 'config/tayvoriq-editorial-autonomy-v1.json'
+      - 'tools/tayvoriq_editorial_autonomy.py'
+      - 'tools/tayvoriq_scheduled_render.py'
+      - 'tools/tayvoriq_agent_trend_radar_v8.py'
+      - 'tests/test_tayvoriq_editorial_autonomy.py'
+      - '.github/workflows/tayvoriq-editorial-autonomy-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_tayvoriq_editorial_autonomy.py
+      - run: python3 -m unittest discover -s tests -p test_tayvoriq_scheduled_render.py
+      - run: python3 -m unittest discover -s tests -p test_tayvoriq_regional_policy_v8.py
