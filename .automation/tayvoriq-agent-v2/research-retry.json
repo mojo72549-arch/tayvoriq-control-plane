@@ -1,33 +1,38 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "EXHAUSTED",
-  "slot": "evening",
-  "berlin_date": "2026-12-22",
-  "first_deferred_at_epoch": 1797962725.0,
-  "attempts": 3,
-  "retry_at_epoch": 1797963571.0459344,
+  "state": "WAITING",
+  "slot": "morning",
+  "berlin_date": "2026-12-23",
+  "first_deferred_at_epoch": 1798000538.0,
+  "attempts": 1,
+  "retry_at_epoch": 1798000839.8249578,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1797963571.0459495,
-  "provider_retry_at_epoch": 1797963571.0459344,
+  "last_deferred_at_epoch": 1798000839.8249695,
+  "provider_retry_at_epoch": 1798000839.8249578,
   "max_attempts": 3,
   "sla_seconds": 600,
-  "valid_until_epoch": 1797963625.0,
-  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+  "valid_until_epoch": 1798001438.0,
+  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "51133422405.1",
+  "last_research_attempt": "51248273110.1",
+  "last_issue": "OLLAMA_MODEL_TIMEOUT",
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "1470278f2a8cb8fb0e3d16119e22c551cf5472cdd3cfdd0ee94c6077b85e9110"
+  ],
+  "resume_selection": "20261223-morning-agentv2",
   "source_pair_timeouts": {
     "qwen2.5:3b": [
-      "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
+      "1470278f2a8cb8fb0e3d16119e22c551cf5472cdd3cfdd0ee94c6077b85e9110"
     ],
     "qwen3.5:4b": [
-      "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9",
-      "34f0b787aacf3c913ed6ba718554b86cd399b42134418249c04b461a4f0ddae6"
+      "1470278f2a8cb8fb0e3d16119e22c551cf5472cdd3cfdd0ee94c6077b85e9110"
     ]
   },
   "fallback_source_pairs": [
-    "87e2d36961b5f26789a11e99943ede5e5afd08cb40269feee0008c3e5dba3ce9"
+    "1470278f2a8cb8fb0e3d16119e22c551cf5472cdd3cfdd0ee94c6077b85e9110"
   ],
-  "last_issue": "RESEARCH_TIME_BUDGET_EXHAUSTED",
-  "status_detail": "Die Themenprüfung hat ihr Zeitlimit erreicht."
+  "last_worker_run_id": 51248359474,
+  "last_research_route": "LOCAL_FALLBACK"
 }
