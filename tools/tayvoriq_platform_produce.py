@@ -11,6 +11,7 @@ from tayvoriq_platform_plan import (PRIVATE, PLATFORMS, VERSION, HOURS, digest, 
                                     require, prepare, BACKLOG)
 from tayvoriq_platform_bundle import pack
 from tayvoriq_platform_metadata import platform_metadata
+import tayvoriq_subscribe_cue as subscribe_cue
 
 GREEN = Path('.github/state/tayvoriq-production-green.json')
 
@@ -60,6 +61,12 @@ def finalize(path, platform, request, brief, rid):
         require(str(job.setdefault(k,v))==str(v),'WRONG_RENDER_IDENTITY')
     meta = platform_metadata(job,request)
     selected = meta[platform]
+    experiment = (brief.get('source_context') or {}).get('platform_production',{})
+    series = experiment.get('space_series') if platform == 'youtube' else None
+    if series:
+        line = 'TAYVORIQ · ' + series
+        if line not in selected['description']:
+            selected['description'] = selected['description'].rstrip() + '\n\n' + line
     if brief.get('bridge'):
         field = 'description' if platform=='youtube' else 'caption'
         selected[field] = selected[field].rstrip()+'\n\n'+brief['bridge']['line']
@@ -72,6 +79,9 @@ def finalize(path, platform, request, brief, rid):
             'VISUAL_PROOF_REQUIRED')
     opener = scenes[0]['spoken_chunk'].strip()
     require(text['script'].strip().startswith(opener),'HOOK_NOT_FIRST')
+    tracking = {}
+    if series:
+        tracking = dict(space_series=series,subscriber_variant=subscribe_cue.verified_variant(path,brief,text))
     write(path/'job.json',job)
     (path/'tiktok_caption.txt').write_text(meta['tiktok']['caption']+'\n')
     # The reviewed opening frame is the in-video cover. Do not claim a custom native thumbnail.
@@ -80,7 +90,7 @@ def finalize(path, platform, request, brief, rid):
     require(re.fullmatch(r'SHA256=[a-f0-9]{64}',first),'OPENING_FRAME_REQUIRED')
     write(path/'treatment.json',dict(platform=platform,brief_sha256=digest(brief),hook=opener,
           cover=first,first_frame=scenes[0]['visual_query'],cut=[s['visual_query'] for s in scenes],
-          payoff=brief['payoff'],hashtags=selected['hashtags']))
+          payoff=brief['payoff'],hashtags=selected['hashtags'],**tracking))
 
 
 def produce(implementation, plan, platform, rid):
@@ -105,6 +115,8 @@ def produce(implementation, plan, platform, rid):
     run('lightweight_preflight')
     run('preflight_check','--report-out',root/'preflight.json')
     env['TAYVORIQ_RETENTION_CONTRACT_FILE'] = str(lock)
+    if platform == 'youtube' and b['source_context']['platform_production'].get('planned_variant') == 'B':
+        subscribe_cue.configure(env,root)
     out, state, report = root/'media', root/'state.json', root/'report.json'
     run('autonomous_entrypoint','--trend-mode','approved_trend','--trend-scope','auto_scope','--topic',b['title'],
         '--language','Deutsch','--platform','youtube_tiktok','--target-duration',('35' if platform=='youtube' else '72'),'--llm-provider','auto',

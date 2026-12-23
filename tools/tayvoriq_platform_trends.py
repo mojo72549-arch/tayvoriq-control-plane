@@ -162,6 +162,7 @@ def learning(rows, platform, scope, slot):
 
 
 def rank(candidates, slot, signals, history, now):
+    from tayvoriq_space_series import series_adjustment
     scores = {}
     for p in PLATFORMS:
         ranked = []
@@ -177,6 +178,8 @@ def rank(candidates, slot, signals, history, now):
             returning = c.get('return_viewer_score', 0)
             momentum = demand(c, p, signals, now)
             learnt, offset = learning(history, p, c.get('trend_scope'), slot)
+            if p == 'youtube' and c['title'] in space_titles([c]):
+                learnt += series_adjustment(c['title'],history)
             score = (.20*fresh + .15*base + .15*fit + .25*momentum + learnt +
                      (.15*follow + .10*returning if p == 'youtube' else .20*visual + .05*follow))
             ranked.append(dict(title=c['title'], score=round(score, 3), demand=momentum,

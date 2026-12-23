@@ -13,6 +13,7 @@ from tayvoriq_global_duplicate_gate_v1 import run_gate, compare
 from tayvoriq_artifact_approval import validate_portfolio_binding
 from tayvoriq_retention_v5 import request_fields_from_trend
 from tayvoriq_platform_trends import domain
+from tayvoriq_space_series import series_brief
 
 START = '2026-12-22'
 ROOT = Path('.automation/tayvoriq-artifact-decisions')
@@ -95,7 +96,8 @@ def make_plan(selected, history, signals, day, slot, now, prior):
         direction = ('Suchfrage im Titel, Motiv und Frage sofort zeigen, dann Mechanismus und Auflösung.'
                      if p=='youtube' else 'Effekt im ersten Bild. Schneller Gegenbeweis, wechselnde Einstellungen und Auflösung.')
         # Keep the verified evidence, but give each native renderer its own locked direction.
-        ctx = {**ctx, 'platform_production': {'target':p, 'direction':direction}}
+        c, experiment = series_brief(c, day, slot, prior) if p == 'youtube' else (c, {})
+        ctx = {**c['source_context'], 'platform_production': {'target':p, 'direction':direction, **experiment}}
         plan[p] = dict(title=c['title'], scope=c['trend_scope'], category=c.get('category'), requested_at=now.isoformat(),
                        source_context=ctx, source_context_sha256=digest(ctx), angle=c['content_angle'],
                        bridge=bridge(c,p,prior,now), retention=request_fields_from_trend(c),
