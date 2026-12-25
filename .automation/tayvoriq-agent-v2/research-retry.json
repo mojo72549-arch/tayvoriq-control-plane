@@ -1,44 +1,44 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "EXHAUSTED",
-  "slot": "evening",
-  "berlin_date": "2026-12-24",
-  "first_deferred_at_epoch": 1798135522.0,
-  "attempts": 3,
-  "retry_at_epoch": 1798136345.4660118,
+  "state": "WAITING",
+  "slot": "morning",
+  "berlin_date": "2026-12-25",
+  "first_deferred_at_epoch": 1798173340.0,
+  "attempts": 1,
+  "retry_at_epoch": 1798173696.3968363,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1798136345.466025,
-  "provider_retry_at_epoch": 1798136345.4660118,
+  "last_deferred_at_epoch": 1798173696.3968472,
+  "provider_retry_at_epoch": 1798173696.3968363,
   "max_attempts": 3,
   "sla_seconds": 600,
-  "valid_until_epoch": 1798136422.0,
-  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+  "valid_until_epoch": 1798174240.0,
+  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "51641856889.1",
+  "last_research_attempt": "51725437651.1",
+  "last_issue": "OLLAMA_MODEL_TIMEOUT",
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "0bc967e42be2410613d799d18fa2956abe6a5701435e09662ef4b91283b23e48",
+    "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6"
+  ],
+  "resume_selection": "20261225-morning-agentv2",
   "source_pair_timeouts": {
+    "qwen3.5:4b": [
+      "b7a52508a672414661046e9ce0dbae43fcaee1a5db90a484f7002d37c1fae942",
+      "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6",
+      "0bc967e42be2410613d799d18fa2956abe6a5701435e09662ef4b91283b23e48",
+      "5b26ea0dc2ef0deaa23fcc397b9d5f893042f4a925c44fe8f29e6fffcbb253a0"
+    ],
     "qwen2.5:3b": [
       "0bc967e42be2410613d799d18fa2956abe6a5701435e09662ef4b91283b23e48",
-      "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6",
-      "5b26ea0dc2ef0deaa23fcc397b9d5f893042f4a925c44fe8f29e6fffcbb253a0",
-      "5dbfc9c91b02e635e4bec37e46e292d3495a54e287ccd49328a3605ff0612c65"
-    ],
-    "qwen3.5:4b": [
-      "9ca6f269ef94c360dba451874212ff6427cce465ef5ff74eeabd64abed915da3",
-      "0bc967e42be2410613d799d18fa2956abe6a5701435e09662ef4b91283b23e48",
-      "5dbfc9c91b02e635e4bec37e46e292d3495a54e287ccd49328a3605ff0612c65",
-      "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6",
-      "5b26ea0dc2ef0deaa23fcc397b9d5f893042f4a925c44fe8f29e6fffcbb253a0",
-      "ee61ad44335b1b9d3df3a9750463814777596731ea48214074834366842f852d",
-      "faa66d700c8ea2ea82aafd72059cbfc43b3efd6f5a1d81b5efb8f276be176043"
+      "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6"
     ]
   },
   "fallback_source_pairs": [
     "0bc967e42be2410613d799d18fa2956abe6a5701435e09662ef4b91283b23e48",
-    "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6",
-    "5b26ea0dc2ef0deaa23fcc397b9d5f893042f4a925c44fe8f29e6fffcbb253a0",
-    "5dbfc9c91b02e635e4bec37e46e292d3495a54e287ccd49328a3605ff0612c65"
+    "348a2c5521007bb3372d03c2f86093edf03835e7f0fefdb8097fc2ee01511ea6"
   ],
-  "last_issue": "RESEARCH_TIME_BUDGET_EXHAUSTED",
-  "status_detail": "Die Themenprüfung hat ihr Zeitlimit erreicht."
+  "last_worker_run_id": 51725512233,
+  "last_research_route": "LOCAL_FALLBACK"
 }
