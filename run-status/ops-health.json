@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-27T04:39:24.025731Z",
+  "generated_at": "2026-12-27T08:07:58.473929Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -23,7 +23,7 @@
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1798346725.0,
-    "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+    "reason": "RESEARCH_RETRY_EXPIRED",
     "quality_gates_weakened": false,
     "production_started": false,
     "last_research_attempt": "52057779282.1",
