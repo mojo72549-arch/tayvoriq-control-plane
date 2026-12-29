@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2026-12-29T08:25:17.376510Z",
+  "generated_at": "2026-12-29T18:11:39.691294Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,35 +11,46 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "EXHAUSTED",
-    "slot": "morning",
+    "state": "WAITING",
+    "slot": "evening",
     "berlin_date": "2026-12-29",
-    "first_deferred_at_epoch": 1798518923.0,
-    "attempts": 3,
-    "retry_at_epoch": 1798519470.320773,
+    "first_deferred_at_epoch": 1798567523.0,
+    "attempts": 1,
+    "retry_at_epoch": 1798567879.0607893,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1798519470.3207874,
-    "provider_retry_at_epoch": 1798519470.320773,
+    "last_deferred_at_epoch": 1798567879.060805,
+    "provider_retry_at_epoch": 1798567879.0607893,
     "max_attempts": 3,
     "sla_seconds": 600,
-    "valid_until_epoch": 1798519823.0,
-    "reason": "RESEARCH_RETRY_EXPIRED",
+    "valid_until_epoch": 1798568423.0,
+    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "52450841244.1",
+    "last_research_attempt": "52581674129.1",
+    "last_issue": "OLLAMA_MODEL_TIMEOUT",
+    "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+    "pending_source_pairs": [
+      "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
+      "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
+    ],
+    "resume_selection": "20261229-evening-agentv2",
     "source_pair_timeouts": {
       "qwen2.5:3b": [
-        "fc02f767e4ba8578cc3d1fb937449c232f4c67500cc3c27635b88cfeb8d461cf"
+        "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
+        "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
       ],
       "qwen3.5:4b": [
-        "fc02f767e4ba8578cc3d1fb937449c232f4c67500cc3c27635b88cfeb8d461cf"
+        "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
+        "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427",
+        "a9889c5fe898f475b45763b8f4903a15e4ce64cc8194716646c44aeedb377aff"
       ]
     },
     "fallback_source_pairs": [
-      "fc02f767e4ba8578cc3d1fb937449c232f4c67500cc3c27635b88cfeb8d461cf"
+      "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
+      "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
     ],
-    "last_issue": "RESEARCH_PROVIDER_UNAVAILABLE",
-    "status_detail": "Die Rechercheanbieter konnten die Anfrage nicht abschließen."
+    "last_worker_run_id": 52581727101,
+    "last_research_route": "LOCAL_FALLBACK"
   },
   "canonical": {
     "pointer_path": ".github/state/tayvoriq-active-production-request.json",
@@ -156,7 +167,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
+      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
     },
     {
       "name": "Production Green",
@@ -166,7 +177,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "EXHAUSTED"
+      "detail": "WAITING"
     },
     {
       "name": "Telegram",
@@ -187,8 +198,8 @@
     "message_id": 4187
   },
   "recovery": {
-    "status": "EXHAUSTED",
-    "source_status": "EXHAUSTED",
+    "status": "WAITING",
+    "source_status": "WAITING",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 48027098371,
