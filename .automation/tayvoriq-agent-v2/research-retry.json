@@ -4,40 +4,42 @@
   "slot": "evening",
   "berlin_date": "2026-12-29",
   "first_deferred_at_epoch": 1798567523.0,
-  "attempts": 1,
-  "retry_at_epoch": 1798567879.0607893,
+  "attempts": 2,
+  "retry_at_epoch": 1798568237.4994488,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1798567879.060805,
-  "provider_retry_at_epoch": 1798567879.0607893,
+  "last_deferred_at_epoch": 1798568237.4994655,
+  "provider_retry_at_epoch": 1798568237.4994488,
   "max_attempts": 3,
   "sla_seconds": 600,
   "valid_until_epoch": 1798568423.0,
   "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "52581674129.1",
-  "last_issue": "OLLAMA_MODEL_TIMEOUT",
-  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
-  "pending_source_pairs": [
-    "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
-    "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
-  ],
-  "resume_selection": "20261229-evening-agentv2",
+  "last_research_attempt": "52582802885.1",
   "source_pair_timeouts": {
     "qwen2.5:3b": [
       "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
-      "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
+      "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427",
+      "a3a8ebcb56f7840cfb5358008ff812e40f113370dabd1e8209b9ca549e92c1bb"
     ],
     "qwen3.5:4b": [
       "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
       "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427",
-      "a9889c5fe898f475b45763b8f4903a15e4ce64cc8194716646c44aeedb377aff"
+      "a9889c5fe898f475b45763b8f4903a15e4ce64cc8194716646c44aeedb377aff",
+      "a3a8ebcb56f7840cfb5358008ff812e40f113370dabd1e8209b9ca549e92c1bb"
     ]
   },
   "fallback_source_pairs": [
     "81c297adece9510935addaa1ee387e8319be587f43f649f847856963b460c2b1",
-    "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
+    "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427",
+    "a3a8ebcb56f7840cfb5358008ff812e40f113370dabd1e8209b9ca549e92c1bb"
   ],
-  "last_worker_run_id": 52581727101,
+  "last_issue": "OLLAMA_MODEL_TIMEOUT",
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "a3a8ebcb56f7840cfb5358008ff812e40f113370dabd1e8209b9ca549e92c1bb"
+  ],
+  "resume_selection": "20261229-evening-agentv2",
+  "last_worker_run_id": 52583017539,
   "last_research_route": "LOCAL_FALLBACK"
 }
