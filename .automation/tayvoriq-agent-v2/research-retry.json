@@ -1,32 +1,38 @@
 {
   "schema": "tayvoriq-research-retry-v1",
-  "state": "EXHAUSTED",
-  "slot": "morning",
+  "state": "WAITING",
+  "slot": "evening",
   "berlin_date": "2026-12-30",
-  "first_deferred_at_epoch": 1798605322.0,
-  "attempts": 3,
-  "retry_at_epoch": 1798605871.746389,
+  "first_deferred_at_epoch": 1798653924.0,
+  "attempts": 1,
+  "retry_at_epoch": 1798654215.766363,
   "retry_phase": "MODEL_RECOVERY",
-  "last_deferred_at_epoch": 1798605871.7464046,
-  "provider_retry_at_epoch": 1798605871.746389,
+  "last_deferred_at_epoch": 1798654215.7663774,
+  "provider_retry_at_epoch": 1798654215.766363,
   "max_attempts": 3,
   "sla_seconds": 600,
-  "valid_until_epoch": 1798606222.0,
-  "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
+  "valid_until_epoch": 1798654824.0,
+  "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
   "quality_gates_weakened": false,
   "production_started": false,
-  "last_research_attempt": "52681089300.1",
+  "last_research_attempt": "52809088765.1",
+  "last_issue": "OLLAMA_MODEL_TIMEOUT",
+  "status_detail": "Das lokale Ollama-Modell hat die Themenbewertung innerhalb seines Zeitlimits nicht abgeschlossen. Auch über das lokale Ersatzmodell kam kein vollständiges Ergebnis zurück.",
+  "pending_source_pairs": [
+    "3709e1c2de54dcb8704021672373f42dff0c82bfe9a07524ce53d1bc62447072"
+  ],
+  "resume_selection": "20261230-evening-agentv2",
   "source_pair_timeouts": {
-    "qwen2.5:3b": [
-      "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
-    ],
     "qwen3.5:4b": [
-      "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
+      "3709e1c2de54dcb8704021672373f42dff0c82bfe9a07524ce53d1bc62447072"
+    ],
+    "qwen2.5:3b": [
+      "3709e1c2de54dcb8704021672373f42dff0c82bfe9a07524ce53d1bc62447072"
     ]
   },
   "fallback_source_pairs": [
-    "9812cba5f592c4cd7485f35589f0b1f03e163e215e1ed6cb0f5aa7440032d427"
+    "3709e1c2de54dcb8704021672373f42dff0c82bfe9a07524ce53d1bc62447072"
   ],
-  "last_issue": "SOURCE_MINIMUM_NOT_MET",
-  "status_detail": "Bei früheren Versuchen hat die lokale Themenbewertung ihr Zeitlimit erreicht. Die Ausweichsuche hat keine weiteren ausreichend belegten Themen gefunden."
+  "last_worker_run_id": 52809142624,
+  "last_research_route": "LOCAL_FALLBACK"
 }
