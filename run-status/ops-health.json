@@ -1,6 +1,6 @@
 {
   "schema": "tayvoriq-ops-health-v2",
-  "generated_at": "2027-01-01T04:43:22.180743Z",
+  "generated_at": "2027-01-01T04:44:33.232978Z",
   "overall": "yellow",
   "intervention_count": 0,
   "user_action_required": false,
@@ -11,22 +11,22 @@
   "api_error": null,
   "research": {
     "schema": "tayvoriq-research-retry-v1",
-    "state": "WAITING",
+    "state": "EXHAUSTED",
     "slot": "morning",
     "berlin_date": "2027-01-01",
     "first_deferred_at_epoch": 1798778118.0,
-    "attempts": 2,
-    "retry_at_epoch": 1798778583.5988412,
+    "attempts": 3,
+    "retry_at_epoch": 1798778656.2600348,
     "retry_phase": "MODEL_RECOVERY",
-    "last_deferred_at_epoch": 1798778583.5988572,
-    "provider_retry_at_epoch": 1798778583.5988412,
+    "last_deferred_at_epoch": 1798778656.26005,
+    "provider_retry_at_epoch": 1798778656.2600348,
     "max_attempts": 3,
     "sla_seconds": 600,
     "valid_until_epoch": 1798779018.0,
-    "reason": "RESEARCH_DEFERRED_AFTER_BOUNDED_ATTEMPT",
+    "reason": "RESEARCH_RETRY_BUDGET_EXHAUSTED",
     "quality_gates_weakened": false,
     "production_started": false,
-    "last_research_attempt": "53089853455.1",
+    "last_research_attempt": "53089993226.1",
     "source_pair_timeouts": {
       "qwen3.5:4b": [
         "48ea07935fb0a644b6363c5c9710f74edc03bbfeb5047e48a45b8c3db31337a6"
@@ -156,7 +156,7 @@
     {
       "name": "Golden Path",
       "status": "yellow",
-      "detail": "Kein aktueller Produktionslauf · Recherche WAITING"
+      "detail": "Kein aktueller Produktionslauf · Recherche EXHAUSTED"
     },
     {
       "name": "Production Green",
@@ -166,7 +166,7 @@
     {
       "name": "Self-Heal",
       "status": "yellow",
-      "detail": "WAITING"
+      "detail": "EXHAUSTED"
     },
     {
       "name": "Telegram",
@@ -187,8 +187,8 @@
     "message_id": 4187
   },
   "recovery": {
-    "status": "WAITING",
-    "source_status": "WAITING",
+    "status": "EXHAUSTED",
+    "source_status": "EXHAUSTED",
     "failure_state": null,
     "failed_run_id": null,
     "replay_run_id": 48027098371,
